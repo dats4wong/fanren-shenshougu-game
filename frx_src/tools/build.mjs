@@ -19,7 +19,7 @@ const JS_ORDER = [
   'engine/rng.js', 'engine/state.js', 'engine/laws.js', 'engine/martial.js', 'engine/duoshe.js',
   'engine/clock.js', 'engine/worldTick.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
   'stages/combat.js', 'stages/moClash.js', 'stages/worldStages.js', 'stages/lifeNpc.js', 'stages/index.js',
-  'ui/art.js', 'ui/portraitData.js', 'ui/propData.js', 'ui/sfx.js', 'ui/sceneActions.js', 'ui/main.js'
+  'ui/art.js', 'ui/portraitData.js', 'ui/propData.js', 'ui/coverData.js', 'ui/sfx.js', 'ui/sceneActions.js', 'ui/main.js'
   // 模块顺序铁律：art.js（含 fastSrc/propIconHtml）→ portraitData.js / propData.js（纯数据）→ sceneActions.js → main.js
 ];
 

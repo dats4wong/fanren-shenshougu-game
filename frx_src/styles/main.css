@@ -1419,58 +1419,80 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .bt-hero-art { width: 68px; height: 80px; flex-basis: 68px; }
 }
 
-/* ==================== 卷首择世 v2：水墨卷首 · 双轴择世（统一收口，零外链零位图） ==================== */
+/* ==================== 卷首择世 v3：玄青灵境 · 动画感青绿山水与鎏金灵阵（立绘实色零穿帮） ==================== */
 .prologue-wrap.pv2 {
-  position: relative; width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden;
+  --pv2-sub: #bdd5d0;
+  --pv2-gold: #e7c682;
+  --pv2-teal: #6ff0d2;
+  position: relative; width: 100%; overflow-y: auto; overflow-x: hidden;
   display: flex; flex-direction: column; align-items: center;
-  padding: 28px 22px 20px !important; isolation: isolate;
-  background-color: #f3ecdc;
+  padding: 22px 22px 16px !important; isolation: isolate;
+  background-color: #081f28 !important;
+  background-image: none !important;
+  font-family: "STKaiti", "KaiTi", "STSong", "Songti SC", "Noto Serif SC", "SimSun", serif;
 }
+.prologue-wrap.pv2 { height: 100vh !important; height: 100dvh !important; min-height: 100vh; }
 .pv2 .pv2-landscape {
-  position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: min(68vh, 640px);
+  position: fixed; inset: 0; width: 100%; height: 100%;
   pointer-events: none; z-index: -2;
 }
 .pv2 .pv2-bg-fade {
   position: fixed; inset: 0; pointer-events: none; z-index: -1;
   background:
-    radial-gradient(ellipse 55% 42% at 18% 18%, rgba(47,79,79,0.05), transparent 70%),
-    radial-gradient(ellipse 45% 38% at 88% 12%, rgba(155,123,62,0.06), transparent 70%),
-    linear-gradient(180deg, rgba(243,236,220,0.25) 0%, rgba(243,236,220,0) 35%, rgba(243,236,220,0.15) 100%);
+    radial-gradient(ellipse 62% 46% at 50% 14%, rgba(94,234,212,0.08), transparent 72%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(3,12,16,0.55) 100%);
 }
+
+/* ---- 顶部主视觉 Hero ---- */
 .pv2 .pv2-head { text-align: center; position: relative; z-index: 1; flex-shrink: 0; }
 .pv2 .pv2-kicker {
-  display: inline-flex; align-items: center; gap: 10px; color: var(--dai);
-  font-size: 12.5px; letter-spacing: 4px; margin-bottom: 10px;
+  display: inline-flex; align-items: center; gap: 12px; color: var(--pv2-gold);
+  font-size: 13px; letter-spacing: 5px; margin-bottom: 8px; position: relative; z-index: 1;
 }
-.pv2 .pv2-kicker b { font-weight: normal; }
-.pv2 .pv2-hair { display: inline-block; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, rgba(47,79,79,0.45)); }
-.pv2 .pv2-hair:last-child { background: linear-gradient(90deg, rgba(47,79,79,0.45), transparent); }
+.pv2 .pv2-kicker b { font-weight: normal; text-shadow: 0 1px 6px rgba(0,0,0,0.5); }
+.pv2 .pv2-hair { display: inline-block; width: 46px; height: 1px; background: linear-gradient(90deg, transparent, rgba(231,198,130,0.65)); }
+.pv2 .pv2-hair:last-child { background: linear-gradient(90deg, rgba(231,198,130,0.65), transparent); }
 .pv2 .pv2-seal {
   width: 25px; height: 25px; font-size: 14px; letter-spacing: 0; border-radius: 3px;
-  box-shadow: inset 0 0 0 1.5px rgba(251,243,228,0.6), 0 2px 6px rgba(166,58,43,0.22);
+  background: linear-gradient(145deg, #c54534, #9b2c1f);
+  box-shadow: inset 0 0 0 1.5px rgba(251,243,228,0.55), 0 2px 10px rgba(197,69,52,0.45);
 }
 .pv2 .prologue-title {
-  margin: 0 !important; font-size: 52px !important; line-height: 1.14 !important;
-  letter-spacing: 14px !important; padding-left: 14px; color: #26231f; font-weight: 700;
-  text-shadow: 0 1px 0 rgba(255,252,244,0.85) !important;
+  margin: 0 !important; position: relative; z-index: 1;
+  font-family: "STKaiti", "KaiTi", "STSong", "Songti SC", "SimSun", serif !important;
+  font-size: 58px !important; line-height: 1.12 !important;
+  letter-spacing: 16px !important; padding-left: 16px; font-weight: 700;
+  background: linear-gradient(180deg, #fff8e3 0%, #f5d993 36%, #c8953f 70%, #f7e3b2 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent !important;
+  text-shadow: none !important;
+  filter: drop-shadow(0 3px 2px rgba(3,12,16,0.85)) drop-shadow(0 8px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 28px rgba(94,234,212,0.24));
 }
 .pv2 .pv2-subline {
   margin-top: 10px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
-  gap: 10px; font-size: 15px; letter-spacing: 2.5px; color: var(--ink-soft);
+  gap: 10px; font-size: 15px; letter-spacing: 2px; color: #d7e5e2; position: relative; z-index: 1;
 }
-.pv2 .pv2-subline b { color: var(--zhu); font-weight: bold; letter-spacing: 4px; font-size: 16.5px; }
-.pv2 .pv2-dot { color: rgba(83,71,52,0.4); }
-.pv2 .pv2-motto { font-size: 14px; letter-spacing: 1.5px; color: #5b544a; }
-.pv2 .rookie-banner {
-  position: relative; z-index: 1; display: block; margin: 14px auto 20px !important;
-  max-width: 1112px; padding: 7px 18px !important; border-radius: 3px !important;
-  background: linear-gradient(90deg, rgba(47,79,79,0.02), rgba(47,79,79,0.09) 50%, rgba(47,79,79,0.02));
-  border: none; border-top: 1px solid rgba(47,79,79,0.14); border-bottom: 1px solid rgba(47,79,79,0.14);
-  color: #3c4c48; font-size: 12.5px !important; line-height: 1.5 !important; text-align: center; letter-spacing: 0.8px;
+.pv2 .pv2-subline b {
+  color: #ff8c77; font-weight: bold; letter-spacing: 4px; font-size: 17px;
+  text-shadow: 0 0 16px rgba(255,110,88,0.28), 0 1px 3px rgba(0,0,0,0.6);
 }
-.pv2 .rookie-banner b { color: var(--zhu); font-weight: bold; font-size: 12.5px; margin: 0 2px; }
-.pv2 .rookie-banner b:last-child { color: var(--dai); }
+.pv2 .pv2-dot { color: rgba(231,198,130,0.55); }
+.pv2 .pv2-motto { font-size: 13.5px; letter-spacing: 2px; color: #c4dad4; }
 
+.pv2 .rookie-banner {
+  position: relative; z-index: 1; display: block; margin: 14px auto 16px !important;
+  max-width: 1120px; padding: 6px 20px !important; border-radius: 999px !important;
+  background: linear-gradient(90deg, rgba(16,46,54,0.45), rgba(28,72,80,0.78) 50%, rgba(16,46,54,0.45)) !important;
+  border: 1px solid rgba(231,198,130,0.24) !important;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.05);
+  color: #e2eee9 !important; font-size: 12.5px !important; line-height: 1.5 !important;
+  text-align: center; letter-spacing: 1px;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif !important;
+}
+.pv2 .rookie-banner b { color: var(--pv2-gold); font-weight: bold; font-size: 12.5px; margin: 0 2px; }
+.pv2 .rookie-banner b:last-child { color: var(--pv2-teal); }
+
+/* ---- 双择世玄玉琉璃卷卡 ---- */
 .pv2 .origin-grid {
   position: relative; z-index: 1; display: grid;
   grid-template-columns: repeat(2, minmax(0, 548px)); gap: 24px;
@@ -1478,288 +1500,380 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 }
 .pv2 .origin-card {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
-  background: linear-gradient(180deg, rgba(252,248,239,0.95), rgba(247,240,226,0.94));
-  border: 1px solid rgba(83,71,52,0.34); border-radius: 4px;
-  padding: 20px 22px 20px;
-  box-shadow: 0 18px 44px rgba(38,32,22,0.10), inset 0 0 0 3px rgba(252,248,239,0.75), inset 0 0 0 4px rgba(83,71,52,0.10);
+  background-color: #102d35;
+  background: linear-gradient(168deg, rgba(25,61,69,0.95) 0%, rgba(13,36,44,0.97) 56%, rgba(9,27,34,0.98) 100%) !important;
+  border: 1px solid rgba(231,198,130,0.40); border-radius: 8px;
+  padding: 18px 22px 18px;
+  box-shadow:
+    0 22px 48px rgba(0,0,0,0.45),
+    0 0 0 1px rgba(3,14,18,0.5),
+    inset 0 1px 0 rgba(255,242,206,0.16),
+    inset 0 0 0 4px rgba(6,20,26,0.28);
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
 }
+.pv2 .origin-card:hover {
+  border-color: rgba(231,198,130,0.66);
+  box-shadow:
+    0 26px 56px rgba(0,0,0,0.52),
+    0 0 32px rgba(94,234,212,0.10),
+    inset 0 1px 0 rgba(255,242,206,0.22),
+    inset 0 0 0 4px rgba(6,20,26,0.28);
+}
+/* 卡顶鎏金流光与四角金饰 */
 .pv2 .origin-card::before {
-  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  width: 72px; height: 3px; background: var(--zhu); opacity: 0.85; border-radius: 0 0 2px 2px;
+  content: ''; position: absolute; top: 0; left: 0; right: 0; transform: none;
+  width: 100%; height: 3px; border-radius: 0; opacity: 1;
+  background: linear-gradient(90deg, transparent 2%, #b93c2c 22%, #f2d493 50%, #b93c2c 78%, transparent 98%);
 }
-.pv2 .origin-card.custom::before { background: var(--dai); }
-.pv2 .oc-body { display: flex; align-items: stretch; gap: 20px; flex: 0 0 auto; }
+.pv2 .origin-card.custom::before {
+  background: linear-gradient(90deg, transparent 2%, #2c8d80 22%, #f2d493 50%, #2c8d80 78%, transparent 98%);
+}
+.pv2 .origin-card::after {
+  content: ''; position: absolute; inset: 6px; pointer-events: none; border-radius: 4px;
+  background:
+    linear-gradient(var(--pv2-gold), var(--pv2-gold)) left top / 14px 1.5px,
+    linear-gradient(var(--pv2-gold), var(--pv2-gold)) left top / 1.5px 14px,
+    linear-gradient(var(--pv2-gold), var(--pv2-gold)) right bottom / 14px 1.5px,
+    linear-gradient(var(--pv2-gold), var(--pv2-gold)) right bottom / 1.5px 14px;
+  background-repeat: no-repeat; opacity: 0.48;
+}
 
-/* 立轴人物区：去相框方砖，墨月圆光底衬 + multiply 融纸 + 底部水墨渐隐 + 朱砂落款小印 */
+.pv2 .oc-body { display: flex; align-items: stretch; gap: 20px; flex: 0 0 auto; position: relative; z-index: 1; }
+
+/* 立绘区：去 multiply、去底部渐隐 mask、透明立绘完整实色 + 灵阵圆环衬底 + 灵台光托 */
 .pv2 .oc-portrait {
-  position: relative; width: 178px; height: 244px; flex: 0 0 178px; overflow: visible;
+  position: relative; width: 194px; height: 254px; flex: 0 0 194px; overflow: visible;
   background: transparent !important; border: none !important; border-radius: 0 !important;
   padding: 0 !important; box-shadow: none !important;
 }
 .pv2 .oc-moon {
-  position: absolute; left: 50%; top: 16px; transform: translateX(-50%);
-  width: 152px; height: 152px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, rgba(47,79,79,0.14), rgba(47,79,79,0.05) 68%, rgba(47,79,79,0.02) 100%);
-  border: 1px solid rgba(47,79,79,0.15);
-  box-shadow: 0 0 0 7px rgba(47,79,79,0.03), 0 0 0 8px rgba(47,79,79,0.06);
+  position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+  width: 202px; height: 202px; border-radius: 50%; pointer-events: none;
+  background: none !important; border: none !important; box-shadow: none !important;
+  z-index: 0;
 }
-.pv2 .origin-card.custom .oc-moon {
-  background: radial-gradient(circle at 50% 45%, rgba(155,123,62,0.15), rgba(155,123,62,0.05) 68%, rgba(155,123,62,0.02) 100%);
-  border-color: rgba(155,123,62,0.18);
-}
+.pv2 .oc-ring-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pv2 .oc-ring-svg .ring-slow { transform-origin: 100px 100px; animation: pv2Spin 72s linear infinite; }
+.pv2 .oc-ring-svg .ring-rev { transform-origin: 100px 100px; animation: pv2SpinRev 96s linear infinite; }
 .pv2 .oc-portrait img.portrait-art-img {
-  position: relative; z-index: 1; display: block; width: 100% !important; height: 100% !important;
-  object-fit: cover; object-position: center top;
+  position: relative; z-index: 2; display: block; width: 100% !important; height: 100% !important;
+  object-fit: contain; object-position: center bottom;
   border: none !important; border-radius: 0 !important; box-shadow: none !important;
-  background: transparent !important; mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 77%, rgba(0,0,0,0.6) 90%, rgba(0,0,0,0) 100%) !important;
-  mask-image: linear-gradient(180deg, #000 0%, #000 77%, rgba(0,0,0,0.6) 90%, rgba(0,0,0,0) 100%) !important;
-  filter: drop-shadow(0 6px 10px rgba(35,45,40,0.10));
+  background: transparent !important;
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  -webkit-mask-image: none !important; mask-image: none !important;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.50)) drop-shadow(0 0 16px rgba(94,234,212,0.16));
 }
+.pv2 .origin-card.custom .oc-portrait img.portrait-art-img {
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.50)) drop-shadow(0 0 16px rgba(240,201,121,0.20));
+}
+/* 灵台云雾光托：在立绘脚下承托，不遮人物身体 */
 .pv2 .oc-portrait::after {
-  content: ''; position: absolute; left: 8%; width: 84%; bottom: 4px; height: 18px; z-index: 0;
-  background: radial-gradient(ellipse at center, rgba(47,79,79,0.20), rgba(47,79,79,0) 72%);
-  filter: blur(3px); pointer-events: none;
+  content: ''; position: absolute; left: -2%; width: 104%; bottom: -5px; height: 18px; z-index: 1;
+  border-radius: 50%; border: 1px solid rgba(231,198,130,0.36);
+  background: radial-gradient(ellipse at center, rgba(111,240,210,0.38), rgba(111,240,210,0.08) 64%, rgba(111,240,210,0) 82%);
+  box-shadow: 0 0 18px rgba(111,240,210,0.24), inset 0 0 8px rgba(231,198,130,0.2);
+  pointer-events: none;
 }
-.pv2 .oc-seal-name {
-  position: absolute; left: 2px; bottom: 12px; z-index: 3;
-  writing-mode: vertical-rl; font-family: var(--serif); font-size: 11px; font-weight: bold;
-  line-height: 1; letter-spacing: 2px; padding: 5px 3.5px; border-radius: 2px;
-  background: rgba(166,58,43,0.90); color: #fbf3e4;
-  box-shadow: inset 0 0 0 1px rgba(251,243,228,0.45), 0 2px 5px rgba(80,20,10,0.2);
+.pv2 .oc-bottle-float .obf-sp {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; z-index: 3;
+  background: #b8fff0; box-shadow: 0 0 6px #5eead4; pointer-events: none;
+  animation: pv2SpRise 3.4s ease-in-out infinite;
 }
-.pv2 .oc-seal-name.dai { background: rgba(47,79,79,0.92); }
+.pv2 .oc-bottle-float .obf-s1 { left: 10px; top: 48px; animation-delay: 0s; }
+.pv2 .oc-bottle-float .obf-s2 { left: 36px; top: 52px; animation-delay: 1.7s; }
+.pv2 .origin-card.custom .oc-portrait::after {
+  background: radial-gradient(ellipse at center, rgba(240,201,121,0.28), rgba(240,201,121,0.06) 58%, rgba(240,201,121,0) 78%);
+}
 
-.pv2 .oc-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-top: 2px; }
-.pv2 .oc-eyebrow {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; letter-spacing: 1.5px; font-weight: bold;
-  margin-bottom: 4px;
+/* 韩立肩头悬浮小绿瓶（透明立绘 + 金色符文小环 + 青碧灵晕） */
+.pv2 .oc-bottle-float {
+  position: absolute; right: -12px; top: 34px; width: 50px; height: 68px; z-index: 4;
+  pointer-events: none;
+  animation: pv2BottleFloat 4.8s ease-in-out infinite;
 }
-.pv2 .oc-eyebrow::before { content: ''; width: 3px; height: 11px; background: currentColor; border-radius: 1px; }
-.pv2 .oc-eyebrow.zhu { color: var(--zhu); }
-.pv2 .oc-eyebrow.dai { color: var(--dai); }
+.pv2 .oc-bottle-float img {
+  position: relative; z-index: 2; width: 32px; height: 56px; object-fit: contain; display: block;
+  margin: 6px auto 0; filter: drop-shadow(0 0 9px rgba(110,255,210,0.85)) drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+}
+.pv2 .oc-bottle-float .obf-ring {
+  position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-radius: 50%; border: 1px dashed rgba(231,198,130,0.72); z-index: 1;
+  box-shadow: 0 0 0 3px rgba(231,198,130,0.08), inset 0 0 12px rgba(94,234,212,0.22);
+  animation: pv2Spin 26s linear infinite;
+}
+.pv2 .oc-bottle-float .obf-glow {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -30px 0 0 -32px;
+  border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle, rgba(94,234,212,0.36), rgba(94,234,212,0.08) 58%, transparent 74%);
+}
+
+.pv2 .oc-seal-name {
+  position: absolute; left: 2px; bottom: 12px; z-index: 5;
+  writing-mode: vertical-rl; font-family: var(--serif); font-size: 11.5px; font-weight: bold;
+  line-height: 1; letter-spacing: 2px; padding: 5px 4px; border-radius: 2px;
+  background: linear-gradient(160deg, #c54534, #9c2e21); color: #fff3df;
+  border: 1px solid rgba(255,222,170,0.5);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(251,243,228,0.28);
+}
+.pv2 .oc-seal-name.dai { background: linear-gradient(160deg, #2f6e68, #1f4f4b); }
+
+.pv2 .oc-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding-top: 4px; position: relative; z-index: 2; }
+.pv2 .oc-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: 2px; font-weight: bold;
+  margin-bottom: 5px;
+}
+.pv2 .oc-eyebrow::before { content: ''; width: 3px; height: 11px; background: currentColor; border-radius: 1px; box-shadow: 0 0 8px currentColor; }
+.pv2 .oc-eyebrow.zhu { color: #ff9580; }
+.pv2 .oc-eyebrow.dai { color: var(--pv2-teal); }
 .pv2 .oc-title {
-  margin: 0 0 9px !important; font-size: 27px !important; line-height: 1.2 !important;
-  font-weight: bold; letter-spacing: 3px; color: #26231f;
+  margin: 0 0 9px !important; font-family: "STKaiti", "KaiTi", "STSong", "SimSun", serif !important;
+  font-size: 30px !important; line-height: 1.18 !important;
+  font-weight: bold; letter-spacing: 3px; color: #f8ecd2;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 0 22px rgba(231,198,130,0.16);
 }
 .pv2 .oc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .pv2 .oc-tags span {
-  font-size: 11.5px; padding: 2px 8px; border-radius: 2px; line-height: 1.5;
-  color: #7d3228; background: rgba(166,58,43,0.06); border: 1px solid rgba(166,58,43,0.26);
+  font-size: 11.5px; padding: 2px 8px; border-radius: 3px; line-height: 1.5; letter-spacing: 0.5px;
+  color: #ffd2c6; background: rgba(197,69,52,0.16); border: 1px solid rgba(255,149,128,0.38);
 }
-.pv2 .oc-tags.dai span { color: #2c4d4b; background: rgba(47,79,79,0.06); border-color: rgba(47,79,79,0.26); }
+.pv2 .oc-tags.dai span { color: #9ff6e0; background: rgba(94,234,212,0.08); border-color: rgba(111,240,210,0.32); }
 .pv2 .oc-desc {
-  margin: 0 !important; font-size: 12.8px !important; line-height: 1.78 !important;
-  color: var(--ink-soft); letter-spacing: 0.2px;
+  margin: 0 !important; font-size: 13px !important; line-height: 1.72 !important;
+  color: #d3e3df; letter-spacing: 0.3px;
 }
 
-/* 左卡底牌账签：精简两列水墨行 */
+/* 韩立卷首引句（填补左卡空白 + 强化小绿瓶悬念） */
+.pv2 .oc-quote {
+  position: relative; margin-top: 12px; padding: 7px 12px 7px 12px;
+  font-size: 12.5px; line-height: 1.5; letter-spacing: 1px; color: #ecd39b;
+  background: linear-gradient(90deg, rgba(231,198,130,0.10), rgba(231,198,130,0.02) 85%);
+  border-left: 2px solid rgba(231,198,130,0.65); border-radius: 0 3px 3px 0;
+}
+
+/* 左卡底牌账签：深色琉璃内嵌 */
 .pv2 .oc-ledger {
-  margin-top: 13px; padding: 8px 12px; border-radius: 3px;
-  background: rgba(83,71,52,0.045); border: 1px solid rgba(83,71,52,0.14);
-  display: grid; gap: 4px; font-size: 12px; color: var(--ink-soft);
+  margin-top: 11px; padding: 8px 12px; border-radius: 4px;
+  background-color: rgba(7,22,28,0.55);
+  background-image: linear-gradient(180deg, rgba(8,26,33,0.65), rgba(6,20,26,0.65));
+  border: 1px solid rgba(231,198,130,0.22);
+  display: grid; gap: 4px; font-size: 12px; color: #d3e3df;
 }
 .pv2 .oc-ledger > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.pv2 .oc-ledger span { color: #7a7062; letter-spacing: 1px; flex-shrink: 0; }
-.pv2 .oc-ledger b { font-weight: bold; color: #38322a; text-align: right; font-size: 12px; }
+.pv2 .oc-ledger span { letter-spacing: 1px; flex-shrink: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+.pv2 .oc-ledger b { font-weight: bold; color: #f6e6c2; text-align: right; font-size: 12px; }
 
-/* 自创表单：去浏览器原生皮 */
+/* 自创表单：玄青墨玉输入框 */
 .pv2 .origin-form {
-  margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(83,71,52,0.26);
-  display: grid; gap: 7px; font-size: 12.5px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(231,198,130,0.22);
+  display: grid; gap: 7px; font-size: 12.5px; position: relative; z-index: 1;
 }
 .pv2 .origin-form label {
   display: flex !important; flex-direction: row !important; justify-content: space-between; align-items: center;
-  gap: 10px; color: var(--ink-soft); letter-spacing: 1px;
+  gap: 10px; color: #d6e5e1; letter-spacing: 1px;
 }
-.pv2 .origin-form label > span { flex: 0 0 auto; width: 58px; font-size: 12px; color: #5b5348; }
+.pv2 .origin-form label > span { flex: 0 0 auto; width: 60px; font-size: 12.5px; color: #d6e5e1; }
 .pv2 .origin-form input, .pv2 .origin-form select {
-  flex: 1 1 auto; width: auto !important; min-width: 0; height: 31px; padding: 4px 9px !important;
-  font-family: var(--serif); font-size: 13px !important; line-height: 1.2; color: var(--ink);
-  background-color: rgba(255,252,245,0.92);
-  border: 1px solid rgba(83,71,52,0.34) !important; border-radius: 3px !important;
-  outline: none; box-shadow: inset 0 1px 2px rgba(83,71,52,0.06);
+  flex: 1 1 auto; width: auto !important; min-width: 0; height: 33px; padding: 4px 10px !important;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif !important; font-size: 13px !important; line-height: 1.2; color: #f7ecd4 !important;
+  background-color: #0b242b !important;
+  border: 1px solid rgba(231,198,130,0.36) !important; border-radius: 4px !important;
+  outline: none; box-shadow: inset 0 1px 4px rgba(0,0,0,0.4);
   transition: border-color .15s, box-shadow .15s;
 }
+.pv2 .origin-form input::placeholder { color: #a5c0ba; }
 .pv2 .origin-form select {
-  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 26px !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1,1 L5,5 L9,1' fill='none' stroke='%232f4f4f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
-  background-repeat: no-repeat; background-position: right 9px center;
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 28px !important;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1,1 L5,5 L9,1' fill='none' stroke='%23e7c682' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") !important;
+  background-repeat: no-repeat !important; background-position: right 10px center !important;
 }
+.pv2 .origin-form option { color: #1b2b2e !important; background-color: #f6efe0 !important; }
 .pv2 .origin-form input:focus, .pv2 .origin-form select:focus {
-  border-color: var(--dai) !important; box-shadow: 0 0 0 2px rgba(47,79,79,0.12) !important;
+  border-color: var(--pv2-gold) !important; box-shadow: 0 0 0 2px rgba(231,198,130,0.22), 0 0 16px rgba(231,198,130,0.16) !important;
 }
-.pv2 .of-note { font-size: 11px; color: #83796a; line-height: 1.4; letter-spacing: 0.3px; }
+.pv2 .of-note { letter-spacing: 0.3px; font-family: "Microsoft YaHei", "PingFang SC", sans-serif !important; }
 
-.pv2 .oc-foot { margin-top: auto; padding-top: 15px; }
+.pv2 .oc-foot { margin-top: auto; padding-top: 14px; position: relative; z-index: 1; }
 .pv2 .oc-foot .btn-ink {
   width: 100% !important; min-height: 46px; padding: 11px 18px !important;
-  font-size: 16px !important; font-weight: bold; letter-spacing: 3px !important;
-  border-radius: 3px !important;
+  font-size: 16.5px !important; font-weight: bold; letter-spacing: 4px !important;
+  border-radius: 4px !important;
 }
 .pv2 .oc-foot .btn-zhu {
-  background: linear-gradient(180deg, #b04232, #9b3325) !important; color: #fbf4e6 !important;
-  box-shadow: inset 0 0 0 1px rgba(251,243,228,0.28), 0 5px 14px rgba(166,58,43,0.24) !important;
+  background: linear-gradient(180deg, #cf4c39 0%, #a92f21 100%) !important; color: #fff6e6 !important;
+  border: 1px solid rgba(255,215,150,0.62) !important;
+  box-shadow: inset 0 1px 0 rgba(255,240,214,0.32), 0 6px 20px rgba(197,69,52,0.38), 0 0 22px rgba(197,69,52,0.18) !important;
+  text-shadow: 0 1px 2px rgba(60,10,5,0.45);
 }
-.pv2 .oc-foot .btn-zhu:hover { background: linear-gradient(180deg, #9c3628, #852c20) !important; transform: translateY(-1px); }
+.pv2 .oc-foot .btn-zhu:hover {
+  background: linear-gradient(180deg, #de5a45 0%, #b73728 100%) !important;
+  transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,240,214,0.4), 0 8px 26px rgba(214,74,55,0.5) !important;
+}
 .pv2 .oc-foot .btn-dai {
-  background: linear-gradient(180deg, #385d5b, #2b4948) !important; color: #f5f1e4 !important;
-  box-shadow: inset 0 0 0 1px rgba(245,241,228,0.22), 0 5px 14px rgba(47,79,79,0.22) !important;
+  background: linear-gradient(180deg, #33887d 0%, #1f5c56 100%) !important; color: #fff7e4 !important;
+  border: 1px solid rgba(231,198,130,0.52) !important;
+  box-shadow: inset 0 1px 0 rgba(220,255,245,0.24), 0 6px 20px rgba(30,100,92,0.38) !important;
+  text-shadow: 0 1px 2px rgba(5,30,28,0.45);
 }
-.pv2 .oc-foot .btn-dai:hover { background: linear-gradient(180deg, #2f4f4f, #233e3d) !important; transform: translateY(-1px); }
+.pv2 .oc-foot .btn-dai:hover {
+  background: linear-gradient(180deg, #3d9b8f 0%, #256a63 100%) !important;
+  transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(220,255,245,0.3), 0 8px 26px rgba(40,130,118,0.48) !important;
+}
 
-/* 底部存档折叠条 */
+/* 底部存档折叠条：玄青琉璃 */
 .pv2 .prologue-saves.saves-fold {
-  position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 16px auto 0 !important;
-  background: rgba(251,247,238,0.72); border: 1px solid rgba(83,71,52,0.24); border-radius: 4px;
-  overflow: hidden;
+  position: relative; z-index: 1; width: 100%; max-width: 1120px; margin: 14px auto 0 !important;
+  background-color: #102d35;
+  background: linear-gradient(180deg, rgba(20,50,58,0.88), rgba(12,32,39,0.92)) !important;
+  border: 1px solid rgba(231,198,130,0.26); border-radius: 6px;
+  overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,0.3);
 }
 .pv2 .saves-fold summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 9px 14px; font-size: 12.5px; color: var(--ink-soft); user-select: none;
+  gap: 12px; padding: 10px 15px; font-size: 12.5px; color: #d6e5e1; user-select: none;
 }
 .pv2 .saves-fold summary::-webkit-details-marker { display: none; }
-.pv2 .saves-fold summary:hover { background: rgba(47,79,79,0.05); }
+.pv2 .saves-fold summary:hover { background: rgba(231,198,130,0.06); }
 .pv2 .sf-left { display: inline-flex; align-items: center; gap: 8px; }
 .pv2 .sf-seal {
   font-style: normal; display: inline-flex; align-items: center; justify-content: center;
-  width: 20px; height: 20px; border-radius: 2px; font-size: 11px; background: rgba(47,79,79,0.12); color: var(--dai);
+  width: 20px; height: 20px; border-radius: 3px; font-size: 11px;
+  background: rgba(231,198,130,0.16); color: var(--pv2-gold); border: 1px solid rgba(231,198,130,0.32);
 }
-.pv2 .sf-left b { font-weight: bold; letter-spacing: 1.5px; color: #3b352d; }
-.pv2 .sf-count { font-style: normal; font-size: 11.5px; color: var(--zhu); margin-left: 4px; }
-.pv2 .sf-hint { font-style: normal; font-size: 11.5px; color: #8c8273; margin-left: 4px; }
-.pv2 .sf-right { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; color: #8c8273; }
+.pv2 .sf-left b { font-weight: bold; letter-spacing: 1.5px; color: #f3e6c8; }
+.pv2 .sf-count { font-style: normal; font-size: 11.5px; color: var(--pv2-gold); margin-left: 4px; }
+.pv2 .sf-hint { font-style: normal; font-size: 11.5px; margin-left: 4px; }
+.pv2 .sf-right { display: inline-flex; align-items: center; gap: 10px; font-size: 11.5px; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
 .pv2 .sf-arrow {
-  width: 7px; height: 7px; border-right: 1.5px solid var(--dai); border-bottom: 1.5px solid var(--dai);
+  width: 7px; height: 7px; border-right: 1.5px solid var(--pv2-gold); border-bottom: 1.5px solid var(--pv2-gold);
   transform: rotate(45deg); display: inline-block; margin-left: 2px; transition: transform .15s;
 }
 .pv2 .saves-fold[open] .sf-arrow { transform: rotate(225deg); }
-.pv2 .saves-panel { padding: 4px 14px 12px; border-top: 1px dashed rgba(83,71,52,0.2); }
+.pv2 .saves-panel { padding: 4px 14px 12px; border-top: 1px solid rgba(231,198,130,0.16); }
 .pv2 .save-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin-top: 8px; }
 .pv2 .save-empty-pill {
-  padding: 7px 12px; border: 1px dashed rgba(83,71,52,0.24); border-radius: 3px;
-  color: #958a79; font-size: 12px; text-align: center;
+  padding: 7px 12px; border: 1px dashed rgba(231,198,130,0.28); border-radius: 4px;
+  text-align: center;
 }
 .pv2 .save-filled-card {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 11px; background: rgba(255,252,245,0.92); border: 1px solid rgba(83,71,52,0.26); border-radius: 3px;
+  padding: 8px 11px; background: rgba(7,22,28,0.6); border: 1px solid rgba(231,198,130,0.28); border-radius: 4px;
 }
-.pv2 .sfc-info b { display: block; font-size: 12.5px; color: var(--ink); }
-.pv2 .sfc-info span { font-size: 11px; color: #8c8273; }
+.pv2 .sfc-info b { display: block; font-size: 12.5px; color: #f4e6c6; }
 .pv2 .sfc-btns { display: flex; gap: 6px; flex-shrink: 0; }
-.pv2 .sfc-btns .btn-ghost { padding: 4px 10px; font-size: 12px; }
-.pv2 .sfc-del { color: #9b3a2e !important; }
+.pv2 .saves-fold .btn-ghost { color: #f0d79f !important; background: rgba(231,198,130,0.08); border-color: rgba(231,198,130,0.38) !important; }
+.pv2 .saves-fold .sfc-del { color: #ff9d8b !important; border-color: rgba(255,157,139,0.4) !important; }
 .pv2 .saves-import-row { grid-column: 1 / -1; text-align: right; margin-top: 2px; }
 .pv2 .pv2-footnote {
-  position: relative; z-index: 1; margin-top: 10px; font-size: 10.5px; color: rgba(110,100,85,0.72); letter-spacing: 1px;
+  position: relative; z-index: 1; margin-top: 10px; font-size: 11px; color: rgba(189,213,208,0.7); letter-spacing: 1.5px;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+/* 动效关键帧与减少动态兼容 */
+@keyframes pv2Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pv2SpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes pv2BottleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pv2SpRise { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 0.9; } 100% { transform: translateY(-30px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pv2 .oc-ring-svg .ring-slow, .pv2 .oc-ring-svg .ring-rev,
+  .pv2 .oc-bottle-float, .pv2 .oc-bottle-float .obf-ring, .pv2 .oc-bottle-float .obf-sp { animation: none !important; }
 }
 
 /* 中窄桌面：防挤压 */
 @media (min-width: 861px) and (max-width: 1140px) {
-  .prologue-wrap.pv2 { padding-top: 18px !important; }
-  .pv2 .prologue-title { font-size: 42px !important; letter-spacing: 10px !important; }
+  .prologue-wrap.pv2 { padding-top: 14px !important; }
+  .pv2 .prologue-title { font-size: 46px !important; letter-spacing: 11px !important; padding-left: 11px; }
   .pv2 .origin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 980px; }
-  .pv2 .origin-card { padding: 16px; }
+  .pv2 .origin-card { padding: 15px 16px; }
   .pv2 .oc-body { gap: 13px; }
-  .pv2 .oc-portrait { width: 128px; height: 196px; flex-basis: 128px; }
-  .pv2 .oc-moon { width: 112px; height: 112px; top: 12px; }
-  .pv2 .oc-title { font-size: 23px !important; }
-  .pv2 .oc-desc { font-size: 12px !important; line-height: 1.65 !important; }
-  .pv2 .oc-tags span { font-size: 10.5px; padding: 1px 6px; }
+  .pv2 .oc-portrait { width: 140px; height: 200px; flex-basis: 140px; }
+  .pv2 .oc-moon { width: 142px; height: 142px; top: 16px; }
+  .pv2 .oc-bottle-float { width: 40px; height: 56px; right: -8px; top: 26px; }
+  .pv2 .oc-bottle-float img { width: 26px; height: 44px; }
+  .pv2 .oc-bottle-float .obf-ring { width: 42px; height: 42px; margin: -21px 0 0 -21px; }
+  .pv2 .oc-title { font-size: 25px !important; }
+  .pv2 .oc-desc { font-size: 12px !important; line-height: 1.62 !important; }
+  .pv2 .oc-quote { font-size: 11.5px; padding: 6px 10px; }
+  .pv2 .pv2-footnote { display: none; }
+}
+/* 矮屏桌面（如 1366×768）：收紧纵向间距，确保双按钮稳在首屏 */
+@media (min-width: 861px) and (max-height: 800px) {
+  .prologue-wrap.pv2 { padding-top: 13px !important; padding-bottom: 12px !important; }
+  .pv2 .pv2-kicker { margin-bottom: 4px; font-size: 12px; }
+  .pv2 .prologue-title { font-size: 44px !important; letter-spacing: 12px !important; padding-left: 12px; line-height: 1.08 !important; }
+  .pv2 .pv2-subline { margin-top: 6px; }
+  .pv2 .rookie-banner { margin: 9px auto 11px !important; padding: 4px 18px !important; }
+  .pv2 .origin-card { padding: 14px 18px; }
+  .pv2 .oc-portrait { width: 160px; height: 210px; flex-basis: 160px; }
+  .pv2 .oc-moon { width: 164px; height: 164px; top: 14px; }
+  .pv2 .oc-title { font-size: 26px !important; margin-bottom: 7px !important; }
+  .pv2 .oc-tags { margin-bottom: 7px; }
+  .pv2 .oc-desc { font-size: 12.2px !important; line-height: 1.6 !important; }
+  .pv2 .oc-quote { margin-top: 9px; padding: 5px 10px; font-size: 11.5px; }
+  .pv2 .oc-ledger { margin-top: 8px; padding: 6px 11px; gap: 3px; }
+  .pv2 .origin-form { margin-top: 9px; padding-top: 8px; gap: 5px; }
+  .pv2 .origin-form input, .pv2 .origin-form select { height: 30px; }
+  .pv2 .of-note { font-size: 11px; line-height: 1.35; }
+  .pv2 .oc-foot { padding-top: 10px; }
+  .pv2 .oc-foot .btn-ink { min-height: 43px; }
+  .pv2 .prologue-saves.saves-fold { margin-top: 10px !important; }
+  .pv2 .saves-fold summary { padding: 8px 14px; }
   .pv2 .pv2-footnote { display: none; }
 }
 
-/* 手机端卷首：首屏 844px 内一屏看清两条路、韩立主按钮完整露出 */
+/* 手机端卷首：首屏 844px 内完整露出韩立主按钮，文案不截半截省略号 */
 @media (max-width: 860px) {
-  .prologue-wrap.pv2 {
-    padding: 15px 12px 22px !important; align-items: stretch !important;
-  }
-  .pv2 .pv2-landscape { height: 52vh; opacity: 0.9; }
+  .prologue-wrap.pv2 { padding: 12px 12px 22px !important; align-items: stretch !important; }
   .pv2 .pv2-head { width: 100%; text-align: center; }
-  .pv2 .pv2-kicker { margin-bottom: 5px; font-size: 10.5px; letter-spacing: 3px; gap: 7px; justify-content: center; }
+  .pv2 .pv2-kicker { margin-bottom: 4px; font-size: 10.5px; letter-spacing: 3px; gap: 7px; justify-content: center; }
   .pv2 .pv2-seal { width: 20px; height: 20px; font-size: 11.5px; }
   .pv2 .pv2-hair { width: 22px; }
-  .pv2 .prologue-title { font-size: 31px !important; letter-spacing: 7px !important; padding-left: 7px; line-height: 1.15 !important; }
-  .pv2 .pv2-subline { margin-top: 5px; gap: 6px; letter-spacing: 1.2px; }
-  .pv2 .pv2-subline b { font-size: 13.5px; letter-spacing: 2.5px; }
-  .pv2 .pv2-motto { font-size: 11.5px; letter-spacing: 0.4px; color: #6a6154; }
+  .pv2 .prologue-title { font-size: 36px !important; letter-spacing: 8px !important; padding-left: 8px; line-height: 1.12 !important; }
+  .pv2 .pv2-subline { margin-top: 5px; gap: 6px; letter-spacing: 1px; }
+  .pv2 .pv2-subline b { font-size: 13px; letter-spacing: 2px; }
+  .pv2 .pv2-motto { font-size: 11px; letter-spacing: 0.4px; color: #bdd5d0; }
   .pv2 .rookie-banner {
-    margin: 9px 0 11px !important; padding: 5px 8px !important;
+    margin: 8px 0 10px !important; padding: 5px 8px !important;
     font-size: 11px !important; letter-spacing: 0; line-height: 1.4 !important;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .pv2 .rookie-banner b { font-size: 11px; }
   .pv2 .origin-grid { grid-template-columns: 1fr !important; gap: 12px !important; max-width: 100%; }
-  .pv2 .origin-card { padding: 12px 12px 12px !important; border-radius: 4px; }
+  .pv2 .origin-card { padding: 12px !important; border-radius: 6px; }
   .pv2 .oc-body { gap: 12px; }
-  .pv2 .oc-portrait { width: 96px; height: 132px; flex: 0 0 96px; }
-  .pv2 .oc-moon { width: 86px; height: 86px; top: 8px; box-shadow: 0 0 0 4px rgba(47,79,79,0.03); }
-  .pv2 .oc-seal-name { font-size: 9.5px; padding: 4px 3px; letter-spacing: 1.5px; bottom: 8px; left: 0; }
+  .pv2 .oc-portrait { width: 106px; height: 146px; flex: 0 0 106px; }
+  .pv2 .oc-moon { width: 114px; height: 114px; top: 12px; }
+  .pv2 .oc-bottle-float { width: 36px; height: 48px; right: -8px; top: 20px; }
+  .pv2 .oc-bottle-float img { width: 23px; height: 39px; margin-top: 4px; }
+  .pv2 .oc-bottle-float .obf-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+  .pv2 .oc-bottle-float .obf-glow { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+  .pv2 .oc-seal-name { font-size: 9.5px; padding: 4px 3px; letter-spacing: 1.5px; bottom: 6px; left: 0; }
   .pv2 .oc-info { padding-top: 0; }
-  .pv2 .oc-eyebrow { font-size: 10px; letter-spacing: 1px; margin-bottom: 2px; }
+  .pv2 .oc-eyebrow { font-size: 10.5px; letter-spacing: 1px; margin-bottom: 3px; }
   .pv2 .oc-eyebrow::before { height: 9px; width: 2.5px; }
   .pv2 .oc-title { font-size: 20px !important; margin: 0 0 5px !important; letter-spacing: 2px; }
   .pv2 .oc-tags { gap: 4px; margin-bottom: 6px; }
   .pv2 .oc-tags span { font-size: 10px; padding: 1px 5px; }
-  .pv2 .oc-desc { font-size: 11.5px !important; line-height: 1.56 !important; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .pv2 .oc-ledger { margin-top: 9px; padding: 6px 9px; font-size: 11px; gap: 3px; }
-  .pv2 .oc-ledger b { font-size: 11px; }
+  .pv2 .oc-desc {
+    font-size: 11.5px !important; line-height: 1.5 !important;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .pv2 .oc-quote { display: none; }
+  .pv2 .oc-ledger { margin-top: 9px; padding: 7px 9px; font-size: 11px; gap: 3px; }
+  .pv2 .oc-ledger span { font-size: 11px !important; }
+  .pv2 .oc-ledger b { font-size: 10.5px; }
   .pv2 .oc-foot { padding-top: 10px; }
   .pv2 .oc-foot .btn-ink { min-height: 45px; height: 45px; font-size: 15px !important; letter-spacing: 2px !important; padding: 9px 10px !important; }
   .pv2 .origin-form { margin-top: 10px; padding-top: 9px; gap: 6px; }
   .pv2 .origin-form label > span { width: 58px; font-size: 11.5px; }
-  .pv2 .origin-form input, .pv2 .origin-form select { height: 34px; font-size: 13px !important; padding: 4px 8px !important; }
-  .pv2 .origin-form input { font-size: 16px !important; }
-  .pv2 .of-note { font-size: 10.5px; }
+  .pv2 .origin-form input, .pv2 .origin-form select { height: 34px; font-size: 16px !important; padding: 4px 8px !important; }
+  .pv2 .origin-form select { font-size: 13px !important; }
+  .pv2 .of-note { font-size: 11px; line-height: 1.4; }
   .pv2 .prologue-saves.saves-fold { margin-top: 12px !important; max-width: 100%; }
-  .pv2 .saves-fold summary { padding: 8px 11px; font-size: 12px; }
+  .pv2 .saves-fold summary { padding: 9px 11px; font-size: 12px; }
   .pv2 .sf-right { font-size: 10.5px; gap: 6px; }
   .pv2 .save-pills { grid-template-columns: 1fr; }
   .pv2 .pv2-footnote { text-align: center; margin-top: 8px; }
-}
-
-/* ---- 卷首 v2 精修补强：恢复全局朱砂印、楷体卷首、立绘与山形精修 ---- */
-.seal-box {
-  display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(145deg, #b04030, #982f21); color: #fbf3e4; border-radius: 3px;
-  font-family: "STKaiti", "KaiTi", "STSong", "SimSun", serif; font-weight: bold; line-height: 1.1;
-  box-shadow: inset 0 0 0 1.5px rgba(251,243,228,0.52), 0 2px 6px rgba(80,20,10,0.22);
-  flex-shrink: 0;
-}
-.prologue-wrap.pv2, .prologue-wrap.pv2 button {
-  font-family: "STKaiti", "KaiTi", "STSong", "Songti SC", "Noto Serif SC", "SimSun", serif;
-}
-.prologue-wrap.pv2 { background: #f3ecdc !important; }
-.prologue-wrap.pv2 .paper-bg, .prologue-wrap.pv2.paper-bg { background-image: none !important; }
-.pv2 .pv2-bg-fade {
-  background:
-    radial-gradient(ellipse 50% 36% at 15% 10%, rgba(47,79,79,0.055), transparent 70%),
-    radial-gradient(ellipse 42% 32% at 88% 8%, rgba(155,123,62,0.06), transparent 70%),
-    repeating-linear-gradient(92deg, rgba(110,90,60,0.018) 0 1px, transparent 1px 6px),
-    linear-gradient(180deg, rgba(243,236,220,0) 62%, rgba(243,236,220,0.85) 96%, #f3ecdc 100%) !important;
-}
-.pv2 .prologue-title { font-weight: bold !important; color: #25221e !important; }
-.pv2 .oc-title { font-family: "STKaiti", "KaiTi", "STSong", "SimSun", serif; }
-.pv2 .oc-portrait { width: 186px; height: 254px; flex: 0 0 186px; }
-.pv2 .oc-moon { width: 160px; height: 160px; top: 14px; }
-.pv2 .oc-ledger { margin-bottom: 2px; }
-.pv2 .origin-form input, .pv2 .origin-form select { font-family: "Microsoft YaHei", "PingFang SC", sans-serif !important; font-size: 12.5px !important; }
-.pv2 .origin-form input { font-size: 13px !important; }
-.pv2 .oc-ledger span, .pv2 .saves-fold summary, .pv2 .sf-right, .pv2 .pv2-footnote, .pv2 .of-note { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
-.pv2 .rookie-banner { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
-
-@media (min-width: 861px) and (max-width: 1140px) {
-  .pv2 .oc-portrait { width: 132px; height: 204px; flex-basis: 132px; }
-  .pv2 .oc-moon { width: 114px; height: 114px; }
-}
-
-@media (max-width: 860px) {
-  .pv2 .oc-portrait { width: 96px; height: 132px; flex: 0 0 96px; }
-  .pv2 .oc-moon { width: 86px; height: 86px; top: 8px; }
-  .pv2 .rookie-banner { white-space: normal; text-overflow: clip; overflow: visible; }
-  .pv2 .origin-form input { font-size: 16px !important; }
-  .pv2 .origin-form select { font-size: 13px !important; }
-  .pv2 .prologue-title { font-family: "STKaiti", "KaiTi", "STSong", "SimSun", serif; }
 }
 .prologue-wrap.pv2 { height: 100vh !important; height: 100dvh !important; min-height: 100vh; }
 
@@ -1780,11 +1894,11 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .drawer-panel[data-drawer-kind="origin"] .origin-book .ob-foot .btn-ink { min-height: 42px !important; font-size: 13.5px !important; }
 }
 /* P1：小字对比度全部收敛到设计令牌（>=4.5:1）并抬至 11.5px 以上 */
-.pv2 .oc-ledger span { color: var(--ink-muted) !important; font-size: 11.5px !important; }
-.pv2 .of-note { color: var(--ink-muted) !important; font-size: 11.5px !important; }
-.pv2 .sf-hint, .pv2 .sf-right { color: var(--ink-muted) !important; font-size: 11.5px !important; }
-.pv2 .save-empty-pill { color: var(--ink-muted) !important; }
-.pv2 .sfc-info span { color: var(--ink-muted) !important; font-size: 11.5px !important; }
+.pv2 .oc-ledger span { color: var(--pv2-sub, #bdd5d0) !important; font-size: 11.5px !important; }
+.pv2 .of-note { color: var(--pv2-sub, #bdd5d0) !important; font-size: 11.5px !important; }
+.pv2 .sf-hint, .pv2 .sf-right { color: var(--pv2-sub, #bdd5d0) !important; font-size: 11.5px !important; }
+.pv2 .save-empty-pill { color: var(--pv2-sub, #bdd5d0) !important; }
+.pv2 .sfc-info span { color: var(--pv2-sub, #bdd5d0) !important; font-size: 11.5px !important; }
 .mobile-tabbar .m-tab-btn small { color: var(--ink-soft) !important; font-size: 11px !important; }
 .fold-nav summary span, .fold-cards summary span { color: var(--ink-soft) !important; font-size: 11.5px !important; }
 .ac-badge.guide-badge, .guide-badge { background: #7d6029 !important; color: #fff !important; }

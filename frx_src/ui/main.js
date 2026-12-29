@@ -376,21 +376,65 @@
           '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
         '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    const bgSvg = '<svg class="pv2-landscape" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+    // 卷首 v3 · 玄青灵境：青绿山水夜色 + 青碧灵月星环 + 鎏金大字 + 透明立绘实色（去 multiply 与底部渐隐）
+    const bgSvg = '<svg class="pv2-landscape" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs>' +
-        '<linearGradient id="pv2Mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3ecdc" stop-opacity="0"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0.92"/></linearGradient>' +
-        '<radialGradient id="pv2Sun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b56a45" stop-opacity="0.13"/><stop offset="100%" stop-color="#b56a45" stop-opacity="0"/></radialGradient>' +
-        '<linearGradient id="pv2M1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c9a92" stop-opacity="0.20"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
-        '<linearGradient id="pv2M2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4d726b" stop-opacity="0.17"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
-        '<linearGradient id="pv2M3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f4f4f" stop-opacity="0.14"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="pv2Sky" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#05141b"/><stop offset="38%" stop-color="#0b2b35"/>' +
+          '<stop offset="72%" stop-color="#123f49"/><stop offset="100%" stop-color="#0b2730"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="pv2MoonGlow" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#8ff5df" stop-opacity="0.30"/><stop offset="45%" stop-color="#5eead4" stop-opacity="0.12"/><stop offset="100%" stop-color="#5eead4" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="pv2Mt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3d8b8e" stop-opacity="0.32"/><stop offset="100%" stop-color="#123f49" stop-opacity="0.05"/></linearGradient>' +
+        '<linearGradient id="pv2Mt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b6e76" stop-opacity="0.52"/><stop offset="100%" stop-color="#0e323c" stop-opacity="0.35"/></linearGradient>' +
+        '<linearGradient id="pv2Mt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c525b" stop-opacity="0.80"/><stop offset="100%" stop-color="#0a2831" stop-opacity="0.92"/></linearGradient>' +
+        '<linearGradient id="pv2Mt4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#133a45"/><stop offset="100%" stop-color="#081f27"/></linearGradient>' +
+        '<radialGradient id="pv2Cloud" cx="50%" cy="50%" r="50%">' +
+        '<stop offset="0%" stop-color="#a8f5e6" stop-opacity="0.10"/><stop offset="100%" stop-color="#a8f5e6" stop-opacity="0"/></radialGradient>' +
       '</defs>' +
-      '<circle cx="1150" cy="190" r="180" fill="url(#pv2Sun)"/>' +
-      '<circle cx="1150" cy="190" r="52" fill="none" stroke="#b56a45" stroke-opacity="0.10" stroke-width="1.2"/>' +
-      '<path d="M0,390 Q120,315 250,352 T520,305 T790,345 T1080,298 T1320,340 L1440,322 L1440,620 L0,620 Z" fill="url(#pv2M1)"/>' +
-      '<path d="M0,450 Q95,370 205,415 Q330,335 455,405 Q590,350 720,420 Q860,358 995,410 Q1130,345 1265,405 Q1360,380 1440,418 L1440,620 L0,620 Z" fill="url(#pv2M2)"/>' +
-      '<path d="M0,520 Q160,448 320,505 Q470,470 640,530 Q840,478 1010,518 Q1190,450 1360,505 L1440,490 L1440,620 L0,620 Z" fill="url(#pv2M3)"/>' +
-      '<rect x="0" y="420" width="1440" height="200" fill="url(#pv2Mist)"/>' +
+      '<rect width="1440" height="900" fill="url(#pv2Sky)"/>' +
+      '<circle cx="720" cy="150" r="360" fill="url(#pv2MoonGlow)"/>' +
+      '<circle cx="720" cy="150" r="92" fill="#c6fff1" fill-opacity="0.07" stroke="#e7c682" stroke-opacity="0.22" stroke-width="1"/>' +
+      '<circle cx="720" cy="150" r="124" fill="none" stroke="#e7c682" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="4 9"/>' +
+      '<circle cx="720" cy="150" r="156" fill="none" stroke="#7ef0d5" stroke-opacity="0.09" stroke-width="1"/>' +
+      '<g fill="#f7dfa5">' +
+        '<circle cx="210" cy="88" r="1.5" opacity="0.55"/><circle cx="360" cy="150" r="1.2" opacity="0.4"/>' +
+        '<circle cx="1080" cy="76" r="1.6" opacity="0.6"/><circle cx="1230" cy="168" r="1.2" opacity="0.45"/>' +
+        '<circle cx="945" cy="112" r="1.3" opacity="0.5"/><circle cx="485" cy="74" r="1.4" opacity="0.48"/>' +
+      '</g>' +
+      '<path d="M0,455 C90,395 140,320 225,352 C300,380 335,285 420,300 C505,315 555,385 650,355 C760,320 820,265 915,300 C1000,330 1050,395 1150,335 C1240,280 1330,315 1440,375 L1440,900 L0,900 Z" fill="url(#pv2Mt1)"/>' +
+      '<ellipse cx="420" cy="420" rx="420" ry="52" fill="url(#pv2Cloud)"/><ellipse cx="1080" cy="430" rx="420" ry="50" fill="url(#pv2Cloud)"/>' +
+      '<path d="M0,540 C110,485 170,420 275,448 C365,472 420,375 525,405 C630,435 680,488 790,442 C900,395 965,368 1065,412 C1165,456 1240,402 1340,428 C1390,440 1420,452 1440,458 L1440,900 L0,900 Z" fill="url(#pv2Mt2)"/>' +
+      '<ellipse cx="760" cy="545" rx="520" ry="46" fill="url(#pv2Cloud)"/>' +
+      '<path d="M0,650 C130,590 230,548 350,578 C470,608 560,540 680,558 C800,576 900,612 1030,566 C1160,520 1280,555 1440,595 L1440,900 L0,900 Z" fill="url(#pv2Mt3)"/>' +
+      '<path d="M0,755 C220,688 410,730 620,708 C830,686 1040,728 1240,700 C1330,688 1395,696 1440,704 L1440,900 L0,900 Z" fill="url(#pv2Mt4)"/>' +
+      '<g fill="none" stroke="#9df5e2" stroke-opacity="0.12" stroke-width="1.2">' +
+        '<path d="M90,395 C140,320 185,322 225,352 C300,380 335,285 420,300"/>' +
+        '<path d="M760,320 C820,265 862,268 915,300 C1000,330 1050,395 1150,335"/>' +
+        '<path d="M420,375 C470,392 495,398 525,405 C630,435 680,488 790,442"/>' +
+      '</g>' +
     '</svg>';
+
+    const spiritRing = (gid, cMain, cGlow) =>
+      '<svg class="oc-ring-svg" viewBox="0 0 200 200" aria-hidden="true">' +
+        '<defs><radialGradient id="' + gid + '" cx="50%" cy="46%" r="52%">' +
+          '<stop offset="0%" stop-color="' + cGlow + '" stop-opacity="0.36"/>' +
+          '<stop offset="58%" stop-color="' + cGlow + '" stop-opacity="0.14"/>' +
+          '<stop offset="100%" stop-color="' + cGlow + '" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="100" cy="100" r="98" fill="url(#' + gid + ')"/>' +
+        '<g class="ring-slow">' +
+          '<circle cx="100" cy="100" r="89" fill="none" stroke="#e7c682" stroke-opacity="0.62" stroke-width="1.1" stroke-dasharray="2 4"/>' +
+          '<circle cx="100" cy="100" r="84.5" fill="none" stroke="#e7c682" stroke-opacity="0.34" stroke-width="0.8"/>' +
+          '<path d="M100,6 L104.5,13 L95.5,13 Z" fill="#e7c682" fill-opacity="0.85"/>' +
+          '<path d="M100,194 L104.5,187 L95.5,187 Z" fill="#e7c682" fill-opacity="0.85"/>' +
+        '</g>' +
+        '<g class="ring-rev">' +
+          '<circle cx="100" cy="100" r="73" fill="none" stroke="' + cMain + '" stroke-opacity="0.52" stroke-width="1.3" stroke-dasharray="24 7 3 7"/>' +
+          '<circle cx="100" cy="100" r="67" fill="none" stroke="#e7c682" stroke-opacity="0.24" stroke-width="0.8"/>' +
+        '</g>' +
+      '</svg>';
+
+    const bottleImg = (FRX.UIArt && FRX.UIArt.COVER_BOTTLE_IMG) ? FRX.UIArt.COVER_BOTTLE_IMG : '';
 
     return '<div class="prologue-wrap pv2 paper-bg">' +
       bgSvg + '<div class="pv2-bg-fade"></div>' +
@@ -403,7 +447,9 @@
       '<div class="origin-grid">' +
         '<div class="origin-card hanli-card">' +
           '<div class="oc-body">' +
-            '<div class="oc-portrait"><div class="oc-moon"></div>' + FRX.UIArt.portraitSVG("hanli", "normal") + '<span class="oc-seal-name">韩立</span></div>' +
+            '<div class="oc-portrait"><div class="oc-moon">' + spiritRing('ocMoonTeal', '#5eead4', '#4ade80') + '</div>' + FRX.UIArt.portraitSVG("hanli", "normal") +
+              (bottleImg ? '<div class="oc-bottle-float" aria-hidden="true"><i class="obf-ring"></i><img src="' + bottleImg + '" alt=""><i class="obf-glow"></i><b class="obf-sp obf-s1"></b><b class="obf-sp obf-s2"></b></div>' : '') +
+              '<span class="oc-seal-name">韩立</span></div>' +
             '<div class="oc-info">' +
               '<div class="oc-eyebrow zhu">正史正传 · 路人首选</div>' +
               '<h2 class="oc-title">韩立正传</h2>' +
@@ -411,12 +457,13 @@
               '<p class="oc-desc">十四岁半入七玄门，师从墨居仁，胸前皮袋压着一只四年未开的小绿瓶。师父待你恩重如山——往后是安稳度日，还是亲手走出自己的命？</p>' +
             '</div>' +
           '</div>' +
+          '<div class="oc-quote">皮袋深处，那只四年未启的小绿瓶，正静静等待一个答案。</div>' +
           '<div class="oc-ledger"><div><span>入局时刻</span><b>越历六十四年秋 · 镜州神手谷</b></div><div><span>身份修为</span><b>七玄门医徒 · 长春功三层</b></div><div><span>随身底牌</span><b>小绿瓶（未解）· 黄龙丹3粒 · 白银6.5两</b></div></div>' +
           '<div class="oc-foot"><button class="btn-ink btn-zhu" data-ui="start_hanli">入韩立身 · 赴神手谷</button></div>' +
         '</div>' +
         '<div class="origin-card custom">' +
           '<div class="oc-body">' +
-            '<div class="oc-portrait"><div class="oc-moon"></div>' + FRX.UIArt.portraitSVG("custom", "smile") + '<span class="oc-seal-name dai">无名氏</span></div>' +
+            '<div class="oc-portrait"><div class="oc-moon">' + spiritRing('ocMoonAmber', '#f0c979', '#d4a24c') + '</div>' + FRX.UIArt.portraitSVG("custom", "smile") + '<span class="oc-seal-name dai">无名氏</span></div>' +
             '<div class="oc-info">' +
               '<div class="oc-eyebrow dai">旁支生涯 · 命格自择</div>' +
               '<h2 class="oc-title">自创生涯</h2>' +
@@ -447,7 +494,7 @@
         '<summary><span class="sf-left"><i class="sf-seal">卷</i><b>旧卷续读与存档</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存读 · 不上传云端<i class="sf-arrow"></i></span></summary>' +
         '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
       '</details>' +
-      '<div class="pv2-footnote">v0.7.1 · 凡人修仙传同人单机沙盒</div>' +
+      '<div class="pv2-footnote">凡人修仙传 · 同人单机沙盒</div>' +
     '</div>';
   }
 
