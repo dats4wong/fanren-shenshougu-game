@@ -1449,3 +1449,61 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .origin-form label { flex-direction: column !important; align-items: stretch !important; gap: 4px !important; }
   .origin-form input, .origin-form select { font-size: 16px !important; padding: 8px 10px !important; width: 100% !important; }
 }
+/* ===== 凡人版舞台感借鉴：人物名刺卡 / 破境仪式卡 / 手机眼下奔头条 ===== */
+.npc-mingci-card {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 8px; padding: 8px 13px 8px 9px;
+  background: linear-gradient(90deg, rgba(247,242,231,0.97), rgba(237,229,211,0.92));
+  border: 1px solid rgba(120,98,62,0.32); border-left: 4px solid #9d3a2e; border-radius: 5px;
+  box-shadow: 0 2px 8px rgba(45,35,20,0.05);
+}
+.npc-mingci-card.is-new { border-left-color: #9d3a2e; background: linear-gradient(90deg, rgba(252,246,232,0.98), rgba(240,231,209,0.94)); }
+.nmc-thumb { width: 56px; height: 64px; flex: 0 0 56px; overflow: hidden; border-radius: 4px; border: 1px solid rgba(120,98,62,0.28); background: #e6dcc5; position: relative; }
+.nmc-thumb svg, .nmc-thumb img { width: 100% !important; height: 100% !important; object-fit: cover; object-position: top center; position: static !important; }
+.nmc-body { flex: 1 1 auto; min-width: 0; }
+.nmc-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.nmc-top b { font-size: 16px; letter-spacing: 1.5px; color: #2c2620; }
+.nmc-role { font-size: 12px; color: #7b6a50; }
+.nmc-new-seal { font-style: normal; font-size: 11px; color: #a13328; border: 1px solid rgba(161,51,40,0.55); padding: 0 5px; border-radius: 2px; background: rgba(161,51,40,0.06); }
+.nmc-rel { font-size: 12px; font-weight: bold; color: #355b54; margin-top: 2px; }
+.nmc-sketch { font-size: 12.5px; color: #4f463a; line-height: 1.5; margin-top: 2px; }
+
+.bt-moment-hero { display: flex; align-items: center; gap: 16px; padding: 10px 14px; background: linear-gradient(120deg, #e8efe9, #f3ecdc 70%); border: 1px solid rgba(53,91,84,0.3); border-radius: 6px; }
+.bt-hero-art { width: 84px; height: 98px; flex: 0 0 84px; overflow: hidden; border-radius: 5px; background: rgba(53,91,84,0.08); border: 1px solid rgba(53,91,84,0.22); }
+.bt-hero-art svg, .bt-hero-art img { width: 100% !important; height: 100% !important; object-fit: cover; object-position: top center; position: static !important; }
+.bt-kicker { font-size: 12.5px; color: #355b54; font-weight: bold; letter-spacing: 1px; }
+.bt-big-title { font-size: 30px; font-weight: bold; letter-spacing: 4px; color: #9d3a2e; line-height: 1.25; margin: 3px 0; }
+.bt-sub-line { font-size: 13px; color: #5b4e3c; letter-spacing: 1px; }
+.bt-body-text { font-size: 14px; line-height: 1.85; color: #322b24; margin: 12px 0 10px; }
+.bt-trait-box { background: rgba(183,139,47,0.1); border: 1px solid rgba(164,122,34,0.5); border-left: 4px solid #a47a22; border-radius: 5px; padding: 11px 13px; margin: 8px 0; }
+.bt-trait-head { display: flex; align-items: center; gap: 8px; color: #7a5612; font-size: 15px; }
+.bt-trait-seal { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: #a13328; color: #f9f2df; font-size: 13px; border-radius: 3px; }
+.bt-trait-box p { margin: 7px 0; font-size: 13px; line-height: 1.75; color: #3c3325; }
+.bt-trait-effect { font-size: 12.5px; font-weight: bold; color: #2f6b4f; }
+.bt-next-tease { font-size: 13px; line-height: 1.65; color: #6b541d; background: rgba(183,139,47,0.09); border-radius: 4px; padding: 8px 11px; margin-bottom: 8px; }
+.bt-hide-note { font-size: 12px; color: #5d6c66; background: rgba(53,91,84,0.07); border-radius: 4px; padding: 6px 10px; margin-bottom: 8px; }
+.bt-go-title { font-size: 13px; font-weight: bold; color: #5c4b33; margin: 12px 0 7px; }
+.bt-go-list { display: flex; flex-direction: column; gap: 8px; }
+.bt-go-btn { text-align: left; padding: 10px 13px; border-radius: 5px; border: 1px solid rgba(120,98,62,0.38); background: #fbf7ee; cursor: pointer; display: flex; flex-direction: column; gap: 3px; font-family: inherit; transition: border-color .15s, background .15s; }
+.bt-go-btn:hover { border-color: #9d3a2e; background: #fdfaf3; }
+.bt-go-btn b { font-size: 14px; color: #2d261e; }
+.bt-go-btn span { font-size: 12px; color: #7a6d5b; }
+.bt-go-btn.is-main { background: #a13328; border-color: #8c2920; }
+.bt-go-btn.is-main b { color: #fff8ea; font-size: 15px; }
+.bt-go-btn.is-main span { color: #f4dcc7; }
+.bt-foot-row { text-align: center; margin-top: 12px; }
+
+.m-focus-bar { display: none; }
+@media (max-width: 860px) {
+  .m-focus-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 8px 10px; background: #fbf6ea; border: 1px solid rgba(161,51,40,0.32); border-radius: 6px; }
+  .mfb-seal { flex: 0 0 auto; font-size: 11px; font-weight: bold; color: #fff8ea; background: #a13328; padding: 3px 6px; border-radius: 3px; }
+  .mfb-txt { flex: 1 1 auto; min-width: 0; font-size: 12.5px; color: #342b22; font-weight: bold; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mfb-btn { flex: 0 0 auto; font-size: 12.5px; font-weight: bold; color: #a13328; background: rgba(161,51,40,0.08); border: 1px solid rgba(161,51,40,0.35); border-radius: 4px; padding: 6px 11px; min-height: 34px; font-family: inherit; }
+  .npc-mingci-card { padding: 7px 10px; gap: 9px; margin-bottom: 6px; }
+  .nmc-thumb { width: 46px; height: 54px; flex-basis: 46px; }
+  .nmc-top b { font-size: 14px; }
+  .nmc-role { font-size: 11px; }
+  .nmc-rel { font-size: 11px; }
+  .nmc-sketch { font-size: 11.5px; line-height: 1.4; }
+  .bt-big-title { font-size: 25px; }
+  .bt-hero-art { width: 68px; height: 80px; flex-basis: 68px; }
+}

@@ -98,6 +98,124 @@
     if (bindFn) bindFn(document.getElementById('modalBody'), closeModal);
   }
   function closeModal() { G.modal = null; const l = document.getElementById('modalLayer'); if (l) l.innerHTML = ''; }
+
+  function queueBreakthroughMoment(fromL, toL) {
+    const prevTo = G._btMoment ? G._btMoment.to : 0;
+    G._btMoment = { from: toL >= prevTo ? fromL : (G._btMoment ? G._btMoment.from : fromL), to: Math.max(toL, prevTo) };
+  }
+  function tryShowBreakthroughModal() {
+    if (!G._btMoment || !G.S || G.modal || G.drawer) return;
+    const S = G.S;
+    if (S.stage || S.pendingRebirth || G.rebirthIntro || G.ascendSummary) return;
+    const p = me();
+    if (!p || p.realm !== '炼气') { G._btMoment = null; return; }
+    const m = G._btMoment;
+    G._btMoment = null;
+    openCustomModal('破境 · 炼气' + (Laws().LAYER_CN[m.to] || m.to) + '层', breakthroughMomentHtml(m.from, m.to));
+  }
+  function breakthroughMomentHtml(fromL, toL) {
+    const p = me();
+    const LCN = Laws().LAYER_CN;
+    const toCN = LCN[toL] || toL;
+    let bodyTxt = '丹田中的真元又凝实了一分，沿着经脉运转周天愈发顺畅。你缓缓吐出一口浊气，只觉得手脚筋骨里多了一分平日没有的底气。';
+    if (toL === 2) bodyTxt = '原本只能勉强贴着经脉游走的一缕真元，如今终于成了一股能自己周转的小溪。气息比从前绵长，指尖发麻的疲惫感也散了大半。';
+    else if (toL === 3) bodyTxt = '丹田气海日渐充盈，内息能顺着意念沉到指尖。下地弯腰伺候药苗半日，竟也不觉得腰酸背痛了。';
+    else if (toL === 4) bodyTxt = '丹田内滞涩的真元终于淌成活水，自行搬运周天。你睁开眼时，窗外落叶的脉络、远处溪水的回响，都比往日清晰了几分。';
+    else if (toL === 6) bodyTxt = '炼气中期的门坎被真元一举推平，气海深厚更胜从前。举手之间劲力收发由心，连呼吸声都变得轻细绵长。';
+    const isHan = !!(p.isHanLi || p.uid === 'npc_hanli');
+    const hideNote = (p.knownLayer && p.knownLayer < p.layer)
+      ? '<div class="bt-hide-note">你不动声色收敛了气机——外人若此时探看，只当你还在炼气' + (LCN[p.knownLayer] || p.knownLayer) + '层上下，底牌仍藏在手里。</div>' : '';
+    let traitHtml = '';
+    let actionsHtml = '';
+    if (toL >= 5) {
+      traitHtml = '<div class="bt-trait-box"><div class="bt-trait-head"><span class="bt-trait-seal">赋</span><b>心神觉醒 · 过目不忘</b></div>' +
+        '<p>内息逆流归海，在灵台化开一线清光。你忽然发觉，前些日只翻过一遍的药书字句、看人使过一趟的拳脚招式，此刻闭眼回想，竟一笔一划、一招一式都清晰如刻！</p>' +
+        '<div class="bt-trait-effect">已生效：往后习练所有武艺，修炼经验翻倍（' + (FRX.Engine.Martial && FRX.Engine.Martial.photogenicActive(p) ? '当前已激活' : '突破至五层及以上即激活') + '）</div></div>';
+      const lifeiAlive = !!(S_peopleLifeiAlive());
+      actionsHtml =
+        '<button class="bt-go-btn is-main" data-ui="bt_moment_go" data-btact="martial"><b>去练武艺，亲手试试翻倍的悟性</b><span>打开「武艺外功」面板练拳脚身法 · 经验翻倍</span></button>' +
+        (lifeiAlive ? '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="lifei"><b>去会一会厉飞雨，讨教刀法身法</b><span>切磋过招、帮忙配药，人情与真功夫一起涨</span></button>' : '') +
+        '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="cultivate"><b>回药庐继续吐纳，朝着第六层走</b><span>夯实真元冲下一层 · 丹药静修两不误</span></button>';
+    } else if (toL === 4) {
+      traitHtml = '<div class="bt-next-tease">下一道关口 · 炼气五层：《长春功》第五层内息滋养心神，有望悟出「过目不忘」——到那时拆招式、记药方，会比常人快上一大截。</div>';
+      actionsHtml =
+        '<button class="bt-go-btn is-main" data-ui="bt_moment_go" data-btact="cultivate"><b>趁热打铁，继续冲第五层</b><span>打开修炼面板吐纳或炼丹服药 · 五层可悟过目不忘</span></button>' +
+        '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="farm"><b>去百草园照料药畦，多攒药材</b><span>药材既是炼丹底气，也能换银钱与师门情分</span></button>';
+    } else {
+      actionsHtml =
+        '<button class="bt-go-btn is-main" data-ui="bt_moment_go" data-btact="cultivate"><b>回药庐继续静修冲关</b><span>稳步积累真元，夯实下一层根基</span></button>' +
+        '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="farm"><b>去药田料理日常</b><span>照看四畦灵草 · 修炼种田互为补益</span></button>';
+    }
+    return '<div class="bt-moment-card">' +
+      '<div class="bt-moment-hero"><div class="bt-hero-art">' + FRX.UIArt.portraitSVG(p.isHanLi ? 'hanli' : 'custom', 'normal') + '</div>' +
+      '<div class="bt-hero-txt"><div class="bt-kicker">' + (fromL && fromL < toL ? '炼气' + (LCN[fromL] || fromL) + '层 → 炼气' + toCN + '层' : '炼气' + toCN + '层') + '</div>' +
+      '<div class="bt-big-title">炼气' + toCN + '层</div>' +
+      '<div class="bt-sub-line">' + (toL === 5 ? '内息养心神 · 灵台初明' : (toL === 4 ? '气海化活水 · 耳目益聪' : (toL === 6 ? '踏入炼气中期 · 气海渐深' : '真元日厚 · 根基愈稳'))) + '</div></div></div>' +
+      '<p class="bt-body-text">' + bodyTxt + '</p>' + traitHtml + hideNote +
+      '<div class="bt-go-title">往后的路，你有这几步可以走：</div><div class="bt-go-list">' + actionsHtml + '</div>' +
+      '<div class="bt-foot-row"><button class="btn-ghost" data-ui="bt_moment_close">先记在心上，我自己安排</button></div>' +
+      '</div>';
+  }
+  function S_peopleLifeiAlive() {
+    try { const n = G.S && G.S.people && G.S.people.npc_lifeiyu; return !!(n && !n.dead); } catch (_) { return false; }
+  }
+
+  // 对话戏台人物名刺卡：学「登场舞台感」，但坚守凡人观察视角（文字交情称谓，不做好感数值条，不剧透秘密）
+  function npcMingciHtml(S, view) {
+    if (!S || !S.stage || S.stage.type !== 'dialogue' || !view || !view.npcUid) return '';
+    const n = S.people[view.npcUid];
+    if (!n) return '';
+    S.flags = S.flags || {}; S.flags.metNpcFirstDay = S.flags.metNpcFirstDay || {};
+    if (S.flags.metNpcFirstDay[n.uid] == null) S.flags.metNpcFirstDay[n.uid] = S.day;
+    const firstDay = S.flags.metNpcFirstDay[n.uid];
+    const isNew = (S.day - firstDay) <= 5;
+    const aff = (n.rel && n.rel.affinity) || 0;
+    const p = me();
+    const isMo = n.uid === 'npc_mo';
+    const md = Math.max(p.moDoubt || 0, (S.flags && S.flags.moDoubt) || 0);
+    let relTag = '初识 · 尚不算熟络';
+    if (aff >= 50) relTag = '知交相契 · 遇事肯搭把手';
+    else if (aff >= 25) relTag = '交情渐深 · 能坐下说几句心里话';
+    else if (aff >= 10) relTag = '点头之交 · 彼此有个眼缘';
+
+    let whoLine = n.role || view.sub || '';
+    let sketch = '他见你过来，停了手里的活计，目光在你身上打量了一瞬，像是在掂量你今日登门的心意。';
+    if (isMo) {
+      const isDisc = !!(p.isHanLi || p.uid === 'npc_hanli');
+      whoLine = isDisc ? '神手谷主 · 你的授业师父' : (n.role || '神手谷神医');
+      if (isDisc) relTag = md >= 35 ? '师徒名分 · 你心里存着疑云' : (aff >= 25 ? '师徒情厚 · 四年半衣食教导' : '师徒名分 · 守礼谨遵教诲');
+      if (isDisc && md >= 35) sketch = '廊下药烟缭绕，他仍是那副和和气气的笑脸，可你总觉得他今日的目光在药篓和你袖口之间多停了一瞬。';
+      else if (aff >= 25) sketch = '紫砂药壶冒着热气，他一见你便放下手里的药账，拍了拍身旁的石凳叫你坐近些。';
+      else sketch = '他坐在廊下竹椅里慢慢拨着茶沫，见你进来，抬眼淡淡点了点头。';
+    } else if (n.uid === 'npc_lifeiyu') {
+      sketch = '精悍短打干净利落，腰刀擦得雪亮。他跟你说话嗓门敞亮，只是歇脚时不经意揉一下腰侧。';
+    } else if (n.uid === 'npc_sun') {
+      sketch = '老花镜滑到鼻尖，药碾里苦参味正浓。他抬头呵呵一笑，顺手用蒲扇指了指旁边的木凳。';
+    } else if (n.uid === 'npc_hanli') {
+      whoLine = '神手谷弟子 · 深藏不露';
+      sketch = '貌不惊人的黝黑少年，袖口扎得极紧。他看人的时候目光沉定，话不多，总像把半句话留在心里。';
+    }
+    const pk = n.portrait || view.portraitKey || n.uid.replace('npc_', '');
+    return '<div class="npc-mingci-card' + (isNew ? ' is-new' : '') + '">' +
+      '<div class="nmc-thumb">' + FRX.UIArt.portraitSVG(pk, view.npcPose || 'normal') + '</div>' +
+      '<div class="nmc-body"><div class="nmc-top"><b>' + E(n.name) + '</b><span class="nmc-role">' + E(whoLine) + '</span>' +
+      (isNew ? '<i class="nmc-new-seal">初识</i>' : '') + '</div>' +
+      '<div class="nmc-rel">' + E(relTag) + '</div>' +
+      '<div class="nmc-sketch">' + E(sketch) + '</div></div></div>';
+  }
+
+  // 手机「此地」眼下奔头条（桌面隐藏，复用右栏当前细步与直达行动卡）
+  function mobileFocusBarHtml(S) {
+    try {
+      if (!FRX.Engine.Guide) return '';
+      const gd = FRX.Engine.Guide.computeGuide(S);
+      const fd = gd && gd.flowData;
+      const cur = (fd && fd.curStep) || null;
+      const tc = (fd && fd.targetCard) || (cur && cur.card) || '';
+      if (!cur || !tc) return '';
+      return '<div class="m-focus-bar"><span class="mfb-seal">眼下</span><span class="mfb-txt" title="' + E(cur.title) + '">' + E(cur.title) + '</span><button type="button" class="mfb-btn" data-card="' + E(tc) + '">去办 ›</button></div>';
+    } catch (_) { return ''; }
+  }
   function renderModalLayer() {
     const l = document.getElementById('modalLayer');
     if (!G.modal) { l.innerHTML = ''; return; }
@@ -612,6 +730,7 @@
         <span>${E(proses[p.location] || node.desc || '')}</span>${p.location === 'shenshou' && (p.moDoubt || 0) < 35 ? '<span class="quote-inline">春有百花秋有月，夏有凉风冬有雪。</span>' : '<span class="quote-inline">天地不仁，以万物为刍狗。</span>'}
         ${retreatBriefHtml(S)}
       </div>
+      ${mobileFocusBarHtml(S)}
       <div class="section-head"><h3>当下可做之事</h3><span>日常经营直接做 · 剧情关口会先弹行前确认卡</span></div>
       ${(() => {
         const gd2 = FRX.Engine.Guide ? FRX.Engine.Guide.computeGuide(S) : null;
@@ -791,6 +910,7 @@
         ${barsHtml}
         <div class="mist-band"></div>
       </div>
+      ${npcMingciHtml(S, view)}
       <div class="narration-box" id="narrBox">
         ${(Array.isArray(view.narration) ? view.narration : [String(view.narration || '')]).map(t => `<p class="narr-p">${E(Array.isArray(t) ? t.join('') : t)}</p>`).join('')}
         ${view.costNote ? `<div class="narr-cost-note">⏳ ${E(view.costNote)}</div>` : ''}
@@ -944,7 +1064,7 @@
     }
     renderDrawer();
   }
-  function closeDrawer() { G.drawer = null; G.drawerData = {}; const l = document.getElementById('drawerLayer'); if (l) { l.innerHTML = ''; l._drawerType = null; } }
+  function closeDrawer() { G.drawer = null; G.drawerData = {}; const l = document.getElementById('drawerLayer'); if (l) { l.innerHTML = ''; l._drawerType = null; } try { setTimeout(() => { try { tryShowBreakthroughModal(); } catch (_) {} }, 30); } catch (_) {} }
   function refreshDrawer() { if (G.drawer) renderDrawer(); }
 
   function htmlNodeFrom(h) {
@@ -1368,11 +1488,13 @@
         const dExp = now.exp - prev.exp;
         if (dExp >= 1) spawnFloatText('+' + dExp + ' 真元', '.rc-exp-row');
         if (now.layer > prev.layer && now.realm === prev.realm) {
-          spawnBreakthroughBanner(Laws().realmLabel(mp));
+          if (now.realm === '炼气') { queueBreakthroughMoment(prev.layer, now.layer); }
+          else { spawnBreakthroughBanner(Laws().realmLabel(mp)); }
           if (FRX.Sfx) FRX.Sfx.play('breakthrough');
         }
       }
       G._suppressStatFx = false;
+      try { tryShowBreakthroughModal(); } catch (e) {}
     } catch (e) {}
   }
 
@@ -1634,6 +1756,17 @@
   function SfSetMartialTab() { if (G.S) { G.S.flags = G.S.flags || {}; G.S.flags.cultivateTab = 'martial'; } }
   function handleUICommand(cmd, ub) {
     if (cmd === 'close_modal') { closeModal(); return; }
+    if (cmd === 'bt_moment_close') { closeModal(); return; }
+    if (cmd === 'bt_moment_go') {
+      const btAct = ub ? ub.getAttribute('data-btact') : 'cultivate';
+      closeModal();
+      const S = G.S; if (!S) return;
+      S.flags = S.flags || {};
+      if (btAct === 'martial') { S.flags.cultivateTab = 'martial'; openDrawer('cultivate', {}); render(); return; }
+      if (btAct === 'lifei') { S.flags.cultivateTab = 'martial'; FRX.Stages.LifeNpc.openDialogue(S, 'npc_lifeiyu'); render(); return; }
+      if (btAct === 'farm') { openDrawer('farm', {}); render(); return; }
+      S.flags.cultivateTab = 'xiuxian'; openDrawer('cultivate', {}); render();
+    }
     if (cmd === 'gate_open_guide') { closeModal(); openDrawer('guide', {}); return; }
     if (cmd === 'gate_proceed') {
       const req = G.pendingGate;
