@@ -46,6 +46,7 @@ async function main() {
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), '_tmp_dis_'));
   const fileUrl = 'file:///' + HTML.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:');
   const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=' + PORT, '--user-data-dir=' + userDir, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
+  require('./test_hygiene.cjs').registerBrowserCleanup(proc, userDir);
   let cdp = null;
   try {
     let target = null;

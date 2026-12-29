@@ -15,3 +15,16 @@ shots_mobile/
 frx_src/shots/
 
 shots_stage/
+
+# 一次性补丁与本地探针脚本、测试临时输出
+frx_src/tools/_*.cjs
+frx_src/tools/_tmp*/
+frx_src/tools/_uia*/
+frx_src/tools/_vsc*/
+frx_src/_*.cjs
+shots_*/
+portraits/
+portraits_anim/
+props/
+backup*/
+frx_src/backup*/

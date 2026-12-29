@@ -85,3 +85,10 @@ node tools/browser_verify.cjs
 - **前情册阅读态专注阅读**：打开前情提要小册时不叠加底部药田细步接力浮条（合上小册后由主界面指引卡/手机「眼下」奔头条自然接手）；`.drawer-body` 设 `min-height:0` 收敛 flex 滚动高度，翻页操作行吸底固定于抽屉可视底边，375×667 小屏无需滚动即可翻完四页。
 - **小字对比度令牌收口**：统一 `--ink-muted` 等深墨灰令牌替代局部硬编码浅灰褐，关键说明小字对比度 ≥4.5:1（实测 6.3~6.9）；主按钮补 `:active` 轻压反馈与 `:focus-visible` 焦点环（disabled 置灰规范不受影响）。
 - 专项验收：`node frx_src/tools/drawer_a11y_verify.cjs`（375×667、390×844、1440×900 三视口共 83 项断言，含 `elementFromPoint` 命中断言与真实鼠标坐标连续翻页、渐变背景对比度检测）。
+
+
+## 统一维护与跨电脑同步（2026-12-29 收口）
+
+- **唯一权威源**：本 Private 仓库（`dats4wong/fanren-shenshougu-game`）。两台电脑均在本仓库内修改源码与正典，不再在会话目录外层保留重复的 `frx_src/`。
+- 仓库维护纪律、在线读取正典方法（无需本地囤副本）与测试卫生规则统一见 [`AGENTS.md`](./AGENTS.md)。
+- 立绘与道具原始高清素材不入库，归档在主机 `D:\fanren_archive\assets\`；早期 v0.1 引擎、v0.2~v0.6.1 旧 HTML 样板已压缩至 `docs/archive/prototypes/` 冻结备查。

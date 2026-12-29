@@ -130,6 +130,7 @@ async function runViewport(browserPort, label, width, height, mobile) {
     '--remote-debugging-port=' + browserPort, '--user-data-dir=' + userDir,
     '--window-size=' + width + ',' + height, 'about:blank'
   ], { stdio: 'ignore' });
+  require('./test_hygiene.cjs').registerBrowserCleanup(proc, userDir);
   let wsUrl = null;
   for (let i = 0; i < 60; i++) {
     try {
