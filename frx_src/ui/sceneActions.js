@@ -445,7 +445,8 @@
         ${hasB ? `<button class="btn-sm" data-fact="drinkLiquid">莽撞直饮一滴绿液……（已知剧毒，切莫尝试）</button>` : ''}
       </div>
     </div>` : '');
-    return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: extraBar, plotList: plots };
+    const hmFoot = (FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
+    return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: hmFoot + extraBar, plotList: plots };
     
   }
 
@@ -1361,7 +1362,8 @@
       }
       return `<div class="job-card ${item.status === 'active' ? 'is-active' : ''}">
         <div class="job-top"><span class="job-src">${E(item.source)}</span><span class="job-status st-${item.status}">${E(item.statusText)}</span></div>
-        <div class="job-title">${E(item.title)}</div>
+        <div class="job-title">${E(item.title)}${item.key ? '<span style="font-size:11px;color:#8a5418;background:#f6ead0;border:1px solid #d8b778;border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:middle;">熟客专单</span>' : ''}</div>
+        ${(FRX.Engine.Homestead && FRX.Engine.Homestead.trustKeyForJob(item) && (S.homestead && S.homestead.trust[FRX.Engine.Homestead.trustKeyForJob(item)] || 0) >= 4) ? '<div style="font-size:12px;color:#8a6a24;margin-top:3px;">老熟客加一成红包：这单预计到手 ' + (Math.round(item.rewardSilver * 1.1 * 10) / 10) + ' 两赏银</div>' : ''}
         <div class="job-desc">${E(item.desc)}</div>
         <div class="job-meta">要求：${E(item.needText)}<br>报酬：${E(item.rewardText)}<br>约定限期：接取后 ${item.limitDays} 天内 · 交付地点：${E(item.nodeName)}</div>
         <div class="job-foot"><span style="font-size:12px;color:#7d7264;">${item.status === 'active' ? (item.deliverHere ? (item.hasGoods ? '货物已齐，就在本地，可直接交货！' : '人在本地，但交货的物品还没凑齐（点按钮可查看缺什么）。') : '货主在等你，需亲自赶到交付点。') : ''}</span>${btnArea}</div>
@@ -1371,6 +1373,7 @@
     return `<div class="gd-banner" style="margin-bottom:14px;">
       <div style="font-size:13.5px;line-height:1.8;">这里的差事由<b>宗门外院、坊市药商与茶棚商户</b>发布，是挣盘缠、换情报与熟悉人情的路子——<b>接与不接全随你</b>。接了就要在限期内亲自去约定的交付点交货，超期主家会另请他人。</div>
     </div>
+    ${FRX.Engine.Homestead ? FRX.Engine.Homestead.patronBarHtml(S) : ''}
     ${activeList.length ? `<div class="gd-section" style="margin-top:0;"><div class="gd-sec-title">已接在手（${activeList.length}）</div><div class="job-grid">${activeList.map(cardHtml).join('')}</div></div>` : ''}
     <div class="gd-section" style="${activeList.length ? '' : 'margin-top:0;'}"><div class="gd-sec-title">挂单榜（共 ${openList.length} 单）</div>
     <div class="job-grid">${openList.map(cardHtml).join('')}</div></div>`;
@@ -1380,6 +1383,14 @@
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
+
+    // 药园基业、代管雇佣与家书旧物
+    if (fact === 'hmUpgrade') { const r = FRX.Engine.Homestead.doUpgrade(S); ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh(); refreshDrawer(); return; }
+    if (fact === 'hmHireBoy') { const r = FRX.Engine.Homestead.doHireOrRenew(S); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
+    if (fact === 'hmBuyPuppet') { const r = FRX.Engine.Homestead.doBuyPuppet(S); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
+    if (fact === 'hmToggleRoutes') { const h = FRX.Engine.Homestead.ensure(S); h.showRoutes = !h.showRoutes; refreshDrawer(); return; }
+    if (fact === 'famReadLetter') { const r = FRX.Engine.Homestead.readLetter(S, el.dataset.id); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
+    if (fact === 'famSendMoney') { const r = FRX.Engine.Homestead.doRemitHome(S); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
 
     // 任务指引与差事榜
     if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }

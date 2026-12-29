@@ -27,13 +27,15 @@
   function tickPlotsDaily(S) {
     S.plots.forEach(pl => {
       if (!pl.herbId) return;
-      pl.moisture = Math.max(0, pl.moisture - (pl.kind === 'spirit' ? 2.8 : 2.2));
-      pl.nutrient = Math.max(0, pl.nutrient - 0.38);
+      const hMo = FRX.Engine.Homestead ? FRX.Engine.Homestead.moistureLossMult(S, pl) : 1;
+      pl.moisture = Math.max(0, pl.moisture - (pl.kind === 'spirit' ? 2.8 : 2.2) * hMo);
+      const hNu = FRX.Engine.Homestead ? FRX.Engine.Homestead.nutrientLossMult(S, pl) : 1;
+      pl.nutrient = Math.max(0, pl.nutrient - 0.38 * hNu);
       if (pl.zhaBias > 0) pl.zhaBias = Math.max(0, pl.zhaBias - 0.18);
       let growMult = 1;
       if (pl.moisture < 22 || pl.nutrient < 18) growMult = 0.15;
       else if (pl.moisture > 45 && pl.nutrient > 40) growMult = 1.25;
-      pl.ageDays += growMult;
+      pl.ageDays += growMult * (FRX.Engine.Homestead ? FRX.Engine.Homestead.plotGrowMult(S, pl) : 1);
       if (pl.moisture === 0 && rng().chance(S, 0.05)) pl.wilt = true;
     });
   }
@@ -144,10 +146,12 @@
       if (S.world.brassLiquid.ownerUid === S.playerUid && opts && opts.notes) opts.notes.push('你放在黄铜瓶里的那滴绿液过了整整一日，打开时只剩一点清水——生机已散尽了。');
     }
 
+    if (FRX.Engine.Homestead && FRX.Engine.Homestead.prePlotsDaily) FRX.Engine.Homestead.prePlotsDaily(S);
     tickPlotsDaily(S);
     Object.values(S.people).forEach(person => tickPersonDaily(S, person));
     if (FRX.Engine.Martial) FRX.Engine.Martial.dailyRecover(S);
     if (FRX.Engine.WorldTick) FRX.Engine.WorldTick.tickDaily(S, opts);
+    if (FRX.Engine.Homestead && FRX.Engine.Homestead.postDayTick) FRX.Engine.Homestead.postDayTick(S, opts && opts.notes);
   }
 
   function advanceDays(S, n, opts) {
@@ -182,6 +186,7 @@
     S.journal.lifeEntries = S.journal.lifeEntries.slice(0, 200);
     report.pillGain = runOpts._pillGain || 0;
     report.pillCount = runOpts._pillCount || 0;
+    if (FRX.Engine.Homestead && FRX.Engine.Homestead.flushRunSummary) FRX.Engine.Homestead.flushRunSummary(S, report);
     return report;
   }
 

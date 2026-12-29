@@ -302,6 +302,10 @@
         n.rel.trust = Math.min(100, (n.rel.trust || 0) + 10);
         n.hp = Math.min(n.maxHp, (n.hp || 80) + 30);
         st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份）');
+        if (FRX.Engine.Homestead) {
+          FRX.Engine.Homestead.addTrust(S, 'lifei', 2);
+          if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 3).toFixed(1); st.log.push('厉飞雨过意不去，硬把三两碎银塞进你袖袋里补药本：“自家兄弟也不能让你老往里倒贴药材钱！”'); }
+        }
         return { ok: true };
       }
       case 'lifei_learn_km': {

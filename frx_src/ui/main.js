@@ -586,7 +586,7 @@
             <button class="hg-btn" data-ui="time_season" ${S.stage ? 'disabled' : ''}>闭关三月</button>
           </div>
         </div>
-        ${bottleTag}${lingTag}${quhunTag}<button class="pill-ink tb-rumor-seal ${hasUnreadRumors(S) ? 'has-new' : ''}" style="cursor:pointer;" title="情报识海 · 《听闻录》：听来的真假风声与线索都在这儿（不派任务、不标真假，亮一颗淡墨点表示有新风声）" data-ui="open_journal_rumor">识海${hasUnreadRumors(S) ? '<i class="rumor-ink-dot"></i>' : ''}</button>
+        ${bottleTag}${lingTag}${quhunTag}<button class="pill-ink tb-rumor-seal ${hasUnreadRumors(S) ? 'has-new' : ''}" style="cursor:pointer;" title="情报识海 · 《听闻录》：听来的真假风声与线索都在这儿（不派任务、不标真假，亮一颗淡墨点表示有新风声）" data-ui="open_journal_rumor">识海${hasUnreadRumors(S) ? '<i class="rumor-ink-dot"></i>' : ''}</button>${(FRX.Engine.Homestead && FRX.Engine.Homestead.ensure(S).letters.some(l => l.delivered)) ? `<button class="pill-ink tb-rumor-seal ${FRX.Engine.Homestead.unreadCount(S) ? 'has-new' : ''}" style="cursor:pointer;" title="山下家里捎来的平安书信与贴心旧物（在信物匣子里永久保存）" data-ui="open_journal_family">家书${FRX.Engine.Homestead.unreadCount(S) ? '<i class="rumor-ink-dot"></i>' : ''}</button>` : ''}
       </div>
       <div class="tb-right">
         <button class="font-switch-btn" data-ui="toggle_sfx" title="开关古风轻音效（水滴、翻书、小瓶灵光、破境钟磬等合成轻音）">${icSvg((FRX.Sfx && FRX.Sfx.isEnabled()) ? 'speakerOn' : 'speakerOff', 14)}${(FRX.Sfx && FRX.Sfx.isEnabled()) ? '音 · 开' : '音 · 静'}</button>
@@ -1095,7 +1095,8 @@
         bodyHtml = `<div class="intro-top-wrap">${FRX.UIScene.featureIntroHtml(S, 'bag')}</div>` + bodyHtml;
       }
     } else if (G.drawer === 'journal') {
-      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['past', '前世与私标'], ['letters', '信物与承诺']];
+      const famUnread = (FRX.Engine.Homestead ? FRX.Engine.Homestead.unreadCount(S) : 0);
+      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:11px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
       tabsHtml = tabs.map(t => `<button class="dtab ${G.journalTab === t[0] ? 'active' : ''}" data-journaltab="${t[0]}">${t[1]}</button>`).join('');
       bodyHtml = journalBodyHtml(S, G.journalTab);
     } else if (G.drawer === 'save') {
@@ -1223,6 +1224,9 @@
 
   function journalBodyHtml(S, tab) {
     const p = me();
+    if (tab === 'family') {
+      return FRX.Engine.Homestead ? FRX.Engine.Homestead.familyLettersHtml(S) : '<p>家书功能加载中。</p>';
+    }
     if (tab === 'log') {
       return S.journal.lifeEntries.map(it => `<div class="life-item"><div class="life-date">${E(Sref().formatDay(it.day))}</div><div class="life-text">${E(it.text)}</div></div>`).join('');
     }
@@ -1911,6 +1915,7 @@
     // 行藏 / 手札 / 存档
     if (cmd === 'open_bag') { openDrawer('bag'); return; }
     if (cmd === 'open_journal') { openDrawer('journal'); render(); return; }
+    if (cmd === 'open_journal_family') { openDrawer('journal', { tab: 'family' }); render(); return; }
     if (cmd === 'open_journal_rumor') { openDrawer('journal', { tab: 'rumor' }); render(); return; }
     if (cmd === 'open_martial') { SfSetMartialTab(); FRX.UIScene.guideAction(G.S, 'open_martial', '', ctx); render(); return; }
     if (cmd === 'journal_gossip') {

@@ -1248,6 +1248,35 @@
       desc: '茶棚几个闲坐客商想听越国仙门和墨府的最新见闻。你花两文茶水功夫把各方消息凑一凑讲给他们听，打赏少不了，你自己也能顺藤摸瓜多收几条风声。',
       actionDays: 1, silverCost: 1, need: [], rewardSilver: 8, cooldown: 12, limitDays: 30,
       rewardText: '花 1 两茶水钱耗 1 日，得 8 两打赏与 2 条真假掺半的江湖风声进《听闻录》', rumorBonus: true, intelOnly: true
+    },
+    // ==================== 常来主顾 · 信誉专单（需对应主顾信任达标方可见可接） ====================
+    {
+      id: 'j_trust_sun_hl', source: '熟客专单 · 青牛镇回春堂', issuer: '孙药师', key: 'sun', trustMin: 4,
+      title: '孙药师留给老熟客的厚利单', node: 'qingniu', nodeName: '青牛镇回春堂', acceptNodes: ['qingniu', 'shenshou'],
+      desc: '孙药师知道你会种药，把留给外人的普通收条换成了一张老主顾才给看的私单：六株饱满的黄龙草，他比市价多掏几成银子收，专供城里那几户出手阔绰的老主顾。',
+      need: [{ id: 'herb_huanglong', count: 6 }], rewardSilver: 33, cooldown: 22, limitDays: 60,
+      rewardText: '赏银 33 两（老熟客厚利单）', rumorBonus: false
+    },
+    {
+      id: 'j_trust_sun_pill', source: '熟客专单 · 青牛镇回春堂', issuer: '孙药师', key: 'sun', trustMin: 10,
+      title: '孙药师指名托你炼的金髓丸', node: 'qingniu', nodeName: '青牛镇回春堂', acceptNodes: ['qingniu', 'shenshou'],
+      desc: '见你炼丹的手艺越来越稳，孙药师索性把药铺里最要紧的一桩体面差事托付给你：三枚成色上佳的金髓丸，他要拿去孝敬城里一位老东家，出价自然比过路行商厚道得多。',
+      need: [{ id: 'pill_jinsui', count: 3 }], rewardSilver: 118, cooldown: 30, limitDays: 90,
+      rewardText: '赏银 118 两（老主顾指定手艺溢价）', rumorBonus: false
+    },
+    {
+      id: 'j_trust_qxm_inner', source: '熟客专单 · 七玄门外院', issuer: '外院执事', key: 'qxm', trustMin: 4,
+      title: '外院执事内推的药库清账肥差', node: 'shenshou', nodeName: '神手谷外院', acceptNodes: ['shenshou'],
+      desc: '外院执事看你好几年账记得清爽、做事不偷奸耍滑，把清点钱粮药材、誊写账目的内院轻巧活留给你。不晒太阳不扛大包，安安静静坐两日便结算丰厚工钱。',
+      actionDays: 2, need: [], rewardSilver: 24, cooldown: 12, limitDays: 45,
+      rewardText: '原地耗 2 日清账，结 24 两工钱（内推厚给）', rumorBonus: false
+    },
+    {
+      id: 'j_trust_bang_silver', source: '熟客专单 · 青牛镇镖行', issuer: '陈账房', key: 'bang', trustMin: 4,
+      title: '镖行陈账房托押的私银短镖', node: 'caimen', deliverNode: 'caimen', nodeName: '彩霞山镖行分号', acceptNodes: ['qingniu', 'shenshou'],
+      deliverOnly: true, need: [], rewardSilver: 25, cooldown: 18, limitDays: 40,
+      desc: '陈账房信得过你的人品脚力，把一个相熟客商托带的密封私银小匣交给你随信押去彩霞山分号。不用你贴一分本钱，人到分号交验火漆印便领二十两五钱的丰厚脚钱。'.replace('二十两五钱', '二十五两'),
+      rewardText: '送抵彩霞山分号领脚钱 25 两 + 顺道收一条风声', rumorBonus: true
     }
   ];
 
@@ -1271,7 +1300,7 @@
     ensure(S);
     pruneExpiredJobs(S);
     const p = me(S), g = S.guideData;
-    return JOBS.map(j => {
+    return JOBS.filter(j => !FRX.Engine.Homestead || FRX.Engine.Homestead.jobTrustUnlocked(S, j)).map(j => {
       const act = g.activeJobs[j.id];
       let status = 'open', statusText = '可接取', cdLeft = 0;
       if (act) {
@@ -1293,6 +1322,7 @@
     const p = me(S), j = jobById(cid), g = S.guideData;
     if (!j) return { ok: false, msg: '没有这份差事。' };
     if (p.dead) return { ok: false, msg: '人已不在，接不了差事。' };
+    if (FRX.Engine.Homestead && !FRX.Engine.Homestead.jobTrustUnlocked(S, j)) return { ok: false, msg: '这份熟客专单暂未向你开放——先多替这位主家办几趟差事，把生意信誉处厚了再来问。' };
     if (g.activeJobs[cid]) return { ok: false, msg: '这份差事你已经接在手上了，先办完交货吧。' };
     if ((g.cooldowns[cid] || 0) > S.day) return { ok: false, msg: '主家这批单子才刚结清，过几日再来问。' };
     if (j.acceptNodes && !j.acceptNodes.includes(p.location)) {
@@ -1318,7 +1348,9 @@
       FRX.Engine.Clock.advanceDays(S, j.actionDays, {});
       if (p.dead) { delete g.activeJobs[cid]; return { ok: true, msg: '差事途中出了变故……' }; }
     }
-    p.silver = +(p.silver + j.rewardSilver).toFixed(1);
+    const hmRes = FRX.Engine.Homestead ? FRX.Engine.Homestead.onJobDelivered(S, j, j.rewardSilver) : { bonusSilver: 0, msgExtra: '' };
+    const totalGain = +(j.rewardSilver + (hmRes.bonusSilver || 0)).toFixed(1);
+    p.silver = +(p.silver + totalGain).toFixed(1);
     delete g.activeJobs[cid];
     g.cooldowns[cid] = S.day + j.cooldown;
     g.doneCounts[cid] = (g.doneCounts[cid] || 0) + 1;
@@ -1351,8 +1383,8 @@
         ? '你借机多方攀谈，顺道把 ' + picks.length + ' 条江湖风声记进了《听闻录》（真假需自己斟酌）。'
         : '顺道还收下了 1 条风声（已记入《听闻录》）。';
     }
-    const msg = '「' + j.title + '」顺利交割！到手赏银 ' + j.rewardSilver + ' 两（净得 ' + (j.rewardSilver - (j.silverCost || 0)).toFixed(0) + ' 两）。' + extraMsg;
-    Sref().addLifeLog(S, p.uid, '办完了「' + j.title + '」差事，领了 ' + j.rewardSilver + ' 两赏钱。');
+    const msg = '「' + j.title + '」顺利交割！到手赏银 ' + totalGain + ' 两（净得 ' + (totalGain - (j.silverCost || 0)).toFixed(1) + ' 两）。' + extraMsg + (hmRes.msgExtra || '');
+    Sref().addLifeLog(S, p.uid, '办完了「' + j.title + '」差事，领了 ' + totalGain + ' 两赏钱。');
     return { ok: true, msg };
   }
 
