@@ -270,6 +270,8 @@ async function main() {
     // 12. 自创角色线（含起名输入框 16px 防 iOS 缩放）
     await cdp.eval(`(() => { const S = window.__FRX_TEST__.raw(); S.stage = null; window.__FRX_TEST__.uiCmd('restart_prologue'); })()`);
     await sleep(300);
+    await clickEval(cdp, `document.querySelector('[data-ui="toggle_custom"]')`, '展开自创命格面板');
+    await sleep(200);
     await clickEval(cdp, `document.querySelector('[data-ui="start_custom"]')`, '自创角色开局');
     const hasInput = await cdp.eval(`!!document.querySelector('input[type="text"], input:not([type])')`);
     if (hasInput) {
