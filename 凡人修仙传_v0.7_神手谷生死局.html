@@ -2712,6 +2712,103 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 @media (min-width: 861px) {
   .bottle-banner-card.bottle-strip .bbs-txt { flex-direction: row; align-items: baseline; gap: 10px; }
 }
+
+/* ==================== 全界面体检修复与视觉统一收口（经济防刷联动 + 舞台/舆图升级） ==================== */
+/* 1. 抽屉底部细步接力浮条：单行紧凑墨签，不再用双层大白条挤压丹方/差事/药田按钮 */
+.drawer-relay {
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  padding: 7px 14px !important; min-height: 0 !important;
+}
+.drawer-relay .dr-left {
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+  flex-wrap: nowrap !important; flex: 1 1 auto !important; min-width: 0 !important; gap: 8px !important;
+  font-size: 12.5px !important; line-height: 1.4 !important;
+}
+.drawer-relay .dr-left b {
+  font-size: 12.5px !important; font-weight: bold !important; color: #243b36 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important;
+}
+.drawer-relay .dr-tag {
+  flex-shrink: 0 !important; margin: 0 !important; padding: 1px 7px !important; font-size: 10.5px !important;
+  line-height: 1.5 !important; border-radius: 2px !important; border: 1px solid rgba(47,79,79,0.25) !important;
+}
+.drawer-relay .dr-inline-hint { font-size: 11px; color: #6d6455; white-space: nowrap; flex-shrink: 0; }
+.drawer-relay .dr-btns { display: flex !important; align-items: center !important; gap: 6px !important; flex-shrink: 0 !important; flex-wrap: nowrap !important; }
+.drawer-relay .dr-btns .btn-sm { white-space: nowrap !important; padding: 5px 10px !important; min-height: 30px !important; font-size: 12px !important; }
+
+/* 2. 顶部「收益账」折叠提示条去调试绿标签感，改墨青/朱砂印风 */
+.feature-strip .fs-label {
+  background: rgba(166, 58, 43, 0.1) !important; color: #8e2d22 !important;
+  border: 1px solid rgba(166, 58, 43, 0.25) !important; border-radius: 2px !important;
+  font-weight: bold; letter-spacing: 1px;
+}
+.feature-strip { border-left: 3px solid #2f4f4f !important; }
+
+/* 3. 情境舞台：写实青绿山水/场景精绘铺底 + 宣纸雾气过渡，立绘融合入景 */
+.theatre-visual.has-photo-bg { background: #1f3834; border-color: rgba(47, 79, 79, 0.5) !important; }
+.theatre-bg-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%;
+  filter: saturate(0.86) brightness(0.9) contrast(1.02); z-index: 0; display: block;
+}
+.theatre-visual.has-photo-bg::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center 36%, rgba(244, 238, 222, 0) 30%, rgba(24, 46, 43, 0.34) 100%),
+    linear-gradient(180deg, rgba(244, 238, 224, 0.16) 0%, rgba(244, 238, 224, 0) 24%, rgba(239, 232, 216, 0.04) 65%, rgba(239, 232, 216, 0.42) 100%);
+}
+.theatre-visual.has-photo-bg .versus-figure { z-index: 3; }
+.theatre-visual.has-photo-bg .versus-figure .portrait-art-img {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,0.5) 91%, rgba(0,0,0,0) 100%) !important;
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,0.5) 91%, rgba(0,0,0,0) 100%) !important;
+  filter: drop-shadow(0 8px 14px rgba(12, 26, 22, 0.36)) !important;
+}
+.theatre-visual.has-photo-bg .versus-name-tag {
+  background: rgba(16, 35, 38, 0.9) !important; border-color: rgba(217, 179, 108, 0.75) !important;
+  font-family: "STKaiti", "KaiTi", serif; letter-spacing: 2px;
+}
+.theatre-visual.has-photo-bg .mist-band { z-index: 2; }
+.tbtn { min-height: 66px; }
+
+/* 4. 山河舆图：宣纸金线装裱 + 朱砂/黛青篆刻路线 */
+.map-wrap { border: 1px solid rgba(155, 123, 62, 0.4); border-radius: 4px; padding: 6px; background: #f6efe0; box-shadow: inset 0 0 0 1px rgba(155,123,62,0.12); }
+.map-svg { border-radius: 2px; display: block; width: 100%; }
+.map-svg .map-node rect { stroke: rgba(47, 79, 79, 0.4) !important; rx: 2; }
+
+/* 5. 左栏底部「此地去处」不被压缩裁半张，完整成组可滚 */
+.in-world .nav-col .place-box { flex: 0 0 auto !important; min-height: 0 !important; max-height: 248px !important; background-color: #102326 !important; border-top: 1px solid rgba(196,169,104,0.28) !important; }
+.in-world .nav-col .place-box .place-list { max-height: 196px !important; overflow-y: auto !important; }
+
+@media (max-width: 860px) {
+  /* 6. 手机戏台根治按钮卡片重叠：父级不再固定 height:100% 压缩 grid，叙事框限高内滚保首钮可见 */
+  .app-shell > .workspace > .stage-col { overflow-y: auto !important; }
+  .stage-theatre { height: auto !important; min-height: 0 !important; flex: none !important; gap: 7px !important; }
+  .stage-theatre .theatre-visual { height: 146px !important; min-height: 140px !important; flex: none !important; }
+  .stage-theatre .npc-mingci-card { max-height: 96px !important; overflow: hidden !important; flex: none !important; }
+  .stage-theatre .narration-box {
+    flex: none !important; min-height: 70px !important; max-height: 136px !important;
+    overflow-y: auto !important; -webkit-overflow-scrolling: touch;
+  }
+  .stage-theatre .theatre-guide-hint { display: none !important; }
+  .stage-theatre .theatre-actions {
+    flex: none !important; grid-template-rows: none !important; grid-auto-rows: auto !important;
+    align-items: stretch !important; gap: 8px !important; padding-bottom: 14px;
+  }
+  .stage-theatre .theatre-actions .tbtn {
+    min-height: 58px !important; height: auto !important; flex: none !important;
+    padding: 9px 12px !important; align-self: stretch !important;
+  }
+  .stage-theatre .theatre-actions .t-label { font-size: 14px !important; line-height: 1.4 !important; margin-bottom: 3px !important; }
+  .stage-theatre .theatre-actions .t-sub { font-size: 11.5px !important; line-height: 1.45 !important; }
+
+  /* 手机底部浮条：单行不折行，宽约 40px 不挡药田/修炼按钮 */
+  .drawer-relay { flex-wrap: nowrap !important; padding: 6px 10px !important; gap: 6px !important; }
+  .drawer-relay .dr-inline-hint { display: none !important; }
+  .drawer-relay .dr-left { font-size: 12px !important; flex: 1 1 0 !important; gap: 6px !important; }
+  .drawer-relay .dr-left b { font-size: 12px !important; }
+  .drawer-relay .dr-btns .btn-sm { padding: 5px 8px !important; font-size: 11.5px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -3863,6 +3960,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const entries = [];
     // 按三株计（平均年份），收整株带药龄记录
     Sref().addItem(p, herbId, baseCount, { ageYears });
+    // 亲手侍弄并收获成熟药材才长真农事本领（嫩苗练手不长经验，杜绝小绿液连催嫩苗刷熟练）
+    if (ageYears >= 1) p.agriSkill = Math.min(100, (p.agriSkill == null ? 20 : p.agriSkill) + (ageYears >= 3 ? 3 : 2));
     const name = FRX.Data.Items[herbId].name;
     plot.herbId = null; plot.ageDays = 0;
     return { ok: true, msg: '你细心挖下 ' + baseCount + ' 株' + name + '（药龄约 ' + ageYears.toFixed(1) + ' 年），抖去浮土收入竹篓。' };
@@ -5479,16 +5578,35 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (it.priceLS) return +(it.priceLS * 4.5).toFixed(1); // 小镇灰市灵石物品折算银钱溢价（无灵石用银钱买的代价）
     return 5;
   }
+  // 公平市价基准（用于卖出估价）：1 年为基价，超出 1 年每多 1 年溢价 25%，上限 25 倍
+  // 商店卖 1 年鲜货按市价的 1.15 倍、收 2 株；回收一律按同年份市价的 0.5 倍——同年同区卖回恒为买价 43.5%，杜绝原地倒买倒卖套利
+  function marketValueS(it, ageYears) {
+    const ay = ageYears == null ? 1 : Math.max(0, ageYears);
+    return itemBasePriceS(it) * (1 + Math.min(25, Math.max(0, ay - 1) * 0.25));
+  }
+  api.marketValueS = marketValueS;
+  api.buyPriceFor = function (it) {
+    const isHerb = !!it && (it.cat === 'herb' || (it.id && it.id.indexOf('herb_') === 0));
+    return itemBasePriceS(it) * (isHerb ? 2 : 1) * (isHerb ? 1.15 : 1.1);
+  };
+  api.sellValueFor = function (S, it) {
+    const def = FRX.Data.Items[it.id];
+    const p = api.player(S), node = Nodes()[p.location];
+    const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
+    const raw = marketValueS(def, it.ageYears != null ? it.ageYears : 1) * mult * (it.count || 1) * 0.5;
+    return Math.max(0.1, +raw.toFixed(1));
+  };
   api.buy = function (S, shopId, itemId) {
     const p = api.player(S), it = FRX.Data.Items[itemId];
     if (!it || it.unsellable) return { ok: false, msg: '此物非卖品。' };
     const node = Nodes()[p.location];
     const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
-    const price = +(itemBasePriceS(it) * mult * 1.1).toFixed(2); // 商铺毛利一成
+    const isHerb = itemId.indexOf('herb_') === 0;
+    const price = +(api.buyPriceFor(it) * mult).toFixed(2);
     if (p.silver < price) return { ok: false, msg: '银钱不够：「' + it.name + '」眼下要 ' + price.toFixed(1) + ' 两，你身上只有 ' + p.silver.toFixed(1) + ' 两。' };
     p.silver = +(p.silver - price).toFixed(2);
-    Sref().addItem(p, itemId, itemId.startsWith('herb_') ? 2 : 1, itemId.startsWith('herb_') ? { ageYears: 3.2 } : undefined);
-    return { ok: true, msg: '你花 ' + price.toFixed(1) + ' 两银子买下了「' + it.name + '」' + (itemId.startsWith('herb_') ? '两株（药铺三年陈存货）' : '') + '。' };
+    Sref().addItem(p, itemId, isHerb ? 2 : 1, isHerb ? { ageYears: 1 } : undefined);
+    return { ok: true, msg: '你花 ' + price.toFixed(1) + ' 两银子买下了「' + it.name + '」' + (isHerb ? '两株（药铺一年生鲜药材：交公账或配药可用，炼三年以上陈丹药仍需自种田或另寻陈货）' : '') + '。' };
   };
 
   // 出售药材（按具体堆叠条目的索引与药龄结算）
@@ -5499,9 +5617,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const def = FRX.Data.Items[it.id];
     if (def.unsellable) return { ok: false, msg: '「' + def.name + '」对你干系重大或牵连人情，不能随手卖掉。' };
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
-    let val = itemBasePriceS(def);
-    if (it.ageYears) val = val * (1 + Math.min(25, it.ageYears * 0.38)); // 百年三乌草能卖出天价，但也引人瞩目！
-    val = Math.max(0.2, +(val * (it.count || 1) * 0.8).toFixed(1));
+    let val = api.sellValueFor(S, it);
     p.inv.splice(invIndex, 1);
     p.silver = +(p.silver + val).toFixed(2);
     if (it.ageYears && it.ageYears >= 40) {
@@ -9784,8 +9900,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const fid = st.folkId;
     const acts = [];
 
-    // 通用：交谈听风声（不送礼也有活人味对话）
-    acts.push({ key: 'chat', label: '坐下陪他聊几句家常，听他说说最近遇到的事', sub: '了解他的近况与苦衷，说不定能听到有用的风声' });
+    // 通用：交谈听风声（不送礼也有活人味对话；5 日内初次深谈增进情谊，反复寒暄只谈消息不刷好感）
+    const chatLeft = Math.max(0, 5 - (S.day - ((S.flags.chatLastDay || {})[n ? n.uid : fid] != null ? S.flags.chatLastDay[n ? n.uid : fid] : -99)));
+    acts.push({ key: 'chat', label: '坐下陪他聊几句家常，听他说说最近遇到的事', sub: chatLeft > 0 ? '家常叙旧听风声（这几日已深谈过，情谊需日常往来，暂不加好感）' : '了解他的近况与苦衷：5 日内初次深谈可增进好感，也能听到有用的风声' });
 
     if (n) {
       const invHas = (id) => Sref().countItem(me, id) > 0;
@@ -9813,7 +9930,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           acts.push({ key: 'lifei_get_scroll', disabled: !canScroll, label: '郑重托付他从七绝堂悄悄把《眨眼剑法》剑谱带出来（需 2 份止痛散药份作谢）', sub: !elig.ok ? ('你的条件受限：' + elig.reason) : (canScroll ? ('现存药份 ' + (lt.pillStock || 0) + '/2 份 · 借你默记数日后他再放回原地，冒些门规风险') : ('药份还不够（现存 ' + (lt.pillStock || 0) + '/2 份）——再替他配 ' + (2 - (lt.pillStock || 0)) + ' 次止痛药散凑齐药份')) });
         }
       } else if (n.uid === 'npc_sun') {
-        acts.push({ key: 'ask_agri', label: '向他请教常见药草的栽种习性，请他指点配肥', sub: '长者的经验之谈：学会怎么给灵田除草防烧根' });
+        const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
+        const agCapNote = (me.agriSkill || 20) >= 70 ? '他的理论心得你已尽数吃透（农事已达请教上限 70），再往深里精须靠自己在药田亲手收获磨炼' : '隔 30 日请教一回得长者真传（求学问道前期精进快，农事最高可请教至 70，之后靠下田收获至 100）';
+        acts.push({ key: 'ask_agri', disabled: agLeft > 0, label: agLeft > 0 ? `孙药师本月该讲的农事已倾囊相授（还需静候 ${agLeft} 日）` : '向他请教常见药草的栽种习性，请他指点配肥', sub: agLeft > 0 ? `本月心得已学完，需再过 ${agLeft} 日整理消化——可先回药田亲手栽种收获练手` : agCapNote });
         acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: (me.silver || 0) >= 2.5 ? '花 2.5 两银子，治凡病与练手炼丹都够用' : '需 2.5 两银钱，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，还差一点才够买种' });
         if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '把手里的一把药材折价卖给回春堂', sub: '按品相与药龄结算，省去跑去药铺柜台的时间' });
       } else if (n.uid === 'npc_hanli') {
@@ -9836,8 +9955,21 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       } else if (n.uid === 'npc_jinguang') {
         acts.push({ key: 'ask_jinguang', label: '假装仰慕仙法，奉承他几句并套问七派仙门的事', sub: '金光上人好面子，三两句吹捧就能让他飘飘然' });
       }
-      // 通用登门求助（NPC 自己发起的交换）
-      acts.push({ key: 'ask_work', label: '问他最近有没有什么跑腿或出力的事需要人帮衬', sub: '做点实事挣几个辛苦钱或换个人情' });
+      // 各主顾手头零工（每 8 日一轮份额，耗 2 日实打实出力；冷却置灰写明差额与替代活路）
+      const wKey = n.uid;
+      const wLeft = Math.max(0, 8 - (S.day - ((S.flags.npcWorkLast || {})[wKey] != null ? S.flags.npcWorkLast[wKey] : -99)));
+      let wLabel = '问他最近有没有什么跑腿或出力的事需要人帮衬', wSubOk = '替他做 2 日实事挣 4~6 两辛苦钱（从主顾账上实付，每 8 日可帮一回）';
+      if (n.uid === 'npc_mo') {
+        wLabel = '问师父后屋晒药场有没有翻晒炮制药材的杂活要人搭把手';
+        wSubOk = '师父后屋粗重活计，实打实忙活 2 日，师父从柜上支 3~5 两辛苦钱（每 8 日一回）';
+      } else if (n.uid === 'npc_sun') {
+        wLabel = '问孙药师回春堂里有没有分拣药材、送药包的活计可帮衬';
+        wSubOk = '替回春堂做 2 日杂工，掌柜按柜上规矩给 4~6 两工钱（每 8 日一回）';
+      } else if (n.uid === 'npc_lifeiyu') {
+        wLabel = '问厉飞雨外院押送采买干粮器械的差事缺不缺人搭把手';
+        wSubOk = '跟他走一趟体力活，耗 2 日挣 4~6 两辛苦钱（每 8 日一回）';
+      }
+      acts.push({ key: 'ask_work', disabled: wLeft > 0, label: wLeft > 0 ? `手头这批杂活刚做完（还需 ${wLeft} 日才有新活）` : wLabel, sub: wLeft > 0 ? `主顾的杂活有定数，不可连轴包揽——可先照看药田交公账，或去差事榜接正经委托` : wSubOk });
     } else {
       // 民俗乡邻各有自己的生意和分寸
       if (fid === 'folk_liu') {
@@ -9878,13 +10010,14 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const noTime = (key === 'mo_deliver' && isHanMo && (herbBefore === 0 || dLeftBefore > 0))
       || (key === 'mo_check' && isHanMo && pLeftBefore > 0);
     const r = dialogueChooseInner(S, key);
-    if (noTime) {
+    if (noTime || (r && r.noTime)) {
       st.costNote = '此番情形未办成实事，没有耗去时日';
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
     } else {
-      Clock().advanceDays(S, 1, {});
+      const days = (r && r.daysCost) ? r.daysCost : 1;
+      Clock().advanceDays(S, days, {});
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
-      st.costNote = `本次登门叙话已过 1 日（现值 ${Sref().formatDay(S.day)}）`;
+      st.costNote = `本次登门叙话已过 ${days} 日（现值 ${Sref().formatDay(S.day)}）`;
     }
     return r;
   }
@@ -9900,8 +10033,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
     switch (key) {
       case 'chat': {
-        if (n) {
-          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 3);
+        S.flags.chatLastDay = S.flags.chatLastDay || {};
+        const chatKey = n ? n.uid : fid;
+        const deepChat = (S.day - (S.flags.chatLastDay[chatKey] != null ? S.flags.chatLastDay[chatKey] : -99)) >= 5;
+        if (deepChat) S.flags.chatLastDay[chatKey] = S.day;
+        if (n && deepChat) {
+          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 2);
           const lines = {
             npc_lifeiyu: '厉飞雨喝了两口闷茶，叹了口气才跟你说实话：“不瞒你说，七玄门这几年越来越难混。野狼帮那边抢了我们好几处山头，门里长老一个个各怀鬼胎……我要是有朝一日能把内力练到后天巅峰，谁还敢看七玄门的脸色？”',
             npc_hanli: '韩立的话很少，大多是你在说，他在听。末了，他看了一眼药田，随口说了一句：“这儿的土，比山下的肥，但雨水太勤也容易烂根。……你身子骨弱，练功别贪快。”（他的提醒平淡，却恰好说到点子上）',
@@ -9911,8 +10048,14 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           };
           st.log.push(lines[n.uid] || (n.name + '跟你说起了他最近的烦心事：米价涨了、东家脸色不好、或是山头上下不知道憋着什么风。听完你对他多了几分了解。'));
           if (n.uid === 'npc_mo' && me.uid === 'npc_hanli') {
-            me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 3);
-            st.log.push('（陪师父说话间，他又问起了你夜里睡觉可踏实、《长春功》近来气走哪一经。你句句恭敬地答了，心底深处却有一丝极淡的疑惑——师父为什么比你自己还上心你功力的分毫变化？「起疑」微增。）');
+            if (deepChat) {
+              me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 3);
+              st.log.push('（陪师父说话间，他又问起了你夜里睡觉可踏实、《长春功》近来气走哪一经。你句句恭敬地答了，心底深处却有一丝极淡的疑惑——师父为什么比你自己还上心你功力的分毫变化？「起疑」微增。）');
+            } else {
+              st.log.push('（这几日师徒间该说的家常都说过一遭了，师父笑眯眯地应着，并未再多问功法细处。日子要慢慢过，情谊和试探都急不来——此次好感与起疑未增。）');
+            }
+          } else if (n && !deepChat) {
+            st.log.push('（都是这几日说过的话头，他笑着应了几声。交情要落在长久的实帮互助上——此次好感未增。）');
           }
           if (n.uid === 'npc_lifeiyu' && me.uid === 'npc_hanli' && !S.flags.clueLifei) {
             S.flags.clueLifei = true;
@@ -9962,16 +10105,17 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           me.silver = +(me.silver - 2).toFixed(2);
         } else {
           st.log.push('你摸了摸袖袋，既没凑出两株草药，也掏不出 2 两抓药钱，只得不好意思地笑了笑：“下回配好了再给你送来。”厉飞雨哈哈一笑拍你肩膀：“跟哥哥客气啥，你自己的日子先过宽裕。”');
-          return { ok: true };
+          return { ok: false, noTime: true };
         }
+        lt.painCount = (lt.painCount || 0) + 1;
         lt.pillStock = (lt.pillStock || 0) + 2;
-        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 15);
-        n.rel.trust = Math.min(100, (n.rel.trust || 0) + 10);
+        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + (lt.painCount <= 2 ? 15 : 6));
+        n.rel.trust = Math.min(100, (n.rel.trust || 0) + (lt.painCount <= 3 ? 8 : 3));
         n.hp = Math.min(n.maxHp, (n.hp || 80) + 30);
-        st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份）');
+        st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份' + (lt.painCount > 2 ? '；熟稔之后情分细水长流，好感增幅放缓' : '') + '）');
         if (FRX.Engine.Homestead) {
           FRX.Engine.Homestead.addTrust(S, 'lifei', 2);
-          if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 3).toFixed(1); st.log.push('厉飞雨过意不去，硬把三两碎银塞进你袖袋里补药本：“自家兄弟也不能让你老往里倒贴药材钱！”'); }
+          if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 1).toFixed(1); st.log.push('厉飞雨过意不去，硬把一两碎银塞进你袖袋里贴补药本：“自家兄弟也不能让你老往里倒贴钱！”（贴补一两茶水钱，不抵你抓药的本钱）'); }
         }
         return { ok: true };
       }
@@ -10011,12 +10155,26 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         st.log.push('十几日后一个午后，你们在老槐树洞下的小水潭碰头。厉飞雨神秘兮兮从背后解下一个特大包裹往你怀里一扔——沉得你手腕往下一坠，硬邦邦像块磨刀石！“就知道你要！我费老大劲从七绝堂库房角落翻出来的，全在这儿了。”他挤眉弄眼，忽然撑不住躺在草地上笑得直打滚。你解开死结，见里头是厚厚十几本手抄剑谱，最上面还搁着一册薄薄的《罗烟步》身法总纲。你随手翻开一页剑谱，只见同一招竟拆解出上百种不同地势、不同光影下的刺法，旁注苛刻地写着「忌身怀精纯内力，须耳目五感过人」。你心底豁然开朗：别人练不成，恰恰是因为内家真气与这剑式相冲——而你的《长春功》根本不走内家真气这条路！（习得《眨眼剑法》与《罗烟步》入门！去「修炼 → 武艺外功」演练提升，后山荆棘林可苦修罗烟步）');
         return { ok: true };
       }
-      case 'ask_agri':
-        me.agriSkill = Math.min(100, (me.agriSkill || 20) + 8);
-        me.pharmacology = (me.pharmacology || 20) + 3;
-        S.flags = S.flags || {}; S.flags.askedSunTaught = true;
-        st.log.push('孙药师捻着胡须给你掰扯：灵田种菜与凡田最大的不同在“气”——木灵之气一浓，害虫不来，但肥下重了根反而受不了。下种先松土浇水，施肥宁少勿多，一旦叶子发黄打蔫赶紧灌水冲肥。你听得连连点头，记了满满两页笔记（农事培育与药理熟练提升，炼丹手上有谱了）。');
+      case 'ask_agri': {
+        const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
+        if (agLeft > 0) {
+          st.log.push('孙药师摆摆手笑道：“上个月才给你掰扯了整一本配肥经，饭得一口口吃、手艺得在田里一遍遍练。回去先下田亲手伺候几茬苗，过些日子再来问新的疑惑。”（本月已请教过，未耗时日）');
+          return { ok: false, noTime: true };
+        }
+        S.flags.sunAgriLastDay = S.day;
+        S.flags.sunAgriCount = (S.flags.sunAgriCount || 0) + 1;
+        S.flags.askedSunTaught = true;
+        const beforeAgri = me.agriSkill == null ? 20 : me.agriSkill;
+        const agGain = S.flags.sunAgriCount <= 2 ? 8 : 3;
+        me.agriSkill = beforeAgri < 70 ? Math.min(70, beforeAgri + agGain) : beforeAgri;
+        me.pharmacology = Math.min(95, (me.pharmacology || 20) + (S.flags.sunAgriCount <= 2 ? 3 : 2));
+        if (me.agriSkill > beforeAgri) {
+          st.log.push('孙药师捻着胡须给你掰扯：灵田种菜与凡田最大的不同在“气”——木灵之气一浓，害虫不来，但肥下重了根反而受不了。下种先松土浇水，施肥宁少勿多，一旦叶子发黄打蔫赶紧灌水冲肥。你听得连连点头，记了满满两页笔记（农事培育提升至 ' + me.agriSkill + '、药理提升；长者领进门，修行在个人）。');
+        } else {
+          st.log.push('孙药师这次只跟你细抠了几味陈药的炮制火候（药理微升），农事门道他只说一句：“我书上能教的早掏给你了（农事达请教上限 70）。往后 70 分往上的真本事，得靠你自己在那几亩田里亲手种出来、收上来！”');
+        }
         return { ok: true };
+      }
       case 'buy_seed_here':
         if (me.silver < 2.5) { st.log.push('你摸了摸瘪瘪的钱袋，差了那么几十文，只能不好意思地冲掌柜笑笑：“下次，下次一定。”'); return { ok: true }; }
         me.silver = +(me.silver - 2.5).toFixed(2);
@@ -10149,13 +10307,38 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           st.log.push('（白头发的老头？后屋除了铁奴和阿桑，从没有外客留宿……墨大夫烧黄纸做什么？你把这件事悄悄压进心底，一个激灵回过神来：师父身上，似乎藏着许多你不知道的事。「起疑」+16，可自行去手册查看细步指引的变化。）');
         }
         return { ok: true };
-      case 'ask_work':
-        // 具体委托：替人送药或采买，给钱与人情
-        const workPay = rng().int(S, 6, 14);
-        me.silver = +(me.silver + workPay).toFixed(1);
-        if (n) n.rel.affinity = Math.min(100, n.rel.affinity + 5);
-        st.log.push('你帮' + (n ? n.name : '他') + '把几大篓药材扛到了邻街药行，又替人跑腿送了一趟急信，从天亮忙活到掌灯，换来 ' + workPay + ' 两赏钱。对方对你这个肯下力气、话又不多的年轻人印象好了不少。');
-        return { ok: true };
+      case 'ask_work': {
+        S.flags.npcWorkLast = S.flags.npcWorkLast || {};
+        const wKey = n ? n.uid : ('folk:' + fid);
+        const wLeft = Math.max(0, 8 - (S.day - (S.flags.npcWorkLast[wKey] != null ? S.flags.npcWorkLast[wKey] : -99)));
+        if (wLeft > 0) {
+          st.log.push((n ? n.name : '对方') + '摊手笑道：“上回你帮的那批活还没出新的，哪有天天有杂活派给你的道理？过 ' + wLeft + ' 日再来看看吧。”（未耗时日）');
+          return { ok: false, noTime: true };
+        }
+        S.flags.npcWorkLast[wKey] = S.day;
+        let pay = n && n.uid === 'npc_mo' ? rng().int(S, 3, 5) : rng().int(S, 4, 6);
+        let paidFromNpc = false;
+        if (n && typeof n.silver === 'number') {
+          pay = Math.min(Math.max(0, Math.floor(n.silver * 10) / 10), pay);
+          n.silver = +(n.silver - pay).toFixed(2);
+          paidFromNpc = true;
+        }
+        me.silver = +(me.silver + pay).toFixed(1);
+        let affNote = '';
+        if (n) {
+          S.flags.workAffDay = S.flags.workAffDay || {};
+          if ((S.day - (S.flags.workAffDay[wKey] != null ? S.flags.workAffDay[wKey] : -99)) >= 30) {
+            S.flags.workAffDay[wKey] = S.day;
+            n.rel.affinity = Math.min(100, n.rel.affinity + 2);
+            affNote = '（他觉得你手脚勤快踏实，好感微增 +2）';
+          }
+        }
+        const storyLine = (n && n.uid === 'npc_mo')
+          ? `你在后屋晒药场忙活了两整天：清早把受潮的药匾翻了个遍，晌午蹲在碾药坊过筛分拣陈货，直到掌灯才歇下。墨大夫验了验成色还算满意，从柜上账房支了 ${pay} 两碎银给你作辛苦钱（师父柜上账银实支，绝不凭空变钱）。`
+          : `你替${n ? n.name : '主家'}实打实忙活了两天：跑腿送货、搬运分拣、擦桌守灶，累得腰酸背痛，歇脚时对方按规矩结给你 ${pay} 两辛苦钱${paidFromNpc ? '（从对方私囊中实数支出）' : ''}。`;
+        st.log.push(storyLine + affNote + '（此主顾 8 日内不再有同类零工份额）');
+        return { ok: true, daysCost: 2 };
+      }
     }
     return { ok: false, msg: '没有这一反应。' };
   }
@@ -11638,16 +11821,16 @@ FRX.UIArt.STORY_ILLUS = {
       const buyRows = stock.map(id => {
         const it = FRX.Data.Items[id];
         if (!it) return '';
-        const price = (it.priceS ? it.priceS : (it.priceLS || 5) * 4.5) * mult * 1.1;
-        return `<div class="item-row"><div><div class="ir-name">${E(it.name)} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${E(it.desc)}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}" ${p.silver < price ? 'disabled' : ''}>${p.silver < price ? '银钱不足' : '买下'}</button></div></div>`;
+        const price = Actions().buyPriceFor(it) * mult;
+        const isHerb = id.indexOf('herb_') === 0;
+        const subDesc = isHerb ? E(it.desc) + '<br><span style="color:#5b6b62;font-size:12px;">每份 2 株 · 一年生鲜药材：适合交公账、配药散；炼黄龙丹需≥3年陈药，须自己在药田种足年份</span>' : E(it.desc);
+        return `<div class="item-row"><div><div class="ir-name">${E(it.name)}${isHerb ? ' ×2株' : ''} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${subDesc}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}" ${p.silver < price ? 'disabled' : ''}>${p.silver < price ? '银钱不足' : '买下'}</button></div></div>`;
       }).join('');
       const sellRows = p.inv.map((it, i) => {
         const def = FRX.Data.Items[it.id];
-        if (def.unsellable) return '';
-        let val = (it.priceS || (it.priceLS ? it.priceLS * 4.5 : 5));
-        if (it.ageYears) val *= (1 + Math.min(25, it.ageYears * 0.38));
-        val = Math.max(0.2, +(val * (it.count || 1) * 0.8).toFixed(1));
-        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val} 两白银（收购价八折）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
+        if (def.unsellable || it.id === 'book_sun_notes') return '';
+        const val = Actions().sellValueFor(S, it);
+        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val.toFixed(1)} 两白银（按药龄市价五成收货）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
       }).join('');
       return `<div style="margin-bottom:8px;font-size:13.5px;color:#5b544a;">${E(names[shopId])} · 地区物价浮动 ${(mult * 100).toFixed(0)}% · 你现有白银 <b style="color:#a63a2b;">${p.silver.toFixed(1)}</b> 两</div>
         ${shopId === 'pharmacy' ? `<div style="margin-bottom:10px;"><button class="btn-ghost" data-fact="openNpcDialogue" data-uid="npc_sun">先跟柜台后的孙药师说说话</button></div>` : ''}
@@ -11726,7 +11909,7 @@ FRX.UIArt.STORY_ILLUS = {
         ${hasLing ? `<div class="act-card special" style="margin-bottom:10px;"><div class="ac-title">你怀里的升仙令正在发烫</div><div class="ac-sub">此令是越国七大仙门共同认下的引荐古令！若将此令呈给七玄门上层核实上报，仙门使者自会派人来接引你脱离凡尘武门、踏上真正的修仙大道。</div></div>
         <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
         <div style="display:grid;gap:10px;">
-          <button class="act-card" data-fact="hallChore"><span class="ac-title">应一门内跑腿杂役，挣些门内钱粮（耗三日）</span><span class="ac-sub">老实做事换 12 两赏钱与门中弟子的几分熟脸</span></button>
+          ${(() => { const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99))); return `<button class="act-card" data-fact="hallChore" ${hLeft > 0 ? 'disabled' : ''}><span class="ac-title">${hLeft > 0 ? '门内这批杂役已做完（还需 ' + hLeft + ' 日派新活）' : '应一门内跑腿杂役，挣些门内钱粮（耗三日）'}</span><span class="ac-sub">${hLeft > 0 ? '门内杂活有定数，不可连日包揽——可先照看药田或去差事榜接委托' : '扛粮扫院三日换 9 两辛苦钱（每 12 日一轮大活，不耽误正经修行）'}</span></button>`; })()}
           <button class="act-card" data-fact="hallAskWar"><span class="ac-title">向门中执事打听野狼帮与江湖仙门传闻</span><span class="ac-sub">收取风声进《听闻录》</span></button>
         </div>`;
     }
@@ -11781,7 +11964,7 @@ FRX.UIArt.STORY_ILLUS = {
       S.flags._introExpanded = S.flags._introExpanded || {};
       const expanded = !!S.flags._introExpanded[fkey];
       const bar = `<div class="feature-strip ${expanded ? 'open' : ''}">
-        <span class="fs-label">新功能</span>
+        <span class="fs-label">收益账</span>
         <span class="fs-text">${E(oneLine)}…</span>
         <button type="button" class="btn-ghost fs-toggle" data-fact="toggleFeatureIntro" data-key="${E(fkey)}">${expanded ? '收起说明' : '三步怎么点？'}</button>
         <button type="button" class="fs-close" title="收起这条提示" aria-label="知道了，收起提示" data-fact="dismissFeatureIntro" data-key="${E(fkey)}">×</button>
@@ -12698,8 +12881,11 @@ FRX.UIArt.STORY_ILLUS = {
 
     // 议事正殿
     if (fact === 'hallChore') {
+      const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99)));
+      if (hLeft > 0) { ctx.toast('门内这批杂役刚做完，还需 ' + hLeft + ' 日才有新活派下来，可先照看药田或去差事榜。'); return; }
       Actions().advanceTime(S, 3, 'normal');
-      if (!p.dead) { p.silver = +(p.silver + 12).toFixed(1); ctx.toast('你在七玄门杂役房忙活了三天，扛了几十包米粮，领到了 12 两辛苦钱。'); }
+      S.flags.hallChoreLast = S.day;
+      if (!p.dead) { p.silver = +(p.silver + 9).toFixed(1); ctx.toast('你在七玄门杂役房忙活了三天，扛了几十包米粮，领到了 9 两辛苦钱。'); }
       ctx.refresh(); return;
     }
     if (fact === 'hallAskWar') {
@@ -13558,18 +13744,26 @@ FRX.UIArt.STORY_ILLUS = {
       </div>
       <div class="map-wrap">
         <svg class="map-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
-          <rect width="1000" height="540" fill="#ebe1cb"/>
-          <!-- 水墨山河背景装饰 -->
-          <g fill="#d9cfb8" opacity="0.55">
-            <path d="M20,380 Q90,290 160,360 T320,350 L320,520 L20,520Z"/>
-            <path d="M400,120 Q480,20 560,95 T720,110 L720,10 L400,10Z"/>
-            <path d="M740,390 Q820,290 920,370 L980,350 L980,530 L740,530Z"/>
+          <defs>
+            <linearGradient id="mapPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6d1"/><stop offset="0.55" stop-color="#e9dec6"/><stop offset="1" stop-color="#e3d6bc"/></linearGradient>
+            <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9a0" stop-opacity="0.42"/><stop offset="1" stop-color="#b8c8bd" stop-opacity="0.06"/></linearGradient>
+            <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8177" stop-opacity="0.45"/><stop offset="1" stop-color="#9db4a8" stop-opacity="0.08"/></linearGradient>
+          </defs>
+          <rect width="1000" height="540" fill="url(#mapPaper)"/>
+          <!-- 水墨青绿远峰叠嶂（浓淡两远层） -->
+          <g fill="url(#mtFar)">
+            <path d="M-10,170 L35,118 L68,140 L118,82 L152,122 L205,62 L258,126 L312,88 L368,138 L430,95 L486,132 L552,74 L616,126 L676,92 L738,136 L804,78 L868,122 L930,88 L1010,132 L1010,0 L-10,0Z"/>
+            <path d="M-10,470 L42,422 L95,450 L162,396 L226,446 L296,418 L356,464 L442,432 L518,470 L604,420 L682,458 L766,404 L842,446 L918,398 L1010,436 L1010,540 L-10,540Z" opacity="0.7"/>
           </g>
-          <path d="M40,180 Q180,230 320,290 T580,370 T930,300" stroke="#b7c5bf" stroke-width="18" fill="none" opacity="0.55"/>
-          <path d="M40,180 Q180,230 320,290 T580,370 T930,300" stroke="#f3efe2" stroke-width="3" fill="none" opacity="0.8"/>
-          <!-- 远域虚影（第一圈未开窗的远方） -->
-          <text x="155" y="110" font-size="26" fill="#8c8273" opacity="0.45" font-family="serif" letter-spacing="10">越国北境 · 仙门腹地</text>
-          <text x="600" y="505" font-size="18" fill="#8c8273" opacity="0.5" font-family="serif" letter-spacing="6">南 部 荒 山 · 乱 星 海 远 隔</text>
+          <g fill="url(#mtNear)">
+            <path d="M-10,190 L48,152 L96,176 L158,128 L212,170 L278,146 L336,184 L402,156 L462,188 L462,232 Q300,200 120,218 L-10,222Z"/>
+          </g>
+          <!-- 越境大河：双线水墨水脉 -->
+          <path d="M-20,238 Q140,272 290,336 T600,404 T1020,332" stroke="#9fb7ae" stroke-width="20" fill="none" opacity="0.28" stroke-linecap="round"/>
+          <path d="M-20,238 Q140,272 290,336 T600,404 T1020,332" stroke="#f6f1e4" stroke-width="4" fill="none" opacity="0.72" stroke-linecap="round"/>
+          <!-- 远域虚影（移至边角避让地名签） -->
+          <text x="742" y="44" font-size="18" fill="#5f7d73" opacity="0.55" font-family="serif" letter-spacing="5">越国北境 · 仙门腹地</text>
+          <text x="610" y="524" font-size="13" fill="#7d8f86" opacity="0.65" font-family="serif" letter-spacing="4">南部十万荒山 · 乱星海远隔</text>
           ${edges}
           ${routePath}
           ${nodeSvg}
@@ -13618,6 +13812,13 @@ FRX.UIArt.STORY_ILLUS = {
     const rightName = (view.npcUid && S.people[view.npcUid]) ? S.people[view.npcUid].name : '';
     const artMap = { mo_room: 'interior', battlefield: 'war', manor_night: 'night', war: 'war', valley: 'valley', manor_interior: 'manor_interior' };
     const bgArt = artMap[view.art] || view.art || 'valley';
+    // 精绘场景底图优先（与药田/前情插画画风同源），不再叠扁平简笔画小屋
+    const illus = (FRX.UIArt && FRX.UIArt.STORY_ILLUS) || {};
+    const bgPhoto = (bgArt === 'valley' || bgArt === 'shenshou' || view.art === 'valley') ? (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU)
+      : (bgArt === 'interior' || bgArt === 'manor_interior') ? illus.bottle
+      : bgArt === 'sect' ? illus.chosen
+      : bgArt === 'village' ? illus.departure
+      : bgArt === 'town' ? illus.town : '';
 
     const barsHtml = view.bars && view.bars.length ? `<div class="versus-bars">${view.bars.map(b => {
       const pct = Math.max(0, Math.min(100, (b.hp / (b.maxHp || 1)) * 100));
@@ -13637,8 +13838,8 @@ FRX.UIArt.STORY_ILLUS = {
         </div>
         <span style="font-size:12px;color:#7a6f60;">局未终而岁不居——天地风云仍在场外流转</span>
       </div>
-      <div class="theatre-visual">
-        ${FRX.UIArt.sceneSVG(bgArt)}
+      <div class="theatre-visual ${bgPhoto ? 'has-photo-bg' : ''}">
+        ${bgPhoto ? `<img class="theatre-bg-photo" src="${bgPhoto}" alt="" decoding="async">` : FRX.UIArt.sceneSVG(bgArt)}
         <div class="versus-figure left"><div class="fig-inner">${FRX.UIArt.portraitSVG(playerKey, leftPose)}</div><div class="versus-name-tag">${E(me().name)}</div></div>
         ${rightRaw ? `<div class="versus-figure right"><div class="fig-inner">${FRX.UIArt.portraitSVG(rightRaw, view.npcPose || 'normal')}</div>${rightName ? `<div class="versus-name-tag">${E(rightName)}</div>` : ''}</div>` : ''}
         ${barsHtml}
@@ -13764,14 +13965,14 @@ FRX.UIArt.STORY_ILLUS = {
     const inTarget = !!(tDrawer && G.drawer === tDrawer);
     let rightBtns = '';
     if (inTarget) {
-      rightBtns = `<button class="btn-sm" data-ui="relay_focus">帮我亮一下该点哪</button>
-        <button class="btn-sm dr-close-btn" data-ui="close_drawer">做完收工，看主场景 ›</button>`;
+      rightBtns = `<button class="btn-sm" data-ui="relay_focus">亮一下该点哪</button>
+        <button class="btn-sm dr-close-btn" data-ui="close_drawer">收工看场景 ›</button>`;
     } else {
-      const shortLabel = info.label.length > 15 ? info.label.slice(0, 14) + '…' : info.label;
+      const shortLabel = info.label.length > 11 ? info.label.slice(0, 10) + '…' : info.label;
       rightBtns = `<button class="btn-sm zhu-solid dr-next-btn" data-ui="relay_act" data-act="${E(cur.act)}">前往：${E(shortLabel)} ›</button>`;
     }
     return `<div class="drawer-relay ${inTarget ? 'is-here' : 'has-next'}">
-      <div class="dr-left"><div class="dr-title-line"><span class="dr-tag">${inTarget ? '当前细步·就在本页' : '当前细步指引'}</span><b>${E(info.title)}</b></div><div class="dr-sub">${inTarget ? '就在本页操作：点右侧「亮一下」定位按钮，完成后细步会自动打勾' : '这页先不用来回找——点右侧按钮，一键去当前细步该做的地方'}</div></div>
+      <div class="dr-left"><span class="dr-tag">${inTarget ? '本页任务' : '细步指引'}</span><b title="${E(info.title)}">${E(info.title)}</b><span class="dr-inline-hint">${inTarget ? '（完成后自动打勾）' : '（可先去忙别的，或点此直达）'}</span></div>
       <div class="dr-btns">${rightBtns}</div>
     </div>`;
   }

@@ -416,6 +416,8 @@
     const entries = [];
     // 按三株计（平均年份），收整株带药龄记录
     Sref().addItem(p, herbId, baseCount, { ageYears });
+    // 亲手侍弄并收获成熟药材才长真农事本领（嫩苗练手不长经验，杜绝小绿液连催嫩苗刷熟练）
+    if (ageYears >= 1) p.agriSkill = Math.min(100, (p.agriSkill == null ? 20 : p.agriSkill) + (ageYears >= 3 ? 3 : 2));
     const name = FRX.Data.Items[herbId].name;
     plot.herbId = null; plot.ageDays = 0;
     return { ok: true, msg: '你细心挖下 ' + baseCount + ' 株' + name + '（药龄约 ' + ageYears.toFixed(1) + ' 年），抖去浮土收入竹篓。' };

@@ -2705,3 +2705,99 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 @media (min-width: 861px) {
   .bottle-banner-card.bottle-strip .bbs-txt { flex-direction: row; align-items: baseline; gap: 10px; }
 }
+
+/* ==================== 全界面体检修复与视觉统一收口（经济防刷联动 + 舞台/舆图升级） ==================== */
+/* 1. 抽屉底部细步接力浮条：单行紧凑墨签，不再用双层大白条挤压丹方/差事/药田按钮 */
+.drawer-relay {
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+  align-items: center !important; justify-content: space-between !important; gap: 10px !important;
+  padding: 7px 14px !important; min-height: 0 !important;
+}
+.drawer-relay .dr-left {
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+  flex-wrap: nowrap !important; flex: 1 1 auto !important; min-width: 0 !important; gap: 8px !important;
+  font-size: 12.5px !important; line-height: 1.4 !important;
+}
+.drawer-relay .dr-left b {
+  font-size: 12.5px !important; font-weight: bold !important; color: #243b36 !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; min-width: 0 !important;
+}
+.drawer-relay .dr-tag {
+  flex-shrink: 0 !important; margin: 0 !important; padding: 1px 7px !important; font-size: 10.5px !important;
+  line-height: 1.5 !important; border-radius: 2px !important; border: 1px solid rgba(47,79,79,0.25) !important;
+}
+.drawer-relay .dr-inline-hint { font-size: 11px; color: #6d6455; white-space: nowrap; flex-shrink: 0; }
+.drawer-relay .dr-btns { display: flex !important; align-items: center !important; gap: 6px !important; flex-shrink: 0 !important; flex-wrap: nowrap !important; }
+.drawer-relay .dr-btns .btn-sm { white-space: nowrap !important; padding: 5px 10px !important; min-height: 30px !important; font-size: 12px !important; }
+
+/* 2. 顶部「收益账」折叠提示条去调试绿标签感，改墨青/朱砂印风 */
+.feature-strip .fs-label {
+  background: rgba(166, 58, 43, 0.1) !important; color: #8e2d22 !important;
+  border: 1px solid rgba(166, 58, 43, 0.25) !important; border-radius: 2px !important;
+  font-weight: bold; letter-spacing: 1px;
+}
+.feature-strip { border-left: 3px solid #2f4f4f !important; }
+
+/* 3. 情境舞台：写实青绿山水/场景精绘铺底 + 宣纸雾气过渡，立绘融合入景 */
+.theatre-visual.has-photo-bg { background: #1f3834; border-color: rgba(47, 79, 79, 0.5) !important; }
+.theatre-bg-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%;
+  filter: saturate(0.86) brightness(0.9) contrast(1.02); z-index: 0; display: block;
+}
+.theatre-visual.has-photo-bg::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at center 36%, rgba(244, 238, 222, 0) 30%, rgba(24, 46, 43, 0.34) 100%),
+    linear-gradient(180deg, rgba(244, 238, 224, 0.16) 0%, rgba(244, 238, 224, 0) 24%, rgba(239, 232, 216, 0.04) 65%, rgba(239, 232, 216, 0.42) 100%);
+}
+.theatre-visual.has-photo-bg .versus-figure { z-index: 3; }
+.theatre-visual.has-photo-bg .versus-figure .portrait-art-img {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,0.5) 91%, rgba(0,0,0,0) 100%) !important;
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0,0,0,0.5) 91%, rgba(0,0,0,0) 100%) !important;
+  filter: drop-shadow(0 8px 14px rgba(12, 26, 22, 0.36)) !important;
+}
+.theatre-visual.has-photo-bg .versus-name-tag {
+  background: rgba(16, 35, 38, 0.9) !important; border-color: rgba(217, 179, 108, 0.75) !important;
+  font-family: "STKaiti", "KaiTi", serif; letter-spacing: 2px;
+}
+.theatre-visual.has-photo-bg .mist-band { z-index: 2; }
+.tbtn { min-height: 66px; }
+
+/* 4. 山河舆图：宣纸金线装裱 + 朱砂/黛青篆刻路线 */
+.map-wrap { border: 1px solid rgba(155, 123, 62, 0.4); border-radius: 4px; padding: 6px; background: #f6efe0; box-shadow: inset 0 0 0 1px rgba(155,123,62,0.12); }
+.map-svg { border-radius: 2px; display: block; width: 100%; }
+.map-svg .map-node rect { stroke: rgba(47, 79, 79, 0.4) !important; rx: 2; }
+
+/* 5. 左栏底部「此地去处」不被压缩裁半张，完整成组可滚 */
+.in-world .nav-col .place-box { flex: 0 0 auto !important; min-height: 0 !important; max-height: 248px !important; background-color: #102326 !important; border-top: 1px solid rgba(196,169,104,0.28) !important; }
+.in-world .nav-col .place-box .place-list { max-height: 196px !important; overflow-y: auto !important; }
+
+@media (max-width: 860px) {
+  /* 6. 手机戏台根治按钮卡片重叠：父级不再固定 height:100% 压缩 grid，叙事框限高内滚保首钮可见 */
+  .app-shell > .workspace > .stage-col { overflow-y: auto !important; }
+  .stage-theatre { height: auto !important; min-height: 0 !important; flex: none !important; gap: 7px !important; }
+  .stage-theatre .theatre-visual { height: 146px !important; min-height: 140px !important; flex: none !important; }
+  .stage-theatre .npc-mingci-card { max-height: 96px !important; overflow: hidden !important; flex: none !important; }
+  .stage-theatre .narration-box {
+    flex: none !important; min-height: 70px !important; max-height: 136px !important;
+    overflow-y: auto !important; -webkit-overflow-scrolling: touch;
+  }
+  .stage-theatre .theatre-guide-hint { display: none !important; }
+  .stage-theatre .theatre-actions {
+    flex: none !important; grid-template-rows: none !important; grid-auto-rows: auto !important;
+    align-items: stretch !important; gap: 8px !important; padding-bottom: 14px;
+  }
+  .stage-theatre .theatre-actions .tbtn {
+    min-height: 58px !important; height: auto !important; flex: none !important;
+    padding: 9px 12px !important; align-self: stretch !important;
+  }
+  .stage-theatre .theatre-actions .t-label { font-size: 14px !important; line-height: 1.4 !important; margin-bottom: 3px !important; }
+  .stage-theatre .theatre-actions .t-sub { font-size: 11.5px !important; line-height: 1.45 !important; }
+
+  /* 手机底部浮条：单行不折行，宽约 40px 不挡药田/修炼按钮 */
+  .drawer-relay { flex-wrap: nowrap !important; padding: 6px 10px !important; gap: 6px !important; }
+  .drawer-relay .dr-inline-hint { display: none !important; }
+  .drawer-relay .dr-left { font-size: 12px !important; flex: 1 1 0 !important; gap: 6px !important; }
+  .drawer-relay .dr-left b { font-size: 12px !important; }
+  .drawer-relay .dr-btns .btn-sm { padding: 5px 8px !important; font-size: 11.5px !important; }
+}

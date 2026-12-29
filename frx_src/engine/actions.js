@@ -398,16 +398,35 @@
     if (it.priceLS) return +(it.priceLS * 4.5).toFixed(1); // 小镇灰市灵石物品折算银钱溢价（无灵石用银钱买的代价）
     return 5;
   }
+  // 公平市价基准（用于卖出估价）：1 年为基价，超出 1 年每多 1 年溢价 25%，上限 25 倍
+  // 商店卖 1 年鲜货按市价的 1.15 倍、收 2 株；回收一律按同年份市价的 0.5 倍——同年同区卖回恒为买价 43.5%，杜绝原地倒买倒卖套利
+  function marketValueS(it, ageYears) {
+    const ay = ageYears == null ? 1 : Math.max(0, ageYears);
+    return itemBasePriceS(it) * (1 + Math.min(25, Math.max(0, ay - 1) * 0.25));
+  }
+  api.marketValueS = marketValueS;
+  api.buyPriceFor = function (it) {
+    const isHerb = !!it && (it.cat === 'herb' || (it.id && it.id.indexOf('herb_') === 0));
+    return itemBasePriceS(it) * (isHerb ? 2 : 1) * (isHerb ? 1.15 : 1.1);
+  };
+  api.sellValueFor = function (S, it) {
+    const def = FRX.Data.Items[it.id];
+    const p = api.player(S), node = Nodes()[p.location];
+    const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
+    const raw = marketValueS(def, it.ageYears != null ? it.ageYears : 1) * mult * (it.count || 1) * 0.5;
+    return Math.max(0.1, +raw.toFixed(1));
+  };
   api.buy = function (S, shopId, itemId) {
     const p = api.player(S), it = FRX.Data.Items[itemId];
     if (!it || it.unsellable) return { ok: false, msg: '此物非卖品。' };
     const node = Nodes()[p.location];
     const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
-    const price = +(itemBasePriceS(it) * mult * 1.1).toFixed(2); // 商铺毛利一成
+    const isHerb = itemId.indexOf('herb_') === 0;
+    const price = +(api.buyPriceFor(it) * mult).toFixed(2);
     if (p.silver < price) return { ok: false, msg: '银钱不够：「' + it.name + '」眼下要 ' + price.toFixed(1) + ' 两，你身上只有 ' + p.silver.toFixed(1) + ' 两。' };
     p.silver = +(p.silver - price).toFixed(2);
-    Sref().addItem(p, itemId, itemId.startsWith('herb_') ? 2 : 1, itemId.startsWith('herb_') ? { ageYears: 3.2 } : undefined);
-    return { ok: true, msg: '你花 ' + price.toFixed(1) + ' 两银子买下了「' + it.name + '」' + (itemId.startsWith('herb_') ? '两株（药铺三年陈存货）' : '') + '。' };
+    Sref().addItem(p, itemId, isHerb ? 2 : 1, isHerb ? { ageYears: 1 } : undefined);
+    return { ok: true, msg: '你花 ' + price.toFixed(1) + ' 两银子买下了「' + it.name + '」' + (isHerb ? '两株（药铺一年生鲜药材：交公账或配药可用，炼三年以上陈丹药仍需自种田或另寻陈货）' : '') + '。' };
   };
 
   // 出售药材（按具体堆叠条目的索引与药龄结算）
@@ -418,9 +437,7 @@
     const def = FRX.Data.Items[it.id];
     if (def.unsellable) return { ok: false, msg: '「' + def.name + '」对你干系重大或牵连人情，不能随手卖掉。' };
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
-    let val = itemBasePriceS(def);
-    if (it.ageYears) val = val * (1 + Math.min(25, it.ageYears * 0.38)); // 百年三乌草能卖出天价，但也引人瞩目！
-    val = Math.max(0.2, +(val * (it.count || 1) * 0.8).toFixed(1));
+    let val = api.sellValueFor(S, it);
     p.inv.splice(invIndex, 1);
     p.silver = +(p.silver + val).toFixed(2);
     if (it.ageYears && it.ageYears >= 40) {

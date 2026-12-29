@@ -824,18 +824,26 @@
       </div>
       <div class="map-wrap">
         <svg class="map-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
-          <rect width="1000" height="540" fill="#ebe1cb"/>
-          <!-- 水墨山河背景装饰 -->
-          <g fill="#d9cfb8" opacity="0.55">
-            <path d="M20,380 Q90,290 160,360 T320,350 L320,520 L20,520Z"/>
-            <path d="M400,120 Q480,20 560,95 T720,110 L720,10 L400,10Z"/>
-            <path d="M740,390 Q820,290 920,370 L980,350 L980,530 L740,530Z"/>
+          <defs>
+            <linearGradient id="mapPaper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6d1"/><stop offset="0.55" stop-color="#e9dec6"/><stop offset="1" stop-color="#e3d6bc"/></linearGradient>
+            <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa9a0" stop-opacity="0.42"/><stop offset="1" stop-color="#b8c8bd" stop-opacity="0.06"/></linearGradient>
+            <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8177" stop-opacity="0.45"/><stop offset="1" stop-color="#9db4a8" stop-opacity="0.08"/></linearGradient>
+          </defs>
+          <rect width="1000" height="540" fill="url(#mapPaper)"/>
+          <!-- 水墨青绿远峰叠嶂（浓淡两远层） -->
+          <g fill="url(#mtFar)">
+            <path d="M-10,170 L35,118 L68,140 L118,82 L152,122 L205,62 L258,126 L312,88 L368,138 L430,95 L486,132 L552,74 L616,126 L676,92 L738,136 L804,78 L868,122 L930,88 L1010,132 L1010,0 L-10,0Z"/>
+            <path d="M-10,470 L42,422 L95,450 L162,396 L226,446 L296,418 L356,464 L442,432 L518,470 L604,420 L682,458 L766,404 L842,446 L918,398 L1010,436 L1010,540 L-10,540Z" opacity="0.7"/>
           </g>
-          <path d="M40,180 Q180,230 320,290 T580,370 T930,300" stroke="#b7c5bf" stroke-width="18" fill="none" opacity="0.55"/>
-          <path d="M40,180 Q180,230 320,290 T580,370 T930,300" stroke="#f3efe2" stroke-width="3" fill="none" opacity="0.8"/>
-          <!-- 远域虚影（第一圈未开窗的远方） -->
-          <text x="155" y="110" font-size="26" fill="#8c8273" opacity="0.45" font-family="serif" letter-spacing="10">越国北境 · 仙门腹地</text>
-          <text x="600" y="505" font-size="18" fill="#8c8273" opacity="0.5" font-family="serif" letter-spacing="6">南 部 荒 山 · 乱 星 海 远 隔</text>
+          <g fill="url(#mtNear)">
+            <path d="M-10,190 L48,152 L96,176 L158,128 L212,170 L278,146 L336,184 L402,156 L462,188 L462,232 Q300,200 120,218 L-10,222Z"/>
+          </g>
+          <!-- 越境大河：双线水墨水脉 -->
+          <path d="M-20,238 Q140,272 290,336 T600,404 T1020,332" stroke="#9fb7ae" stroke-width="20" fill="none" opacity="0.28" stroke-linecap="round"/>
+          <path d="M-20,238 Q140,272 290,336 T600,404 T1020,332" stroke="#f6f1e4" stroke-width="4" fill="none" opacity="0.72" stroke-linecap="round"/>
+          <!-- 远域虚影（移至边角避让地名签） -->
+          <text x="742" y="44" font-size="18" fill="#5f7d73" opacity="0.55" font-family="serif" letter-spacing="5">越国北境 · 仙门腹地</text>
+          <text x="610" y="524" font-size="13" fill="#7d8f86" opacity="0.65" font-family="serif" letter-spacing="4">南部十万荒山 · 乱星海远隔</text>
           ${edges}
           ${routePath}
           ${nodeSvg}
@@ -884,6 +892,13 @@
     const rightName = (view.npcUid && S.people[view.npcUid]) ? S.people[view.npcUid].name : '';
     const artMap = { mo_room: 'interior', battlefield: 'war', manor_night: 'night', war: 'war', valley: 'valley', manor_interior: 'manor_interior' };
     const bgArt = artMap[view.art] || view.art || 'valley';
+    // 精绘场景底图优先（与药田/前情插画画风同源），不再叠扁平简笔画小屋
+    const illus = (FRX.UIArt && FRX.UIArt.STORY_ILLUS) || {};
+    const bgPhoto = (bgArt === 'valley' || bgArt === 'shenshou' || view.art === 'valley') ? (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU)
+      : (bgArt === 'interior' || bgArt === 'manor_interior') ? illus.bottle
+      : bgArt === 'sect' ? illus.chosen
+      : bgArt === 'village' ? illus.departure
+      : bgArt === 'town' ? illus.town : '';
 
     const barsHtml = view.bars && view.bars.length ? `<div class="versus-bars">${view.bars.map(b => {
       const pct = Math.max(0, Math.min(100, (b.hp / (b.maxHp || 1)) * 100));
@@ -903,8 +918,8 @@
         </div>
         <span style="font-size:12px;color:#7a6f60;">局未终而岁不居——天地风云仍在场外流转</span>
       </div>
-      <div class="theatre-visual">
-        ${FRX.UIArt.sceneSVG(bgArt)}
+      <div class="theatre-visual ${bgPhoto ? 'has-photo-bg' : ''}">
+        ${bgPhoto ? `<img class="theatre-bg-photo" src="${bgPhoto}" alt="" decoding="async">` : FRX.UIArt.sceneSVG(bgArt)}
         <div class="versus-figure left"><div class="fig-inner">${FRX.UIArt.portraitSVG(playerKey, leftPose)}</div><div class="versus-name-tag">${E(me().name)}</div></div>
         ${rightRaw ? `<div class="versus-figure right"><div class="fig-inner">${FRX.UIArt.portraitSVG(rightRaw, view.npcPose || 'normal')}</div>${rightName ? `<div class="versus-name-tag">${E(rightName)}</div>` : ''}</div>` : ''}
         ${barsHtml}
@@ -1030,14 +1045,14 @@
     const inTarget = !!(tDrawer && G.drawer === tDrawer);
     let rightBtns = '';
     if (inTarget) {
-      rightBtns = `<button class="btn-sm" data-ui="relay_focus">帮我亮一下该点哪</button>
-        <button class="btn-sm dr-close-btn" data-ui="close_drawer">做完收工，看主场景 ›</button>`;
+      rightBtns = `<button class="btn-sm" data-ui="relay_focus">亮一下该点哪</button>
+        <button class="btn-sm dr-close-btn" data-ui="close_drawer">收工看场景 ›</button>`;
     } else {
-      const shortLabel = info.label.length > 15 ? info.label.slice(0, 14) + '…' : info.label;
+      const shortLabel = info.label.length > 11 ? info.label.slice(0, 10) + '…' : info.label;
       rightBtns = `<button class="btn-sm zhu-solid dr-next-btn" data-ui="relay_act" data-act="${E(cur.act)}">前往：${E(shortLabel)} ›</button>`;
     }
     return `<div class="drawer-relay ${inTarget ? 'is-here' : 'has-next'}">
-      <div class="dr-left"><div class="dr-title-line"><span class="dr-tag">${inTarget ? '当前细步·就在本页' : '当前细步指引'}</span><b>${E(info.title)}</b></div><div class="dr-sub">${inTarget ? '就在本页操作：点右侧「亮一下」定位按钮，完成后细步会自动打勾' : '这页先不用来回找——点右侧按钮，一键去当前细步该做的地方'}</div></div>
+      <div class="dr-left"><span class="dr-tag">${inTarget ? '本页任务' : '细步指引'}</span><b title="${E(info.title)}">${E(info.title)}</b><span class="dr-inline-hint">${inTarget ? '（完成后自动打勾）' : '（可先去忙别的，或点此直达）'}</span></div>
       <div class="dr-btns">${rightBtns}</div>
     </div>`;
   }

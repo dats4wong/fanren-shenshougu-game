@@ -117,8 +117,9 @@
     const fid = st.folkId;
     const acts = [];
 
-    // 通用：交谈听风声（不送礼也有活人味对话）
-    acts.push({ key: 'chat', label: '坐下陪他聊几句家常，听他说说最近遇到的事', sub: '了解他的近况与苦衷，说不定能听到有用的风声' });
+    // 通用：交谈听风声（不送礼也有活人味对话；5 日内初次深谈增进情谊，反复寒暄只谈消息不刷好感）
+    const chatLeft = Math.max(0, 5 - (S.day - ((S.flags.chatLastDay || {})[n ? n.uid : fid] != null ? S.flags.chatLastDay[n ? n.uid : fid] : -99)));
+    acts.push({ key: 'chat', label: '坐下陪他聊几句家常，听他说说最近遇到的事', sub: chatLeft > 0 ? '家常叙旧听风声（这几日已深谈过，情谊需日常往来，暂不加好感）' : '了解他的近况与苦衷：5 日内初次深谈可增进好感，也能听到有用的风声' });
 
     if (n) {
       const invHas = (id) => Sref().countItem(me, id) > 0;
@@ -146,7 +147,9 @@
           acts.push({ key: 'lifei_get_scroll', disabled: !canScroll, label: '郑重托付他从七绝堂悄悄把《眨眼剑法》剑谱带出来（需 2 份止痛散药份作谢）', sub: !elig.ok ? ('你的条件受限：' + elig.reason) : (canScroll ? ('现存药份 ' + (lt.pillStock || 0) + '/2 份 · 借你默记数日后他再放回原地，冒些门规风险') : ('药份还不够（现存 ' + (lt.pillStock || 0) + '/2 份）——再替他配 ' + (2 - (lt.pillStock || 0)) + ' 次止痛药散凑齐药份')) });
         }
       } else if (n.uid === 'npc_sun') {
-        acts.push({ key: 'ask_agri', label: '向他请教常见药草的栽种习性，请他指点配肥', sub: '长者的经验之谈：学会怎么给灵田除草防烧根' });
+        const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
+        const agCapNote = (me.agriSkill || 20) >= 70 ? '他的理论心得你已尽数吃透（农事已达请教上限 70），再往深里精须靠自己在药田亲手收获磨炼' : '隔 30 日请教一回得长者真传（求学问道前期精进快，农事最高可请教至 70，之后靠下田收获至 100）';
+        acts.push({ key: 'ask_agri', disabled: agLeft > 0, label: agLeft > 0 ? `孙药师本月该讲的农事已倾囊相授（还需静候 ${agLeft} 日）` : '向他请教常见药草的栽种习性，请他指点配肥', sub: agLeft > 0 ? `本月心得已学完，需再过 ${agLeft} 日整理消化——可先回药田亲手栽种收获练手` : agCapNote });
         acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: (me.silver || 0) >= 2.5 ? '花 2.5 两银子，治凡病与练手炼丹都够用' : '需 2.5 两银钱，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，还差一点才够买种' });
         if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '把手里的一把药材折价卖给回春堂', sub: '按品相与药龄结算，省去跑去药铺柜台的时间' });
       } else if (n.uid === 'npc_hanli') {
@@ -169,8 +172,21 @@
       } else if (n.uid === 'npc_jinguang') {
         acts.push({ key: 'ask_jinguang', label: '假装仰慕仙法，奉承他几句并套问七派仙门的事', sub: '金光上人好面子，三两句吹捧就能让他飘飘然' });
       }
-      // 通用登门求助（NPC 自己发起的交换）
-      acts.push({ key: 'ask_work', label: '问他最近有没有什么跑腿或出力的事需要人帮衬', sub: '做点实事挣几个辛苦钱或换个人情' });
+      // 各主顾手头零工（每 8 日一轮份额，耗 2 日实打实出力；冷却置灰写明差额与替代活路）
+      const wKey = n.uid;
+      const wLeft = Math.max(0, 8 - (S.day - ((S.flags.npcWorkLast || {})[wKey] != null ? S.flags.npcWorkLast[wKey] : -99)));
+      let wLabel = '问他最近有没有什么跑腿或出力的事需要人帮衬', wSubOk = '替他做 2 日实事挣 4~6 两辛苦钱（从主顾账上实付，每 8 日可帮一回）';
+      if (n.uid === 'npc_mo') {
+        wLabel = '问师父后屋晒药场有没有翻晒炮制药材的杂活要人搭把手';
+        wSubOk = '师父后屋粗重活计，实打实忙活 2 日，师父从柜上支 3~5 两辛苦钱（每 8 日一回）';
+      } else if (n.uid === 'npc_sun') {
+        wLabel = '问孙药师回春堂里有没有分拣药材、送药包的活计可帮衬';
+        wSubOk = '替回春堂做 2 日杂工，掌柜按柜上规矩给 4~6 两工钱（每 8 日一回）';
+      } else if (n.uid === 'npc_lifeiyu') {
+        wLabel = '问厉飞雨外院押送采买干粮器械的差事缺不缺人搭把手';
+        wSubOk = '跟他走一趟体力活，耗 2 日挣 4~6 两辛苦钱（每 8 日一回）';
+      }
+      acts.push({ key: 'ask_work', disabled: wLeft > 0, label: wLeft > 0 ? `手头这批杂活刚做完（还需 ${wLeft} 日才有新活）` : wLabel, sub: wLeft > 0 ? `主顾的杂活有定数，不可连轴包揽——可先照看药田交公账，或去差事榜接正经委托` : wSubOk });
     } else {
       // 民俗乡邻各有自己的生意和分寸
       if (fid === 'folk_liu') {
@@ -211,13 +227,14 @@
     const noTime = (key === 'mo_deliver' && isHanMo && (herbBefore === 0 || dLeftBefore > 0))
       || (key === 'mo_check' && isHanMo && pLeftBefore > 0);
     const r = dialogueChooseInner(S, key);
-    if (noTime) {
+    if (noTime || (r && r.noTime)) {
       st.costNote = '此番情形未办成实事，没有耗去时日';
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
     } else {
-      Clock().advanceDays(S, 1, {});
+      const days = (r && r.daysCost) ? r.daysCost : 1;
+      Clock().advanceDays(S, days, {});
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
-      st.costNote = `本次登门叙话已过 1 日（现值 ${Sref().formatDay(S.day)}）`;
+      st.costNote = `本次登门叙话已过 ${days} 日（现值 ${Sref().formatDay(S.day)}）`;
     }
     return r;
   }
@@ -233,8 +250,12 @@
 
     switch (key) {
       case 'chat': {
-        if (n) {
-          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 3);
+        S.flags.chatLastDay = S.flags.chatLastDay || {};
+        const chatKey = n ? n.uid : fid;
+        const deepChat = (S.day - (S.flags.chatLastDay[chatKey] != null ? S.flags.chatLastDay[chatKey] : -99)) >= 5;
+        if (deepChat) S.flags.chatLastDay[chatKey] = S.day;
+        if (n && deepChat) {
+          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 2);
           const lines = {
             npc_lifeiyu: '厉飞雨喝了两口闷茶，叹了口气才跟你说实话：“不瞒你说，七玄门这几年越来越难混。野狼帮那边抢了我们好几处山头，门里长老一个个各怀鬼胎……我要是有朝一日能把内力练到后天巅峰，谁还敢看七玄门的脸色？”',
             npc_hanli: '韩立的话很少，大多是你在说，他在听。末了，他看了一眼药田，随口说了一句：“这儿的土，比山下的肥，但雨水太勤也容易烂根。……你身子骨弱，练功别贪快。”（他的提醒平淡，却恰好说到点子上）',
@@ -244,8 +265,14 @@
           };
           st.log.push(lines[n.uid] || (n.name + '跟你说起了他最近的烦心事：米价涨了、东家脸色不好、或是山头上下不知道憋着什么风。听完你对他多了几分了解。'));
           if (n.uid === 'npc_mo' && me.uid === 'npc_hanli') {
-            me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 3);
-            st.log.push('（陪师父说话间，他又问起了你夜里睡觉可踏实、《长春功》近来气走哪一经。你句句恭敬地答了，心底深处却有一丝极淡的疑惑——师父为什么比你自己还上心你功力的分毫变化？「起疑」微增。）');
+            if (deepChat) {
+              me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 3);
+              st.log.push('（陪师父说话间，他又问起了你夜里睡觉可踏实、《长春功》近来气走哪一经。你句句恭敬地答了，心底深处却有一丝极淡的疑惑——师父为什么比你自己还上心你功力的分毫变化？「起疑」微增。）');
+            } else {
+              st.log.push('（这几日师徒间该说的家常都说过一遭了，师父笑眯眯地应着，并未再多问功法细处。日子要慢慢过，情谊和试探都急不来——此次好感与起疑未增。）');
+            }
+          } else if (n && !deepChat) {
+            st.log.push('（都是这几日说过的话头，他笑着应了几声。交情要落在长久的实帮互助上——此次好感未增。）');
           }
           if (n.uid === 'npc_lifeiyu' && me.uid === 'npc_hanli' && !S.flags.clueLifei) {
             S.flags.clueLifei = true;
@@ -295,16 +322,17 @@
           me.silver = +(me.silver - 2).toFixed(2);
         } else {
           st.log.push('你摸了摸袖袋，既没凑出两株草药，也掏不出 2 两抓药钱，只得不好意思地笑了笑：“下回配好了再给你送来。”厉飞雨哈哈一笑拍你肩膀：“跟哥哥客气啥，你自己的日子先过宽裕。”');
-          return { ok: true };
+          return { ok: false, noTime: true };
         }
+        lt.painCount = (lt.painCount || 0) + 1;
         lt.pillStock = (lt.pillStock || 0) + 2;
-        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 15);
-        n.rel.trust = Math.min(100, (n.rel.trust || 0) + 10);
+        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + (lt.painCount <= 2 ? 15 : 6));
+        n.rel.trust = Math.min(100, (n.rel.trust || 0) + (lt.painCount <= 3 ? 8 : 3));
         n.hp = Math.min(n.maxHp, (n.hp || 80) + 30);
-        st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份）');
+        st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份' + (lt.painCount > 2 ? '；熟稔之后情分细水长流，好感增幅放缓' : '') + '）');
         if (FRX.Engine.Homestead) {
           FRX.Engine.Homestead.addTrust(S, 'lifei', 2);
-          if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 3).toFixed(1); st.log.push('厉飞雨过意不去，硬把三两碎银塞进你袖袋里补药本：“自家兄弟也不能让你老往里倒贴药材钱！”'); }
+          if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 1).toFixed(1); st.log.push('厉飞雨过意不去，硬把一两碎银塞进你袖袋里贴补药本：“自家兄弟也不能让你老往里倒贴钱！”（贴补一两茶水钱，不抵你抓药的本钱）'); }
         }
         return { ok: true };
       }
@@ -344,12 +372,26 @@
         st.log.push('十几日后一个午后，你们在老槐树洞下的小水潭碰头。厉飞雨神秘兮兮从背后解下一个特大包裹往你怀里一扔——沉得你手腕往下一坠，硬邦邦像块磨刀石！“就知道你要！我费老大劲从七绝堂库房角落翻出来的，全在这儿了。”他挤眉弄眼，忽然撑不住躺在草地上笑得直打滚。你解开死结，见里头是厚厚十几本手抄剑谱，最上面还搁着一册薄薄的《罗烟步》身法总纲。你随手翻开一页剑谱，只见同一招竟拆解出上百种不同地势、不同光影下的刺法，旁注苛刻地写着「忌身怀精纯内力，须耳目五感过人」。你心底豁然开朗：别人练不成，恰恰是因为内家真气与这剑式相冲——而你的《长春功》根本不走内家真气这条路！（习得《眨眼剑法》与《罗烟步》入门！去「修炼 → 武艺外功」演练提升，后山荆棘林可苦修罗烟步）');
         return { ok: true };
       }
-      case 'ask_agri':
-        me.agriSkill = Math.min(100, (me.agriSkill || 20) + 8);
-        me.pharmacology = (me.pharmacology || 20) + 3;
-        S.flags = S.flags || {}; S.flags.askedSunTaught = true;
-        st.log.push('孙药师捻着胡须给你掰扯：灵田种菜与凡田最大的不同在“气”——木灵之气一浓，害虫不来，但肥下重了根反而受不了。下种先松土浇水，施肥宁少勿多，一旦叶子发黄打蔫赶紧灌水冲肥。你听得连连点头，记了满满两页笔记（农事培育与药理熟练提升，炼丹手上有谱了）。');
+      case 'ask_agri': {
+        const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
+        if (agLeft > 0) {
+          st.log.push('孙药师摆摆手笑道：“上个月才给你掰扯了整一本配肥经，饭得一口口吃、手艺得在田里一遍遍练。回去先下田亲手伺候几茬苗，过些日子再来问新的疑惑。”（本月已请教过，未耗时日）');
+          return { ok: false, noTime: true };
+        }
+        S.flags.sunAgriLastDay = S.day;
+        S.flags.sunAgriCount = (S.flags.sunAgriCount || 0) + 1;
+        S.flags.askedSunTaught = true;
+        const beforeAgri = me.agriSkill == null ? 20 : me.agriSkill;
+        const agGain = S.flags.sunAgriCount <= 2 ? 8 : 3;
+        me.agriSkill = beforeAgri < 70 ? Math.min(70, beforeAgri + agGain) : beforeAgri;
+        me.pharmacology = Math.min(95, (me.pharmacology || 20) + (S.flags.sunAgriCount <= 2 ? 3 : 2));
+        if (me.agriSkill > beforeAgri) {
+          st.log.push('孙药师捻着胡须给你掰扯：灵田种菜与凡田最大的不同在“气”——木灵之气一浓，害虫不来，但肥下重了根反而受不了。下种先松土浇水，施肥宁少勿多，一旦叶子发黄打蔫赶紧灌水冲肥。你听得连连点头，记了满满两页笔记（农事培育提升至 ' + me.agriSkill + '、药理提升；长者领进门，修行在个人）。');
+        } else {
+          st.log.push('孙药师这次只跟你细抠了几味陈药的炮制火候（药理微升），农事门道他只说一句：“我书上能教的早掏给你了（农事达请教上限 70）。往后 70 分往上的真本事，得靠你自己在那几亩田里亲手种出来、收上来！”');
+        }
         return { ok: true };
+      }
       case 'buy_seed_here':
         if (me.silver < 2.5) { st.log.push('你摸了摸瘪瘪的钱袋，差了那么几十文，只能不好意思地冲掌柜笑笑：“下次，下次一定。”'); return { ok: true }; }
         me.silver = +(me.silver - 2.5).toFixed(2);
@@ -482,13 +524,38 @@
           st.log.push('（白头发的老头？后屋除了铁奴和阿桑，从没有外客留宿……墨大夫烧黄纸做什么？你把这件事悄悄压进心底，一个激灵回过神来：师父身上，似乎藏着许多你不知道的事。「起疑」+16，可自行去手册查看细步指引的变化。）');
         }
         return { ok: true };
-      case 'ask_work':
-        // 具体委托：替人送药或采买，给钱与人情
-        const workPay = rng().int(S, 6, 14);
-        me.silver = +(me.silver + workPay).toFixed(1);
-        if (n) n.rel.affinity = Math.min(100, n.rel.affinity + 5);
-        st.log.push('你帮' + (n ? n.name : '他') + '把几大篓药材扛到了邻街药行，又替人跑腿送了一趟急信，从天亮忙活到掌灯，换来 ' + workPay + ' 两赏钱。对方对你这个肯下力气、话又不多的年轻人印象好了不少。');
-        return { ok: true };
+      case 'ask_work': {
+        S.flags.npcWorkLast = S.flags.npcWorkLast || {};
+        const wKey = n ? n.uid : ('folk:' + fid);
+        const wLeft = Math.max(0, 8 - (S.day - (S.flags.npcWorkLast[wKey] != null ? S.flags.npcWorkLast[wKey] : -99)));
+        if (wLeft > 0) {
+          st.log.push((n ? n.name : '对方') + '摊手笑道：“上回你帮的那批活还没出新的，哪有天天有杂活派给你的道理？过 ' + wLeft + ' 日再来看看吧。”（未耗时日）');
+          return { ok: false, noTime: true };
+        }
+        S.flags.npcWorkLast[wKey] = S.day;
+        let pay = n && n.uid === 'npc_mo' ? rng().int(S, 3, 5) : rng().int(S, 4, 6);
+        let paidFromNpc = false;
+        if (n && typeof n.silver === 'number') {
+          pay = Math.min(Math.max(0, Math.floor(n.silver * 10) / 10), pay);
+          n.silver = +(n.silver - pay).toFixed(2);
+          paidFromNpc = true;
+        }
+        me.silver = +(me.silver + pay).toFixed(1);
+        let affNote = '';
+        if (n) {
+          S.flags.workAffDay = S.flags.workAffDay || {};
+          if ((S.day - (S.flags.workAffDay[wKey] != null ? S.flags.workAffDay[wKey] : -99)) >= 30) {
+            S.flags.workAffDay[wKey] = S.day;
+            n.rel.affinity = Math.min(100, n.rel.affinity + 2);
+            affNote = '（他觉得你手脚勤快踏实，好感微增 +2）';
+          }
+        }
+        const storyLine = (n && n.uid === 'npc_mo')
+          ? `你在后屋晒药场忙活了两整天：清早把受潮的药匾翻了个遍，晌午蹲在碾药坊过筛分拣陈货，直到掌灯才歇下。墨大夫验了验成色还算满意，从柜上账房支了 ${pay} 两碎银给你作辛苦钱（师父柜上账银实支，绝不凭空变钱）。`
+          : `你替${n ? n.name : '主家'}实打实忙活了两天：跑腿送货、搬运分拣、擦桌守灶，累得腰酸背痛，歇脚时对方按规矩结给你 ${pay} 两辛苦钱${paidFromNpc ? '（从对方私囊中实数支出）' : ''}。`;
+        st.log.push(storyLine + affNote + '（此主顾 8 日内不再有同类零工份额）');
+        return { ok: true, daysCost: 2 };
+      }
     }
     return { ok: false, msg: '没有这一反应。' };
   }

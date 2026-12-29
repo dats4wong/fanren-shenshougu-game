@@ -673,16 +673,16 @@
       const buyRows = stock.map(id => {
         const it = FRX.Data.Items[id];
         if (!it) return '';
-        const price = (it.priceS ? it.priceS : (it.priceLS || 5) * 4.5) * mult * 1.1;
-        return `<div class="item-row"><div><div class="ir-name">${E(it.name)} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${E(it.desc)}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}" ${p.silver < price ? 'disabled' : ''}>${p.silver < price ? '银钱不足' : '买下'}</button></div></div>`;
+        const price = Actions().buyPriceFor(it) * mult;
+        const isHerb = id.indexOf('herb_') === 0;
+        const subDesc = isHerb ? E(it.desc) + '<br><span style="color:#5b6b62;font-size:12px;">每份 2 株 · 一年生鲜药材：适合交公账、配药散；炼黄龙丹需≥3年陈药，须自己在药田种足年份</span>' : E(it.desc);
+        return `<div class="item-row"><div><div class="ir-name">${E(it.name)}${isHerb ? ' ×2株' : ''} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${subDesc}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}" ${p.silver < price ? 'disabled' : ''}>${p.silver < price ? '银钱不足' : '买下'}</button></div></div>`;
       }).join('');
       const sellRows = p.inv.map((it, i) => {
         const def = FRX.Data.Items[it.id];
-        if (def.unsellable) return '';
-        let val = (it.priceS || (it.priceLS ? it.priceLS * 4.5 : 5));
-        if (it.ageYears) val *= (1 + Math.min(25, it.ageYears * 0.38));
-        val = Math.max(0.2, +(val * (it.count || 1) * 0.8).toFixed(1));
-        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val} 两白银（收购价八折）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
+        if (def.unsellable || it.id === 'book_sun_notes') return '';
+        const val = Actions().sellValueFor(S, it);
+        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val.toFixed(1)} 两白银（按药龄市价五成收货）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
       }).join('');
       return `<div style="margin-bottom:8px;font-size:13.5px;color:#5b544a;">${E(names[shopId])} · 地区物价浮动 ${(mult * 100).toFixed(0)}% · 你现有白银 <b style="color:#a63a2b;">${p.silver.toFixed(1)}</b> 两</div>
         ${shopId === 'pharmacy' ? `<div style="margin-bottom:10px;"><button class="btn-ghost" data-fact="openNpcDialogue" data-uid="npc_sun">先跟柜台后的孙药师说说话</button></div>` : ''}
@@ -761,7 +761,7 @@
         ${hasLing ? `<div class="act-card special" style="margin-bottom:10px;"><div class="ac-title">你怀里的升仙令正在发烫</div><div class="ac-sub">此令是越国七大仙门共同认下的引荐古令！若将此令呈给七玄门上层核实上报，仙门使者自会派人来接引你脱离凡尘武门、踏上真正的修仙大道。</div></div>
         <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
         <div style="display:grid;gap:10px;">
-          <button class="act-card" data-fact="hallChore"><span class="ac-title">应一门内跑腿杂役，挣些门内钱粮（耗三日）</span><span class="ac-sub">老实做事换 12 两赏钱与门中弟子的几分熟脸</span></button>
+          ${(() => { const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99))); return `<button class="act-card" data-fact="hallChore" ${hLeft > 0 ? 'disabled' : ''}><span class="ac-title">${hLeft > 0 ? '门内这批杂役已做完（还需 ' + hLeft + ' 日派新活）' : '应一门内跑腿杂役，挣些门内钱粮（耗三日）'}</span><span class="ac-sub">${hLeft > 0 ? '门内杂活有定数，不可连日包揽——可先照看药田或去差事榜接委托' : '扛粮扫院三日换 9 两辛苦钱（每 12 日一轮大活，不耽误正经修行）'}</span></button>`; })()}
           <button class="act-card" data-fact="hallAskWar"><span class="ac-title">向门中执事打听野狼帮与江湖仙门传闻</span><span class="ac-sub">收取风声进《听闻录》</span></button>
         </div>`;
     }
@@ -816,7 +816,7 @@
       S.flags._introExpanded = S.flags._introExpanded || {};
       const expanded = !!S.flags._introExpanded[fkey];
       const bar = `<div class="feature-strip ${expanded ? 'open' : ''}">
-        <span class="fs-label">新功能</span>
+        <span class="fs-label">收益账</span>
         <span class="fs-text">${E(oneLine)}…</span>
         <button type="button" class="btn-ghost fs-toggle" data-fact="toggleFeatureIntro" data-key="${E(fkey)}">${expanded ? '收起说明' : '三步怎么点？'}</button>
         <button type="button" class="fs-close" title="收起这条提示" aria-label="知道了，收起提示" data-fact="dismissFeatureIntro" data-key="${E(fkey)}">×</button>
@@ -1733,8 +1733,11 @@
 
     // 议事正殿
     if (fact === 'hallChore') {
+      const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99)));
+      if (hLeft > 0) { ctx.toast('门内这批杂役刚做完，还需 ' + hLeft + ' 日才有新活派下来，可先照看药田或去差事榜。'); return; }
       Actions().advanceTime(S, 3, 'normal');
-      if (!p.dead) { p.silver = +(p.silver + 12).toFixed(1); ctx.toast('你在七玄门杂役房忙活了三天，扛了几十包米粮，领到了 12 两辛苦钱。'); }
+      S.flags.hallChoreLast = S.day;
+      if (!p.dead) { p.silver = +(p.silver + 9).toFixed(1); ctx.toast('你在七玄门杂役房忙活了三天，扛了几十包米粮，领到了 9 两辛苦钱。'); }
       ctx.refresh(); return;
     }
     if (fact === 'hallAskWar') {
