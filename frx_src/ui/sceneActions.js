@@ -1,0 +1,1726 @@
+/* 自由处境下的热点行为、底部“当下可做之事”卡片与抽屉面板逻辑（纯前端桥接，核心变化全部走正式 Actions/Stages） */
+(function (root) {
+  'use strict';
+  const FRX = root.FRX = root.FRX || {};
+  FRX.UIScene = {};
+  const Sref = () => FRX.Engine.State;
+  const Laws = () => FRX.Engine.Laws;
+  const Clock = () => FRX.Engine.Clock;
+  const Actions = () => FRX.Engine.Actions;
+  const Stages = () => FRX.Stages;
+
+  function me(S) { return S.people[S.playerUid]; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  // ==================== 百草园轻量 SVG+CSS 药田动效模块 ====================
+  // 特效只存在前端内存队列：操作成功后写入，抽屉重绘后自动播放，约 2 秒后仅清理特效层 DOM（不重绘整块面板）
+  const FARM_FX = {};
+  function syncFarmFxClocks() {
+    try {
+      if (typeof performance === 'undefined' || typeof document.getAnimations !== 'function') return;
+      const now = performance.now();
+      Object.keys(FARM_FX).forEach(key => {
+        const f = FARM_FX[key];
+        const box = document.querySelector(`.farm-scene[data-fx-key="${key}"]`);
+        if (!f || !box) return;
+        const elapsed = now - f.createdAt;
+        box.querySelectorAll('.plant-anim').forEach(g => {
+          // 仅对纯滴特效中的暴涨动画校时（摇摆动画不受干扰则无碍）
+          if (box.classList.contains('has-pure-fx')) g.getAnimations().forEach(a => { a.currentTime = elapsed; });
+        });
+        box.querySelectorAll('.farm-fx-layer, .farm-fx-layer *').forEach(el => {
+          el.getAnimations({ subtree: true }).forEach(a => { a.currentTime = elapsed; });
+        });
+      });
+    } catch (_) {}
+  }
+  function triggerFarmFx(scope, idx, kind, label) {
+    const key = scope + '_' + idx;
+    const stamp = Date.now() + Math.random();
+    FARM_FX[key] = { kind, label: label || '', stamp, createdAt: typeof performance !== 'undefined' ? performance.now() : Date.now() };
+    setTimeout(() => {
+      if (FARM_FX[key] && FARM_FX[key].stamp === stamp) {
+        delete FARM_FX[key];
+        try {
+          document.querySelectorAll(`.farm-scene[data-fx-key="${key}"]`).forEach(box => {
+            const layer = box.querySelector('.farm-fx-layer');
+            if (layer) layer.remove();
+            box.classList.remove('has-pure-fx');
+          });
+        } catch (_) {}
+      }
+    }, 2500);
+  }
+  FRX.UIScene.syncFarmFxClocks = syncFarmFxClocks;
+  function soilTone(m) {
+    const t = Math.max(0, Math.min(1, Number(m || 0) / 100));
+    const a = [204, 182, 145], b = [108, 82, 57];
+    const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    return 'rgb(' + c.join(',') + ')';
+  }
+  function onePlant(x, s, st, leaf, tip, wilt, cls) {
+    // 每株药分定位外层 g（translate/scale 固定）与动画内层 g（CSS transform 不冲突）
+    let inner = '';
+    if (wilt) {
+      inner = `<path d="M0,0 Q-8,-12 -22,-16 Q-16,-4 0,0Z" fill="#b39a50"/><path d="M0,0 Q10,-14 24,-14 Q16,-3 0,0Z" fill="#a88e44"/><path d="M0,0 Q-2,-18 -12,-24" stroke="#9b7f3c" stroke-width="2.4" fill="none"/>`;
+    } else if (st === 0) {
+      inner = `<path d="M0,0 Q-10,-14 -16,-22 Q-4,-22 0,-7Z" fill="${leaf}"/><path d="M0,0 Q10,-14 16,-22 Q4,-22 0,-7Z" fill="${leaf}"/><ellipse cx="0" cy="-16" rx="3.6" ry="5" fill="${tip}" opacity="0.85"/>`;
+    } else if (st === 1) {
+      inner = `<path d="M0,0 Q-18,-14 -26,-32 Q-10,-26 0,-6Z" fill="${leaf}"/><path d="M0,0 Q18,-14 26,-32 Q10,-26 0,-6Z" fill="${leaf}"/><path d="M0,-2 Q-8,-24 -9,-40 Q2,-28 1,-4Z" fill="${tip}" opacity="0.9"/><path d="M0,-2 Q8,-24 11,-38 Q2,-28 1,-4Z" fill="${leaf}"/>`;
+    } else {
+      inner = `<path d="M0,0 Q-24,-16 -34,-38 Q-14,-30 -2,-8Z" fill="${leaf}"/><path d="M0,0 Q24,-16 34,-38 Q14,-30 2,-8Z" fill="${leaf}"/><path d="M0,-2 Q-15,-26 -19,-48 Q-3,-34 0,-8Z" fill="${leaf}"/><path d="M0,-2 Q15,-26 19,-48 Q3,-34 0,-8Z" fill="${leaf}"/><path d="M0,0 Q-3,-32 0,-56 Q4,-32 1,0Z" fill="${tip}" opacity="0.88"/>`
+        + `<path d="M0,-22 Q-1,-54 0,-72" stroke="#557044" stroke-width="2.2" fill="none"/><circle cx="0" cy="-73" r="${st === 3 ? 5.5 : 4}" fill="${tip}"/>`
+        + (st === 3 ? `<circle cx="-6" cy="-67" r="3.4" fill="${tip}"/><circle cx="6" cy="-67" r="3.4" fill="${tip}"/><path d="M-24,-26 Q-12,-32 -4,-20 M24,-26 Q12,-32 4,-20" stroke="#e8c55a" stroke-width="1.2" fill="none" opacity="0.85"/>` : '');
+    }
+    return `<g transform="translate(${x},104) scale(${s})"><g class="plant-anim ${cls}">${inner}</g></g>`;
+  }
+  function farmFxInnerHtml(activeFx) {
+    let fxHtml = '';
+    if (activeFx) {
+      if (activeFx.kind === 'water' || activeFx.kind === 'flush') {
+        const drops = [22, 36, 50, 64, 78].map((l, i) => `<span class="fx-drop" style="left:${l}%;animation-delay:${i * 0.05}s"></span>`).join('');
+        const ripples = [0, 1, 2].map(i => `<span class="fx-ripple" style="animation-delay:${0.45 + i * 0.12}s"></span>`).join('');
+        fxHtml = drops + ripples + `<div class="fx-gain-text is-water">${esc(activeFx.label || '水分充盈')}</div>`;
+      } else if (activeFx.kind === 'pure' || activeFx.kind === 'dilute') {
+        const motes = [[-34, '-30px'], [-18, '-46px'], [18, '-42px'], [34, '-26px'], [0, '-54px']].map((m, i) => `<span class="fx-particle" style="left:calc(50% + ${m[0]}px);animation-delay:${0.85 + i * 0.08}s;--dx:${m[1]}"></span>`).join('');
+        fxHtml = `<span class="fx-greendrop"></span><span class="fx-green-burst"></span><span class="fx-gold-ring"></span>` + motes + `<div class="fx-gain-text">${esc(activeFx.label || '药力暴涨')}</div>`;
+      } else {
+        const motes = [[-26, '-24px'], [-12, '-12px'], [12, '12px'], [26, '26px'], [0, '-8px']].map((m, i) => `<span class="fx-particle" style="left:calc(50% + ${m[0]}px);background:${activeFx.kind === 'zha' ? '#d87b3c' : '#c9a24c'};animation-delay:${i * 0.06}s;--dx:${m[1]}"></span>`).join('');
+        fxHtml = motes + `<div class="fx-gain-text" style="font-size:16px;color:#8b5e24;">${esc(activeFx.label || '')}</div>`;
+      }
+    }
+    return fxHtml ? `<div class="farm-fx-layer">${fxHtml}</div>` : '';
+  }
+  function plotSceneSig(pl) {
+    const ageY = pl.herbId ? pl.ageDays / 365 : 0;
+    const st = !pl.herbId ? -1 : (ageY >= 100 ? 3 : (ageY >= 25 ? 2 : (ageY >= 1.5 ? 1 : 0)));
+    return [pl.herbId || '', st, pl.wilt ? 1 : 0].join('|');
+  }
+  function syncFarmFxLayerOnly(sceneEl, fxKey) {
+    if (!sceneEl) return;
+    const fx = FARM_FX[fxKey] || null;
+    const wantStamp = fx ? String(fx.stamp) : '';
+    const curStamp = sceneEl.getAttribute('data-fx-stamp') || '';
+    const isPure = !!(fx && (fx.kind === 'pure' || fx.kind === 'dilute'));
+    if (isPure !== sceneEl.classList.contains('has-pure-fx')) sceneEl.classList.toggle('has-pure-fx', isPure);
+    if (wantStamp !== curStamp) {
+      const oldL = sceneEl.querySelector('.farm-fx-layer');
+      if (oldL) oldL.remove();
+      if (fx) sceneEl.insertAdjacentHTML('beforeend', farmFxInnerHtml(fx));
+      sceneEl.setAttribute('data-fx-stamp', wantStamp);
+    }
+  }
+  function plotSceneHtml(pl, idx, scope) {
+    const fxKey = scope + '_' + idx;
+    const activeFx = FARM_FX[fxKey] || null;
+    const ageY = pl.herbId ? pl.ageDays / 365 : 0;
+    const st = !pl.herbId ? -1 : (ageY >= 100 ? 3 : (ageY >= 25 ? 2 : (ageY >= 1.5 ? 1 : 0)));
+    const wilt = !!pl.wilt;
+    const tone = soilTone(pl.moisture);
+    const palette = pl.herbId === 'herb_huanglong' ? ['#6b8a3a', '#d7a33c'] : (pl.herbId === 'herb_sanwu' ? ['#3d6e5a', '#7c5e91'] : (pl.herbId === 'herb_ku' ? ['#365d50', '#d7a9a2'] : ['#3c7b59', '#d4a443']));
+    const leaf = palette[0], tip = palette[1];
+    const pos = [[34, 0.8], [72, 0.92], [110, 1.1], [148, 0.92], [186, 0.8]];
+    const plants = st >= 0 ? pos.map((p, i) => onePlant(p[0], p[1], st, leaf, tip, wilt, 'slow-' + (i % 3))).join('') : '';
+    const isPureFx = activeFx && (activeFx.kind === 'pure' || activeFx.kind === 'dilute');
+    const isCent = st === 3;
+    const fxLayerHtml = farmFxInnerHtml(activeFx);
+    return `<div class="farm-scene${isPureFx ? ' has-pure-fx' : ''}" data-fx-key="${fxKey}" data-fx-stamp="${activeFx ? activeFx.stamp : ''}">
+      <svg viewBox="0 0 220 138" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="farmSky_${fxKey}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pl.kind === 'spirit' ? '#eaf1e7' : '#f3eee2'}"/><stop offset="100%" stop-color="#e7dfc9"/></linearGradient>
+          <radialGradient id="farmGlow_${fxKey}"><stop offset="0%" stop-color="#f7d96b" stop-opacity="0.75"/><stop offset="100%" stop-color="#f7d96b" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="138" fill="url(#farmSky_${fxKey})"/>
+        <path d="M0,68 Q42,42 88,64 T220,60 L220,108 L0,108Z" fill="#b8c6b4" opacity="0.34"/>
+        <!-- 竹篱 -->
+        <g stroke="#a68e65" stroke-width="1.4" opacity="0.48"><path d="M0,82 L220,80 M0,89 L220,87"/><path d="M18,76 L18,96 M56,75 L56,95 M96,74 L96,94 M136,75 L136,95 M176,74 L176,94 M210,74 L210,94"/></g>
+        <!-- 田垄与泥土 -->
+        <path class="soil-fill-path" d="M-10,96 Q110,84 230,96 L230,146 L-10,146Z" fill="${tone}"/>
+        <path d="M0,112 Q110,103 220,112 M0,126 Q110,120 220,126" stroke="rgba(58,40,22,0.28)" stroke-width="2.2" fill="none"/>
+        ${isCent && !wilt ? `<ellipse cx="110" cy="105" rx="82" ry="16" fill="url(#farmGlow_${fxKey})" class="farm-aura-glow"/><g class="farm-aura-ring" opacity="0.7"><circle cx="110" cy="68" r="44" fill="none" stroke="#d9ab3b" stroke-width="1.3" stroke-dasharray="5 5"/><circle cx="110" cy="68" r="36" fill="none" stroke="#e6c464" stroke-width="1" stroke-dasharray="2 6"/></g>` : ''}
+        ${plants}
+        ${pl.herbId && pl.moisture < 25 ? `<g transform="translate(196,22)"><rect x="-20" y="-10" width="40" height="17" rx="3" fill="#b54836"/><text x="0" y="2" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">缺水</text></g>` : ''}
+      </svg>
+      <div class="farm-age-tag ${isCent ? 'is-centenarian' : ''}">${pl.herbId ? (isCent ? '百年灵药 · ' + Math.floor(ageY) + '年' : '药龄 ' + (Math.round(ageY * 10) / 10) + ' 年') : '空畦待种'}</div>
+      <div class="farm-moist-tag">${pl.kind === 'spirit' ? '灵田' : '凡田'} · 墒情 ${Math.round(pl.moisture)}%</div>
+      ${fxLayerHtml}
+    </div>`;
+  }
+
+  // ==================== 热点点击处理 ====================
+  // ctx 提供：toast(msg)、refresh()、openDrawer(type, data)、closeDrawer()
+  function hotspotClick(S, action, data, ctx) {
+    const p = me(S);
+    switch (action) {
+      case 'openFarm': ctx.openDrawer('farm', { scope: p.location === 'wuli' ? 'wuli' : 'shenshou' }); break;
+      case 'openVillageFarm': ctx.openDrawer('farm', { scope: 'wuli' }); break;
+      case 'openRoom': ctx.openDrawer('cultivate', {}); break;
+      case 'openMoHouse': {
+        const mo = S.people.npc_mo;
+        if (mo.dead) {
+          const hasUnread = Sref().countItem(p, 'token_mo_letter') === 0 && !S.world.moLootedByOther && S.world.moStage === 'mo_dead_early';
+          if (hasUnread) {
+            // 墨寿元尽死于后屋、遗物未搜
+            ctx.openDrawer('moRoomAfter', {});
+          } else {
+            ctx.toast('墨大夫后屋早已搬空落了锁，檐下结满了蛛网。');
+          }
+          break;
+        }
+        // 墨活着：若到了虫丸或摊牌时机给醒目提醒
+        ctx.openDrawer('moRoomDoor', {});
+        break;
+      }
+      case 'openBackHill': ctx.openDrawer('backHill', {}); break;
+      case 'openShop': ctx.openDrawer('shop', { shopId: data || 'pharmacy' }); break;
+      case 'openTeaHouse': {
+        const r = Actions().teaListen(S);
+        ctx.toast(r.msg);
+        // 顺带显示听到了哪句风声
+        openHearingNote(S, r.first + (r.second ? '\n\n' + r.second : ''), ctx);
+        break;
+      }
+      case 'openSquare': Stages().LifeNpc.openDialogue(S, 'npc_lifeiyu'); ctx.refresh(); break;
+      case 'openHall': ctx.openDrawer('hall', {}); break;
+      case 'openHomeVillage': villageHomeVisit(S, ctx); break;
+      case 'openBurialTree': ctx.openDrawer('stash', { node: 'wuli' }); break;
+      case 'openMoManorHall': Stages().WorldStages.enterYanTalk(S); ctx.refresh(); break;
+      case 'openInn': innRestMenu(S, ctx); break;
+      case 'openTravelFromHere': ctx.switchTab('map'); break;
+      default: ctx.toast('此处眼下没有特别的动静，你可以看看下方能做的事。');
+    }
+  }
+
+  function openHearingNote(S, txt, ctx) {
+    ctx.openCustomModal('茶棚风闻 · 听来的话', `<div style="font-size:15px;line-height:2;padding:6px 0;white-space:pre-wrap;">${esc(txt)}</div><div style="font-size:12.5px;color:#7d7264;margin-top:10px;">江湖话真真假假，已记入「手札·听闻」中的《听闻录》，不信不猜，日后可自己慢慢印证。</div>`);
+  }
+
+  function villageHomeVisit(S, ctx) {
+    const p = me(S);
+    const isHan = S.mode === 'hanli' && p.isHanLi;
+    Clock().advanceDays(S, 3, {});
+    p.hp = p.maxHp; p.mp = p.maxMp;
+    Sref().addItem(p, 'pill_bigu', 2);
+    ctx.toast(isHan ? '你回五里沟住了三日，娘给你擀了手擀面，爹把攒了许久的鸡蛋煮给你吃。临走时塞了你两个布包，人间烟火最暖人心。' : '韩家老两口都是厚道庄稼人，见你面善留你在家里歇了三日，煮了热乎乎的菜粥招待你，临走硬塞给你两粒辟谷丸。');
+    Sref().addLifeLog(S, p.uid, isHan ? '回了五里沟一趟，陪爹娘吃了三天家常饭。爹娘老了许多，送你到村口时娘一直在抹眼泪。' : '在五里沟韩家小院歇脚三日，韩父韩母待人真诚厚道。');
+    ctx.refresh();
+  }
+
+  function innRestMenu(S, ctx) {
+    ctx.openCustomModal('悦来客栈 · 歇脚打尖', `
+      <p style="font-size:14.5px;line-height:1.85;">店小二热情招呼：“客官，上房一日一两二钱银子，包热水与早晚粗茶淡饭。您要歇几天？”</p>
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <button class="act-card" data-inn="3"><span class="ac-title">歇脚三日 · 花 1.5 两</span><span class="ac-sub">调养气血与真元回满，听大堂南来北往客商聊嘉元城消息</span></button>
+        <button class="act-card" data-inn="15"><span class="ac-title">长住半月 · 花 6 两</span><span class="ac-sub">安心打坐潜修半月并打听欧阳飞天动向</span></button>
+      </div>`, (rootEl, close) => {
+      rootEl.querySelectorAll('[data-inn]').forEach(b => b.onclick = () => {
+        const d = Number(b.getAttribute('data-inn'));
+        const cost = d === 3 ? 1.5 : 6;
+        const p = me(S);
+        if (p.silver < cost) { ctx.toast('囊中羞涩，连房钱都不够，掌柜只好看你一眼让你去檐下柴房对付。'); return; }
+        p.silver = +(p.silver - cost).toFixed(1);
+        Actions().advanceTime(S, d, 'cultivate', { autoPill: false });
+        p.hp = p.maxHp; p.mp = p.maxMp;
+        FRX.Engine.Actions.pushRumorToPlayer(S, '悦来客栈客商议论：“墨府那位严夫人这两天又请了好几拨江湖好汉，听说是为了对付一个叫欧阳飞天的邪道高手！谁要是能帮墨府除掉这人，保准一辈子荣华富贵。”', true, '嘉元城');
+        close();
+        ctx.toast('你在客栈舒舒服服歇了几日，气血精力尽复，还从邻桌商队嘴里听来了墨府的新动静。');
+        ctx.refresh();
+      });
+    });
+  }
+
+  // ==================== 底部「当下可做之事」动态卡片 ====================
+  function buildActionCards(S) {
+    const p = me(S);
+    const loc = p.location;
+    const cards = [];
+    const add = (key, title, sub, opts) => cards.push(Object.assign({ key, title, sub }, opts || {}));
+
+    // 灵田与主修行路径（优先放在前几位）
+    if (loc === 'shenshou' || loc === 'wuli') {
+      add('farm', loc === 'shenshou' ? '打理百草园药畦' : '耕种村后自留薄田', loc === 'shenshou' ? ('四畦药田浇水配肥、收获灵药交公账或留作炼丹' + (Laws().hasBottle(S, p) ? (Laws().isBottleMastered(S) ? '；小绿瓶绿液能催熟百年药龄' : '；小绿瓶的底细还没摸清') : '')) : '村后薄田浇水配肥，老老实实种庄稼补贴家用');
+      add('cultivate', p.layer >= 1 ? '回药庐打坐修炼 / 炼丹' : '闭门练功 · 冲关引气', p.layer >= 1 ? '吐纳增长真元、开炉炼黄龙丹/金髓丸、研读札记' : '引气入体方能踏上仙路，修炼与服丹冲关都在这里');
+      add('backHill', '去后山老林探一探', loc === 'shenshou' ? ('采药、埋玉盒藏物' + (p.uid !== 'npc_hanli' ? '，或者去瞧瞧韩立药田里的秘密……' : '，布置自己的隐秘药园')) : '山野采药，也能把要紧物件埋进土里留给后世');
+    }
+
+    if (loc === 'shenshou') {
+      add('martial', '习武强身 · 凡人拳脚刀剑', '学外门拳脚与象甲功护体，或找厉飞雨用止痛散换七绝堂功夫（前期就能练）');
+      add('moHouse', p.uid === 'npc_hanli' ? '墨大夫后屋 · 给师父请安' : '墨大夫后屋 · 登门拜见', S.people.npc_mo.dead ? '后屋已经没了主人，可进去翻找墨大夫生前遗物与那封信' : (p.chongwan ? '你腹中还有他的虫毒未除！去摊牌求药或再探口风' : ((p.moDoubt || 0) >= 35 ? '照常去交账请安，也看看师父今日气色与问话如何' : '去给师父请安交账、请他搭脉授功——墨师父今日泡了参茶，等着弟子回去呢')), { danger: !!p.chongwan });
+    }
+
+    if (loc === 'qingniu') {
+      add('shop_pharmacy', '去回春堂找孙药师', '买药草种子、养精丹与引气散，或把手中药材变现');
+      add('shop_smith', '铁匠暗器铺置办防身行头', '买精钢短刃、透骨铁莲子、乌头毒粉、白玉盒与黄铜瓶');
+      add('teaListen', '悦来茶棚泡壶茶听风声', '收三条或真或假的江湖情报进《听闻录》，不花几个钱');
+      add('npc_lifeiyu_visit', '出门看看能不能碰上熟人', '附近的乡邻药童各有故事，登门照面聊上几句');
+    }
+
+    if (loc === 'caimen') {
+      add('wolfWar', '彩霞山局势 · 演武场与山门', S.world.wolfWar.state === 'erupted' ? '野狼帮正在攻山！厮杀声震天，前方已是血海一片——' : '拜访厉飞雨切磋武艺，或去议事正殿看看门内有什么风声', { danger: S.world.wolfWar.state === 'erupted' });
+      add('hall', '去议事正殿见马副门主', S.world.shenxianLing.ownerId === p.uid ? '【升仙令在你手里！】持此古令可请七玄门呈报仙门求仙缘' : '领门内杂役赏钱，查探野狼帮与仙门传闻');
+      add('cultivate', '寻一间清静客房静修', '借七玄门后山地脉灵气打坐吐纳、炼制丹药');
+    }
+
+    if (loc === 'jiayuan') {
+      add('yanHall', '【墨府正门】求见严氏夫人', me(S).yindu ? '你身负至阴寒毒，暖阳宝玉是唯一的救命稻草！' : '墨府近日被欧阳飞天逼迫，传闻府中有一块极珍贵的暖阳宝玉', { danger: !!me(S).yindu, special: true });
+      add('ambush_ouyang', '去黑风巷蹲守欧阳飞天', S.people.npc_ouyang.dead ? '欧阳飞天已经伏诛（墨府之围已解）' : '这位炼气四层邪修夜里常在黑风巷出没——你可以埋伏杀他换取墨府重谢（凶险）', { danger: !S.people.npc_ouyang.dead });
+      add('inn', '城外悦来客栈歇脚打听', '花些银钱住店养伤回气，从商队口中套嘉元城与墨府的情报');
+    }
+
+    if (loc === 'wuli') {
+      add('home_visit', '去韩家小院看望爹娘 / 乡邻', '吃顿热乎农家饭，修整气血，感受凡间岁月的安稳');
+      add('stash', '村口老槐树下埋宝 / 私标', '查看前世留下的白玉盒、朱笔私标，或给未来留个后手');
+    }
+
+    // 全局紧急特殊行动（不论在哪都顶到最前）
+    if (S.world.wolfWar.state === 'erupted' && (loc === 'caimen' || loc === 'shenshou')) {
+      cards.unshift({ key: 'enter_war', title: '【彩霞山血战】踏入野狼帮大战战场！', sub: '数千人厮杀的修罗场已经展开——你可以建功、夺宝，也可能把命留在断魂坡。', danger: true, badge: '正在激战' });
+    }
+    if (me(S)._holdWarmJade) {
+      cards.unshift({ key: 'use_stolen_jade', title: '【怀里有暖阳宝玉】立刻温养三日解厄', sub: '趁严府还没追兵赶上来，马上用宝玉拔毒！', special: true });
+    }
+    // 就近登门照面对话卡入口（如神手谷遇到韩立、嘉元城遇到人物）
+    const nearby = Stages().LifeNpc.availableNpcsAt(S, loc).filter(x => x.person && x.uid !== 'npc_mo' && x.uid !== 'npc_yanshi');
+    if (nearby.length && loc !== 'qingniu') {
+      const pick = nearby.find(x => x.uid === 'npc_hanli' && loc === 'shenshou') || nearby[0];
+      add('npc:' + pick.uid, '登门照面：与' + pick.name + '说说话', '他就在左近，去打个招呼聊聊近况（花一日光阴）');
+    }
+
+    // 通用收尾：看舆图走路与行藏
+    add('open_map', '摊开「山河舆图」启程赶路', '去看其它城池山谷：每一里山路都要花真实天数与盘缠');
+    return cards.slice(0, 6);
+  }
+
+  // 处理底部卡片动作（返回 true 表示已处理并刷新）
+  function runCardAction(S, key, ctx) {
+    const p = me(S);
+    switch (key) {
+      case 'farm': ctx.openDrawer('farm', { scope: p.location === 'wuli' ? 'wuli' : 'shenshou' }); return;
+      case 'cultivate': S.flags = S.flags || {}; S.flags.cultivateTab = 'xiuxian'; ctx.openDrawer('cultivate', {}); return;
+      case 'martial': S.flags = S.flags || {}; S.flags.cultivateTab = 'martial'; ctx.openDrawer('cultivate', {}); return;
+      case 'backHill': ctx.openDrawer('backHill', {}); return;
+      case 'stash': ctx.openDrawer('stash', { node: p.location }); return;
+      case 'moHouse':
+        if (!S.people.npc_mo.dead) { ctx.openDrawer('moRoomDoor', {}); }
+        else ctx.openDrawer('moRoomAfter', {});
+        return;
+      case 'shop_pharmacy': ctx.openDrawer('shop', { shopId: 'pharmacy' }); return;
+      case 'shop_smith': ctx.openDrawer('shop', { shopId: 'smith' }); return;
+      case 'teaListen': {
+        const r = Actions().teaListen(S);
+        ctx.toast(r.msg); ctx.refresh(); openHearingNote(S, r.first + (r.second ? '\n\n' + r.second : ''), ctx);
+        return;
+      }
+      case 'npc_lifeiyu_visit': {
+        // 青牛镇遇见孙药师或路人，直接列出可登门照面人物抽屉
+        ctx.openDrawer('nearbyPeople', {});
+        return;
+      }
+      case 'wolfWar':
+        if (S.world.wolfWar.state === 'erupted') { Stages().WorldStages.enterWolfWar(S); ctx.refresh(); }
+        else { Stages().LifeNpc.openDialogue(S, S.people.npc_lifeiyu.dead ? 'npc_mafu' : 'npc_lifeiyu'); ctx.refresh(); }
+        return;
+      case 'enter_war': Stages().WorldStages.enterWolfWar(S); ctx.refresh(); return;
+      case 'hall': ctx.openDrawer('hall', {}); return;
+      case 'yanHall': Stages().WorldStages.enterYanTalk(S); ctx.refresh(); return;
+      case 'ambush_ouyang':
+        if (S.people.npc_ouyang.dead) { ctx.toast('欧阳飞天已经死了，这条邪路不会再有人来找你麻烦。'); return; }
+        FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
+          title: '黑风巷埋伏 · 硬撼欧阳飞天', art: 'manor_night', intent: 'kill', chaos: !!p.hasQuHun, safeNode: 'jiayuan',
+          intro: '黑风巷尾，夜雾像湿布一样裹住街道。你刚伏下身，一道阴恻恻的笑声便从头顶传来：“早闻有小耗子在附近打我的主意，原来是你这小娃！”欧阳飞天踏着瓦檐轻飘飘落下，手里弹出一溜蓝汪汪的毒针！'
+        });
+        ctx.refresh();
+        return;
+      case 'use_stolen_jade':
+        Stages().WorldStages.yanChoose(S, 'warm_jade'); ctx.refresh(); return;
+      case 'home_visit': villageHomeVisit(S, ctx); return;
+      case 'inn': innRestMenu(S, ctx); return;
+      case 'open_map': ctx.switchTab('map'); return;
+      default:
+        if (key.indexOf('npc:') === 0) { Stages().LifeNpc.openDialogue(S, key.slice(4)); ctx.refresh(); }
+    }
+  }
+
+  // ==================== 抽屉 HTML 渲染器 ====================
+  FRX.UIScene.buildActionCards = buildActionCards;
+  FRX.UIScene.runCardAction = runCardAction;
+  FRX.UIScene.hotspotClick = hotspotClick;
+  FRX.UIScene.esc = esc;
+
+  // 各抽屉 HTML 生成（按钮统一带 data-fact 交由 main.js 事件委托处理）
+  function farmParts(S, data) {
+    const E = esc;
+    const p = me(S);
+
+    const scope = data.scope || 'shenshou';
+    const plots = S.plots.map((pl, idx) => ({ pl, idx })).filter(x => x.pl.where === scope);
+    const seeds = p.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'seed');
+    const bottle = S.world.bottle;
+    const hasB = Laws().hasBottle(S, p);
+    const hasBrassTool = Sref().countItem(p, 'mat_brass_vial') > 0;
+    const brass = S.world.brassLiquid && S.world.brassLiquid.count > 0 && S.day < S.world.brassLiquid.expiryDay && S.world.brassLiquid.ownerUid === p.uid;
+
+    const bMastered = Laws().isBottleMastered(S);
+    const bStageLabels = { forgotten: '瓶盖死紧打不开 · 用途不明', absorbing: '正在夜夜吸星光蓄露 · 尚未开盖', unsealed: '瓶已开盖 · 一滴绿水药性未明', spilled: '试药残水泼苗 · 等一夜长开验毒' };
+    const bottleBanner = (hasB && !bMastered)
+      ? `<div class="bottle-banner-card" style="margin-bottom:14px;padding:13px 15px;background:#f4f0e2;border:1px solid #b9c8b3;border-left:4px solid #3c6b52;border-radius:5px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">${FRX.UIArt && FRX.UIArt.bottleIconHtml ? FRX.UIArt.bottleIconHtml(Laws().bottleStageOf(bottle) !== 'forgotten' && Laws().bottleStageOf(bottle) !== 'absorbing', 'farm-bottle-ic') : ''}<div><b style="font-size:14.5px;color:#2c4d3b;">小绿瓶（${E(bStageLabels[Laws().bottleStageOf(bottle)] || '来历不明')}）</b>
+              <div style="font-size:12.5px;color:#5b544a;margin-top:4px;">十岁捡来一直没打开的小绿瓶，没摸透它的脾气之前，你不敢随便拿药水往公田和嘴里试。</div></div></div>
+            <button class="btn-tonal-zhu" data-fact="openBottleMystery">拿出小瓶细究 ›</button>
+          </div>
+        </div>` : '';
+    const headInfo = `<div class="farm-soil-bar">
+      <span class="fsb-main"><b>水土</b>：水分+养分</span>
+      ${hasB && bMastered ? `<span class="fsb-drop">绿液 <b>${bottle.drops}</b>/3 滴</span>${brass ? ' · <b style="color:#9b7b3e;">黄铜瓶存1滴</b>' : ''}` : ''}
+      <details class="fsb-fold"><summary>水土与丹肥细则 ▾</summary><div class="fsb-detail">每畦看<b>水分</b>与<b>养分</b>，丹渣肥猛但积偏性易烧苗（冲水洗田可救）。灵草只宜灵田，凡田种灵草必枯。丹渣肥养分+15但偏性+12，连施三四次极易烧苗，用「冲水洗田」洗土救苗。</div></details>
+    </div>` + (() => {
+      const curStepForFarm = (() => { try { return Guide().computeGuide(S).curStep || null; } catch (e) { return null; } })();
+      if (curStepForFarm && curStepForFarm.id === 'd3') {
+        return `<div class="step-tip-banner"><b>眼下这一步怎么做：</b>在下方任意种着草药的畦（不用管年份够不够 3 年，嫩苗也能交公账！）点【收获炼丹药材 / 收嫩苗交公账】收进药篓 → 然后点页面最底部的<b>「去后屋交公账 ›」</b>接力按钮，一口气见师父交差。</div>`;
+      }
+      if (curStepForFarm && curStepForFarm.id === 'd1') {
+        return `<div class="step-tip-banner"><b>眼下这一步怎么做：</b>给任意一畦点两下【浇水】（不花银也不耗时日）。浇满 2 次后底部接力条就会亮起下一步【去修炼 ›】！</div>`;
+      }
+      return '';
+    })() + bottleBanner + (() => {
+      if (!bMastered || scope !== 'shenshou' || p.layer >= 4) return '';
+      const c3 = (hid) => p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= 3).reduce((s, x) => s + (x.count || 1), 0);
+      const swH = c3('herb_sanwu'), hlH = c3('herb_huanglong');
+      const readyNow = FRX.Engine.Laws.checkRecipeMaterials(p, 'pill_huanglong').ok;
+      const brassAv = S.world.brassLiquid && S.world.brassLiquid.count > 0 && S.day < S.world.brassLiquid.expiryDay;
+      const dropsAv = (bottle.drops || 0) + (brassAv ? 1 : 0);
+      const needHid = swH < 2 ? 'herb_sanwu' : (hlH < 2 ? 'herb_huanglong' : null);
+      const needName = needHid === 'herb_sanwu' ? '三乌草' : '黄龙草';
+      const tag = (label, have) => `<span style="display:inline-block;margin:3px 10px 3px 0;padding:3px 9px;border-radius:4px;font-size:12.5px;font-weight:700;${have >= 2 ? 'background:#e5efe7;color:#275438;border:1px solid #9dc3a8;' : 'background:#fbecea;color:#9c2f22;border:1px solid #e3b0a8;'}">${have >= 2 ? '✓ ' : '○ '}${label}（≥3年）：${have}/2 株</span>`;
+      let advice = '';
+      if (readyNow) {
+        advice = `<div style="margin-top:6px;color:#23533a;font-weight:700;">两味主料已备齐！直接开炉炼第一炉黄龙丹（首炉逢百年灵药必成丹，服后可冲四层）。</div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sm zhu-solid" data-fact="goCultivateNow">去药庐开炉炼丹 ›</button></div>`;
+      } else if (dropsAv > 0 && needHid) {
+        advice = `<div style="margin-top:6px;color:#5c4a2e;line-height:1.75;">瓶中可用绿液 <b>${dropsAv}</b> 滴。现在最该补的是<b style="color:#a63a2b;">「${needName}」</b>：请在下方种着<b>${needName}</b>的药畦点红框【纯滴绿液】（浇一畦收 3 株百年药，就够这一味的量！），再点【收获炼丹药材】。别把绿液点在苦莲花上。</div>`;
+      } else {
+        advice = `<div style="margin-top:6px;color:#5c4a2e;line-height:1.75;">瓶中绿液暂时 0 滴（每 7 个晴夜才凝 1 滴）。可以先把水份浇足，或去药庐静修几日等绿液凝出来，再来点「${needName}」那一畦。</div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="goCultivateNow">先去药庐静修等凝露 ›</button></div>`;
+      }
+      window.__frxFarmNeedHid = needHid;
+      return `<div class="recipe-target-board" style="margin:10px 0 14px;padding:12px 14px;border-radius:7px;background:#faf6ec;border:1px solid #c9b88f;">
+        <div style="font-size:14px;font-weight:700;color:#2f4f4f;margin-bottom:5px;">炼第一炉黄龙丹 · 集料进度板 <span style="font-weight:400;font-size:12px;color:#6e6253;">（一炉要两种草各 2 株，滴一畦只出一种）</span></div>
+        <div>${tag('三乌草', swH)}${tag('黄龙草', hlH)}</div>
+        ${advice}
+      </div>`;
+    })();
+
+    const plotCards = plots.map(({ pl, idx }) => {
+      const herb = pl.herbId ? FRX.Data.Items[pl.herbId] : null;
+      const ageY = Math.round(pl.ageDays / 365 * 10) / 10;
+      return `<div class="plot-card" data-plot-idx="${idx}" data-plot-sig="${plotSceneSig(pl)}">
+        <h5>${E(pl.name)} <span class="badge-stat ${pl.wilt ? 'warn' : ''}">${pl.wilt ? '病蔫烧根' : (pl.kind === 'spirit' ? '灵田' : '凡田')}</span></h5>
+        ${plotSceneHtml(pl, idx, scope)}
+        <div class="plot-age-line" style="font-size:13.5px;color:#2f4f4f;font-weight:bold;">${herb ? E(herb.name) + ' · 约 ' + ageY + ' 年药龄' : '空畦 · 尚未下种'}</div>
+        <div class="plot-bars">
+          <div><span class="moist-label">水分 ${Math.round(pl.moisture)}%</span><div class="mini-track"><div class="mini-fill moist-fill" style="width:${Math.min(100, pl.moisture)}%"></div></div></div>
+          <div><span class="nutri-label">养分 ${Math.round(pl.nutrient)}% · 丹渣偏性 ${Math.round(pl.zhaBias || 0)}</span><div class="mini-track"><div class="mini-fill nutri-fill" style="width:${Math.min(100, pl.nutrient)}%;background:#9b7b3e;"></div></div></div>
+        </div>
+        <div class="plot-ops">
+          <button class="btn-sm" data-fact="waterPlot" data-idx="${idx}">浇水</button>
+          <button class="btn-sm" data-fact="fertNormal" data-idx="${idx}">普通粪肥</button>
+          <button class="btn-sm" data-fact="fertZha" data-idx="${idx}">撒丹渣肥</button>
+          <button class="btn-sm" data-fact="flushPlot" data-idx="${idx}">冲水洗田</button>
+          ${hasB && bMastered && pl.herbId ? `<button class="btn-sm ${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? 'zhu plot-pure-rec' : ''}" data-fact="pureDrop" data-idx="${idx}" data-rec="${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '1' : '0'}">${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '★ ' : ''}纯滴绿液(+100年)</button>` : ''}
+          ${pl.herbId ? `<button class="btn-sm ${ageY >= 3 ? 'zhu' : ''}" data-fact="harvestPlot" data-idx="${idx}" title="${ageY >= 3 ? '药龄达3年，既可炼丹也可交公账' : '嫩苗未到3年炼丹线，但可收去交公账换赏银'}">${ageY >= 3 ? '收获炼丹药材' : '收嫩苗交公账'}</button>` : `<button class="btn-sm" data-fact="openSowPicker" data-idx="${idx}">下种 ▾</button>`}
+        </div>
+        ${data.sowIdx === idx ? `<div style="margin-top:8px;border-top:1px dashed #cbbda3;padding-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
+          ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : '<span style="font-size:12px;color:#8c8273;">身上没有药种，去回春堂买几包吧</span>'}
+        </div>` : ''}
+      </div>`;
+    }).join('');
+
+    const extraBar = (bMastered ? `<div class="plot-card" style="margin-top:12px;">
+      <b style="font-size:14px;">小绿瓶与黄铜瓶 · 细妙用</b>
+      <div class="plot-ops" style="margin-top:8px;">
+        ${hasB ? `<button class="btn-sm" data-fact="diluteDrop" data-idx="${plots[0] ? plots[0].idx : 0}">绿液兑水漫灌（全园普浇+1~2年）</button>` : ''}
+        ${hasB && hasBrassTool ? `<button class="btn-sm" data-fact="pourBrass">倒一滴进黄铜瓶（存一日）</button>` : ''}
+        ${brass ? `<button class="btn-sm" data-fact="waterPlotBrassTip">黄铜液请直接浇田（用纯滴自动先耗黄铜液）</button>` : ''}
+        ${hasB ? `<button class="btn-sm" data-fact="drinkLiquid">莽撞直饮一滴绿液……（已知剧毒，切莫尝试）</button>` : ''}
+      </div>
+    </div>` : '');
+    return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: extraBar, plotList: plots };
+    
+  }
+
+
+  // 药田局部补丁：只更新变化的水分/养分/墒情数字/泥土色与触发畦的特效层，绝不重建抽屉或 SVG 植株节点
+  function patchFarmBody(bodyEl, S, data) {
+    try {
+      if (!bodyEl) return false;
+      data = data || {};
+      const sowStr = String(data.sowIdx == null ? '' : data.sowIdx);
+      if (bodyEl.dataset.farmReady !== '1') return false;
+      if (bodyEl.dataset.farmScope !== String(data.scope || 'shenshou') || bodyEl.dataset.farmSow !== sowStr) return false;
+      const gridEl = bodyEl.querySelector('.farm-grid');
+      if (!gridEl) return false;
+      const fp = farmParts(S, data);
+      const cardsNow = gridEl.querySelectorAll(':scope > .plot-card[data-plot-idx]');
+      if (cardsNow.length !== fp.plotList.length) return false;
+
+      // 顶部新功能教学横条/展开大卡：走独立缓存比对（点「三步怎么点」/「×」时正确展开收起，不动下方田景）
+      const wantIntro = topIntroHtml(S, 'farm');
+      const curIntro = bodyEl.querySelector(':scope > .intro-top-wrap');
+      if (bodyEl._topIntroHtml !== wantIntro || (!!curIntro !== !!wantIntro)) {
+        if (curIntro) curIntro.remove();
+        if (wantIntro) bodyEl.insertAdjacentHTML('afterbegin', wantIntro);
+        bodyEl._topIntroHtml = wantIntro;
+      }
+
+      // 顶部水土条/集料板：内容变了才局部替换内部 HTML，并保留水土细则展开状态
+      const headSlot = bodyEl.querySelector('.farm-head-slot');
+      if (headSlot && headSlot._html !== fp.headHtml) {
+        const fold = headSlot.querySelector('.fsb-fold');
+        const wasOpen = !!(fold && fold.open);
+        headSlot.innerHTML = fp.headHtml;
+        headSlot._html = fp.headHtml;
+        const nf = headSlot.querySelector('.fsb-fold');
+        if (nf && wasOpen) nf.open = true;
+      }
+      const footSlot = bodyEl.querySelector('.farm-foot-slot');
+      if (footSlot && footSlot._html !== fp.footHtml) {
+        footSlot.innerHTML = fp.footHtml;
+        footSlot._html = fp.footHtml;
+      }
+
+      // 用离屏临时容器生成新卡模板用于比对，不触碰页面上的真实卡片动画节点
+      const tmp = document.createElement('div');
+      tmp.innerHTML = fp.cardsHtml;
+      const tmpCards = tmp.querySelectorAll('.plot-card[data-plot-idx]');
+
+      fp.plotList.forEach(({ pl, idx }) => {
+        const oc = gridEl.querySelector(`.plot-card[data-plot-idx="${idx}"]`);
+        const nc = Array.from(tmpCards).find(c => c.getAttribute('data-plot-idx') === String(idx));
+        if (!oc || !nc) return;
+        const newSig = plotSceneSig(pl);
+        const sceneEl = oc.querySelector('.farm-scene');
+        if (!sceneEl) return;
+
+        if (oc.getAttribute('data-plot-sig') !== newSig) {
+          // 形态跨档/播种/收获等：仅替换这一畦的 .farm-scene，其余畦完全不动
+          const wrap = document.createElement('div');
+          wrap.innerHTML = nc.querySelector('.farm-scene').outerHTML;
+          sceneEl.parentNode.replaceChild(wrap.firstChild, sceneEl);
+          oc.setAttribute('data-plot-sig', newSig);
+        } else {
+          // 纯属性变化（浇水/施肥/洗田等）：只改泥土色、墒情角标与两条数值条，SVG 与植物摇摆动画 100% 不中断
+          const soil = oc.querySelector('.soil-fill-path');
+          const newSoil = soilTone(pl.moisture);
+          if (soil && soil.getAttribute('fill') !== newSoil) soil.setAttribute('fill', newSoil);
+          const newMt = nc.querySelector('.farm-moist-tag');
+          const mt = oc.querySelector('.farm-moist-tag');
+          if (mt && newMt && mt.textContent !== newMt.textContent) mt.textContent = newMt.textContent;
+          const ml = oc.querySelector('.moist-label'), nml = nc.querySelector('.moist-label');
+          if (ml && nml && ml.textContent !== nml.textContent) ml.textContent = nml.textContent;
+          const mf = oc.querySelector('.moist-fill'), nmf = nc.querySelector('.moist-fill');
+          if (mf && nmf && mf.style.width !== nmf.style.width) mf.style.width = nmf.style.width;
+          const nl = oc.querySelector('.nutri-label'), nnl = nc.querySelector('.nutri-label');
+          if (nl && nnl && nl.textContent !== nnl.textContent) nl.textContent = nnl.textContent;
+          const nf2 = oc.querySelector('.nutri-fill'), nnf2 = nc.querySelector('.nutri-fill');
+          if (nf2 && nnf2 && nf2.style.width !== nnf2.style.width) nf2.style.width = nnf2.style.width;
+          syncFarmFxLayerOnly(oc.querySelector('.farm-scene'), (data.scope || 'shenshou') + '_' + idx);
+        }
+        const ageA = oc.querySelector('.plot-age-line'), ageB = nc.querySelector('.plot-age-line');
+        if (ageA && ageB && ageA.innerHTML !== ageB.innerHTML) ageA.innerHTML = ageB.innerHTML;
+        const h5a = oc.querySelector('h5'), h5b = nc.querySelector('h5');
+        if (h5a && h5b && h5a.innerHTML !== h5b.innerHTML) h5a.innerHTML = h5b.innerHTML;
+        const opsA = oc.querySelector('.plot-ops'), opsB = nc.querySelector('.plot-ops');
+        if (opsA && opsB && opsA.innerHTML !== opsB.innerHTML) opsA.innerHTML = opsB.innerHTML;
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function drawerContentRaw(S, type, data, activeTab) {
+    data = data || {};
+    const p = me(S);
+    const E = esc;
+
+    if (type === 'farm') {
+      const fp = farmParts(S, data || {});
+      const sowStr = String((data && data.sowIdx) == null ? '' : data.sowIdx);
+      return `<div class="farm-head-slot">${fp.headHtml}</div><div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
+    }
+
+    if (type === 'cultivate') {
+      const ct = (S.flags && S.flags.cultivateTab) || 'xiuxian';
+      const ctBar = `<div class="cult-dtab-bar">
+        <div class="cult-dtabs">
+          <button class="dtab ${ct === 'xiuxian' ? 'active' : ''}" data-fact="setCultTab" data-tab="xiuxian">仙法吐纳与丹炉</button>
+          <button class="dtab ${ct === 'martial' ? 'active' : ''}" data-fact="setCultTab" data-tab="martial">武艺外功 · 拳脚身法</button>
+        </div>
+        <button class="btn-ghost cult-help-btn" title="查看当前页功能说明卡" data-fact="showFeatureIntro" data-key="${ct === 'martial' ? 'martial' : 'cultivate'}">本页说明</button>
+      </div>`;
+      if (ct === 'martial') return ctBar + martialPanelHtml(S);
+      const expNeed = Laws().LAYER_EXP[p.layer] || 0;
+      const qi = (FRX.Data.Nodes[p.location] || {}).qi || 1;
+      const pillsInBag = p.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'pill');
+      return ctBar + `<div class="item-row" style="background:rgba(47,79,79,0.06);border-color:rgba(47,79,79,0.25);">
+        <div>
+          <div class="ir-name">${E(Laws().realmLabel(p))} · 灵根：${E(Laws().rootStatusText(p))}</div>
+          <div class="ir-desc">真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
+        </div>
+        <div class="ir-btns">
+          <button class="btn-sm zhu" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>冲击下一层</button>
+        </div>
+      </div>
+
+      <h4 style="margin:14px 0 8px;font-size:15px;color:#2f4f4f;">${p.realm === '凡人' ? '凡人引气摸索（未服丹自证气机）' : '吐纳闭关（丹药自动辅助可勾选）'}</h4>
+      ${p.realm === '凡人' ? `
+      <div style="margin-bottom:10px;font-size:13px;line-height:1.85;color:#5b544a;padding:10px 12px;background:rgba(47,79,79,0.05);border-radius:5px;">
+        你尚未引气入体，盲目苦修难见成效。除了买「引气散」一服定音外，也可<b>零成本吐纳感气</b>：无灵根者连试三次会确知凡胎；有灵根者能摸到气机乃至直接引气入体，但极费时日、看根骨缘分。
+      </div>
+      <div class="test-btns" style="gap:8px;">
+        <button class="btn-sm zhu-solid" data-fact="trySenseQi">闭目吐纳感气（耗时 7 日 · 不耗银钱）</button>
+      </div>` : (() => {
+        const curChoice = (S.flags && S.flags.cultPillChoice != null) ? S.flags.cultPillChoice : '';
+        const expPills = pillsInBag.filter(x => FRX.Data.Items[x.id] && FRX.Data.Items[x.id].pillType === 'exp');
+        if (curChoice !== '' && Sref().countItem(p, curChoice) <= 0) S.flags.cultPillChoice = '';
+        const effChoice = S.flags.cultPillChoice || '';
+        const pureDaily = Math.max(0.1, Laws().dailyCultivateExp(S, p, qi, false));
+        const boostDaily = Math.max(0.1, Laws().dailyCultivateExp(S, p, qi, effChoice !== ''));
+        const selPillObj = expPills.find(x => x.id === effChoice);
+        const selPillDef = selPillObj ? FRX.Data.Items[effChoice] : null;
+        const estPills7 = effChoice ? Math.min(selPillObj ? selPillObj.count : 0, Math.floor(7 / 12) + 1) : 0;
+        const estPillGain1 = selPillDef && selPillDef.baseExp ? Math.round(selPillDef.baseExp * Math.max(0.12, 1 - (p.tolerance[effChoice] || 0))) : 0;
+        const remExp = Math.max(0, expNeed - (p.exp || 0));
+        const etaPureDays = Math.ceil(remExp / pureDaily);
+        const noPillTail = expPills.length === 0 ? '你身上暂无增元丹药，纯苦修虽慢但扎实；按此纯苦修速度，距冲击下一层预计还需约 ' + etaPureDays + ' 日，日后得丹药或入门传功可提速。' : '';
+        const prev7Text = effChoice && selPillObj
+          ? `选「${E(selPillDef.name)}助修」：7 日约得真元 +${Math.round(boostDaily * 7 + estPillGain1 * estPills7)}（含约服 ${estPills7} 粒丹 +${estPillGain1 * estPills7}，纯吐纳 +${Math.round(boostDaily * 7)}）——比纯苦修快得多！`
+          : (expPills.length === 0
+            ? `当前为「纯苦修」：7 日约得真元 +${Math.round(pureDaily * 7)}（不耗丹药）。${noPillTail}`
+            : `当前为「纯苦修」：7 日约得真元 +${Math.round(pureDaily * 7)}（不耗丹药）。按纯苦修速度距下一层预计约 ${etaPureDays} 日；切换黄龙丹助修可大幅缩短。`);
+        return `<div class="cult-mode-box">
+        <div style="font-size:13px;color:#4a4237;font-weight:bold;margin-bottom:6px;">闭关辅助方式（选择后顶栏静修与本面板通用，账目全透明）：</div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <select id="sel_cult_pill" style="padding:6px 10px;border-radius:4px;border:1px solid #b9ab8d;background:#faf5ea;font-size:13px;max-width:100%;">
+            <option value="" ${effChoice === '' ? 'selected' : ''}>纯苦修 · 不自动服丹（慢但不耗底牌丹药）</option>
+            ${expPills.map(x => `<option value="${x.id}" ${effChoice === x.id ? 'selected' : ''}>自动辅以${E(FRX.Data.Items[x.id].name)}（每12日服1粒 · 余 ${x.count} 粒 · 大幅提速）</option>`).join('')}
+          </select>
+          ${effChoice === '' && Sref().countItem(p, 'pill_huanglong') > 0 ? `<button class="btn-sm" data-fact="quickAutoPill">一键开启黄龙丹助修（余 ${Sref().countItem(p, 'pill_huanglong')} 粒）</button>` : ''}
+        </div>
+        <div class="cult-preview-note" id="cultPreviewNote" data-pure-daily="${pureDaily.toFixed(2)}" data-boost-daily="${boostDaily.toFixed(2)}">${prev7Text}</div>
+        <div class="test-btns" style="gap:8px;margin-top:8px;align-items:center;">
+          <button class="btn-sm zhu-solid cult-main-btn" data-fact="cultDays" data-days="7" title="点这里最省心：直接闭关七日稳步增长真元">静修七日（推荐）</button>
+          <button class="btn-ghost" data-fact="cultDays" data-days="30" title="闭关 30 日">静修一月</button>
+          <button class="btn-ghost" data-fact="cultDays" data-days="90" title="闭关 90 日">闭关三月</button>
+          <button class="btn-ghost" data-fact="cultDays" data-days="180" title="闭关 180 日">闭关半年</button>
+          <button class="btn-ghost" data-fact="cultDays" data-days="365" title="闭关 365 日">闭关一年</button>
+        </div>
+      </div>`;
+      })()}
+
+      <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（需先备齐达标年份药材；一炉耗时两日，附产丹渣肥）</h4>
+      ${Object.entries(FRX.Data.Recipes).map(([rid, r]) => {
+        const lacks = r.herbIds.map((hid, i) => {
+          const have = p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= r.minYears[i]).reduce((s, x) => s + (x.count || 1), 0);
+          return have >= 2 ? null : { hid, name: FRX.Data.Items[hid].name, minY: r.minYears[i], have };
+        }).filter(Boolean);
+        const ready = lacks.length === 0;
+        const ratePct = Math.round((FRX.Engine.Laws.refineRateFor ? FRX.Engine.Laws.refineRateFor(p, null, rid) : 0.6) * 100);
+        const matChips = r.herbIds.map((hid, i) => {
+          const minY = r.minYears[i];
+          const have = p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= minY).reduce((s, x) => s + (x.count || 1), 0);
+          const ok = have >= 2;
+          return `<span class="mat-chip ${ok ? 'ok' : 'lack'}">${ok ? '✓' : '○'} ${E(FRX.Data.Items[hid].name)} <b>${Math.min(have, 99)}/2</b><em>药龄≥${minY}年</em></span>`;
+        }).join('');
+        return `<div class="item-row recipe-card ${ready ? 'recipe-ready' : ''}">
+          <div class="recipe-main">
+            <div class="ir-name">${E(r.name)} ×${r.count}<span class="rate-badge">成丹率 ${ratePct}%${!(p._refineWins > 0) && ready ? ' · 首炉保底' : ''}</span>${ready ? '<span class="pill-tag-ok">材料已齐</span>' : '<span class="pill-tag-lack">尚缺药材</span>'}</div>
+            <div class="mat-chip-row">${matChips}</div>
+            ${r.desc ? `<div class="ir-desc recipe-desc-sub">${E(r.desc)}</div>` : ''}</div>
+          <div class="ir-btns">
+            ${ready ? `<button class="btn-sm zhu" data-fact="refine" data-rid="${rid}">开炉炼一炉</button>` : `<button class="btn-sm" data-fact="goHerbSource" data-hid="${lacks[0].hid}">去备齐药草 ›</button>`}
+          </div>
+        </div>`;
+      }).join('')}
+
+      <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹药服用与书卷研读</h4>
+      ${pillsInBag.length ? pillsInBag.slice().sort((a, b) => {
+        const ta = (FRX.Data.Items[a.id] || {}).pillType === 'exp' ? 0 : 1;
+        const tb = (FRX.Data.Items[b.id] || {}).pillType === 'exp' ? 0 : 1;
+        return ta - tb;
+      }).map(it => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[it.id].name)} ×${it.count}${FRX.Data.Items[it.id].pillType === 'heal' ? ' <span class="pill-tag-lack">疗伤用 · 只补气血不涨真元</span>' : (FRX.Data.Items[it.id].pillType === 'exp' ? ' <span class="pill-tag-ok">增元丹 · 提升真元</span>' : '')}</div><div class="ir-desc">${E(FRX.Data.Items[it.id].desc)}</div></div><div class="ir-btns"><button class="btn-sm" data-fact="takePill" data-pid="${it.id}">服一粒</button></div></div>`).join('') : '<div style="font-size:13px;color:#6e6253;margin-bottom:10px;">囊中目前没有丹药。</div>'}
+      ${['book_sun_notes', 'book_mo_notes'].filter(id => Sref().countItem(p, id) > 0).map(id => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[id].name)}</div><div class="ir-desc">花六天静心研读，永久提升药理与成丹心得</div></div><div class="ir-btns"><button class="btn-sm" data-fact="readBook" data-bid="${id}">静心研读</button></div></div>`).join('')}
+      `;
+    }
+
+    if (type === 'shop') {
+      const shopId = data.shopId || 'pharmacy';
+      const names = { pharmacy: '回春堂药铺 · 孙药师柜台', smith: '铁匠暗器铺 · 钱铁匠的炉子', grocery: '杂货米行 · 百货俱全' };
+      const stock = Actions().shopStock(shopId);
+      const node = FRX.Data.Nodes[p.location];
+      const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
+      const buyRows = stock.map(id => {
+        const it = FRX.Data.Items[id];
+        if (!it) return '';
+        const price = (it.priceS ? it.priceS : (it.priceLS || 5) * 4.5) * mult * 1.1;
+        return `<div class="item-row"><div><div class="ir-name">${E(it.name)} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${E(it.desc)}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}">买下</button></div></div>`;
+      }).join('');
+      const sellRows = p.inv.map((it, i) => {
+        const def = FRX.Data.Items[it.id];
+        if (def.unsellable) return '';
+        let val = (it.priceS || (it.priceLS ? it.priceLS * 4.5 : 5));
+        if (it.ageYears) val *= (1 + Math.min(25, it.ageYears * 0.38));
+        val = Math.max(0.2, +(val * (it.count || 1) * 0.8).toFixed(1));
+        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val} 两白银（收购价八折）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
+      }).join('');
+      return `<div style="margin-bottom:8px;font-size:13.5px;color:#5b544a;">${E(names[shopId])} · 地区物价浮动 ${(mult * 100).toFixed(0)}% · 你现有白银 <b style="color:#a63a2b;">${p.silver.toFixed(1)}</b> 两</div>
+        ${shopId === 'pharmacy' ? `<div style="margin-bottom:10px;"><button class="btn-ghost" data-fact="openNpcDialogue" data-uid="npc_sun">先跟柜台后的孙药师说说话</button></div>` : ''}
+        <h4 style="color:#2f4f4f;">柜上现货</h4>${buyRows}
+        <h4 style="color:#2f4f4f;margin-top:20px;">你囊中的货（点卖出）</h4>${sellRows || '<div style="color:#8c8273;font-size:13px;">可卖的东西不多。</div>'}`;
+    }
+
+    if (type === 'backHill') {
+      const isHan = p.uid === 'npc_hanli';
+      const hereStashes = S.stashes.filter(st => st.node === p.location && !st.opened);
+      return `<div style="font-size:14px;line-height:1.9;color:#5b544a;margin-bottom:12px;">后山古木参天、落叶没膝，是七玄门后山最僻静的去处。这里没有门规约束，只有你的胆子与手脚。</div>
+        <div class="test-btns" style="flex-direction:column;align-items:stretch;gap:10px;">
+          <button class="act-card" data-fact="forage"><span class="ac-title">入林采药寻山参（耗五日）</span><span class="ac-sub">采些寻常药材与山珍，或卖给药铺换盘缠，或留着炼丹</span></button>
+          <button class="act-card" data-fact="openDrawerStash"><span class="ac-title">寻个背阴土坡埋白玉盒</span><span class="ac-sub">把不能随身带去下一世的东西封进白玉盒埋在此地（会在舆图留朱笔私标）</span></button>
+          ${hereStashes.length ? `<button class="act-card special" data-fact="openDrawerStash"><span class="ac-title">挖掘此地埋着的玉盒（共 ${hereStashes.length} 只）</span><span class="ac-sub">土下埋着${hereStashes.map(s => E(s.byName + '于' + (Math.round((S.day - s.buriedDay) / 365) + '年前')) + '埋的盒子').join('；')}</span></button>` : ''}
+          ${!isHan && !S.people.npc_hanli.dead ? `
+            <button class="act-card" data-fact="scoutHan"><span class="ac-title">【暗中观察】蹲守韩立那几亩古怪药田（耗三日）</span><span class="ac-sub">那少年种的药为什么长得那么快？或许你能亲眼撞见他藏着什么秘密……</span></button>
+            <button class="act-card danger" data-fact="stealHan"><span class="ac-title">【摸黑偷药】潜入他的秘密药圃盗挖百年药草</span><span class="ac-sub">一旦得手就是几十年甚至百年老药！但若被韩立撞见……他绝不会善罢甘休</span></button>
+            <button class="act-card danger" data-fact="robHan"><span class="ac-title">【谋财害命】趁夜色对韩立下杀手，图谋他的身家宝物</span><span class="ac-sub">若传闻为真，他身上那件逆天之物足以让任何修士疯狂——但他极难杀，反杀风险极高！</span></button>
+          ` : ''}
+          ${!isHan && S.world.bottle.ownerUid !== p.uid && (S.world.bottle.spot === 'buried_soil' || S.people.npc_hanli.dead || !S.people.npc_hanli) ? `<button class="act-card special" data-fact="digBottle"><span class="ac-title">【掘土寻瓶】在后山药田与乱石坡翻土寻找埋藏的瓶子（耗四日）</span><span class="ac-sub">韩立为人极苟，从不把最要紧的东西随身带。若他死了或跑了，小瓶多半还在土里！</span></button>` : ''}
+          ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">掌天瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
+        </div>`;
+    }
+
+    if (type === 'stash') {
+      const node = data.node || p.location;
+      const stashes = S.stashes.filter(x => x.node === node);
+      const marks = S.privateMarks.filter(x => x.node === node);
+      return `<div style="font-size:13.5px;color:#5b544a;line-height:1.85;margin-bottom:12px;">你人在<b>${E((FRX.Data.Nodes[node] || {}).name)}</b>。埋在土里的白玉盒只有手上有<b>白玉盒（铁匠铺 16 两一只）</b>才能封新物；挖旧盒不限位置只要人站在这里。</div>
+        ${stashes.map(st => `<div class="item-row"><div><div class="ir-name">白玉盒 · ${E(st.byName)}埋于${st.buriedDay}天（距今 ${((S.day - st.buriedDay) / 365).toFixed(1)} 年）</div><div class="ir-desc">${st.opened ? '已开启过（空土坑）' : E(st.note)}</div></div>${!st.opened ? `<button class="btn-sm zhu" data-fact="digStash" data-sid="${st.id}">动手挖回</button>` : ''}</div>`).join('')}
+        <div class="item-row" style="border-style:dashed;">
+          <div><div class="ir-name">封一只新的白玉盒埋在此处</div><div class="ir-desc">从身上挑一件物品封进白玉盒（先自动耗 1 只白玉盒道具），并自动在舆图留下朱笔私标</div></div>
+          <button class="btn-sm" data-fact="openBuryPicker">挑选物品埋入</button>
+        </div>
+        ${data.buryMode ? p.inv.filter(it => FRX.Data.Items[it.id] && !FRX.Data.Items[it.id].unsellable).map((it) => { const realIdx = p.inv.indexOf(it); return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div></div><button class="btn-sm zhu" data-fact="buryIdx" data-idx="${realIdx}" data-node="${node}">把这一份封存埋入</button></div>`; }).join('') : ''}
+        <h4 style="color:#2f4f4f;margin-top:18px;">此地朱笔私标（只有你看得见，跨世保留）</h4>
+        ${marks.length ? marks.map(mk => `<div class="life-item"><div class="life-text">✎ ${E(mk.text)} <span style="font-size:11px;color:#a63a2b;">（第 ${mk.lifeNum} 世留下）</span></div></div>`).join('') : '<div style="font-size:13px;color:#8c8273;">此地还没有你的朱笔记号。</div>'}
+        <div style="margin-top:10px;display:flex;gap:8px;"><input id="pm_text" placeholder="写一句给下一世自己的提示……" style="flex:1;padding:7px 10px;border:1px solid #b9ab8d;border-radius:4px;background:#faf5ea;font-family:inherit;"/><button class="btn-sm zhu" data-fact="addPrivateMark" data-node="${node}">写下私标</button></div>
+        <h4 style="color:#2f4f4f;margin-top:18px;">附近荒冢碑林</h4>
+        ${S.graves.filter(g => g.node === node).length ? S.graves.filter(g => g.node === node).map(g => `<div class="item-row"><div><div class="ir-name">墓碑 · ${E(g.name)}</div><div class="ir-desc">卒于越历第 ${FRX.Engine.State.yearNumOfDay(g.deathDay)} 年（约 ${Math.round(g.ageText || 0)} 岁）。死因：${E(g.cause || '世事无常')}</div></div></div>`).join('') : '<div style="font-size:13px;color:#8c8273;">后山义冢方向很安静，还没有你认识的人葬在这里。</div>'}
+      `;
+    }
+
+    if (type === 'moRoomDoor') {
+      const mo = S.people.npc_mo;
+      const age = (S.day - p.birthDay) / 365;
+      // 正典 X1：真实四层且满 14.3 岁即可进后屋面对墨的试探；或满 15 岁墨主动召见
+      const leftWorm = p.chongwan ? (p.chongwan.deadlineDay - S.day) : null;
+      const canAntidote = p.chongwan && leftWorm <= 85;
+      const moTg = (S.mode === 'hanli' || (S.flags && S.flags.moDisciple)); const canWormOffer = moTg && S.world.moStage !== 'chongwan_taken' && S.world.moStage !== 'antidote_taken' && S.world.moStage !== 'duoshe_done' && !p.chongwan && (p.layer >= 4 && age >= 14.3 || age >= 15.0) && (!S.world.moWormDeferUntil || S.day >= S.world.moWormDeferUntil);
+      const moAwareHere = !S.people.npc_mo.dead && !p.chongwan && FRX.Engine.Guide && FRX.Engine.Guide.moAwareness(S).tier !== 'awake';
+      return `<div style="font-size:14.5px;line-height:1.95;margin-bottom:14px;">后屋门前种着两株半死不活的药兰，廊下弥漫着一股浓得化不开的药味。<br>
+        ${p.chongwan ? `<b style="color:#a63a2b;">你体内那颗「尸虫丸」死线还剩 ${leftWorm} 天！</b>每到夜深人静，小腹深处总会传来一丝细微的蠕动感。` : (moTg && moAwareHere ? '墨师父就住在这扇门后——亲手把你从外门挑出来、教你识字传你医术的内功恩师。你今日收了田里的药材，正好该进去给师父请个安、让他瞧瞧你的功课。' : (moTg ? '墨居仁就靠坐在这扇门后——你的授业师父，神手谷里一言九鼎的掌权人。' : '墨居仁就靠坐在这扇门后——七玄门有名的神医、神手谷之主。你与他并无师徒名分，只是谷中普通弟子，进去拜访需自量力。'))}
+      </div>
+      <div style="display:grid;gap:10px;">
+        ${canAntidote ? `<button class="act-card danger" data-fact="enterMoAntidote"><span class="ac-title"><i class="gate-tag">剧情关口</i>【虫丸只剩 ${leftWorm} 天】推门进去，与墨大夫当面摊牌求药</span><span class="ac-sub">徐福已备好解药，只看你能拿出什么让他不得不给的筹码</span></button>` : ''}
+        ${canWormOffer ? (moAwareHere
+          ? `<button class="act-card" data-fact="enterMoWorm" style="border-color:rgba(155,123,62,.6);"><span class="ac-title"><i class="gate-tag warn">师父相请</i>药童来传话：“师父一早上煮了参茶，请你去后屋坐坐”</span><span class="ac-sub">师父难得主动请你喝茶，盛情难却——进屋后局势由你当场应对（点击会先弹出行前确认，可先看清楚再进）</span></button>`
+          : `<button class="act-card danger" data-fact="enterMoWorm"><span class="ac-title"><i class="gate-tag">剧情关口</i>【时辰已到】师父遣药童来传话：“墨老请你后屋说话”</span><span class="ac-sub">茶已经沏好了，他手里那只白瓷瓶究竟是什么，你心里隐隐发寒——进去面对这场师徒局</span></button>`) : ''}
+        <button class="act-card" data-fact="openNpcDialogue" data-uid="npc_mo"><span class="ac-title">${p.uid === 'npc_hanli' ? '入内给师父请安照面（交药账 · 请把脉授功 · 聊家常）' : '以晚辈/求医之礼入内请安照面（日常）'}</span><span class="ac-sub">${p.uid === 'npc_hanli' ? '与师父相处不触发摊牌：交一株普通药材得赏银、隔 12 日请他把脉得口诀真元，离开点「告辞」' : '听听墨神医说些什么（登门叙话按所选选项耗时）'}</span></button>
+        <button class="act-card" data-fact="nightSnoopMo"><span class="ac-title"><i class="gate-tag warn">冒险</i>趁他外出采药或午睡，悄悄摸进后屋搜寻秘密</span><span class="ac-sub">${moAwareHere ? '（你此刻对师父尚无确凿疑心，贸然翻屋后果极重——若非有十分的把握别轻易造次）' : '说不定能找到他的药方、银瓶或来往密信——但被抓现行便是不死不休'}</span></button>
+      </div>`;
+    }
+
+    if (type === 'moRoomAfter') {
+      return `<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px;">墨大夫身故后的后屋门窗半掩，屋里还残留着浓重的苦药与霉味。几件旧家具蒙着薄尘，床底似乎有砖块松动的痕迹。</div>
+      <div class="test-btns" style="flex-direction:column;align-items:stretch;">
+        <button class="act-card" data-fact="searchDeadMo"><span class="ac-title">翻检后屋床底暗格与墨居仁遗物</span><span class="ac-sub">找出他的私印、银钱、《青囊医方残卷》与那封未寄出的家书（解开阴毒谜团的关键线索）</span></button>
+      </div>`;
+    }
+
+    if (type === 'hall') {
+      const hasLing = S.world.shenxianLing.ownerId === p.uid;
+      return `<div style="font-size:14px;line-height:1.9;margin-bottom:12px;">议事正殿内香烟袅袅，马副门主高坐太师椅上。两边肃立着几名带刀长老，神色凝重——山下的野狼帮最近动作越来越大。</div>
+        ${hasLing ? `<div class="act-card special" style="margin-bottom:10px;"><div class="ac-title">你怀里的升仙令正在发烫</div><div class="ac-sub">此令是越国七大仙门共同认下的引荐古令！若将此令呈给七玄门上层核实上报，仙门使者自会派人来接引你脱离凡尘武门、踏上真正的修仙大道。</div></div>
+        <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
+        <div style="display:grid;gap:10px;">
+          <button class="act-card" data-fact="hallChore"><span class="ac-title">应一门内跑腿杂役，挣些门内钱粮（耗三日）</span><span class="ac-sub">老实做事换 12 两赏钱与门中弟子的几分熟脸</span></button>
+          <button class="act-card" data-fact="hallAskWar"><span class="ac-title">向门中执事打听野狼帮与江湖仙门传闻</span><span class="ac-sub">收取风声进《听闻录》</span></button>
+        </div>`;
+    }
+
+    if (type === 'nearbyPeople') {
+      const list = Stages().LifeNpc.availableNpcsAt(S, p.location);
+      return `<div style="font-size:13.5px;color:#5b544a;margin-bottom:12px;">看看此刻谁就在这左近，登门去打个照面吧（每次登门照面花一天时间）。</div>
+        ${list.length ? list.map(n => `<button class="act-card full-w" style="margin-bottom:8px;width:100%;" data-fact="openNpcDialogue" data-uid="${n.folk ? n.folk.id : n.uid}"><span class="ac-title">${E(n.name)} <span style="font-size:12px;font-weight:normal;color:#7a6f60;">${E(n.sub)}</span></span><span class="ac-sub">${n.folk ? '市井营生乡邻，手里有各式各样的消息' : '与你说得上话，心里装着各自的人生账本'}</span></button>`).join('') : '<p style="color:#8c8273;">附近一时没碰上熟人，去茶棚坐坐罢。</p>'}`;
+    }
+
+    if (type === 'bottleMystery') return bottleMysteryHtml(S);
+    if (type === 'guide') return guideDrawerHtml(S);
+    if (type === 'origin') return originBookHtml(S, data);
+    if (type === 'jobs') return jobsDrawerHtml(S);
+
+    return '<p>暂无可显示内容。</p>';
+  }
+
+  // 各面板与「生计手艺百科」key 的映射；未收起过的功能首次打开时自动在面板顶部附一张引入教学卡
+  const DRAWER_FEATURE_MAP = { farm: 'farm', cultivate: 'cultivate', shop: 'shop', moRoomDoor: 'moVisit', nearbyPeople: 'people', jobs: 'jobs' };
+  function featureIntroHtml(S, fkey) {
+    const fg = Guide().getFeatureGuide ? Guide().getFeatureGuide(S, fkey) : Guide().FEATURE_GUIDES[fkey];
+    if (!fg) return '';
+    const E = esc;
+    return `<div class="feat-intro-card">
+      <div class="fic-head">
+        ${FRX.UIArt && FRX.UIArt.ficSealHtml && fkey === 'bottle' ? FRX.UIArt.ficSealHtml('bottle_plain', fg.icon) : `<span class="fic-seal">${E(fg.icon)}</span>`}
+        <div class="fic-titles"><b>${E(fg.title)}</b><span>${E(fg.sub)}</span></div>
+        <span class="fic-new-tag">新手引入 · 功能说明</span>
+      </div>
+      <div class="fic-what">${E(fg.what)}</div>
+      <div class="fic-cols">
+        <div class="fic-box"><b>三步怎么点</b><ol>${fg.steps.map(st => `<li>${E(st)}</li>`).join('')}</ol></div>
+        <div class="fic-box ledger"><b>投入产出账</b><p>${E(fg.ledger)}</p></div>
+      </div>
+      <div class="fic-pitfall"><b>新手最容易吃亏的地方：</b>${E(fg.pitfall)}</div>
+      <div class="fic-foot">
+        <span class="fic-hint">此卡只出现这一次，收起后想重看可随时去「分步手册 → 生计手艺百科」。</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" data-fact="dismissFeatureIntro" data-key="${E(fkey)}">明白了，收起这张说明</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  FRX.UIScene.featureIntroHtml = featureIntroHtml;
+  function topIntroHtml(S, type) {
+    const E = function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
+    const fkey = (type === 'cultivate' && S.flags && S.flags.cultivateTab === 'martial') ? 'martial' : DRAWER_FEATURE_MAP[type];
+    if (fkey && S.flags && !(S.flags.seenFeatureIntro && S.flags.seenFeatureIntro[fkey])) {
+      const fgObj = Guide() && Guide().FEATURE_GUIDES ? Guide().FEATURE_GUIDES[fkey] : null;
+      const oneLine = fgObj && fgObj.ledger ? String(fgObj.ledger).split('。')[0].slice(0, 52) : (fgObj ? fgObj.sub : '先亲手点一下核心按钮试试，规则会随操作明白');
+      S.flags._introExpanded = S.flags._introExpanded || {};
+      const expanded = !!S.flags._introExpanded[fkey];
+      const bar = `<div class="feature-strip ${expanded ? 'open' : ''}">
+        <span class="fs-label">新功能</span>
+        <span class="fs-text">${E(oneLine)}…</span>
+        <button type="button" class="btn-ghost fs-toggle" data-fact="toggleFeatureIntro" data-key="${E(fkey)}">${expanded ? '收起说明' : '三步怎么点？'}</button>
+        <button type="button" class="fs-close" title="收起这条提示" aria-label="知道了，收起提示" data-fact="dismissFeatureIntro" data-key="${E(fkey)}">×</button>
+      </div>`;
+      const full = expanded ? featureIntroHtml(S, fkey) : '';
+      return `<div class="intro-top-wrap">${bar}${full}</div>`;
+    }
+    return '';
+  }
+  FRX.UIScene.featureIntroHtml = featureIntroHtml;
+  FRX.UIScene.drawerContent = function (S, type, data, activeTab) {
+    return topIntroHtml(S, type) + drawerContentRaw(S, type, data, activeTab);
+  };
+
+  // ==================== 任务指引与差事榜（韩立原著求生手册 + 宗门坊市委托） ====================
+  const Guide = () => FRX.Engine.Guide;
+
+  function goMapNode(ctx, nodeId) {
+    if (typeof ctx.goNode === 'function') { ctx.goNode(nodeId); return; }
+    if (ctx.switchTab) ctx.switchTab('map');
+  }
+
+  // 指引卡与指引抽屉的“一键直达”动作执行器（全部走正式 UI 抽屉/舆图/舞台接口，绝不改私字段）
+  function timelineNodeHtml(t, i, showCanon, E, isCur) {
+    isCur = isCur || t._isCur;
+    return `<div class="tl-node ${isCur ? 'is-current' : ''}">
+      <div class="tl-dot">${i + 1}</div>
+      <div class="tl-body">
+        <div class="tl-age">${E(t.age)} ${isCur ? '<span class="tl-cur-badge">你当前在这里</span>' : ''} <span class="tl-scope">${E(t.scope)}</span></div>
+        <div class="tl-title">${E(t.title)}</div>
+        <div class="tl-canon">${E(showCanon ? t.canon : (t.canon.split('。')[0] + '。（原著剧透细节已折叠——点上方开关可展开）'))}</div>
+        <div class="tl-why"><b>活下来/破局的关键：</b>${E(t.why)}</div>
+      </div>
+    </div>`;
+  }
+
+  function originBookHtml(S, data) {
+    data = data || {};
+    const E = esc;
+    const isHan = !!(S.mode === 'hanli' || me(S).isHanLi);
+    const pages = isHan ? Guide().ORIGIN_PAGES.hanli : Guide().ORIGIN_PAGES.custom;
+    const page = Math.max(0, Math.min(pages.length - 1, Number(data.page || 0)));
+    const cur = pages[page];
+    return `<div class="origin-book">
+      <div class="ob-ribbon"><span>${isHan ? '韩立正传 · 神手谷纪事' : '自创生涯 · 仙凡纪事'}</span><span>第 ${page + 1} / ${pages.length} 页</span></div>
+      <div class="ob-era">${E(cur.era)}</div>
+      <h2 class="ob-title">${E(cur.title)}</h2>
+      <div class="ob-paras">${cur.paras.map(p => `<p>${E(p)}</p>`).join('')}</div>
+      <div class="ob-note">${E(cur.note)}</div>
+      <div class="ob-foot">
+        <button class="btn-ghost" data-fact="originPrev" ${page <= 0 ? 'disabled' : ''}>‹ 上一页</button>
+        ${page < pages.length - 1
+          ? `<button class="btn-ink btn-zhu" data-fact="originNext">翻下一页 ›</button>`
+          : `<button class="btn-ink btn-zhu" data-fact="originClose">翻开今日的日子 ›</button>`}
+      </div>
+    </div>`;
+  }
+  FRX.UIScene.originBookHtml = originBookHtml;
+
+  function pushBottleNote(S, text) {
+    S.bottleNotes = (S.bottleNotes || []).concat([{ day: S.day, text }]).slice(-10);
+  }
+
+  function bottleMysteryHtml(S) {
+    const E = esc, b = S.world.bottle, st = Laws().bottleStageOf(b);
+    const has = Laws().hasBottle(S, me(S));
+    if (!has) return '<div class="card"><h4>那只青色小瓶不在你身上</h4><p style="line-height:1.85;">林间的墨绿细颈瓶早已易主，若想找回它，得先弄清它的下落。</p></div>';
+    const meta = {
+      forgotten: { seal: '瓶', tag: '阶段之一 · 初识小绿瓶（不知用途）', title: '小绿瓶：四年前捡来，到今天也没打开过' },
+      absorbing: { seal: '光', tag: '阶段之二 · 小绿瓶夜夜吞星（蓄露待开）', title: '小绿瓶摆在屋外，星光真的在往瓶里钻' },
+      unsealed: { seal: '液', tag: '阶段之三 · 金文开盖（一滴绿水不知药性）', title: '小绿瓶的盖子自己开了，瓶里只有一滴翠得发凉的绿水' },
+      spilled: { seal: '苗', tag: '阶段之四 · 小绿瓶泼液之苗（一夜暴涨）', title: '小绿瓶泼出的碧水让药苗疯长了——可药能不能吃？' },
+      mastered: { seal: '瓶', tag: '已成底牌 · 你亲手试出的小瓶铁律', title: '小绿瓶：你的随身百年药园（此秘绝不外传）' }
+    }[st];
+
+    let storyHtml = '', actionHtml = '';
+    if (st === 'forgotten') {
+      storyHtml = `<p>时光退回四年前的那个秋日。你才十岁，刚进神手谷没几个月，奉命去寻同来的伙伴张铁。穿过药园后头的小路时，你一脚踢开厚厚的落叶，脚尖碰到一个硬邦邦的东西，弯腰扒开枯叶一看——是只半个巴掌长、沉甸甸的细颈小瓶，绿莹莹的，瓶身上刻着几片叶子的花纹，像是上好的老玉却又带着股说不出的冰凉。</p>
+        <p>那几天你稀奇得不得了。拿麻绳勒、拿石杵砸，瓶子连个白印子都没留下；有一夜你把它忘在屋外窗根下，半夜起夜时远远瞧见它周身围满了细小的白丝丝亮光，正当你想凑近看清楚，它又把瓶盖咬得死紧。没过几天，墨师父把你叫进药庐，说你口诀快入门了，从今往后要专心冲第一层，冲上去一层，每月赏你的银子就翻一倍。你一门心思扑在修炼上，早把这只「砸不开的空瓶子」塞进了脖子上娘缝的平安符皮袋最深处，一压就是四年。</p>
+        <p style="color:#7a2d22;font-weight:bold;">今日重翻出来，瓶盖依旧纹丝不动。但现在的你已不是四年前那个懵懂村童了——你读过师父藏书的那些杂闻野志，心里头隐隐觉得：天底下不该有只好看又打不破的空瓶子。</p>`;
+      actionHtml = `<div class="bottle-choice-row">
+          <button class="act-card special full-w" data-fact="bottleObserve"><span class="ac-title">今夜天色清朗 · 把青瓶摆到屋外空旷无遮的院子里试试（耗 1 日）</span><span class="ac-sub">你四年前好像见过它在屋外发光。门窗紧闭可能挡住什么，干脆把它摆在院子里，你自己也搬个凳子远远守着看</span></button>
+          <button class="act-card full-w" data-fact="bottleSmash"><span class="ac-title">再使一回蛮力 · 回屋拿捣药石杵狠狠砸两下试试</span><span class="ac-sub">不花时间，过过手瘾——不过直觉告诉你，砸过一次不开的东西，再砸多半也悬</span></button>
+        </div>`;
+    } else if (st === 'absorbing') {
+      const cd = b.chargeDays || 0, pct = Math.min(100, Math.round(cd / 7 * 100));
+      const wTxt = S.weather === 'rain' ? '今夜窗外雨声淅沥、乌云遮月——瓶身懒洋洋的，几乎吸不到什么光丝（凝露极慢）。' : (S.weather === 'cloud' ? '今夜云翳半掩星光，白色光丝细了许多，瓶身吸得慢吞吞的。' : '今夜满天星斗无云，光丝比头一回还要密，争先恐后地往瓶身叶纹里钻！');
+      storyHtml = `<p>那夜的奇景把你震得半宿没合眼：无数细如蚕丝的白色光点从四面八方的夜空里飘过来，像成百上千只扑火的飞萤，安安静静地钻进那只小瓶的瓶身里。瓶面上的墨绿叶片纹路一明一灭，像是谁在黑暗里轻轻呼吸。</p>
+        <p>可天亮之后，瓶子又变回一块冰凉的绿石头，瓶盖还是打不开。你想起杂书里说天地灵物讲究「聚气成形、积精满盈」，光靠吸一晚上星光怕是填不满它的胃口——<strong>非得在晴朗无云的夜里摆到屋外让它吸个够，连着积满七日精华，里头才可能有变化。</strong></p>
+        <p style="font-weight:bold;color:#2f5d50;">【当前天象 · 蓄露进度 ${cd.toFixed(1)} / 7 日光华】${wTxt}</p>
+        <div class="bar" style="margin:8px 0;"><div class="fill" style="width:${pct}%;background:linear-gradient(90deg,#3c7a5e,#8fd0a8);"></div></div>
+        <p style="font-size:12.5px;color:#6e6253;">提示：你不用在这儿干坐着——白天照常去药田浇水、后屋请安、药庐打坐（静修七日也能顺带等它蓄满），只要晴夜够多，第八日前后自见分晓。</p>`;
+      actionHtml = `<div class="bottle-choice-row">
+          <button class="act-card special full-w" data-fact="bottleWait1"><span class="ac-title">把它摆在院里过夜，自己回屋静心等一宿（推进 1 日）</span><span class="ac-sub">让瓶子继续吸一夜光点；若明日天晴进度就再涨一格，攒满 7 格立见异象</span></button>
+          <button class="act-card full-w" data-fact="bottleGoCult7"><span class="ac-title">不枯等了 · 回药庐静修七日顺带给它蓄光（推进 7 日）</span><span class="ac-sub">白天黑夜的时间一并流过，若遇晴天小瓶同步蓄露——一举两得</span></button>
+        </div>`;
+    } else if (st === 'unsealed') {
+      storyHtml = `<p>就在连放了七八夜之后，小瓶变了！瓶面叶状花纹猛地绽开一层浓翠的绿光，几个弯弯曲曲、你从来没见过的<strong>金黄色古字符</strong>竟从瓶身上浮起来，在半空里滴溜溜转了一圈便「唰」地缩回瓶中，留下几个摸得着摸得着的金色凸纹。你心头狂跳，伸出两根手指试着碰了碰瓶盖——</p>
+        <p>「啵。」一声轻得几乎听不见的脆响，四年前砸都砸不开的瓶盖，居然就这么轻飘飘地开了！</p>
+        <p>你屏住呼吸把瓶口凑到眼前一瞧，里头一滴只有黄豆大小、把内壁都映成碧色的液体正安安静静地躺在瓶底。费了好几天功夫、又是星光又是金字的，你还有点哭笑不得地嘀咕了句「就这么一滴水？」——可很快你就笑不出来了：<strong>这水到底是什么？能治百病，还是见血封喉的毒药？</strong></p>
+        <p style="color:#7a2d22;font-weight:bold;">你现在身上只有这一点绿液（瓶内现存 ${b.drops || 0} 滴）。借你一百个胆子也不敢往自己嘴里灌——怎么用最稳妥的法子试出它的药性？</p>`;
+      if ((b.drops || 0) >= 1) {
+        actionHtml = `<div class="bottle-choice-row">
+          <button class="act-card special full-w" data-fact="bottleTestRabbit"><span class="ac-title">【试药兔】去谷外大厨房花三钱银买两只灰毛兔，兑清水喂它们喝（耗 1 日）</span><span class="ac-sub">原著韩立的法子：人不喝、动物先试！买两只活兔子拴院里，把这一滴绿液兑进一大碗清水看看会出什么事（花 0.3 两银）</span></button>
+          <button class="act-card full-w" data-fact="bottleTestHerb"><span class="ac-title">【温和法】不忍杀生也不拿人冒险 · 直接把绿水兑水泼在草苗根上（耗 1 日）</span><span class="ac-sub">不喂活物，只泼院角药苗看它长不长——少看一眼活物中毒的过程，但也能一步步试出真相（花 0.3 两银）</span></button>
+        </div>`;
+      } else {
+        actionHtml = `<div class="bottle-choice-row"><button class="act-card special full-w" data-fact="bottleGoCult7"><span class="ac-title">瓶里绿液已经空了 · 静修七日让它自行吸光重凝（耗 7 日）</span><span class="ac-sub">瓶盖既开，它日后每 7 个晴夜都会重新凝一滴绿液（最多攒 3 滴）</span></button></div>`;
+      }
+      actionHtml += `<p style="font-size:12px;color:#8c8273;margin-top:8px;">铁律提醒：你还没弄清它的来历之前，「药田」里的催熟按钮不会开放；宁可多买两只兔子试两天，也别拿命去赌。</p>`;
+    } else if (st === 'spilled') {
+      const grown = b.spillGrown || S.day >= (b.spillDay || 0);
+      const rabbitPart = b.learnedRabbitPoison
+        ? `<p>刚才那两只灰毛兔在你眼前胀破惨死的模样，到现在还在你脑子里打转——<strong>那绿水就算兑了清水喂活物喝，也跟穿肠毒药没有两样！</strong>你坐在屋里把《汤头歌诀》翻了十几页都压不住心慌。昨晚临睡前你还在心里犯嘀咕：碗底泼进药田的那点残水，该不会把好好的苗子也毒烂了吧？</p>`
+        : `<p>你把剩下的清水残液泼进药苗根下，心里一直七上八下：那绿东西看着邪门得很，浇到土里到底是让草枯死，还是能养出什么新花样？</p>`;
+      if (!grown) {
+        storyHtml = rabbitPart + `<p>残水昨天才泼下去，这会儿药田看着还跟平常一样。心急吃不了热豆腐，先回屋歇一晚——明天一早去药田看动静！</p>`;
+        actionHtml = `<button class="act-card special full-w" data-fact="bottleCheckSpill"><span class="ac-title">回屋睡一宿，明早去药田查看泼过水的苗畦（推进 1 日）</span><span class="ac-sub">明日清晨自有分晓</span></button>`;
+      } else {
+        const pl = S.plots[b.spillPlotIdx] || S.plots[0], age = Math.round((pl.ageDays || 0) / 365);
+        storyHtml = rabbitPart + `<p>第二天一早，你离药田还有老远，就闻到一股<strong>浓得化不开的药香</strong>！钻进药畦一看，你当场呆住了：昨天沾了残水的那片草苗，一夜之间竟从两三年的小苗蹿成了十几年份的老药（这畦现有药龄约 ${age} 年），叶子由绿转紫黑、茎秆粗了一圈，沉甸甸地泛着油光！</p>
+          <p>你揉了三遍眼睛，狠狠掐了自己大腿一把——疼！紧接着一阵狂喜直冲脑门，什么沉稳什么礼数全忘了，你仰天大笑两声，竟在田埂上连着翻了两个跟头，像个捡到天大便宜的四海孩子！</p>
+          <p style="font-weight:bold;color:#2f5d50;">笑过之后，你蹲在地头慢慢冷静下来：狂喜归狂喜，可这长出来的药里有没有被怪水带出什么害人的「变异」？昨天兔子的惨状还摆在眼前，谁敢保证这药人吃了不出事？</p>`;
+        actionHtml = `<button class="act-card special full-w" data-fact="bottleVerifyHerb"><span class="ac-title">【谨慎至极】采下这畦催生药配成壮骨汤，喂新买的两只灰毛兔观察两日</span><span class="ac-sub">花 0.3 两银再去厨房买两只活兔，把这畦长出来的药熬汤掺进兔食，连续喂两日看它们死活与壮弱——若安然无恙，你才算真正摸透了这瓶子的宝贝用处</span></button>`;
+      }
+    } else {
+      const g = Guide().getFeatureGuide(S, 'bottle');
+      storyHtml = `<p>两天喂下来，那两只吃了催生草药汤的小灰兔不光没病没灾，反而皮毛油光水滑、后腿蹬得比原来更有劲！你蹲在兔笼前看了足足一炷香，才长长吐出一口气，把悬在嗓子眼的那颗心彻底放回了肚子里。</p>
+        <p><strong>成了！</strong>瓶子里的绿水，是把岁月往里灌的神物——寻常凡草沾上一滴原液，就能凭空多出百年灵药的底子！更妙的是，别人求一棵百年老药要熬几辈子、拿命去险地抢，而你只要种田、练功、等瓶子凝水，就能源源不断地把灵药攥在自己手里。</p>
+        <p style="color:#7a2d22;font-weight:bold;">你把小瓶擦得干干净净，重新塞回贴身的平安符皮袋最里层。你心里跟明镜似的：有了这东西，自己就有了别人做梦都想不到的底气；可同时，这也是绝对不能让第二个人知道的天大秘密——哪怕是每天疼你、教你的师父，也绝不能透露半个字。怀璧其罪，宝夺人灭！</p>`;
+      actionHtml = `<div class="feat-intro-card" style="margin:4px 0 12px;">
+          <div class="fic-head"><span class="fic-seal">律</span><div class="fic-titles"><b>${E(g.title)}</b><span>${E(g.sub)}</span></div></div>
+          <div class="fic-box" style="margin-top:10px;"><b>三步把灵药变成你的本事</b><ol>${g.steps.map(st => `<li>${E(st)}</li>`).join('')}</ol></div>
+          <div class="fic-pitfall" style="margin-top:8px;"><b>护命铁律：</b>${E(g.pitfall)}</div>
+        </div>
+        <div style="text-align:right;"><button class="btn-ink" data-fact="guideAct" data-act="open_farm">这就去药田催出一株百年灵药 ›</button></div>`;
+    }
+
+    const notesHtml = (S.bottleNotes && S.bottleNotes.length)
+      ? `<div class="bottle-notes-box"><div class="bnt-head">瓶中试验手札（你一路摸索过来的印记）</div>${S.bottleNotes.map((n, i) => `<div class="bnt-item"><span class="bnt-no">记 ${i + 1}</span><p>${E(n.text.length > 170 ? n.text.slice(0, 170) + '……' : n.text)}</p></div>`).join('')}</div>`
+      : '';
+    return `<div class="bottle-wrap">
+      <div class="ob-era" style="color:#3c6b52;">${E(meta.tag)}</div>
+      <div class="bottle-hero-card">
+        <div class="bhc-art ${st === 'mastered' || st === 'unsealed' || st === 'spilled' ? 'is-awake' : (st === 'absorbing' ? 'is-absorbing' : '')}">
+          ${FRX.UIArt && FRX.UIArt.bottleArtHtml ? FRX.UIArt.bottleArtHtml(st !== 'forgotten' && st !== 'absorbing') : `<div class="bhc-icon">${meta.seal}</div>`}
+          ${st === 'absorbing' ? `<div class="bottle-star-field"><i></i><i></i><i></i><i></i><i></i></div>` : ''}
+        </div>
+        <div class="bhc-main"><h3 style="margin:0 0 4px;font-size:19px;">${E(meta.title)}</h3>
+          <div style="font-size:12.5px;color:#6e6253;">${st === 'unsealed' || st === 'spilled' || st === 'mastered' ? '瓶盖已启 · 古金文隐现 · 内蕴灵液' : '瓶身古纹浮雕 · 竹节小盖 · 细颈收口 · 沉手冰凉'} ${st === 'unsealed' || st === 'spilled' || st === 'mastered' ? ('· 瓶内绿液 <b>' + (b.drops || 0) + '</b>/3 滴') : ''}</div>
+        </div>
+      </div>
+      <div class="bottle-story-box">${storyHtml}</div>
+      ${actionHtml}
+      ${notesHtml}
+      ${!Laws().isBottleMastered(S) && S.flags && S.flags.guideMode === 'prep' ? `<div style="margin-top:16px;padding-top:10px;border-top:1px dashed #d8cbb4;text-align:right;"><button class="btn-ghost" data-fact="bottlePrepSkip">【周全备战·先知视角】不想看摸索过程，直接道明瓶秘开盖使用 ›</button></div>` : ''}
+    </div>`;
+  }
+  FRX.UIScene.bottleMysteryHtml = bottleMysteryHtml;
+  FRX.UIScene.patchFarmBody = patchFarmBody;
+
+  function martialPanelHtml(S) {
+    const E = esc, p = me(S), M = FRX.Engine.Martial;
+    M.ensureMartial(p);
+    const sk = p.martial.skills || {};
+    const st = Math.round(p.martial.stamina || 0);
+    const lt = S.flags.lifeiTrade || { pillStock: 0 };
+    const bar = `<div class="bar" style="height:7px;background:#e8decb;border-radius:4px;overflow:hidden;"><div class="fill" style="height:100%;background:linear-gradient(90deg,#8a5a2b,#c9964b);"></div></div>`;
+
+    const knownKeys = Object.keys(M.MARTIAL_DEFS).filter(k => (sk[k] && sk[k].lv > 0));
+    const knownHtml = knownKeys.length ? knownKeys.map(k => {
+      const def = M.MARTIAL_DEFS[k], item = sk[k], need = M.expNeed(item.lv);
+      const isMax = item.lv >= def.maxLv;
+      const pct = isMax ? 100 : Math.min(100, Math.round(item.exp / need * 100));
+      const extraBtn = k === 'luoyan' && !isMax ? `<button class="btn-ink" data-fact="martialThorn">赴后山荆棘林挂铃苦修（1 日·体力35·刮伤或耗养精丹免伤）</button>` : '';
+      return `<div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
+          <b style="font-size:15.5px;color:#2f4f4f;">《${E(def.name)}》 <span style="font-size:12px;font-weight:normal;color:#8a6d3b;">${E(def.tag)}</span></b>
+          <span style="font-size:12.5px;font-weight:bold;color:#8f3b2d;">第 ${item.lv} 重 · ${E(M.LV_NAMES[item.lv])}</span>
+        </div>
+        <div class="bar" style="margin:7px 0 4px;height:6px;background:#ece3d1;border-radius:4px;overflow:hidden;"><div class="fill" style="width:${pct}%;height:100%;background:linear-gradient(90deg,#8a5a2b,#c9964b);"></div></div>
+        <div style="font-size:11.5px;color:#8c8273;margin-bottom:6px;">${isMax ? '已臻化境（圆满）' : ('熟练 ' + item.exp + ' / ' + need)} · 实战效用：${E(def.effect)}</div>
+        <div style="font-size:12.5px;line-height:1.65;color:#4d4439;">${E(def.desc)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+          ${!isMax ? `<button class="btn-ink" data-fact="martialPractice" data-key="${k}">当日演武修习（耗 1 日 · 体力 30）</button>` : ''}
+          ${extraBtn}
+        </div>
+      </div>`;
+    }).join('') : `<div class="gd-banner" style="margin-bottom:12px;"><b>你目前还没正经学过一门武术。</b><br/>别小看拳脚功夫：你《长春功》才三层，真元拿出去与人放法术对战刚起步，真到了近身搏命的时候，谁的拳脚快、刀剑准、脚步灵，谁就能多活一口气。先去下方「江湖与七玄门公开求学门路」拜个师父，或去厉飞雨那儿走止疼药的人情线。</div>`;
+
+    const marketBtn = (k, cost, desc) => {
+      const learned = M.skillLv(p, k) > 0;
+      return `<div class="act-card full-w" style="display:block;margin-bottom:8px;">
+        <div class="ac-title">${E(M.MARTIAL_DEFS[k].name)} <span style="font-size:12px;color:#8a6d3b;">学费 ${cost} 两银 · 耗时 1 日</span></div>
+        <div class="ac-sub" style="margin:4px 0;">${E(desc)}</div>
+        <div style="text-align:right;">${learned ? '<span style="font-size:12px;color:#3c6b52;font-weight:bold;">已入门（在上方列表中演练精进）</span>' : `<button class="btn-ink" data-fact="martialLearnMarket" data-key="${k}">付学费拜师学艺（${cost} 两）</button>`}</div>
+      </div>`;
+    };
+
+    const hasKm = M.skillLv(p, 'kuangmang') > 0, hasCs = M.skillLv(p, 'chansi') > 0, hasZy = M.skillLv(p, 'zhaoyan') > 0;
+    const lfProgressTxt = hasZy
+      ? '你已拿到并练上了七绝堂秘传《眨眼剑法》与配套《罗烟步》！想再进一步，就用上方「荆棘林挂铁铃苦修」把罗烟步磨至大成。'
+      : `你在厉飞雨身上已攒下的止痛散药份人情：<b>${lt.pillStock || 0} 份</b>。路线：先给他配止痛散（草药 2 株或 2 两银）→ 用 1 份药份换他私授《狂蟒劲》或《缠丝手》（你已学：${hasKm ? '狂蟒劲✓ ' : ''}${hasCs ? '缠丝手✓' : (!hasKm ? '尚未私授' : '')}）→ 问过七绝堂不用内力的怪剑法后，攒够 2 份药份请他冒险带出《眨眼剑法》剑谱。`;
+
+    return `<div class="martial-wrap">
+      <div class="gd-banner" style="margin-bottom:12px;">
+        <b>拳脚刀剑与仙法是两条路，都得给你保命。</b><br/>
+        练武<strong>不增加《长春功》真元、也不积丹毒</strong>，靠的是气血体力与招式纯熟。到了真拼命的时候——比如法力见底、符箓发光前的那一瞬——贴身武艺与轻功身法往往比等法术冷却更管用。<br/>
+        <span style="font-size:12.5px;">当前体力：<b>${st} / ${p.martial.maxStamina || 100}</b>（每日自然睡息恢复 26 点，不够可点顶栏「过 1 日」歇息）。</span>
+        ${M.photogenicActive(p) ? '<div style="margin-top:6px;color:#2f6b4f;font-weight:bold;font-size:13px;">✦ 《长春功》五层特质 · 过目不忘已激活：你心智澄澈、招式在脑中回放分毫不差，所有武艺修炼经验翻倍！</div>' : '<div style="margin-top:6px;color:#8a6d3b;font-size:12px;">前闻：《长春功》若练至第五层，内息滋养心神可达「过目不忘」——到时候你背剑谱、拆招式会比常人快上一倍。</div>'}
+      </div>
+      <div class="gd-sec-title">一、你已练在身上的武艺</div>
+      ${knownHtml}
+      <div class="gd-sec-title" style="margin-top:16px;">二、江湖与七玄门公开求学门路</div>
+      ${marketBtn('basic_fist', 4, '外门教习或镇上武馆都能教的入门拳脚，下盘稳、出手狠，近战杀伤稳步增长。')}
+      ${marketBtn('xiangjia', 6, '七玄门炼骨崖横练硬功，纯熬筋骨皮膜——涨气血上限、挨刀减伤。注意：这是外家硬功，练得再深也不能引气入体修仙（当年张铁修的就是它）。')}
+      <div class="gd-sec-title" style="margin-top:16px;">三、厉飞雨与七绝堂秘传武艺（原著韩立学武之路）</div>
+      <div class="act-card full-w" style="display:block;margin-bottom:8px;background:#fbf8f1;border-color:#d9c39a;">
+        <div class="ac-title">止痛散交情线 · 秘密山潭换真传</div>
+        <div class="ac-sub" style="margin:5px 0;line-height:1.7;">${lfProgressTxt}</div>
+        <div style="font-size:12px;color:#6e6253;line-height:1.6;margin-bottom:8px;">《狂蟒劲》刚猛却极吃内家真气运劲（你现在真元非内家真气，练了威力减半）；<b>《缠丝手》</b>重技巧巧劲你极有天赋；<b>《眨眼剑法》</b>是百年没人练成的刺杀剑技——最忌身怀内家真气，偏合你《长春功》清灵内息！</div>
+        <div style="text-align:right;"><button class="btn-ink" data-fact="openNpcDialogue" data-uid="npc_lifeiyu">现在就去登门找厉飞雨 ›</button></div>
+      </div>
+    </div>`;
+  }
+  FRX.UIScene.martialPanelHtml = martialPanelHtml;
+
+  function guideAction(S, act, param, ctx) {
+    const p = me(S);
+    switch (act) {
+      case 'open_lifei':
+        ctx.closeDrawer && ctx.closeDrawer();
+        Stages().LifeNpc.openDialogue(S, 'npc_lifeiyu');
+        ctx.refresh && ctx.refresh();
+        break;
+      case 'gossip_local': {
+        ctx.closeDrawer && ctx.closeDrawer();
+        const gr = Actions().gossipLocal(S);
+        ctx.toast && ctx.toast(gr.msg);
+        if (ctx.afterAdvance) ctx.afterAdvance();
+        ctx.refresh && ctx.refresh();
+        break;
+      }
+      case 'open_journal_rumor':
+        ctx.openDrawer('journal', { tab: 'rumor' });
+        break;
+      case 'open_farm': ctx.openDrawer('farm', { scope: p.location === 'wuli' ? 'wuli' : 'shenshou' }); break;
+      case 'open_cultivate': S.flags = S.flags || {}; S.flags.cultivateTab = 'xiuxian'; ctx.openDrawer('cultivate', {}); break;
+      case 'open_bag': ctx.openDrawer('bag', {}); break;
+      case 'open_jobs': ctx.openDrawer('jobs', {}); break;
+      case 'open_guide': ctx.openDrawer('guide', {}); break;
+      case 'talk_mo': {
+        const m = S.people.npc_mo;
+        if (!m || m.dead || m.soulGone) { ctx.toast('墨大夫已不在人世，后屋早已人去楼空。'); break; }
+        ctx.closeDrawer && ctx.closeDrawer();
+        if (p.location !== 'shenshou') { goMapNode(ctx, 'shenshou'); ctx.toast('要见墨大夫得先回神手谷——已在舆图为你标好去处。'); }
+        else { Stages().LifeNpc.openDialogue(S, 'npc_mo'); ctx.refresh && ctx.refresh(); }
+        break;
+      }
+      case 'nearby_people': ctx.openDrawer('nearbyPeople', {}); break;
+      case 'open_craft': S.flags = S.flags || {}; S.flags.guideTab = 'craft'; ctx.openDrawer('guide', {}); break;
+      case 'open_origin': ctx.openDrawer('origin', { page: 0 }); break;
+      case 'open_bottle': ctx.openDrawer('bottleMystery', {}); break;
+      case 'open_martial': S.flags = S.flags || {}; S.flags.cultivateTab = 'martial'; ctx.openDrawer('cultivate', {}); break;
+      case 'open_mo_door':
+        if (p.location === 'shenshou') ctx.openDrawer('moRoomDoor', {});
+        else { goMapNode(ctx, 'shenshou'); ctx.toast('已为你摊开舆图定位「神手谷」——点节点选赶路方式即可回去（墨的茶局只等活人回谷，但死线不会等人）。'); }
+        break;
+      case 'open_mo_after':
+        if (p.location === 'shenshou') ctx.openDrawer('moRoomAfter', {});
+        else { goMapNode(ctx, 'shenshou'); ctx.toast('先在舆图上赶回神手谷，才能翻检墨大夫的后屋遗物。'); }
+        break;
+      case 'open_map': goMapNode(ctx, p.location); break;
+      case 'open_hall':
+        if (p.location === 'caimen') ctx.openDrawer('hall', {});
+        else { goMapNode(ctx, 'caimen'); ctx.toast('先在舆图上启程去「彩霞山」，议事正殿就在山顶总坛。'); }
+        break;
+      case 'shop_pharmacy':
+      case 'go_pharmacy':
+        if (p.location === 'qingniu') ctx.openDrawer('shop', { shopId: 'pharmacy' });
+        else { goMapNode(ctx, 'qingniu'); ctx.toast('去回春堂买药得亲自跑一趟青牛镇，已在舆图上为你标好。'); }
+        break;
+      case 'open_shop_smith':
+        if (p.location === 'qingniu') ctx.openDrawer('shop', { shopId: 'smith' });
+        else { goMapNode(ctx, 'qingniu'); ctx.toast('铁匠暗器铺在青牛镇，已在舆图上为你标好——点节点选赶路方式启程。'); }
+        break;
+      case 'open_tea_listen':
+        if (p.location === 'qingniu') {
+          const r = Actions().teaListen(S);
+          ctx.toast(r.msg); ctx.closeDrawer && ctx.closeDrawer();
+          openHearingNote(S, r.first + (r.second ? '\n\n' + r.second : ''), ctx);
+        } else { goMapNode(ctx, 'qingniu'); ctx.toast('茶棚在青牛镇，已在舆图标好——赶过去就能喝茶听风声。'); }
+        break;
+      case 'yan_hall':
+        if (p.location === 'jiayuan' && !S.stage) { Stages().WorldStages.enterYanTalk(S); ctx.closeDrawer && ctx.closeDrawer(); ctx.refresh(); }
+        else goMapNode(ctx, 'jiayuan');
+        break;
+      case 'read_letter': {
+        const r = Stages().MoClash.readMoLetterOnPerson(S, me(S));
+        if (!r.ok) { ctx.toast(r.msg); return; }
+        ctx.openCustomModal('墨居仁绝笔家书', `<div style="white-space:pre-wrap;font-size:14.5px;line-height:1.95;color:#2b2926;background:rgba(255,252,245,0.7);padding:12px;border-radius:4px;">${esc(r.letterText)}</div>
+          <div style="margin-top:12px;font-size:14px;color:#a63a2b;line-height:1.85;font-weight:bold;">${esc(r.note)}</div>
+          <div style="margin-top:8px;font-size:13.5px;color:#5b544a;line-height:1.8;">${esc(r.extraInfo)}</div>
+          <div style="text-align:right;margin-top:14px;"><button class="btn-ink" data-ui="close_modal" style="padding:7px 18px;font-size:14px;">把信仔细收进怀里</button></div>`);
+        ctx.refresh && ctx.refresh();
+        break;
+      }
+      case 'go_shenshou': goMapNode(ctx, 'shenshou'); break;
+      case 'go_jiayuan': goMapNode(ctx, 'jiayuan'); break;
+      case 'go_qingniu': goMapNode(ctx, 'qingniu'); break;
+      case 'go_caimen': goMapNode(ctx, 'caimen'); break;
+      case 'go_wuli': goMapNode(ctx, 'wuli'); break;
+      default: {
+        let whereTip = '';
+        try { const cg = Guide().computeGuide(S); if (cg.curStep && cg.curStep.where) whereTip = '按指引去：' + cg.curStep.where; } catch (e) {}
+        ctx.toast(whereTip || '这一步可在上方说明中查看具体做法，也可点「分步手册」查看详情。');
+      }
+    }
+  }
+  FRX.UIScene.guideAction = guideAction;
+
+  function stepListHtml(steps, E) {
+    return steps.map(s => `<div class="gd-step ${s.done ? 'is-done' : ''}">
+      <span class="gd-check">${s.done ? '✓' : '○'}</span><span class="gd-txt">${E(s.text)}</span>
+    </div>`).join('');
+  }
+
+  // game-forge 文案五级归类：非紧急日常小账收纳为折叠账签；紧急警示与小瓶实时绿液滴数照常常驻
+  function guideWarnHtml(gd, E) {
+    if (!gd.warn) return '';
+    if (gd.warnUrgent || String(gd.warn).indexOf('日常小账：') !== 0) {
+      return `<div class="guide-warn">${E(gd.warn)}</div>`;
+    }
+    const m = String(gd.warn).match(/小绿瓶现存绿液\s*(\d+)\/3\s*滴/);
+    if (m) {
+      return `<div class="gd-drop-chip" title="绿液满3滴即不再凝结，催熟时按需取用">青瓶绿液 <b>${m[1]}</b>/3 滴</div>` +
+        `<details class="gd-ledger-fold"><summary>种药留丹与藏拙规矩 ▾</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
+    }
+    return `<details class="gd-ledger-fold"><summary>ⓘ 师父的月钱规矩与种药账</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
+  }
+
+  function auraFx(kind) {
+    try { if (typeof window !== 'undefined' && window.__FRX_AURA__) window.__FRX_AURA__(kind); } catch (_) {}
+  }
+
+  // 右栏常驻「任务指引」卡（聚焦当前这一步：去哪点、做什么、为什么）
+  function rightRailGuideHtml(S) {
+    const E = esc;
+    const gd = Guide().computeGuide(S);
+    const fd = gd.flowData || { steps: [], curStep: null, doneCount: gd.doneCount, totalCount: gd.totalCount };
+    const cur = fd.curStep;
+    const modeTag = gd.mode === 'prep' ? '周全备战' : '原著细步';
+    const loreSt = FRX.Engine.Lore ? FRX.Engine.Lore.getLoreState(S) : null;
+    const loreBarHtml = loreSt ? `<button class="rail-lore-btn" data-fact="openLoreBook" title="看你现在走到第几程、解锁原著与动画背后的名场面故事">
+      <span class="rlb-left"><i class="rlb-seal">卷</i>行路图 · 原著风华录</span>
+      <span class="rlb-right">${loreSt.newCount ? '<em class="rlb-new">新 ' + loreSt.newCount + '</em>' : ''}${loreSt.unlockedCount}/${loreSt.total} ›</span>
+    </button>` : '';
+    return `<div class="guide-card">
+      <div class="guide-head"><span>任 务 指 引 <i class="mode-mini-pill">${modeTag}</i></span><button class="guide-mini-link" data-ui="open_guide">分步手册 ▾</button></div>
+      <div class="guide-sub-tag">${gd.isHanMode ? '韩立正传 · ' + E(gd.volLabel) : E(gd.volLabel) + ' · 自由求生'}（软指引不强制）</div>
+      <div class="guide-card-title" style="margin:3px 0 4px;">${E(gd.title)}</div>
+      <div class="guide-prog-row"><span>细步达成 ${fd.doneCount}/${fd.totalCount} 项</span><span class="guide-bar"><i style="width:${Math.round(fd.doneCount / Math.max(1, fd.totalCount) * 100)}%"></i></span></div>
+      ${cur ? `<div class="cur-step-focus">
+        <div class="csf-title">${(cur.act === 'open_bottle' || cur.title.indexOf('小绿瓶') >= 0) && FRX.UIArt && FRX.UIArt.propMiniImgHtml ? FRX.UIArt.propMiniImgHtml('bottle_plain', 'csf-prop-ic') : '' }${E(cur.title)}</div>
+        ${cur.where ? `<div class="csf-where">去哪点：${E(cur.where.split('→')[0])}</div>` : ''}
+        <div class="csf-desc">${E(cur.desc.length > 118 ? cur.desc.slice(0, 118) + '……（点分步手册看全文）' : cur.desc)}</div>
+      </div>` : ''}
+      ${guideWarnHtml(gd, E)}
+      <div class="guide-btn-row">
+        ${cur ? `<button class="heart-btn zhu-solid" data-ui="guide_act" data-act="${E(cur.act)}">${(cur.act === 'open_bottle' && FRX.UIArt && FRX.UIArt.propMiniImgHtml) ? FRX.UIArt.propMiniImgHtml('bottle_plain', 'btn-inline-ic') : '' }${E(cur.btn)}</button>` : ''}
+        <button class="heart-btn" data-ui="open_jobs">差事榜${gd.activeJobCount ? '(' + gd.activeJobCount + ')' : ''}</button>
+      </div>
+      ${(fd.sideSteps && fd.sideSteps.length) ? `<div class="gd-side-compact" title="顺手也能做的旁支小事（不卡主线进度）"><span class="gdc-label">旁支顺手做</span><span class="gdc-btns">${fd.sideSteps.map(st => `<button type="button" data-ui="guide_act" data-act="${E(st.act)}" title="${E(st.title)}：${E(st.sub)}">${E(st.short || st.title)} ›</button>`).join('')}</span></div>` : ''}      ${loreBarHtml}
+    </div>`;
+  }
+  FRX.UIScene.rightRailGuideHtml = rightRailGuideHtml;
+
+  function guideDrawerHtml(S) {
+    const E = esc, gd = Guide().computeGuide(S), p = me(S), fd = gd.flowData;
+    const activeJobs = Object.keys(S.guideData.activeJobs).map(cid => ({ j: Guide().jobById(cid), info: S.guideData.activeJobs[cid] })).filter(x => x.j);
+    const cur = fd.curStep;
+
+    const jobsHtml = activeJobs.length ? `<div class="gd-section">
+      <div class="gd-sec-title">你手上已接的差事（${activeJobs.length} 份 · 按期交付，过期作废）</div>
+      ${activeJobs.map(({ j, info }) => {
+        const daysLeft = Math.max(0, Math.round(info.dueDay - S.day));
+        const locOk = p.location === (j.deliverNode || j.node);
+        return `<div class="item-row">
+          <div><div class="ir-name">${E(j.title)} <span style="font-size:12px;color:#7d7264;">（${E(j.source)}）</span></div>
+          <div class="ir-desc">交付点：${E(j.nodeName)}${locOk ? '（你已在此地！）' : '（需亲自前往）'} · 剩 ${daysLeft} 天期限 · 赏银 ${j.rewardSilver} 两</div></div>
+          <div class="ir-btns">
+            ${locOk ? `<button class="btn-sm zhu" data-fact="jobDeliver" data-cid="${j.id}">当场交付领赏</button>` : `<button class="btn-sm" data-fact="jobGoto" data-cid="${j.id}">去舆图前往交付点</button>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : '';
+
+    const tlHtml = (() => {
+      if (gd.protectSpoiler) {
+        const cleanPast = [
+          { age: '10 岁 · 入七玄门', title: '寒门药童入神手谷', canon: '三叔带你进七玄门参加试炼，你在选拔里落了后，却被神手谷的墨神医一眼挑中，收为亲传弟子，传你医术与《长春功》。', why: '安分守己、勤勉做事，把药田种好、把功课练扎实，就是师父眼里最争气的徒弟。', scope: '开局前已发生', _isCur: false },
+          { age: '10 岁 · 拾得叶纹青瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
+          { age: '14.5 岁 · 本局开局', title: '种田炼药 · 把日子过稳当', canon: '越历六十四年秋，你在神手谷修习《长春功》到第三层。师父待你温和，近日来常问你功课，百草园的收成也要你多多上心。', why: '先把手头的三件事做顺：浇水收药、打坐练功、交账请安领师父授业。', scope: '你当下所在', _isCur: true }
+        ];
+        const shown = cleanPast.map((t, i) => timelineNodeHtml(t, i, true, E, i === 2)).join('');
+        return shown + `<div class="tl-sealed-box">《韩立前期求生全脉络》后续诸卷年表已按角色认知封存。<br>后面的路留给将来的你亲自去走；若想以全知视角超前布局，可切上方「周全备战探索」，或点剧透开关「强制预览」。 </div>`;
+      }
+      return gd.timeline.map((t, i) => timelineNodeHtml(t, i, gd.spoilerOn, E, gd.timelineIndex === i)).join('');
+    })();
+
+    const loreSt = FRX.Engine.Lore ? FRX.Engine.Lore.getLoreState(S) : null;
+    const curTabVal = S.flags && S.flags.guideTab;
+    const tab = (curTabVal === 'craft' || curTabVal === 'lore') ? curTabVal : 'flow';
+    const modeTag = gd.mode === 'prep' ? '周全备战（先知）' : '原著细步';
+    const awarenessLabel = gd.isHanMode ? (Guide().moAwareness(S).label) : '';
+
+    const tabBarHtml = `<div class="guide-tabs-row">
+      <button class="guide-tab-btn ${tab === 'flow' ? 'is-on' : ''}" data-fact="guideTab" data-tab="flow">细步操作流</button>
+      <button class="guide-tab-btn ${tab === 'craft' ? 'is-on' : ''}" data-fact="guideTab" data-tab="craft">生计手艺百科</button>
+      <button class="guide-tab-btn ${tab === 'lore' ? 'is-on' : ''}" data-fact="guideTab" data-tab="lore">行路图 · 原著风华${loreSt && loreSt.newCount ? '（新' + loreSt.newCount + '）' : ''}</button>
+      <button class="guide-tab-origin" data-fact="guideOpenOrigin">卷首前情提要小册 ›</button>
+    </div>`;
+
+    if (tab === 'lore' && FRX.Engine.Lore) {
+      FRX.Engine.Lore.markLoreViewed(S);
+      return `${tabBarHtml}${FRX.Engine.Lore.loreHtml(S, E)}`;
+    }
+
+    if (tab === 'craft') {
+      const fgList = Object.values(Guide().FEATURE_GUIDES).map(rawFg => Guide().getFeatureGuide ? (Guide().getFeatureGuide(S, rawFg.key) || rawFg) : rawFg).map(fg => {
+        const seen = S.flags && S.flags.seenFeatureIntro && S.flags.seenFeatureIntro[fg.key];
+        return `<div class="craft-guide-card">
+          <div class="cgc-head">${FRX.UIArt && FRX.UIArt.ficSealHtml && fg.key === 'bottle' ? FRX.UIArt.ficSealHtml('bottle_plain', fg.icon) : `<span class="fic-seal">${E(fg.icon)}</span>`}<div><b>${E(fg.title)}</b><div class="cgc-sub">${E(fg.sub)}</div></div><span class="cgc-state">${seen ? '已学过引入' : '可随时查阅'}</span></div>
+          <div class="cgc-what">${E(fg.what)}</div>
+          <div class="fic-cols">
+            <div class="fic-box"><b>三步怎么点</b><ol>${fg.steps.map(st => `<li>${E(st)}</li>`).join('')}</ol></div>
+            <div class="fic-box ledger"><b>投入产出账</b><p>${E(fg.ledger)}</p></div>
+          </div>
+          <div class="fic-pitfall"><b>避坑提醒：</b>${E(fg.pitfall)}</div>
+          <div style="margin-top:10px;text-align:right;"><button class="btn-ink" data-fact="guideAct" data-act="${E(fg.act)}">带我去：${E(fg.actLabel)} ›</button></div>
+        </div>`;
+      }).join('');
+      return `${tabBarHtml}
+        <div class="gd-banner"><div style="font-size:13.5px;line-height:1.85;">写给第一次接触这类游戏的朋友：每个系统不是孤零零的按钮，而是一门<strong>养活自己的手艺</strong>。下面把它的用途、点法、收益账和易亏点一条条说明白，你不必为「点了这个有啥用」发愁。</div></div>
+        <div class="craft-list">${fgList}</div>`;
+    }
+    const flowHtml = fd.steps.map((s, i) => {
+      const isCur = !fd.allDone && i === fd.curIdx;
+      const canonLine = gd.spoilerOn ? (s.safeCanon ? (s.safeCanon + ' ' + (s.canon || '')) : s.canon) : (s.safeCanon ? s.safeCanon : '原著剧透细节已折叠（点顶部「剧透直说」开关即可展开本步原著依据）。');
+      const badge = s.done ? '<span class="fsb done">已完成</span>' : (isCur ? '<span class="fsb cur">当前该做这步</span>' : '<span class="fsb todo">待办</span>');
+      return `<div class="flow-step-card ${s.done ? 'is-done' : ''} ${isCur ? 'is-cur' : ''}">
+        <div class="fsc-rail"><span class="fsc-num ${s.done ? 'ok' : (isCur ? 'now' : '')}">${s.done ? '✓' : (i + 1)}</span>${i < fd.steps.length - 1 ? '<span class="fsc-line"></span>' : ''}</div>
+        <div class="fsc-body">
+          <div class="fsc-head"><b class="fsc-title">${E(s.title)}</b><div class="fsc-badges">${s.prepOnly ? '<span class="fsb prep">备战加练</span>' : ''}${s.isGate ? '<span class="fsb gate">剧情关口</span>' : ''}${badge}</div></div>
+          <div class="fsc-where">去哪点：${E(s.where)}</div>
+          <div class="fsc-desc">${E(s.desc)}</div>
+          ${s.cost ? `<div class="fsc-cost">代价/耗时：${E(s.cost)}</div>` : ''}
+          <div class="fsc-canon">${E(canonLine)}</div>
+          <div class="fsc-actions">
+            <button class="btn-ink ${isCur ? '' : 'btn-dai'}" data-fact="guideAct" data-act="${E(s.act)}">${E(s.btn)}</button>
+            ${isCur && cur ? '<span style="font-size:12px;color:#8a6d3b;">▲ 当前界面上的「' + E(s.card === 'farm' ? '药田' : s.card === 'cultivate' ? '药庐修炼' : '目标') + '」类入口已为你亮起描金光晕</span>' : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `${tabBarHtml}<div class="gd-banner">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+        <div style="font-size:13.5px;line-height:1.7;">这里把这一世的路拆成<b>一步一个动作</b>：每一步都告诉你去哪点、花什么代价、做完会怎样。打勾按你的真实状态自动判定——<b>只指路、不锁路</b>。</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" data-fact="guideToggleSpoiler">${gd.spoilerOn ? '剧透直说：开（点我改为保护未知）' : (gd.protectSpoiler ? '沉浸保护中：点此强制预览原著剧透' : '剧透直说：关（点我展开原著细节）')}</button>
+          <button class="btn-ghost" data-fact="guideOpenJobs">打开差事榜看委托</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gd-sec-title" style="margin-top:4px;">一、先选你这一世的走法（随时可切，互不影响进度）</div>
+    <div class="mode-pick-row">
+      <button class="mode-pick-card ${gd.mode === 'canon' ? 'is-active' : ''}" data-fact="guideSetMode" data-mode="canon">
+        <div class="mpc-head">${gd.mode === 'canon' ? '● ' : '○ '}原著细步线 <span class="mpc-tag">${gd.hanTier === 'awake' ? '生死求生 · 贴近原著' : (gd.hanTier === 'doubt' ? '暗流初察 · 角色视角' : '沉浸弟子日常 · 未知不剧透')}</span></div>
+        <div class="mpc-desc">${gd.hanTier === 'awake' ? '生死簿已经摊开：按原著韩立摸索出的活路一步步走——虫丸、四层、解药、魂战，每一步只教你怎样先活下来。' : (gd.hanTier === 'doubt' ? '心里有了些说不通的疙瘩。教你一边不露破绽地尽弟子本分，一边悄悄查证与攒防身底牌，不提前揭开谜底。' : '贴着你眼前能看见的人和事走：先学种田、请安、师父授功与小绿瓶的用处，像真的在神手谷过了一段日子。后事不提前剧透。')}</div>
+      </button>
+      <button class="mode-pick-card prep ${gd.mode === 'prep' ? 'is-active' : ''}" data-fact="guideSetMode" data-mode="prep">
+        <div class="mpc-head">${gd.mode === 'prep' ? '● ' : '○ '}周全备战探索 <span class="mpc-tag">先知视角 · 含原著剧透</span></div>
+        <div class="mpc-desc">摊开原著底牌的超前准备玩法：你会立刻知道未来茶局与生死劫的全部细节，并学到比原著更早冲层、囤药、备后手的活法。<b>世界时钟照常走，死线绝不等你。</b></div>
+      </button>
+    </div>
+
+    <div class="gd-current-box" style="margin-top:14px;">
+      <div class="gd-cur-tag">${gd.isHanMode ? '韩立正传 · ' + E(gd.volLabel) : E(gd.volLabel) + ' · 当前指引'} <span class="gd-pct">${E(fd.label)} · 细步 ${fd.doneCount}/${fd.totalCount}</span></div>
+      ${awarenessLabel ? `<div class="awareness-line">${E(awarenessLabel)}</div>` : ''}
+      <h4 class="gd-cur-title">${cur ? E(cur.title) : '本段指引目标已全部达成'}</h4>
+      <div class="gd-lore-box"><b>此时处境与原著背景：</b>${E(gd.lore)}</div>
+      ${fd.deadlineNote ? `<div class="gd-deadline-note">${E(fd.deadlineNote)}</div>` : ''}
+      ${gd.warn ? `<div class="guide-warn" style="margin:8px 0;">${E(gd.warn)}</div>` : ''}
+      ${cur ? `<div class="gd-cur-now"><b>现在这一步怎么做：</b>${E(cur.desc)}${cur.where ? `<div class="fsc-where" style="margin-top:6px;">去哪点：${E(cur.where)}</div>` : ''}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;">
+        ${cur ? `<button class="btn-ink" data-fact="guideAct" data-act="${E(cur.act)}">${E(cur.btn)}</button>` : ''}
+        ${gd.buttons.map(b => `<button class="btn-ink btn-dai" data-fact="guideAct" data-act="${E(b.act)}">${E(b.label)}</button>`).join('')}
+      </div>
+    </div>
+
+    <div class="gd-section">
+      <div class="gd-sec-title">二、当前段落 · 一步一步操作流（点右边按钮直达对应面板）</div>
+      <div class="flow-list">${flowHtml}</div>
+      <div class="gd-side-manual-box">
+        <div class="gd-sm-title">旁支两条线 · 凡人武艺与情报识海（前期就能做，不卡主线打勾）</div>
+        <p>凡人武艺不是「以后的玩法」：原著韩立在七玄门时就靠厉飞雨这条线学《缠丝手》《罗烟步》《眨眼剑法》傍身。法力没起来前，拳脚刀剑就是你贴身保命的第二条命；炼气五层后习武经验还会翻倍。</p>
+        <div class="gd-sm-btns">
+          <button class="btn-ink btn-dai" data-fact="guideAct" data-act="open_martial">去练武艺 ›</button>
+          <button class="btn-ink btn-dai" data-fact="guideAct" data-act="open_lifei">直接找厉飞雨 ›</button>
+          <button class="btn-ink btn-dai" data-fact="guideAct" data-act="gossip_local">就地打听风声 ›</button>
+          <button class="btn-ink btn-dai" data-fact="guideAct" data-act="open_journal_rumor">翻开识海《听闻录》 ›</button>
+        </div>
+      </div>
+      <details class="fold-overview"><summary>本卷旧版目标速览与原著总纲（点击展开查看）</summary>
+        <div class="guide-steps big" style="margin-top:10px;">${stepListHtml(gd.steps, E)}</div>
+        <div class="gd-tip-box" style="margin-top:10px;">${E(gd.tip)}</div>
+      </details>
+    </div>
+
+    ${jobsHtml}
+
+    <div class="gd-section">
+      <div class="gd-sec-title">韩立前期求生全脉络（原著年表十章宏观导览 · ${gd.isHanMode ? '金色光点是你当前所在位置' : '原著正史参考，你作为自创角色自由生活'})</div>
+      <div class="tl-wrap">${tlHtml}</div>
+    </div>`;
+  }
+
+  function jobsDrawerHtml(S) {
+    const E = esc;
+    const board = Guide().jobBoardView(S);
+    const activeList = board.filter(x => x.status === 'active');
+    const openList = board.filter(x => x.status !== 'active');
+
+    const cardHtml = (item) => {
+      let btnArea = '';
+      if (item.status === 'open') {
+        btnArea = `<button class="btn-sm zhu" data-fact="jobAccept" data-cid="${item.id}">接下这份差事</button>`;
+      } else if (item.status === 'active') {
+        btnArea = `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0;">
+          <button class="btn-sm ${item.hasGoods && item.deliverHere ? 'zhu' : ''}" style="white-space:nowrap;" data-fact="jobDeliver" data-cid="${item.id}">${item.hasGoods && item.deliverHere ? '交付领赏' : '核对交付'}</button>
+          <div style="display:flex;gap:5px;">
+            ${!item.deliverHere ? `<button class="btn-sm" data-fact="jobGoto" data-cid="${item.id}">去舆图</button>` : ''}
+            <button class="btn-sm" data-fact="jobDrop" data-cid="${item.id}">放弃</button>
+          </div>
+        </div>`;
+      } else {
+        btnArea = `<span style="font-size:12px;color:#8c8273;">${E(item.statusText)}</span>`;
+      }
+      return `<div class="job-card ${item.status === 'active' ? 'is-active' : ''}">
+        <div class="job-top"><span class="job-src">${E(item.source)}</span><span class="job-status st-${item.status}">${E(item.statusText)}</span></div>
+        <div class="job-title">${E(item.title)}</div>
+        <div class="job-desc">${E(item.desc)}</div>
+        <div class="job-meta">要求：${E(item.needText)}<br>报酬：${E(item.rewardText)}<br>约定限期：接取后 ${item.limitDays} 天内 · 交付地点：${E(item.nodeName)}</div>
+        <div class="job-foot"><span style="font-size:12px;color:#7d7264;">${item.status === 'active' ? (item.deliverHere ? (item.hasGoods ? '货物已齐，就在本地，可直接交货！' : '人在本地，但交货的物品还没凑齐（点按钮可查看缺什么）。') : '货主在等你，需亲自赶到交付点。') : ''}</span>${btnArea}</div>
+      </div>`;
+    };
+
+    return `<div class="gd-banner" style="margin-bottom:14px;">
+      <div style="font-size:13.5px;line-height:1.8;">这里的差事由<b>宗门外院、坊市药商与茶棚商户</b>发布，是挣盘缠、换情报与熟悉人情的路子——<b>接与不接全随你</b>。接了就要在限期内亲自去约定的交付点交货，超期主家会另请他人。</div>
+    </div>
+    ${activeList.length ? `<div class="gd-section" style="margin-top:0;"><div class="gd-sec-title">已接在手（${activeList.length}）</div><div class="job-grid">${activeList.map(cardHtml).join('')}</div></div>` : ''}
+    <div class="gd-section" style="${activeList.length ? '' : 'margin-top:0;'}"><div class="gd-sec-title">挂单榜（共 ${openList.length} 单）</div>
+    <div class="job-grid">${openList.map(cardHtml).join('')}</div></div>`;
+  }
+
+  FRX.UIScene.handleDrawerFact = function (S, fact, el, ctx, dataHolder) {
+    dataHolder = dataHolder || {};
+    const p = me(S);
+    const refreshDrawer = () => ctx.refreshDrawer();
+
+    // 任务指引与差事榜
+    if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }
+    if (fact === 'openLoreBook') { S.flags = S.flags || {}; S.flags.guideTab = 'lore'; ctx.openDrawer('guide', {}); return; }
+    if (fact === 'guideOpenOrigin') { ctx.openDrawer('origin', { page: 0 }); return; }
+    if (fact === 'originNext' || fact === 'originPrev') {
+      const dd = ctx.drawerData || dataHolder;
+      const curPage = Number(dd.page || 0);
+      dd.page = Math.max(0, curPage + (fact === 'originNext' ? 1 : -1));
+      refreshDrawer();
+      return;
+    }
+    if (fact === 'originClose') { ctx.closeDrawer(); ctx.refresh && ctx.refresh(); return; }
+    if (fact === 'toggleFeatureIntro') {
+      S.flags = S.flags || {}; S.flags._introExpanded = S.flags._introExpanded || {};
+      const tk = el.dataset.key || 'cultivate';
+      S.flags._introExpanded[tk] = !S.flags._introExpanded[tk];
+      refreshDrawer(); return;
+    }
+    if (fact === 'dismissFeatureIntro') {
+      S.flags = S.flags || {};
+      S.flags.seenFeatureIntro = S.flags.seenFeatureIntro || {};
+      if (el.dataset.key) S.flags.seenFeatureIntro[el.dataset.key] = true;
+      refreshDrawer();
+      ctx.refresh && ctx.refresh();
+      return;
+    }
+    if (fact === 'guideAct') {
+      guideAction(S, el.dataset.act, el.dataset.param || '', ctx);
+      ctx.refresh && ctx.refresh();
+      return;
+    }
+    if (fact === 'guideToggleSpoiler') {
+      const gd = Guide().computeGuide(S);
+      S.flags = S.flags || {};
+      if (gd.spoilerOn) { S.flags.guideSpoilerOff = true; S.flags.forceSpoilerPreview = false; }
+      else { S.flags.guideSpoilerOff = false; S.flags.forceSpoilerPreview = true; }
+      refreshDrawer(); ctx.refresh && ctx.refresh(); return;
+    }
+    if (fact === 'guideSetMode') { Guide().setGuideMode(S, el.dataset.mode); refreshDrawer(); ctx.refresh && ctx.refresh(); return; }
+    if (fact === 'guideOpenJobs') { ctx.openDrawer('jobs', {}); return; }
+    if (fact === 'jobAccept') { const r = Guide().acceptJob(S, el.dataset.cid); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'jobDeliver') { const r = Guide().deliverJob(S, el.dataset.cid); ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh(); return; }
+    if (fact === 'jobDrop') { const r = Guide().dropJob(S, el.dataset.cid); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'jobGoto') {
+      const j = Guide().jobById(el.dataset.cid);
+      if (j) goMapNode(ctx, j.deliverNode || j.node);
+      ctx.closeDrawer && ctx.closeDrawer();
+      ctx.refresh && ctx.refresh();
+      return;
+    }
+
+    // 小绿瓶探奇与凡人武学
+    if (fact === 'openBottleMystery') { ctx.openDrawer('bottleMystery', {}); return; }
+    if (fact === 'setCultTab') {
+      S.flags = S.flags || {}; S.flags.cultivateTab = el.dataset.tab || 'xiuxian';
+      S.flags.seenFeatureIntro = S.flags.seenFeatureIntro || {}; S.flags.seenFeatureIntro.cultivate = true; S.flags.seenFeatureIntro.martial = true;
+      refreshDrawer(); return;
+    }
+    if (fact === 'showFeatureIntro') {
+      S.flags = S.flags || {}; S.flags.seenFeatureIntro = S.flags.seenFeatureIntro || {}; S.flags.seenFeatureIntro[el.dataset.key || 'cultivate'] = false;
+      refreshDrawer(); return;
+    }
+    if (fact === 'bottleObserve' || fact === 'bottleSmash' || fact === 'bottleTestRabbit' || fact === 'bottleTestHerb' || fact === 'bottleVerifyHerb') {
+      const p = me(S), Lw = Laws();
+      let r;
+      if (fact === 'bottleObserve') r = Lw.startBottleObserve(S, p);
+      else if (fact === 'bottleSmash') r = Lw.bottleSmashTry(S, p);
+      else if (fact === 'bottleTestRabbit') r = Lw.bottleDoTest(S, p, 'rabbit');
+      else if (fact === 'bottleTestHerb') r = Lw.bottleDoTest(S, p, 'herb');
+      else r = Lw.bottleVerifyHerb(S, p);
+      if (r && r.msg) pushBottleNote(S, r.msg);
+      ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+    if (fact === 'bottleWait1' || fact === 'bottleCheckSpill') {
+      const r = Actions().advanceTime(S, 1, '静候青瓶异变');
+      pushBottleNote(S, r.msg || '时间又过去了一天。');
+      ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+    if (fact === 'bottleGoCult7') {
+      const pid = (S.flags && S.flags.cultPillChoice) ? S.flags.cultPillChoice : '';
+      const r = Actions().cultivate(S, 7, pid);
+      pushBottleNote(S, '静修七日练气养息，小瓶在你身旁窗外自行吸聚夜光。' + (r && r.msg ? r.msg : ''));
+      ctx.toast(r.msg);
+      ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+    if (fact === 'bottlePrepSkip') {
+      Laws().masterBottleDirectly(S, me(S), '【先知视角】开瓶即用');
+      pushBottleNote(S, '凭借先知记忆，你直接绕过了数月的摸索，当场开瓶掌握了绿液催药之秘。');
+      ctx.toast('已按先知视角开启小绿瓶全部用法');
+      ctx.refresh();
+      return;
+    }
+    if (fact === 'martialPractice') {
+      const r = FRX.Engine.Martial.practiceMartial(S, me(S), el.dataset.key);
+      ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+    if (fact === 'martialThorn') {
+      const r = FRX.Engine.Martial.thornTrain(S, me(S));
+      ctx.toast(r.msg.length > 90 ? r.msg.slice(0, 88) + '…' : r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+    if (fact === 'martialLearnMarket') {
+      const r = FRX.Engine.Martial.marketLearn(S, me(S), el.dataset.key);
+      ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
+      return;
+    }
+
+    // 农业类
+    if (fact === 'jumpToIntro') { const c = document.querySelector('#drawerBody .feat-intro-card'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const farmScopeOf = idx => (S.plots[idx] && S.plots[idx].where) || (ctx.drawerData && ctx.drawerData.scope) || 'shenshou';
+    const doFarmFx = (idx, kind, run) => {
+      const pl = S.plots[idx];
+      const age0 = pl ? pl.ageDays : 0;
+      const r = run();
+      const msg = (r && r.msg) || String(r || '');
+      if (pl && r && r.ok) {
+        let lbl = '';
+        const gainY = Math.round((pl.ageDays - age0) / 365 * 10) / 10;
+        if (kind === 'pure') lbl = gainY > 0 ? ('+' + gainY + ' 年药龄') : '绿液入土';
+        else if (kind === 'water') lbl = '水分充盈';
+        else if (kind === 'flush') lbl = '清泉洗田';
+        else if (kind === 'fert') lbl = '养分渐增';
+        else if (kind === 'zha') lbl = '肥力猛 · 偏性积';
+        else if (kind === 'sow') lbl = '新种入土';
+        triggerFarmFx(farmScopeOf(idx), idx, kind, lbl);
+      }
+      ctx.toast(msg); ctx.refresh();
+      return;
+    };
+    if (fact === 'openSowPicker') { ctx.drawerData.sowIdx = Number(el.dataset.idx); refreshDrawer(); return; }
+    if (fact === 'sowSeed') { ctx.drawerData.sowIdx = null; doFarmFx(Number(el.dataset.idx), 'sow', () => Actions().sow(S, Number(el.dataset.idx), el.dataset.seed)); return; }
+    if (fact === 'waterPlot') { doFarmFx(Number(el.dataset.idx), 'water', () => Actions().water(S, Number(el.dataset.idx))); return; }
+    if (fact === 'fertNormal') { doFarmFx(Number(el.dataset.idx), 'fert', () => Actions().fertilize(S, Number(el.dataset.idx), 'manure')); return; }
+    if (fact === 'fertZha') { doFarmFx(Number(el.dataset.idx), 'zha', () => Actions().fertilize(S, Number(el.dataset.idx), 'zha')); return; }
+    if (fact === 'flushPlot') { doFarmFx(Number(el.dataset.idx), 'flush', () => Actions().flush(S, Number(el.dataset.idx))); return; }
+    if (fact === 'pureDrop') { doFarmFx(Number(el.dataset.idx), 'pure', () => Actions().pureDrop(S, Number(el.dataset.idx))); return; }
+    if (fact === 'diluteDrop') {
+      const before = S.plots.map(pl => pl.ageDays);
+      const r = Actions().diluteDrop(S, Number(el.dataset.idx));
+      S.plots.forEach((pl, i) => { if (pl.where === farmScopeOf(Number(el.dataset.idx)) && pl.herbId && pl.ageDays > before[i]) triggerFarmFx(pl.where, i, 'dilute', '+' + (Math.round((pl.ageDays - before[i]) / 36.5) / 10) + ' 年'); });
+      ctx.toast(r.msg); ctx.refresh(); return;
+    }
+    if (fact === 'pourBrass') { ctx.toast(Actions().pourBrass(S).msg); ctx.refresh(); return; }
+    if (fact === 'drinkLiquid') { ctx.toast(Actions().drinkLiquid(S).msg); ctx.refresh(); return; }
+    if (fact === 'waterPlotBrassTip') { ctx.toast('把黄铜瓶里的那滴绿液倒进土里即可——点任意种着药的畦「纯滴绿液」，会优先用黄铜瓶里的这滴！'); return; }
+    if (fact === 'harvestPlot') {
+      const idx = Number(el.dataset.idx), sc = farmScopeOf(idx);
+      const r = Actions().harvest(S, idx);
+      if (r && r.ok) triggerFarmFx(sc, idx, 'harvest', '药材入囊');
+      ctx.toast(r.msg); ctx.refresh(); return;
+    }
+
+    // 修炼炼丹
+    if (fact === 'trySenseQi') { const r = Actions().trySenseQi(S); ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh(); return; }
+    if (fact === 'breakthrough') { const r = Actions().breakthrough(S); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'cultDays') {
+      const sel = document.getElementById('sel_cult_pill');
+      const pid = sel ? sel.value : (S.flags.cultPillChoice || '');
+      S.flags = S.flags || {}; S.flags.cultPillChoice = pid;
+      const daysN = Number(el.dataset.days);
+      const r = Actions().cultivate(S, daysN, pid);
+      if (r && r.ok && daysN >= 30) {
+        const mp = me(S);
+        S.flags.lastRetreatBrief = { day: S.day, days: daysN, expGain: Math.round(r.expGain || 0), tuNaGain: Math.round(r.tuNaGain || 0), pillGain: Math.round(r.pillGain || 0), pillsUsed: r.pillsUsed || 0, layer: mp ? mp.layer : 0 };
+      }
+      ctx.toast(r.msg);
+      ctx.afterAdvance && ctx.afterAdvance();
+      ctx.refresh();
+      if (r && r.ok && (daysN >= 30 || (r.pillsUsed || 0) > 0)) auraFx('retreat');
+      return;
+    }
+    if (fact === 'dismissRetreatBrief') { S.flags.lastRetreatBrief = null; ctx.refresh(); return; }
+    if (fact === 'quickAutoPill') {
+      S.flags = S.flags || {}; S.flags.cultPillChoice = 'pill_huanglong';
+      ctx.toast('已开启「自动辅以黄龙丹」助修：每次闭关按设定自动服丹，真元明账会在结算中写明。');
+      refreshDrawer(); return;
+    }
+    if (fact === 'goCultivateNow') {
+      ctx.closeDrawer && ctx.closeDrawer();
+      ctx.openDrawer('cultivate', { scope: 'shenshou' });
+      ctx.toast('已为你转到药庐修炼面板：缺料时可先静修等绿液，料齐后直接点下方「丹炉炼药」的开炉按钮。');
+      return;
+    }
+    if (fact === 'goHerbSource') {
+      const herbName = el.dataset.hid && FRX.Data.Items[el.dataset.hid] ? FRX.Data.Items[el.dataset.hid].name : '药草';
+      ctx.closeDrawer && ctx.closeDrawer();
+      ctx.openDrawer('farm', { scope: 'shenshou' });
+      ctx.toast(`炼丹缺的「${herbName}」可在百草园下种培育——掌握小瓶后用纯滴绿液点一下即可 +100 年药龄！还没种子就去青牛镇回春堂买种子或药材（点左栏「山河舆图」→ 青牛镇）。`);
+      return;
+    }
+    if (fact === 'refine') { const r = Actions().refine(S, el.dataset.rid); ctx.toast(r.msg); ctx.refresh(); if (r && r.ok !== false) auraFx('refine'); return; }
+    if (fact === 'takePill') { ctx.toast(Actions().takePill(S, el.dataset.pid).msg); ctx.refresh(); return; }
+    if (fact === 'readBook') { ctx.toast(Actions().readBook(S, el.dataset.bid).msg); ctx.refresh(); return; }
+
+    // 店铺
+    if (fact === 'buyItem') { ctx.toast(Actions().buy(S, el.dataset.sid, el.dataset.iid).msg); ctx.refresh(); return; }
+    if (fact === 'sellIdx') { ctx.toast(Actions().sellInvItem(S, Number(el.dataset.idx)).msg); ctx.refresh(); return; }
+
+    // 后山与暗事
+    if (fact === 'forage') {
+      Actions().advanceTime(S, 5, 'normal');
+      if (p.dead) { ctx.refresh(); return; }
+      const picks = ['herb_sanwu', 'herb_ku', 'herb_huanglong', 'herb_wangyou'];
+      const hid = picks[Math.floor(Math.random() * picks.length)];
+      Sref().addItem(p, hid, 3, { ageYears: +(3 + Math.random() * 8).toFixed(1) });
+      me(S).hp = Math.max(10, me(S).hp - 5);
+      ctx.toast('你在山林里钻了五天，裤腿划破了好几道口子，总算采回三株约 3~11 年药龄的' + FRX.Data.Items[hid].name + '（擦伤气血微损）。');
+      ctx.refresh(); return;
+    }
+    if (fact === 'openDrawerStash') { ctx.openDrawer('stash', { node: p.location }); return; }
+    if (fact === 'scoutHan') {
+      Actions().advanceTime(S, 3, 'normal');
+      const han = S.people.npc_hanli;
+      if (!han.dead && FRX.Engine.rng.chance(S, 0.48)) {
+        S.flags.sawHanSecret = true;
+        Actions().pushRumorToPlayer(S, '【亲眼所见 · 极度机密】三更时分，你伏在林子里亲眼看见韩立把一只不起眼的小绿瓶凑近药苗，滴下一滴碧光莹莹的水——不过半刻钟，那株草药竟疯长了老大一截！', true, '神手谷后山');
+        ctx.toast('你在月光下看得眼珠子差点掉出来：韩立那少年从怀里掏出一只小绿瓶，一滴碧液落进土里，药苗竟疯了似的往上蹿！这个秘密，天下没几个人知道……（已记入你的《听闻录》）');
+      } else {
+        ctx.toast('你在后山蚊虫堆里蹲了三夜，只看到韩立老老实实浇水除草，没露半点异样。'); 
+      }
+      ctx.refresh(); return;
+    }
+    if (fact === 'stealHan') {
+      const han = S.people.npc_hanli;
+      Actions().advanceTime(S, 1, 'normal');
+      const caught = FRX.Engine.rng.chance(S, 0.58);
+      Sref().addItem(p, 'herb_huanglong', 2, { ageYears: FRX.Engine.rng.int(S, 70, 115) });
+      if (caught && !han.dead) {
+        han.rel.trust = 0; han.rel.affinity = 0; han.rel.resentment = 100;
+        S.stage = null;
+        FRX.Stages.Combat.startCombat(S, han.uid, {
+          title: '药田撞破 · 韩立的杀人灭口之心', art: 'night', intent: 'kill', chaos: false, safeNode: 'shenshou',
+          intro: '你刚把两株肥硕的老参苗挖出土，背后忽然传来一个冰冷得没有起伏的声音：“……手脚倒是快。可惜，你不该动我的药。”韩立不知何时已无声无息站在三丈外的树下，指间一点寒光映着月色——他连问都懒得问你为什么来，出手便是奔着要命去的！'
+        });
+        ctx.toast('你被韩立当场抓了个正着！他看破了你的贼心，已经把你当成必须除掉的威胁！');
+      } else {
+        han.rel.trust = Math.max(0, han.rel.trust - 30);
+        ctx.toast('你趁着月色摸进药圃偷挖了两株七八十年药龄的老药！天亮后韩立发现药田失窃脸色铁青，但他并不知道是你干的——暂时还没查到你头上，抓紧溜走或炼药吧！');
+      }
+      ctx.refresh(); return;
+    }
+    if (fact === 'robHan') {
+      if (S.people.npc_hanli.dead) { ctx.toast('韩立已经死了。'); return; }
+      const han = S.people.npc_hanli;
+      S.stage = null;
+      FRX.Stages.Combat.startCombat(S, han.uid, {
+        title: '暗夜截杀韩立 · 夺瓶杀机', art: 'night', intent: 'kill', chaos: false, safeNode: 'shenshou',
+        intro: '你算准了他独自去后山浇药的时辰，在岔路口暴起发难！韩立瞳孔一缩，脚下却半步不乱，反手已经扣住了袖中暗囊——这少年早就在脑子里推演过无数次被人劫财灭口的局面了！（提示：韩立随身揣着保命的底牌与极强求生欲，想杀他搜走掌天瓶，先掂量自己的斤两！）'
+      });
+      ctx.closeDrawer(); ctx.refresh(); return;
+    }
+    if (fact === 'digBottle') { const r = Actions().digBottle(S); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'findBottle') {
+      if (S.world.bottle.ownerUid === p.uid) { ctx.toast('小绿瓶就在你身上呢。'); refreshDrawer(); return; }
+      Actions().advanceTime(S, 2, 'normal');
+      if (S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') {
+        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回掌天瓶');
+        ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——掌天瓶又回到了你的手里！');
+      } else {
+        ctx.toast('你把乱石坡翻了个底朝天也没找到——小绿瓶已经有主人了（在' + (S.people[S.world.bottle.ownerUid] ? S.people[S.world.bottle.ownerUid].name : '他人') + '身上），想拿到它，就得找那活着的主人讨要了。');
+      }
+      ctx.refresh(); return;
+    }
+
+    // 埋物私标
+    if (fact === 'digStash') { const r = Actions().digStash(S, el.dataset.sid); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'openBuryPicker') { ctx.drawerData.buryMode = !ctx.drawerData.buryMode; refreshDrawer(); return; }
+    if (fact === 'buryIdx') { const r = Actions().buryItemIntoBox(S, Number(el.dataset.idx), el.dataset.node); ctx.toast(r.msg); ctx.drawerData.buryMode = false; ctx.refresh(); return; }
+    if (fact === 'addPrivateMark') {
+      const inp = document.getElementById('pm_text');
+      const r = Actions().placePrivateMark(S, el.dataset.node, inp ? inp.value : '');
+      ctx.toast(r.msg); ctx.refresh(); return;
+    }
+
+    // 墨大夫后屋门与遗物的特殊逻辑
+    if (fact === 'enterMoWorm') { ctx.closeDrawer(); Stages().MoClash.enterMoWorm(S); ctx.refresh(); return; }
+    if (fact === 'enterMoAntidote') { ctx.closeDrawer(); Stages().MoClash.enterMoAntidote(S); ctx.refresh(); return; }
+    if (fact === 'openNpcDialogue') { ctx.closeDrawer(); Stages().LifeNpc.openDialogue(S, el.dataset.uid); ctx.refresh(); return; }
+    if (fact === 'nightSnoopMo') {
+      const pSteal = 0.34 + me(S).layer * 0.08;
+      if (Math.random() < pSteal) {
+        const m = S.people.npc_mo;
+        const jy = Sref().removeItem(m, 'pill_jieyao', 1);
+        if (jy) Sref().addItem(p, 'pill_jieyao', 1);
+        Sref().addItem(p, 'book_mo_notes', 1);
+        if (!S.flags.snoopedTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.snoopedTal = true; }
+        ctx.toast('你在他枕头夹层里摸到了一只银瓶（倒出一粒辛腥药丸——药力邪门，是否虫丸的解药还要你自己判断！）和一册医方残卷！趁还没人发现赶紧溜了出来。');
+      } else {
+        Stages().MoClash.enterMoWorm(S);
+        S.stage.log.unshift('你刚摸到多宝架前，油灯“啪”地一声被人点亮！墨大夫披衣站在屏风后，一双鹰眼直勾勾钉在你身上：“深更半夜，你不在药田睡觉，跑老夫屋里找什么？……罢了，既然来了，就先把这杯茶喝了吧。”');
+      }
+      ctx.closeDrawer(); ctx.refresh(); return;
+    }
+    if (fact === 'searchDeadMo') {
+      if (S.world.moLootedByOther) { ctx.toast('床底暗格早已翻空了，只剩些朽木屑和灰土。'); refreshDrawer(); return; }
+      const m = S.people.npc_mo;
+      const silverGain = Math.round(m.silver); p.silver = +(p.silver + silverGain).toFixed(1); m.silver = 0;
+      m.inv.slice().forEach(it => { if ((it.count || 1) > 0) Sref().addItem(p, it.id, it.count || 1); });
+      m.inv = [];
+      Sref().addItem(p, 'token_mo_letter', 1);
+      Sref().addItem(p, 'book_mo_notes', 1);
+      if (!S.flags.moLootTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.moLootTal = true; }
+      if (!p.hasQuHun) p.hasQuHun = true;
+      S.world.moLootedByOther = true;
+      ctx.toast('你在床底暗格里翻出了 ' + silverGain + ' 两银子、墨居仁私印、医方残卷，以及一封写给嘉元城严氏的未寄家书！（已收入行藏，可在「功法术艺/书信」中拆开细读——快去行囊里拆开这封信！）');
+      ctx.refresh(); return;
+    }
+
+    // 议事正殿
+    if (fact === 'hallChore') {
+      Actions().advanceTime(S, 3, 'normal');
+      if (!p.dead) { p.silver = +(p.silver + 12).toFixed(1); ctx.toast('你在七玄门杂役房忙活了三天，扛了几十包米粮，领到了 12 两辛苦钱。'); }
+      ctx.refresh(); return;
+    }
+    if (fact === 'hallAskWar') {
+      FRX.Engine.Actions.pushRumorToPlayer(S, '七玄门执事说：野狼帮近来在南部招兵买马，背后似有大人物出钱出粮，迟早要对七玄门动手。', true, '七玄门');
+      FRX.Engine.Actions.pushRumorToPlayer(S, '有老长老提起：“早年间听仙师说过，越国修仙门派共七家，若想拜进去，手里要有块雕云纹的古木升仙令，或者去升仙大会搏命。”', true, '七玄门');
+      Clock().advanceDays(S, 1, {});
+      ctx.toast('执事跟你说了不少门中机密与仙门掌故，真真假假已收进《听闻录》。');
+      ctx.refresh(); return;
+    }
+    if (fact === 'offerShenxianLing') {
+      // 仙门验令：需等待数月仙使前来（考验时间轴）
+      if (S.flags.shenxianOffered) { ctx.toast('七玄门早已飞鸽传书上禀仙门，使者正在从越国腹地赶来，静心等待便是。'); return; }
+      S.flags.shenxianOffered = true;
+      S.world.shenxianLing.handedToSect = true;
+      Actions().advanceTime(S, 75, 'normal');
+      if (!p.dead) {
+        S.flags.shenxianImmortalArrived = true;
+        S.flags.shenxianClearedForAscend = true;
+        ctx.toast('第七十五日的清晨，七玄门外忽然祥云缭绕、一柄青色巨剑破空而降！黄枫谷执事仙师踏剑而来，验过升仙令后点了点头：“令是真的。随本座去殿前测灵碑前验一验根骨，也好录入门籍。”（上方已亮起「赴仙门测灵 · 结卷」按钮！）');
+      }
+      ctx.refresh(); return;
+    }
+  };
+
+  FRX.UIScene.offerAscendAvailable = function (S) {
+    return !!(S.flags.shenxianClearedForAscend && !me(S).dead);
+  };
+  FRX.UIScene.goMapNode = goMapNode;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

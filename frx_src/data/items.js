@@ -1,0 +1,85 @@
+/* 道具、丹药药理、丹方、符箓法器数据（严格对照汇编 F2 / 5.4 名称字典） */
+(function (root) {
+  'use strict';
+  const FRX = root.FRX = root.FRX || {};
+  FRX.Data = FRX.Data || {};
+
+  const ITEMS = {
+    // 种子
+    seed_sanwu: { name: '三乌草籽', cat: 'seed', priceS: 0.8, desc: '凡材药种，耐寒，喜半阴湿润。可入药炼制黄龙丹。', herbId: 'herb_sanwu', isSpirit: false, growBaseYears: 3 },
+    seed_huanglong: { name: '黄龙草种', cat: 'seed', priceS: 1.0, desc: '凡材药种，根茎赤黄，须厚土养分充足。', herbId: 'herb_huanglong', isSpirit: false, growBaseYears: 4 },
+    seed_ku: { name: '苦莲花种', cat: 'seed', priceS: 1.2, desc: '凡材药种，气味清苦，喜干爽向阳。', herbId: 'herb_ku', isSpirit: false, growBaseYears: 3 },
+    seed_wangyou: { name: '赤朱果核', cat: 'seed', priceS: 1.5, desc: '药果之核，果皮暗红，仁入药甘温。', herbId: 'herb_wangyou', isSpirit: false, growBaseYears: 5 },
+    seed_qingling: { name: '青灵草灵籽', cat: 'seed', priceS: 6, priceLS: 2, desc: '低阶灵草种，须灵田水土且有灵力浇灌方能成活。', herbId: 'herb_qingling', isSpirit: true, growBaseYears: 5 },
+
+    // 药材（收获时带 age 药龄字段，年份越久药力越厚）
+    herb_sanwu: { name: '三乌草', cat: 'herb', priceS: 2.2, desc: '黄龙丹主辅药之一。年份足的三乌草药力浑厚。', tag: 'huanglong' },
+    herb_huanglong: { name: '黄龙草', cat: 'herb', priceS: 2.6, desc: '黄龙丹主药之一，根茎断面金黄。', tag: 'huanglong' },
+    herb_ku: { name: '苦莲花', cat: 'herb', priceS: 2.8, desc: '清苦去燥，炼制金髓丸的重要配伍。', tag: 'jinsui' },
+    herb_wangyou: { name: '赤朱果', cat: 'herb', priceS: 3.2, desc: '果味甘醇，可中和丹火燥性，金髓丸与养精丹用材。', tag: 'jinsui' },
+    herb_qingling: { name: '青灵草', cat: 'herb', priceS: 0, priceLS: 1.5, desc: '低阶灵草，含微弱天地灵气，引气后服之可助吐纳（非精纯丹药）。', isSpirit: true },
+
+    // 丹药（严禁：聚气散/忘忧丹/小云雨诀；清灵散只解外毒）
+    pill_huanglong: { name: '黄龙丹', cat: 'pill', priceS: 18, pillType: 'exp', baseExp: 115, toxic: 6, maxLayer: 10, desc: '基础炼气丹药。1~8层药力全效，9~10层递减，11层后彻底失效。长期服用生抗药性并淤积丹渣，清灵散解不了丹毒。' },
+    pill_jinsui: { name: '金髓丸', cat: 'pill', priceS: 26, pillType: 'exp', baseExp: 145, toxic: 7, maxLayer: 10, desc: '温润培元的炼气丹药，与黄龙丹药性相近，效力略厚。11层后失效。' },
+    pill_yangjing: { name: '养精丹', cat: 'pill', priceS: 14, pillType: 'heal', heal: 34, toxic: 4, desc: '疗伤回气血的丹药，服后伤势立缓。' },
+    pill_bigu: { name: '辟谷丹', cat: 'pill', priceS: 4, pillType: 'food', toxic: 1, desc: '一粒可抵一月饭食，远行闭关必备（本切片按丹药服力计，日常食用扣一两银钱饭钱亦可）。' },
+    pill_yinqi: { name: '引气散', cat: 'pill', priceS: 32, pillType: 'exp', baseExp: 80, toxic: 8, maxLayer: 2, desc: '助凡人引气入体的散剂，药性燥烈，仅对炼气一二层初引时有大助。' },
+    pill_qingling: { name: '清灵散', cat: 'pill', priceS: 12, pillType: 'detox_outer', desc: '只解世俗外毒、蛇虫咬伤与迷药。对药渣丹毒、尸虫丸、阴毒一概无效！' },
+    pill_jieyao: { name: '辛腥邪药丸', cat: 'pill', priceS: 0, pillType: 'evil_antidote', unsellable: true, desc: '自银瓶中倒出的暗褐药丸，气味辛腥刺鼻，隐隐泛着一股说不出的甜腥。绝非自炼可得。' },
+
+    // 武器暗器与毒物
+    wpn_duanren: { name: '精钢短刃', cat: 'weapon', priceS: 5, atkBonus: 8, desc: '百炼精钢匕首，贴身防身。' },
+    wpn_feizhen: { name: '透骨铁莲子', cat: 'throw', priceS: 0.6, packSize: 10, atkBonus: 14, desc: '一囊十枚飞蝗铁莲子，机括齐发可破寻常护体硬功。' },
+    wpn_dutie: { name: '喂毒袖箭', cat: 'throw', priceS: 1.8, packSize: 3, atkBonus: 22, poison: true, desc: '淬了乌头剧毒的三支袖箭，见伤口即入血。' },
+    poison_wutou: { name: '乌头剧毒散', cat: 'poison', priceS: 3.5, desc: '剧毒砒霜与乌头混粉，可下在饮食茶水中，也可撒作毒烟。' },
+    poison_mihun: { name: '迷魂软筋散', cat: 'poison', priceS: 4.5, desc: '无色无味的迷香药散，嗅之多者四肢酸软。' },
+
+    // 修仙法器符箓（灵石计价）
+    talisman_huodan: { name: '火弹符', cat: 'talisman', priceLS: 1.5, power: 38, mpCost: 8, desc: '低阶火弹符箓，激发后化赤火扑敌。炼气法力可催动。' },
+    talisman_jingang: { name: '金刚符', cat: 'talisman', priceLS: 1.5, shield: 45, desc: '低阶护身符，激发一层淡金护膜抵挡兵刃法术。' },
+    talisman_yufeng: { name: '御风符', cat: 'talisman', priceLS: 1.2, escapeBonus: 35, desc: '贴于腿上身轻如燕，极利赶路遁逃。' },
+    talisman_dingshen: { name: '定神符', cat: 'talisman', priceLS: 3, soulShield: 18, desc: '镇心定神的灵符，于识海迷乱时护住一点灵台清明。' },
+    item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
+    fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 120, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '结丹修士封存法宝威能所制的符宝！威能恐怖，但炼气修士法力浅薄，只能发挥十分之一二，且极耗真元。' },
+    fubao_sword_seal: { name: '剑光符宝残意', cat: 'note', priceLS: 0, desc: '关于符宝来历的一页记载：结丹修士将法宝部分威能封入特制符纸，低阶修士得之亦只能发挥十之一二。' },
+
+    // 特殊载体与信物
+    mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。若将掌天瓶绿液倒入其中可延缓挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
+    box_baiyu: { name: '白玉盒', cat: 'container', priceS: 16, desc: '温润紧密的白玉匣子，内衬防潮绒布。将物品收入其中埋入土下，可隔世封存（丹药随岁月流失药性，铁器或锈，纸质或朽）。' },
+    book_mo_notes: { name: '墨门《青囊医方残卷》', cat: 'book', priceS: 8, desc: '墨大夫收录的医方心得，内有二十余种凡药配伍。闲暇研读可精进药理。' },
+    book_sun_notes: { name: '孙药师手批《炮炙札记》', cat: 'book', priceS: 0, unsellable: true, traceItem: true, desc: '边角写满小楷批注的旧册子：“丙申秋试此法，火急三分废两炉，改温火慢煨方成，徒儿切记……”研读后成丹率提升 8%，亦可传予后人。' },
+    token_mo_letter: { name: '墨大夫随身私印与亲笔信', cat: 'token', priceS: 0, desc: '墨居仁生前所用的铜私印与一封早年手书，笔迹可证。拿去嘉元城墨府，严氏认得的。' },
+    item_warm_jade: { name: '暖阳宝玉', cat: 'treasure', priceS: 0, unsellable: true, desc: '一块鸽卵大小、触手温热如暖阳初照的羊脂古玉。严氏命根嫁妆，相传唯此至阳宝玉可化尽墨门阴毒。' }
+  };
+
+  // 丹方（配比与最低年份门槛，黄紫天三主药本圈禁售凡田无种）
+  const RECIPES = {
+    pill_huanglong: {
+      name: '黄龙丹', herbIds: ['herb_sanwu', 'herb_huanglong'], minYears: [3, 3], count: 2,
+      auxText: '辅配一味清心苦莲花叶尖（自动取一株药龄≥1年苦莲花或药渣替）',
+      desc: '三乌草与黄龙草合炼，年份越足成丹越纯、越少丹渣。'
+    },
+    pill_jinsui: {
+      name: '金髓丸', herbIds: ['herb_ku', 'herb_wangyou'], minYears: [3, 4], count: 2,
+      auxText: '辅以微量三乌草粉调和',
+      desc: '苦莲花与赤朱果配伍，温养经脉，药力温和。'
+    },
+    pill_yangjing: {
+      name: '养精丹', herbIds: ['herb_sanwu', 'herb_wangyou'], minYears: [1, 2], count: 2,
+      auxText: '普通凡草佐使即可',
+      desc: '凡间上等伤药，亦可调理修士气血暗伤。'
+    }
+  };
+
+  FRX.Data.Items = ITEMS;
+  FRX.Data.Recipes = RECIPES;
+  FRX.Data.itemLabel = function (id, entry) {
+    const it = ITEMS[id];
+    if (!it) return String(id);
+    if (id.startsWith('herb_') && entry && typeof entry.ageYears === 'number') {
+      return it.name + '（' + Math.floor(entry.ageYears) + '年药龄）';
+    }
+    return it.name;
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

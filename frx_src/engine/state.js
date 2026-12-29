@@ -1,0 +1,253 @@
+/* 世界状态与人物账本构造、物品与两本账本（资源归属/地区状态）操作辅助 */
+(function (root) {
+  'use strict';
+  const FRX = root.FRX = root.FRX || {};
+  FRX.Engine = FRX.Engine || {};
+  const D = () => FRX.Data;
+
+  function uidGen(S, prefix) {
+    S.uidCounter = (S.uidCounter || 1) + 1;
+    return (prefix || 'u') + '_' + S.uidCounter;
+  }
+
+  function makePersonFromTemplate(S, t) {
+    const p = {
+      uid: t.uid, name: t.name, role: t.role || '修士', isHanLi: !!t.isHanLi, isMo: !!t.isMo,
+      isLifei: !!t.isLifei, isJinguang: !!t.isJinguang, isYanshi: !!t.isYanshi, isOuyang: !!t.isOuyang,
+      rootKey: t.rootKey || 'none', rootLabel: t.rootLabel || '无灵根', rootKnowledge: 'untested', faction: t.faction || '无',
+      location: t.location || 'shenshou', birthDay: Math.round(S.day - t.startAgeYears * 365),
+      lifespanYears: t.lifespanYears || 72, realm: t.realm || '凡人', layer: t.layer || 0, subStage: t.subStage || '',
+      exp: 0, maxMp: t.maxMp || 0, mp: t.mp || 0, maxHp: t.maxHp || 100, hp: t.hp || 100,
+      shenClarity: 100, spiritSense: t.spiritSense || 10, soulPower: t.soulPower || (t.layer ? 20 + t.layer * 6 : 12),
+      silver: t.silver || 0, spiritStone: t.spiritStone || 0, danZha: 0,
+      tolerance: {}, alchSkill: t.alchSkill || 15, pharmacology: t.pharmacology || 20,
+      inv: JSON.parse(JSON.stringify(t.inv || [])), lifeCount: 1, generation: 1,
+      personality: Object.assign({ riskAversion: 60, greed: 50, pride: 50, loyalty: 50 }, t.personality || {}),
+      desire: t.desire || '', attachment: t.attachment || '', secret: t.secret || '', portrait: t.portrait || 'hanli',
+      robe: t.robe || 'grey', knowsXianxia: !!t.knowsXianxia, bioTrace: t.bioTrace || '',
+      rel: { affinity: 0, trust: 0, debt: 0, grudge: 0 },
+      chongwan: null, yindu: null, hasHiddenLayer: false, knownLayer: t.layer || 0, // knownLayer 是外人眼里看到的层数（藏拙）
+      martial: { stamina: 100, maxStamina: 100, skills: {} },
+      dead: false, deathDay: null, deathCause: '', soulOwnerName: t.name, // 若墨大夫夺舍成功，soulOwnerName 变为墨居仁
+      imprintsLeft: [], notesRead: {}
+    };
+    return p;
+  }
+
+  function createWorld(mode, opts) {
+    opts = opts || {};
+    // 开局锚点：韩立 14.5 岁（越历 0 年 = 韩立 10 岁，day=0 为其 10 岁生日）
+    const startDay = Math.round(4.5 * 365); // 1642 天
+    const seed = opts.seed || 20261228;
+    const S = {
+      version: '0.7-sgs-1.0',
+      saveKeyPrefix: 'frx_v07_sgs_save_',
+      day: startDay, rngState: seed >>> 0, uidCounter: 1, lifeNum: 1,
+      mode: mode === 'hanli' ? 'hanli' : 'custom',
+      playerUid: 'npc_hanli',
+      people: {}, graves: [], stashes: [], privateMarks: [], worldRumors: [], loreLog: [],
+      world: {
+        bottle: { exists: true, ownerUid: 'npc_hanli', drops: 0, progressDays: 0, unsealed: false, bottleStage: 'forgotten', chargeDays: 0, spillDay: 0, spillPlotIdx: 2, spot: 'outer_pack', provenance: [{ ownerUid: 'npc_hanli', day: startDay - 1640 }] },
+        shenxianLing: { ownerId: 'npc_jinguang', holderNote: '金光上人的贴身锦囊' },
+        brassLiquid: { count: 0, expiryDay: -1, ownerUid: null }, // 倒入黄铜瓶的绿液 24h 保鲜
+        regionState: {
+          jingzhou: { name: '镜州地界', faction: '七玄门与世俗官府并立', warLevel: 0, priceMult: 1.0 },
+          qixuan: { name: '彩霞山一带', faction: '七玄门', warLevel: 0, priceMult: 1.0, sectPrestige: 100 },
+          yueguo: { name: '越国腹地', faction: '越国七派', warLevel: 0, priceMult: 1.0 },
+          yuejing: { name: '越京方向', faction: '越国皇室', warLevel: 0, hiddenThreat: 1 },
+          jiayuan: { name: '嘉元城一带', faction: '世俗官府与豪族', warLevel: 0, priceMult: 1.0 }
+        },
+        eraFired: {}, eraCounts: {}, rumorSeq: 1,
+        moSuspicion: 24, // 墨大夫对当前神手谷接班人的疑心（0~100）
+        moStage: 'observing', // observing -> chongwan_offered -> chongwan_taken -> antidote_window -> antidote_taken -> duoshe_ready -> duoshe_done / mo_dead_early
+        wolfWar: { state: 'unstarted', startedDay: null, resolvedDay: null, winner: null, jinguangFate: null, hanliRole: null },
+        yanshiDeal: 'none', // none -> accepted_task -> jade_given -> betrayed
+        ouyangDefeated: false, duosheVictorText: ''
+      },
+      // 当前玩家的药田（神手谷百草园四畦 + 五里沟村后两畦薄田）
+      plots: [
+        { id: 'plot_0', name: '药园·甲畦', where: 'shenshou', kind: 'spirit', herbId: 'herb_sanwu', ageDays: 1080, moisture: 62, nutrient: 68, zhaBias: 0, zhaStreak: 0, wilt: false },
+        { id: 'plot_1', name: '药园·乙畦', where: 'shenshou', kind: 'spirit', herbId: 'herb_huanglong', ageDays: 960, moisture: 55, nutrient: 72, zhaBias: 0, zhaStreak: 0, wilt: false },
+        { id: 'plot_2', name: '药园·丙畦', where: 'shenshou', kind: 'spirit', herbId: 'herb_ku', ageDays: 800, moisture: 50, nutrient: 65, zhaBias: 0, zhaStreak: 0, wilt: false },
+        { id: 'plot_3', name: '药园·丁畦（空）', where: 'shenshou', kind: 'spirit', herbId: null, ageDays: 0, moisture: 58, nutrient: 70, zhaBias: 0, zhaStreak: 0, wilt: false },
+        { id: 'plot_4', name: '五里沟薄田·东', where: 'wuli', kind: 'mortal', herbId: 'herb_sanwu', ageDays: 60, moisture: 48, nutrient: 42, zhaBias: 0, zhaStreak: 0, wilt: false },
+        { id: 'plot_5', name: '五里沟薄田·西（空）', where: 'wuli', kind: 'mortal', herbId: null, ageDays: 0, moisture: 50, nutrient: 40, zhaBias: 0, zhaStreak: 0, wilt: false }
+      ],
+      playerFarmPlots: [0, 1, 2, 3], // 玩家在神手谷药田的可用权（自定义玩家需取得墨大夫或门内许可才可大种，先默认可帮工打理）
+      flags: { customFarmPermit: true, readMoLetter: false, autoSavedHint: false, endgameSeen: false, testerClicks: 0 },
+      journal: { lifeEntries: [], metaLives: [], promises: [] },
+      playerRumors: [], pendingStage: null, pendingRebirth: null, pendingLevelUps: []
+    };
+
+    D().NPC_TEMPLATES.forEach(t => {
+      S.people[t.uid] = makePersonFromTemplate(S, t);
+    });
+    // 把升仙令放到金光上人账本里作标识（实体追踪只在 world.shenxianLing.ownerId，确保全局唯一）
+    S.people.npc_jinguang.inv = S.people.npc_jinguang.inv.filter(i => i.id !== 'item_shenxian_ling');
+
+    if (mode === 'hanli') {
+      S.playerUid = 'npc_hanli';
+      const me = S.people.npc_hanli;
+      me.faction = '七玄门 · 神手谷';
+      S.world.bottle.ownerUid = 'npc_hanli';
+      me.moDoubt = 12;
+      addLifeLog(S, me.uid, '越历六十四年秋，你在神手谷百草园翻了今年第二遍土。拜入七玄门四年半，识得百种草药，可《长春功》卡在三层的门槛上像一堵墙。好在墨大夫从不嫌你笨，前两日还留你吃了碗热腾腾的桂花甜汤，说孩子家长身体最要紧。');
+    } else {
+      // 自创人生：随机投胎镜州出身，灵根可指定或随机，韩立作为独立 NPC 在神手谷后台生活
+      const cfg = createCustomCharacter(S, opts);
+      S.playerUid = cfg.uid;
+      addLifeLog(S, cfg.uid, '越历六十四年秋，你年满十五岁。山间日子清苦，可你心里藏着从戏文和梦境外听来的话——这世上的仙家，是真的有。');
+    }
+    return S;
+  }
+
+  // 民间模糊「根骨传闻」：乡野道听途说，不是测灵结论（无灵根也有 25% 被江湖相士哄骗的几率，不作真凭实据）
+  function rootRumorFor(S, rk) {
+    const r = FRX.Engine.rng.rand(S);
+    if (rk === 'none') {
+      return r < 0.25
+        ? '小时候一个游方相士拉着你说「骨相清奇、气海不凡，将来必遇贵人」，哄得你爹娘掏了三十文喜钱——民间这种话，作得数作不得数只有天知道。'
+        : '村里老人只说你自小能吃能睡、是干力气活的好苗子，从没听谁提过你跟仙家有什么缘分。';
+    }
+    if (rk === 'five') return '镇上郎中给你瞧过病，随口提过一句「这孩子经络旺是旺，就是气路杂」，长辈只当是说小儿体壮，没人往修仙上想。';
+    if (rk === 'four') return '幼时有走方郎中夸你手稳心细、眼神定，是个学医的苗子——但也仅此而已，没人告诉过你灵根分几等。';
+    return '长辈常说你自小手脚轻健、学东西比邻家孩子快半拍，夸你是「难得的根骨」——可乡间吉利话，当不得仙门验灵的真凭实据。';
+  }
+
+  function createCustomCharacter(S, opts) {
+    opts = opts || {};
+    const uid = uidGen(S, 'life');
+    const pool = [
+      { key: 'none', label: '无灵根（凡胎）', w: 0.16 },
+      { key: 'five', label: '五灵根（驳杂）', w: 0.24 },
+      { key: 'four', label: '四灵根（伪灵根）', w: 0.36 },
+      { key: 'triple', label: '三灵根（真灵根）', w: 0.19 },
+      { key: 'double', label: '双灵根（良才）', w: 0.05 }
+    ];
+    let rk = opts.rootKey;
+    if (!rk) {
+      const r = FRX.Engine.rng.rand(S);
+      let acc = 0;
+      for (const it of pool) { acc += it.w; if (r <= acc) { rk = it.key; break; } }
+      rk = rk || 'four';
+    }
+    const lblMap = { none: '无灵根（凡胎）', five: '五灵根（极难）', four: '四灵根（伪灵根）', triple: '三灵根', double: '双灵根', tian: '天灵根' };
+    const names = ['陈默', '林青', '周衍', '沈砚', '许乘风', '陆沉舟', '温去病', '方知远'];
+    const nm = opts.name || names[Math.floor(FRX.Engine.rng.rand(S) * names.length)];
+    const hasRoot = rk !== 'none';
+    const originNode = opts.originNode || 'qingniu';
+    const p = {
+      uid, name: nm, role: '镜州凡俗出身的少年', isHanLi: false, isMo: false,
+      rootKey: rk, rootLabel: lblMap[rk] || '四灵根', rootKnowledge: 'untested', rootRumor: rootRumorFor(S, rk), faction: '无门无派', location: originNode,
+      birthDay: Math.round(S.day - 15 * 365), lifespanYears: 70, realm: '凡人', layer: 0, subStage: '',
+      exp: 0, maxMp: 0, mp: 0, maxHp: 96, hp: 96, shenClarity: 100, spiritSense: 12, soulPower: 14,
+      silver: 18, spiritStone: 0, danZha: 0, tolerance: {}, alchSkill: 10, pharmacology: 25,
+      inv: [ { id: 'seed_sanwu', count: 5 }, { id: 'pill_yangjing', count: 2 }, { id: 'wpn_duanren', count: 1 } ],
+      lifeCount: 1, generation: 1,
+      personality: { riskAversion: 65, greed: 45, pride: 60, loyalty: 60 },
+      desire: '打破凡胎命格，摸一摸仙家门槛', attachment: '镜州老家一间小药摊', secret: '心里隐约知道这个世界未来的大势与仙缘方向',
+      portrait: 'custom', robe: hasRoot ? 'green' : 'brown', knowsXianxia: true, // 玩家现实认知优势
+      rel: { affinity: 0, trust: 0, debt: 0, grudge: 0 },
+      chongwan: null, yindu: null, hasHiddenLayer: false, knownLayer: 0,
+      dead: false, deathDay: null, deathCause: '', soulOwnerName: nm, imprintsLeft: [], notesRead: {}, bioTrace: ''
+    };
+    S.people[uid] = p;
+    return p;
+  }
+
+  function ageOf(p, day) { return (day - p.birthDay) / 365; }
+  function me(S) { return S.people[S.playerUid]; }
+
+  // 物品操作（灵石银钱为双钱包，特殊令牌与小瓶走唯一实体字段不进普通背包数组）
+  function addItem(p, id, count, extra) {
+    count = count == null ? 1 : count;
+    const itemsDef = FRX.Data.Items;
+    if (id === 'item_shenxian_ling') throw new Error('升仙令必须通过 setShenxianOwner 唯一账本流转');
+    if (id === 'item_bottle') throw new Error('掌天瓶必须通过 world.bottle.ownerUid 唯一实体流转');
+    const stackable = itemsDef[id] && itemsDef[id].cat !== 'book';
+    if (stackable && !extra) {
+      const found = p.inv.find(x => x.id === id && !x.ageYears);
+      if (found) { found.count += count; return; }
+    }
+    const obj = Object.assign({ id, count }, extra || {});
+    p.inv.push(obj);
+  }
+  function countItem(p, id) { return p.inv.reduce((s, x) => s + (x.id === id ? (x.count || 1) : 0), 0); }
+  function removeItem(p, id, count) {
+    count = count == null ? 1 : count;
+    let left = count;
+    for (let i = p.inv.length - 1; i >= 0 && left > 0; i--) {
+      const it = p.inv[i];
+      if (it.id !== id) continue;
+      const c = it.count || 1;
+      if (c <= left) { left -= c; p.inv.splice(i, 1); } else { it.count = c - left; left = 0; }
+    }
+    return left === 0;
+  }
+
+  // 唯一升仙令归属变更：old -> new 单点迁移，永不产生第二枚
+  function setShenxianOwner(S, newOwnerId, note) {
+    S.world.shenxianLing.ownerId = newOwnerId;
+    S.world.shenxianLing.holderNote = note || '';
+  }
+
+  function transferBottle(S, newOwnerUid, reason) {
+    if (!S.world.bottle.exists) return;
+    const old = S.world.bottle.ownerUid;
+    S.world.bottle.ownerUid = newOwnerUid;
+    S.world.bottle.spot = newOwnerUid ? 'on_person' : 'buried_soil';
+    if (old !== newOwnerUid) S.world.bottle.provenance.push({ ownerUid: newOwnerUid, day: S.day, reason: reason || '流转' });
+  }
+
+  function addLifeLog(S, uid, text) {
+    const p = S.people[uid];
+    const ageStr = p ? ageOf(p, S.day).toFixed(1) + '岁' : '';
+    const entry = { day: S.day, ageStr, text };
+    if (p && p.uid === S.playerUid) S.journal.lifeEntries.unshift(entry);
+    S.loreLog.unshift(Object.assign({ uid, yearLabel: formatDay(S.day) }, entry));
+    if (S.loreLog.length > 220) S.loreLog.length = 220;
+    if (S.journal.lifeEntries.length > 200) S.journal.lifeEntries.length = 200;
+  }
+
+  function yearNumOfDay(day) {
+    // 越国王朝纪元：偏移 +21900 天（60 年），使韩立 14.5 岁开局为越历 64 年，与角色年龄彻底脱钩
+    return Math.floor((day + 21900) / 365);
+  }
+  function formatDay(day) {
+    const shifted = Math.max(0, day + 21900);
+    const y = Math.floor(shifted / 365);
+    const rem = shifted % 365;
+    const m = Math.min(12, Math.floor(rem / 30.4) + 1);
+    return '越历' + Math.max(1, y) + '年' + m + '月';
+  }
+
+  function createFighter(S, opts) {
+    opts = opts || {};
+    const uid = opts.uid || uidGen(S, 'fighter');
+    const p = {
+      uid, name: opts.name || '无名刀客', isPlayer: false, isFighterTemp: true,
+      layer: opts.layer || 0, realm: opts.layer ? '炼气' : '凡人', subStage: '', knownLayer: opts.layer || 0,
+      hp: opts.hp || (opts.layer ? 95 : 95), maxHp: opts.hp || (opts.layer ? 95 : 95),
+      mp: opts.mp || 0, maxMp: opts.mp || 0,
+      spiritSense: opts.spiritSense || 12, shenClarity: 70,
+      lifespanYears: opts.lifespanYears || 70, birthDay: Math.max(-50000, S.day - (opts.age || 32) * 365),
+      silver: opts.silver != null ? opts.silver : 12,
+      spiritStone: opts.spiritStone || 0,
+      rootKey: 'five', inv: opts.inv || [{ id: 'pill_bigu', count: 1 }, { id: 'wpn_duanren', count: 1 }],
+      location: opts.location || me(S).location,
+      personality: Object.assign({ riskAversion: 50, greed: 65, pride: 60, loyalty: 40 }, opts.personality || {}),
+      rel: { affinity: 0, trust: 0, resentment: 0 }, chongwan: null, yindu: null,
+      dead: false, deathDay: null, causeOfDeath: null,
+      lifeTags: opts.lifeTags || ['江湖过客'], portrait: opts.portrait || 'mafu', robe: opts.robe || '#5c4a3a',
+      ambitions: opts.ambitions || '多挣一笔棺材本，活过今年的刀口。'
+    };
+    S.people[uid] = p;
+    if (!opts.noTrack && S.lifeIndex) S.lifeIndex.push(uid);
+    return p;
+  }
+
+  FRX.Engine.State = {
+    createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
+    ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,0 +1,12 @@
+# 测试截图与浏览器临时 profile（体积大、不入库）
+frx_src/shots*/
+frx_src/tools/_tmp_*/
+frx_src/tools/_uia_*/
+frx_src/tools/_vsc_*/
+frx_src/backup*/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
