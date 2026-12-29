@@ -627,7 +627,7 @@ assert(await cdp.eval(`(() => {
     // 11.7 精绘立绘内嵌、厉飞雨映射修复与纯路人生涯行路图/原著风华录真机验收
     await cdp.eval('try { localStorage.clear(); } catch (_) {} location.reload();');
     await new Promise(r => setTimeout(r, 1500));
-    assert(await cdp.eval(`(() => { const kv = document.querySelector('.pv4-hero-img'); return !!(kv && kv.complete && kv.naturalWidth > 0) && !!document.querySelector('.rookie-banner') && !!document.querySelector('.hanli-card [data-ui="start_hanli"]'); })()`), '封面幽谷照瓶主视觉与纯路人导引横幅真实渲染');
+    assert(await cdp.eval(`(() => { const kv = document.querySelector('.pv5-hero-img'); return !!(kv && kv.complete && kv.naturalWidth > 0) && !!document.querySelector('.rookie-banner') && !!document.querySelector('.hanli-card [data-ui="start_hanli"]'); })()`), '封面主视觉与纯路人导引真实渲染');
     await cdp.shot('22a_select_screen_portraits.png');
 
     await cdp.eval(`(() => { window.__FRX_TEST__.startHanLi(); const T = window.__FRX_TEST__, S = T.raw(); S.stage = null; T.uiCmd('close_drawer'); const b = document.createElement('button'); b.setAttribute('data-fact','closeGateModal'); document.body.appendChild(b); T.refresh(); })()`);

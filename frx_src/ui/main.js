@@ -376,40 +376,37 @@
           '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
         '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    // 卷首 v4 · 幽谷照瓶：Seedream 5.5 电影感主视觉同画一体 + 非对称 7:3 偏轴留白 + 主路径直达 / 命格原地展开
+    // 卷首 v5：韩立动画骨相少年倒推 + 定稿带盖青瓶同画一体；全视口自适应垂直居中 + 单栏栅格严对齐
     const kvImg = (FRX.UIArt && FRX.UIArt.COVER_KV_IMG) ? FRX.UIArt.COVER_KV_IMG : '';
 
-    return '<div class="prologue-wrap pv4 paper-bg">' +
-      '<div class="pv4-hero" aria-hidden="true">' +
-        (kvImg ? '<img class="pv4-hero-img" src="' + kvImg + '" alt="">' : '') +
-        '<div class="pv4-hero-glow"></div>' +
-        '<div class="pv4-hero-shade"></div>' +
+    return '<div class="prologue-wrap pv5">' +
+      '<div class="pv5-hero" aria-hidden="true">' +
+        (kvImg ? '<img class="pv5-hero-img" src="' + kvImg + '" alt="">' : '') +
+        '<div class="pv5-hero-shade"></div>' +
       '</div>' +
-      '<div class="pv4-main">' +
-        '<div class="pv4-kicker"><span class="seal-box pv4-seal">凡</span><b>山河岁月卷 · 人界篇</b><i class="pv4-hair"></i></div>' +
-        '<div class="pv4-title-row"><h1 class="prologue-title">凡人修仙传</h1><span class="pv4-title-seal" aria-hidden="true">神手谷卷</span></div>' +
-        '<div class="pv4-subline"><b>神手谷生死局</b><i class="pv4-vline"></i><span>越国镜州 · 仙缘与死劫同在一线</span></div>' +
-        '<div class="rookie-banner">没读过原著也能玩：<b>韩立正传</b>有细步指路，<b>自创生涯</b>自由闯荡</div>' +
+      '<div class="pv5-main">' +
+        '<div class="pv5-kicker">山河岁月卷 · 人界篇</div>' +
+        '<h1 class="prologue-title">凡人修仙传</h1>' +
+        '<div class="pv5-subline"><b>神手谷生死局</b><i></i><span>越国镜州 · 仙缘与死劫同在一线</span></div>' +
+        '<div class="rookie-banner">零门槛入坑：<b>韩立线</b>细步指引 · <b>自创线</b>自由闯荡</div>' +
         '<div class="origin-grid">' +
           '<section class="origin-card hanli-card">' +
-            '<div class="oc-eyebrow"><i class="oc-tick" aria-hidden="true"></i>正史正传 · 路人首选</div>' +
-            '<div class="oc-head-row"><h2 class="oc-title">韩立正传</h2><div class="oc-tags"><span>小绿瓶之谜</span><span>种田炼丹</span><span>细步指路</span></div></div>' +
-            '<p class="oc-desc">皮袋深处，那只四年未启的小绿瓶，正静静等待一个答案。师父待你恩重如山——往后是安稳度日，还是亲手走出自己的命？</p>' +
-            '<div class="oc-ledger"><span>越历六十四年秋 · 神手谷医徒 · 长春功三层</span><b>小绿瓶（未解）· 黄龙丹3粒 · 白银6.5两</b></div>' +
-            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv4-btn-main" data-ui="start_hanli"><span class="bm-label">入韩立身 · 赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
+            '<div class="oc-head-row"><h2 class="oc-title">韩立正传</h2><span class="oc-route-tag">正史线 · 路人首选</span></div>' +
+            '<p class="oc-desc">皮袋深处，那只四年未启的旧青瓶，<br>师父恩重如山——安稳度日，还是亲手改命？</p>' +
+            '<div class="oc-ledger"><span>越历六十四年秋 · 神手谷医徒 · 长春功三层</span></div>' +
+            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main" data-ui="start_hanli"><span class="bm-label">入韩立身 · 赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
           '</section>' +
           '<section class="origin-card custom">' +
             '<button type="button" class="custom-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
-              '<i class="ct-seal" aria-hidden="true">命</i>' +
               '<span class="ct-text"><b>自定命格 · 自创生涯</b><small>灵根随机可选 · 凡胎亦可行 · 自由改命</small></span>' +
               '<span class="ct-act">展开<i class="ct-chev" aria-hidden="true"></i></span>' +
             '</button>' +
             '<div class="custom-panel" id="customMingPan">' +
-              '<p class="custom-brief">你不是韩立。只是青牛镇药徒、五里沟农家子，或神手谷一个药童——仙凡两途，全由你走。</p>' +
+              '<p class="custom-brief">你不是韩立。青牛镇药徒、五里沟农家子，或神手谷一个药童——仙凡两途，全由你走。</p>' +
               '<div class="origin-form">' +
                 '<label><span>姓名</span><input id="customName" placeholder="留空则随机取名" maxlength="8"></label>' +
                 '<label><span>天命预设</span><select id="customRoot">' +
-                  '<option value="">天命随机（开局不知，待仙门测灵）</option>' +
+                  '<option value="">天命随机（仙门测灵方知）</option>' +
                   '<option value="five">五灵根（艰难修行）</option>' +
                   '<option value="four">四灵根（伪灵根）</option>' +
                   '<option value="triple">三灵根（真灵根）</option>' +
@@ -420,20 +417,20 @@
                   '<option value="wuli">五里沟 · 邻村寒门农家</option>' +
                   '<option value="shenshou">七玄门神手谷 · 杂役药童</option>' +
                 '</select></label>' +
-                '<div class="of-note">天命预设只供玩家择命，角色本人并不知情。</div>' +
+                '<div class="of-note">天命预设仅供玩家择命，角色本人开局并不知情。</div>' +
               '</div>' +
-              '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv4-btn-custom" data-ui="start_custom">投身此世 · 自开生涯</button></div>' +
+              '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">投身此世 · 自开生涯</button></div>' +
             '</div>' +
           '</section>' +
         '</div>' +
+        '<div class="pv5-foot">' +
+          '<details class="prologue-saves saves-fold"' + (hasSave ? ' open' : '') + '>' +
+            '<summary><span class="sf-left"><b>旧卷续读与存档</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存读<i class="sf-arrow"></i></span></summary>' +
+            '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
+          '</details>' +
+        '</div>' +
       '</div>' +
-      '<div class="pv4-foot">' +
-        '<details class="prologue-saves saves-fold"' + (hasSave ? ' open' : '') + '>' +
-          '<summary><span class="sf-left"><i class="sf-seal">卷</i><b>旧卷续读与存档</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存读 · 不上传云端<i class="sf-arrow"></i></span></summary>' +
-          '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
-        '</details>' +
-        '<div class="pv4-footnote">凡人修仙传 · 同人单机沙盒</div>' +
-      '</div>' +
+      '<div class="pv5-copyright">凡人修仙传 · 同人单机沙盒</div>' +
     '</div>';
   }
 
@@ -1380,7 +1377,7 @@
   }
   function render() {
     const app = document.getElementById('app');
-    if (!G.S) { app.className = 'paper-bg'; app.innerHTML = renderPrologue(); renderModalLayer(); syncMobileShell(); return; }
+    if (!G.S) { app.className = 'pv5-stage paper-bg'; app.innerHTML = renderPrologue(); renderModalLayer(); syncMobileShell(); return; }
     const S = G.S;
     // 戏台沉浸守卫：一旦进入任何戏台，自动收起并清空所有抽屉，避免抽屉遮罩盖住戏台选项按钮
     if (S.stage && G.drawer) { G.drawer = null; G.drawerData = {}; const dlEl = document.getElementById('drawerLayer'); if (dlEl) dlEl.innerHTML = ''; }

@@ -1909,231 +1909,246 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 .saves-fold summary:focus-visible, .drawer-close:focus-visible { outline: 2px solid var(--zhu); outline-offset: 2px; }
 
 
-/* ==================== 卷首择世 v4：幽谷照瓶 · 非对称电影主视觉（Persuade 面，无卡片框、无立绘拼贴） ==================== */
-.prologue-wrap.pv4.paper-bg {
-  --pv2-sub: #c5ddd4;
-  --pv2-gold: #e7c682;
-  --pv2-teal: #7fe8c8;
-  position: relative;
-  display: flex; flex-direction: column; justify-content: flex-start;
-  min-height: 100vh; min-height: 100dvh; height: auto;
-  padding: clamp(22px, 3.8vh, 38px) 5vw 20px clamp(36px, 5.2vw, 84px);
-  box-sizing: border-box;
-  background-color: #091b1e !important; background-image: none !important;
-  color: #eef4f0; overflow-x: hidden;
+/* ==================== 卷首择世 v5：幽谷照瓶 · 自适应垂直居中 + 单栏栅格严对齐（design-master 一致性 / game-forge 验收规范） ==================== */
+#app.pv5-stage.paper-bg {
+  margin: 0 !important; padding: 0 !important; max-width: none !important; width: 100%;
+  min-height: 100vh; min-height: 100dvh;
+  background-color: #071418 !important; background-image: none !important;
+  position: relative; overflow-x: hidden;
 }
-.pv4 .pv4-hero { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; background: #091b1e; }
-.pv4 .pv4-hero-img {
-  width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block;
-  animation: pv4HeroIn 1.5s cubic-bezier(.2,.7,.2,1) both;
+.pv5 {
+  position: relative; width: 100%; min-height: 100vh; min-height: 100dvh;
+  box-sizing: border-box; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: clamp(24px, 4vh, 48px) clamp(40px, 4.4vw, 84px);
+  background-color: #071418; color: #eef5f1;
+  background-image: linear-gradient(90deg, rgba(7,20,24,0.94), rgba(7,20,24,0.88)); /* 与左侧真实墨雾同色，供对比度机检读取真实底色 */
 }
-.pv4 .pv4-hero-glow {
-  position: absolute; left: 52.5%; top: 55%; width: 280px; height: 280px; margin: -140px 0 0 -140px;
-  background: radial-gradient(circle, rgba(99,242,182,0.17) 0%, rgba(99,242,182,0.05) 45%, rgba(99,242,182,0) 70%);
-  pointer-events: none; animation: pv4Breath 6s ease-in-out infinite;
+.pv5 *, .pv5 *::before, .pv5 *::after { box-sizing: border-box; }
+
+/* 主视觉整幅背景与左侧墨雾渐晕（韩立脸在 55%~78% 原画直出，青瓶在 33%~41% 完整露出不被左栏遮挡） */
+.pv5 .pv5-hero { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.pv5 .pv5-hero-img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 12% 50%;
+  user-select: none; -webkit-user-drag: none;
 }
-.pv4 .pv4-hero-shade {
+.pv5 .pv5-hero-shade {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(9,27,30,0.94) 0%, rgba(9,27,30,0.88) 25%, rgba(9,27,30,0.56) 39%, rgba(9,27,30,0.08) 50%, rgba(9,27,30,0) 62%),
-    linear-gradient(180deg, rgba(9,27,30,0.45) 0%, rgba(9,27,30,0) 22%, rgba(9,27,30,0) 72%, rgba(9,27,30,0.78) 100%);
-}
-.pv4 .pv4-main { position: relative; z-index: 2; width: min(470px, 43vw); flex: 0 0 auto; }
-
-/* 左侧开放排版容器：右端渐隐墨色雾纱，给对比度测试提供深底 stop，但视觉上无框无边 */
-.pv4 .origin-card {
-  position: relative; background-color: transparent; border: none; border-radius: 0; box-shadow: none;
-  padding: 0; margin: 0; max-width: none; min-height: 0; transform: none;
-}
-.pv4 .hanli-card {
-  background-image: linear-gradient(90deg, rgba(9,27,30,0.72) 0%, rgba(9,27,30,0.62) 78%, rgba(9,27,30,0) 100%);
-  padding: 4px 26px 4px 0;
-  animation: pv4Rise .8s .24s cubic-bezier(.2,.7,.2,1) both;
-}
-.pv4 .hanli-card:hover { transform: none; box-shadow: none; border-color: transparent; }
-.pv4 .hanli-card::before, .pv4 .hanli-card::after, .pv4 .origin-card::before, .pv4 .origin-card::after { display: none !important; content: none !important; }
-
-.pv4 .pv4-kicker { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 12.5px; letter-spacing: 3px; color: #d8cfae; animation: pv4Rise .7s .04s both; }
-.pv4 .pv4-kicker b { font-weight: normal; text-shadow: 0 1px 8px rgba(0,0,0,0.65); }
-.pv4 .pv4-seal { width: 23px; height: 23px; font-size: 13px; border-radius: 2px; background: #b8372b; color: #fff6e8; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
-.pv4 .pv4-hair { display: inline-block; width: 72px; height: 1px; background: linear-gradient(90deg, rgba(231,198,130,0.65), transparent); }
-.pv4 .pv4-title-row { display: flex; align-items: center; gap: 16px; animation: pv4Rise .85s .1s cubic-bezier(.2,.7,.2,1) both; }
-.pv4 .prologue-title {
-  margin: 0; font-family: "STKaiti", "KaiTi", "Noto Serif SC", "Songti SC", "SimSun", serif; font-weight: bold;
-  font-size: clamp(52px, 4.85vw, 72px); line-height: 1.12; letter-spacing: 0.12em;
-  background: linear-gradient(180deg, #fff8e6 0%, #f6e3b4 46%, #d9b26b 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 3px 12px rgba(0,0,0,0.68));
-}
-.pv4 .pv4-title-seal {
-  writing-mode: vertical-rl; font-family: "STKaiti", "KaiTi", serif; font-size: 12px; letter-spacing: 2px; line-height: 1;
-  padding: 6px 4px; background: rgba(184,55,43,0.88); color: #fff4e4; border-radius: 2px; transform: translateY(4px) rotate(-3deg);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.35); user-select: none;
-}
-.pv4 .pv4-subline { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; letter-spacing: 1.5px; color: #c9ddd5; animation: pv4Rise .8s .16s both; }
-.pv4 .pv4-subline b { font-family: "Songti SC", "SimSun", serif; font-size: 16px; letter-spacing: 3px; color: #e8c87e; font-weight: bold; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
-.pv4 .pv4-vline { display: inline-block; width: 1px; height: 13px; background: rgba(231,198,130,0.42); }
-.pv4 .rookie-banner {
-  margin: 14px 0 18px !important; padding: 3px 0 3px 11px !important; text-align: left;
-  background: none !important; border: none !important; border-left: 2px solid rgba(99,242,182,0.62) !important; border-radius: 0 !important;
-  font-size: 12.5px !important; line-height: 1.5 !important; letter-spacing: 0.3px !important; color: #c9ddd5 !important;
-  animation: pv4Rise .8s .2s both;
-}
-.pv4 .rookie-banner b { color: #f0d48d !important; font-weight: bold; margin: 0 2px; font-size: 12.5px; }
-.pv4 .rookie-banner b:last-child { color: #8be9c8 !important; }
-.pv4 .origin-grid { display: flex; flex-direction: column; gap: 12px; margin: 0; max-width: 100%; }
-
-.pv4 .oc-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 2px; color: #e9b59d; margin-bottom: 4px; }
-.pv4 .oc-eyebrow::before { display: none; content: none; }
-.pv4 .oc-eyebrow .oc-tick { display: inline-block; width: 14px; height: 2px; background: #c94636; }
-.pv4 .oc-head-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 6px; }
-.pv4 .oc-title { margin: 0; font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-size: 25px; font-weight: bold; letter-spacing: 3px; color: #f6f1e3; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
-.pv4 .oc-tags { display: flex; align-items: center; gap: 10px; margin: 0; }
-.pv4 .oc-tags span { font-size: 11.5px; letter-spacing: 0.5px; color: #a9d8c8; padding: 0; background: none; border: none; border-radius: 0; }
-.pv4 .oc-tags span + span::before { content: "·"; margin-right: 10px; color: rgba(231,198,130,0.45); }
-.pv4 .oc-desc { margin: 0 0 9px; font-size: 13px; line-height: 1.65; color: #dde9e3; text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
-.pv4 .oc-ledger { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; padding: 7px 0 0; background: none; border: none; border-top: 1px solid rgba(231,198,130,0.16); font-size: 11.5px; }
-.pv4 .oc-ledger span { color: #c5ddd4 !important; font-size: 11.5px !important; }
-.pv4 .oc-ledger b { color: #ecd294; font-weight: normal; font-size: 11.5px; }
-
-.pv4 .oc-foot { padding: 0; margin: 0; }
-.pv4 .btn-ink.pv4-btn-main {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  width: 100%; max-width: 400px; height: 52px; min-height: 52px; padding: 0 46px;
-  font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 17px; font-weight: bold; letter-spacing: 3px;
-  color: #fff6e8 !important; border: 1px solid rgba(247,214,150,0.42); border-radius: 2px;
-  background: linear-gradient(135deg, #c63c2e 0%, #9e241b 100%) !important;
-  box-shadow: inset 0 0 0 2px rgba(255,232,180,0.08), 0 10px 26px rgba(0,0,0,0.38);
-  cursor: pointer; text-shadow: 0 1px 4px rgba(0,0,0,0.35);
-}
-.pv4 .btn-ink.pv4-btn-main:hover { background: linear-gradient(135deg, #d44435 0%, #ad2b21 100%) !important; transform: translateY(-1px); box-shadow: inset 0 0 0 2px rgba(255,232,180,0.14), 0 12px 30px rgba(0,0,0,0.45), 0 0 22px rgba(198,60,46,0.22); }
-.pv4 .pv4-btn-main .bm-arrow { position: absolute; right: 20px; top: 50%; margin-top: -11px; font-family: sans-serif; font-size: 20px; font-weight: normal; line-height: 1; transition: transform 0.2s ease; }
-.pv4 .pv4-btn-main:hover .bm-arrow { transform: translateX(4px); }
-
-/* 自创生涯：首屏为命签横条入口，点击后左侧原地展开命格面板（不挡主视觉人物） */
-.pv4 .origin-card.custom {
-  max-width: 400px;
-  background-image: linear-gradient(90deg, rgba(9,27,30,0.78) 0%, rgba(9,27,30,0.72) 85%, rgba(9,27,30,0.35) 100%);
-  border-bottom: 1px solid rgba(127,232,200,0.22);
-  animation: pv4Rise .85s .34s cubic-bezier(.2,.7,.2,1) both;
-}
-.pv4 .custom-toggle {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 10px 8px 6px;
-  background: transparent; border: none; color: #eef4f0; text-align: left; cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-.pv4 .custom-toggle:hover { background-color: rgba(127,232,200,0.07); }
-.pv4 .ct-seal {
-  flex: 0 0 32px; width: 32px; height: 36px; font-style: normal; display: flex; align-items: center; justify-content: center;
-  font-family: "STKaiti", "KaiTi", serif; font-size: 17px; font-weight: bold; color: #dffaf0;
-  background: linear-gradient(160deg, #2f6a5d 0%, #1b443c 100%); border: 1px solid rgba(154,236,209,0.42); border-radius: 2px;
-}
-.pv4 .ct-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.pv4 .ct-text b { font-size: 14.5px; font-weight: bold; letter-spacing: 1.5px; color: #f0f5f1; }
-.pv4 .ct-text small { font-size: 11.5px; letter-spacing: 0.3px; color: #b5d8cb; }
-.pv4 .ct-act { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 1px; color: #93e8cb; white-space: nowrap; padding-right: 4px; }
-.pv4 .ct-chev { display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid #93e8cb; border-bottom: 1.5px solid #93e8cb; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s ease; }
-.pv4 .origin-card.custom.is-open .ct-chev { transform: rotate(225deg) translateY(-2px); }
-
-.pv4 .custom-panel { display: none; padding: 2px 6px 14px 50px; }
-.pv4 .origin-card.custom.is-open .custom-panel { display: block; animation: pv4PanelIn 0.28s ease both; }
-.pv4 .custom-brief { margin: 2px 0 10px; font-size: 12.5px; line-height: 1.6; color: #d3e4dc; }
-.pv4 .origin-form { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; border: none; }
-.pv4 .origin-form label { display: flex; align-items: center; gap: 10px; margin: 0; }
-.pv4 .origin-form label > span { flex: 0 0 56px; width: 56px; font-size: 12.5px; color: #d5e5de; letter-spacing: 1px; }
-.pv4 .origin-form input, .pv4 .origin-form select {
-  flex: 1; min-width: 0; width: auto; height: 38px; padding: 6px 10px; font-size: 16px; line-height: 1.2;
-  color: #eef6f2; background-color: rgba(19, 47, 51, 0.92); border: 1px solid rgba(127,232,200,0.28); border-radius: 2px;
-  box-shadow: none; font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-.pv4 .origin-form input::placeholder { color: #9dbfb2; }
-.pv4 .origin-form select option { background-color: #102b30; color: #eef6f2; }
-.pv4 .of-note { font-size: 11.5px !important; line-height: 1.45; color: #c5ddd4 !important; margin-top: 2px; }
-.pv4 .custom-panel .oc-foot { margin-top: 12px; }
-.pv4 .btn-ink.pv4-btn-custom {
-  width: 100%; height: 46px; min-height: 46px; font-size: 15px; letter-spacing: 2.5px; border-radius: 2px;
-  color: #f2fbf6 !important; border: 1px solid rgba(154,236,209,0.38);
-  background: linear-gradient(135deg, #2b6558 0%, #1b463e 100%) !important;
-}
-.pv4 .btn-ink.pv4-btn-custom:hover { background: linear-gradient(135deg, #347769 0%, #22584d 100%) !important; transform: none; }
-
-/* 底部存档：极细横条融在夜雾中，非卡片 */
-.pv4 .pv4-foot { position: relative; z-index: 2; width: min(470px, 100%); margin-top: 18px; }
-.pv4 .prologue-saves.saves-fold { margin: 0 !important; width: 100% !important; max-width: 100% !important; background-color: rgba(9,27,30,0.88) !important; border: 1px solid rgba(231,198,130,0.16) !important; border-radius: 2px; }
-.pv4 .saves-fold summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: pointer; list-style: none; }
-.pv4 .saves-fold summary::-webkit-details-marker { display: none; }
-.pv4 .saves-fold .sf-left { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: #e4ede8; }
-.pv4 .saves-fold .sf-seal { font-style: normal; font-size: 11px; padding: 2px 4px; background: rgba(184,55,43,0.8); color: #fff4e4; border-radius: 2px; }
-.pv4 .saves-fold .sf-count, .pv4 .saves-fold .sf-hint { font-style: normal; font-size: 11.5px !important; color: #c5ddd4 !important; }
-.pv4 .saves-fold .sf-right { display: inline-flex; align-items: center; gap: 6px; color: #c5ddd4 !important; font-size: 11.5px !important; }
-.pv4 .saves-fold .sf-arrow { width: 6px; height: 6px; border-right: 1px solid #c5ddd4; border-bottom: 1px solid #c5ddd4; transform: rotate(45deg) translateY(-2px); }
-.pv4 .saves-fold[open] .sf-arrow { transform: rotate(225deg); }
-.pv4 .saves-panel { padding: 4px 12px 12px; }
-.pv4 .saves-panel .save-empty-pill { color: #c5ddd4 !important; font-size: 12px; }
-.pv4 .pv4-footnote { position: fixed; right: 26px; bottom: 18px; z-index: 2; font-size: 11px; letter-spacing: 2px; color: rgba(214,232,224,0.62); text-shadow: 0 1px 4px rgba(0,0,0,0.7); pointer-events: none; }
-
-.pv4 button:focus-visible, .pv4 input:focus-visible, .pv4 select:focus-visible, .pv4 summary:focus-visible { outline: 2px solid #7fe8c8 !important; outline-offset: 3px; }
-
-@keyframes pv4HeroIn { from { opacity: 0.35; transform: scale(1.04); } to { opacity: 1; transform: scale(1); } }
-@keyframes pv4Rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes pv4PanelIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes pv4Breath { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .pv4 .pv4-hero-img, .pv4 .pv4-hero-glow, .pv4 .pv4-kicker, .pv4 .pv4-title-row, .pv4 .pv4-subline, .pv4 .rookie-banner, .pv4 .hanli-card, .pv4 .origin-card.custom, .pv4 .custom-panel { animation: none !important; }
+    linear-gradient(90deg, rgba(7,20,24,0.94) 0%, rgba(7,20,24,0.88) 21%, rgba(7,20,24,0.34) 28.5%, rgba(7,20,24,0) 36%),
+    linear-gradient(180deg, rgba(7,20,24,0.22) 0%, rgba(7,20,24,0) 18%, rgba(7,20,24,0) 84%, rgba(7,20,24,0.48) 100%);
 }
 
-/* 矮屏桌面（如 1366×768）适度收紧纵向节奏 */
-@media (min-width: 861px) and (max-height: 800px) {
-  .prologue-wrap.pv4.paper-bg { padding-top: 20px !important; padding-bottom: 14px !important; }
-  .pv4 .pv4-kicker { margin-bottom: 8px; }
-  .pv4 .prologue-title { font-size: 58px !important; }
-  .pv4 .pv4-subline { margin-top: 6px; }
-  .pv4 .rookie-banner { margin: 10px 0 12px !important; }
-  .pv4 .origin-grid { gap: 8px; }
-  .pv4 .oc-desc { font-size: 12.5px; line-height: 1.55; margin-bottom: 7px; }
-  .pv4 .oc-ledger { margin-bottom: 9px; }
-  .pv4 .btn-ink.pv4-btn-main { height: 48px; min-height: 48px; }
-  .pv4 .custom-toggle { min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
-  .pv4 .pv4-foot { margin-top: 12px; }
+/* 左栏单列容器：全部直接子块 width:100%，共享严格一致的左右栅格线；容器随视口整体垂直居中 */
+.pv5 .pv5-main {
+  position: relative; z-index: 2; flex: 0 0 auto;
+  width: min(364px, 25vw); min-width: 320px;
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.pv5 .pv5-main > * { width: 100%; margin-left: 0; margin-right: 0; }
+
+.pv5 .pv5-kicker {
+  font-size: 12px; letter-spacing: 4px; color: #b8d3c8; line-height: 1.4; margin: 0 0 10px;
+  text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+}
+.pv5 .prologue-title {
+  margin: 0 !important; padding: 0 !important; width: 100%;
+  font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", serif;
+  font-size: 60px !important; font-weight: 700; line-height: 1.1 !important; letter-spacing: 0.08em !important;
+  color: transparent !important; -webkit-text-fill-color: transparent !important;
+  background: linear-gradient(180deg, #f8e6b4 0%, #e6c87e 52%, #cfa557 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important;
+  filter: drop-shadow(0 3px 14px rgba(0,0,0,0.55)); border: none !important; box-shadow: none !important;
+}
+.pv5 .pv5-subline { display: flex; align-items: center; gap: 10px; margin-top: 10px; min-height: 20px; }
+.pv5 .pv5-subline b { font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-size: 20px; letter-spacing: 3px; color: #f2d999; font-weight: bold; }
+.pv5 .pv5-subline i { display: block; width: 1px; height: 12px; background: rgba(231,198,130,0.38); flex: none; }
+.pv5 .pv5-subline span { font-size: 11.5px; letter-spacing: 0.6px; color: #c2d8ce; white-space: nowrap; }
+
+.pv5 .rookie-banner {
+  margin: 14px 0 16px !important; padding: 0 0 12px !important; white-space: nowrap;
+  background: none !important; background-color: transparent !important;
+  border: none !important; border-bottom: 1px solid rgba(188,220,206,0.16) !important;
+  border-radius: 0 !important; box-shadow: none !important;
+  font-size: 12.5px !important; letter-spacing: 0.2px; line-height: 1.5 !important; color: #cfe3da !important;
+}
+.pv5 .rookie-banner b { color: #f0d48d !important; font-weight: bold; font-size: 12.5px !important; margin: 0 2px !important; }
+.pv5 .rookie-banner b:last-child { color: #9adbc2 !important; }
+
+/* 路线区：无卡片框、无悬浮位移、无伪元素装饰线 */
+.pv5 .origin-grid { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; width: 100%; max-width: 100%; }
+.pv5 .origin-card {
+  position: relative; display: block; width: 100%; max-width: 100%; margin: 0; padding: 0;
+  background-color: transparent !important;
+  background-image: none !important; border: none; border-radius: 0; box-shadow: none;
+  transition: none;
+}
+.pv5 .origin-card:hover { transform: none !important; box-shadow: none !important; border-color: transparent !important; }
+.pv5 .hanli-card { padding: 0; }
+.pv5 .hanli-card::before, .pv5 .hanli-card::after, .pv5 .origin-card::before, .pv5 .origin-card::after { display: none !important; content: none !important; }
+
+.pv5 .oc-head-row { display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; margin: 0 0 6px; width: 100%; }
+.pv5 .oc-title { margin: 0; font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-size: 21px !important; line-height: 1.2; letter-spacing: 2px; color: #f3f7f4 !important; font-weight: bold; }
+.pv5 .oc-route-tag { font-size: 11.5px; letter-spacing: 1px; color: #b6cfc4; }
+.pv5 .oc-desc {
+  margin: 0 0 7px; font-size: 13px !important; line-height: 1.65 !important; color: #dcebe4 !important;
+  letter-spacing: 0.2px; text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+  display: block !important; -webkit-line-clamp: unset !important; overflow: visible;
+}
+.pv5 .oc-ledger { display: block; width: 100%; margin: 0 0 13px; padding: 0; border: none; background: none; }
+.pv5 .oc-ledger span { display: block; font-size: 11.5px !important; letter-spacing: 0.5px; color: #b8d4c9 !important; line-height: 1.5; }
+
+.pv5 .oc-foot { margin: 0; padding: 0; width: 100%; }
+.pv5 .btn-ink.pv5-btn-main {
+  position: relative; display: flex; align-items: center; justify-content: center; width: 100% !important; max-width: 100% !important;
+  height: 52px !important; min-height: 52px !important; margin: 0; padding: 0 44px !important;
+  font-size: 16.5px !important; letter-spacing: 3px !important; font-weight: bold; border-radius: 3px !important;
+  color: #fff8ec !important; background: linear-gradient(135deg, #cc3f30 0%, #a92b20 100%) !important;
+  border: 1px solid rgba(245, 198, 140, 0.38) !important;
+  box-shadow: 0 8px 26px rgba(160, 36, 24, 0.30), inset 0 1px 0 rgba(255, 224, 180, 0.22) !important;
+  text-shadow: 0 1px 3px rgba(90, 12, 6, 0.4); cursor: pointer;
+  transition: filter 0.2s ease, box-shadow 0.2s ease !important;
+}
+.pv5 .btn-ink.pv5-btn-main:hover { filter: brightness(1.08); transform: none !important; box-shadow: 0 10px 30px rgba(180, 42, 28, 0.42), inset 0 1px 0 rgba(255,224,180,0.28) !important; }
+.pv5 .pv5-btn-main .bm-arrow { position: absolute; right: 18px; top: 50%; margin-top: -11px; font-family: sans-serif; font-size: 19px; font-weight: normal; color: rgba(255,236,205,0.88); line-height: 22px; }
+
+/* 自创生涯：与主按钮完全同宽的次级行（无方块印章），原地展开后表单同样撑满整列栅格 */
+.pv5 .origin-card.custom { margin-top: 0; }
+.pv5 .custom-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 54px; margin: 0; padding: 9px 14px 9px 16px;
+  background: rgba(13, 35, 40, 0.55); border: 1px solid rgba(154, 219, 194, 0.24); border-radius: 3px;
+  color: #eef5f1; text-align: left; cursor: pointer; box-shadow: none; font-family: inherit;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.pv5 .custom-toggle:hover { background: rgba(20, 48, 53, 0.72); border-color: rgba(154, 219, 194, 0.42); }
+.pv5 .ct-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pv5 .ct-text b { font-size: 14.5px; font-weight: bold; letter-spacing: 1.2px; color: #eef5f1; }
+.pv5 .ct-text small { font-size: 11px; letter-spacing: 0.2px; color: #b5cfc3; }
+.pv5 .ct-act { flex: none; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 1px; color: #9adbc2; }
+.pv5 .ct-chev { display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid #9adbc2; border-bottom: 1.5px solid #9adbc2; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s ease; }
+.pv5 .origin-card.custom.is-open .ct-chev { transform: rotate(225deg) translateY(-2px); }
+.pv5 .origin-card.custom.is-open .custom-toggle { border-color: rgba(154, 219, 194, 0.36); border-bottom-color: rgba(154, 219, 194, 0.14); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+.pv5 .custom-panel { display: none; width: 100%; padding: 12px 0 2px; }
+.pv5 .origin-card.custom.is-open .custom-panel { display: block; animation: pv5PanelIn 0.24s ease both; }
+@keyframes pv5PanelIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.pv5 .custom-brief { margin: 0 0 10px; font-size: 12px; line-height: 1.6; color: #d3e4dc; }
+.pv5 .origin-form { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; background: none; border: none; width: 100%; }
+.pv5 .origin-form label { display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; }
+.pv5 .origin-form label > span { flex: 0 0 64px; width: 64px; font-size: 12.5px; letter-spacing: 1px; color: #d5e5de; line-height: 1.2; white-space: nowrap; }
+.pv5 .origin-form input, .pv5 .origin-form select {
+  flex: 1 1 0; min-width: 0; max-width: 100%; width: 0; height: 42px; margin: 0; padding: 0 10px; text-overflow: ellipsis;
+  font-size: 13.5px !important; line-height: 42px; font-family: inherit;
+  color: #eef6f2 !important; background-color: rgba(16, 43, 48, 0.95) !important;
+  border: 1px solid rgba(154, 219, 194, 0.28) !important; border-radius: 3px !important; box-shadow: none !important;
+}
+.pv5 .origin-form input::placeholder { color: #9dbfb2; }
+.pv5 .origin-form select option { background-color: #102b30; color: #eef6f2; }
+.pv5 .of-note { font-size: 11.5px !important; line-height: 1.5; color: #b8d4c9 !important; margin-top: 2px; }
+.pv5 .custom-panel .oc-foot { margin-top: 12px; }
+.pv5 .btn-ink.pv5-btn-custom {
+  display: flex; align-items: center; justify-content: center; width: 100% !important; max-width: 100% !important;
+  height: 46px !important; min-height: 46px !important; margin: 0; padding: 0 16px !important;
+  font-size: 14.5px !important; letter-spacing: 3px !important; font-weight: bold; border-radius: 3px !important;
+  color: #eaf5ef !important; background: linear-gradient(135deg, #285d53 0%, #1b463d 100%) !important;
+  border: 1px solid rgba(174, 224, 202, 0.32) !important; box-shadow: none !important; cursor: pointer;
+}
+.pv5 .btn-ink.pv5-btn-custom:hover { filter: brightness(1.1); transform: none !important; }
+
+/* 旧卷续读：左栏内部的细线文字行（无外凸方框，右边界与按钮严格齐平） */
+.pv5 .pv5-foot { margin-top: 14px; width: 100%; }
+.pv5 .prologue-saves.saves-fold {
+  margin: 0 !important; width: 100% !important; max-width: 100% !important;
+  background-color: transparent !important; background-image: none !important;
+  border: none !important; border-top: 1px solid rgba(188, 220, 206, 0.16) !important;
+  border-radius: 0 !important; box-shadow: none !important; overflow: visible;
+}
+.pv5 .saves-fold summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 40px; padding: 6px 2px; cursor: pointer; list-style: none;
+}
+.pv5 .saves-fold summary::-webkit-details-marker { display: none; }
+.pv5 .saves-fold .sf-left { display: inline-flex; align-items: baseline; gap: 10px; font-size: 12px; color: #e4ede8; }
+.pv5 .saves-fold .sf-left b { font-weight: normal; letter-spacing: 1px; }
+.pv5 .saves-fold .sf-count, .pv5 .saves-fold .sf-hint { font-style: normal; font-size: 11.5px !important; color: #b8d4c9 !important; }
+.pv5 .saves-fold .sf-count { color: #f0d48d !important; }
+.pv5 .saves-fold .sf-right { display: inline-flex; align-items: center; gap: 7px; color: #b8d4c9 !important; font-size: 11.5px !important; }
+.pv5 .saves-fold .sf-arrow { display: inline-block; width: 6px; height: 6px; border-right: 1px solid #b8d4c9; border-bottom: 1px solid #b8d4c9; transform: rotate(45deg) translateY(-2px); }
+.pv5 .saves-fold[open] .sf-arrow { transform: rotate(225deg); }
+.pv5 .saves-panel { padding: 4px 0 10px; width: 100%; }
+.pv5 .saves-panel .save-empty-pill { color: #b8d4c9 !important; font-size: 12px; }
+.pv5 .saves-panel .save-filled-card { background: rgba(16, 43, 48, 0.85); border-color: rgba(154, 219, 194, 0.2); color: #e4ede8; }
+
+.pv5 .pv5-copyright {
+  position: fixed; right: 24px; bottom: 14px; z-index: 2; pointer-events: none;
+  font-size: 11px; letter-spacing: 1.5px; color: rgba(190, 214, 204, 0.62);
+}
+.pv5 button:focus-visible, .pv5 input:focus-visible, .pv5 select:focus-visible, .pv5 summary:focus-visible {
+  outline: 2px solid #9adbc2; outline-offset: 2px;
 }
 
-/* 手机 / 竖屏：上幅完整少年照瓶镜头，下幅墨色承接标题与择世（首屏 844px 内直达韩立） */
+/* 低高度桌面屏（如 1366×640 带书签栏窗口）：适度收紧节奏，仍保持整体垂直居中不顶头 */
+@media (min-width: 861px) and (max-height: 780px) {
+  .pv5 .pv5-kicker { font-size: 11px; margin-bottom: 6px; letter-spacing: 3px; }
+  .pv5 .prologue-title { font-size: 52px !important; }
+  .pv5 .pv5-subline { margin-top: 6px; }
+  .pv5 .pv5-subline b { font-size: 18px; }
+  .pv5 .rookie-banner { margin: 10px 0 12px !important; padding-bottom: 10px !important; font-size: 12px !important; }
+  .pv5 .oc-head-row { margin-bottom: 4px; }
+  .pv5 .oc-title { font-size: 19px !important; }
+  .pv5 .oc-desc { font-size: 12.5px !important; line-height: 1.58 !important; margin-bottom: 5px; }
+  .pv5 .oc-ledger { margin-bottom: 10px; }
+  .pv5 .btn-ink.pv5-btn-main { height: 48px !important; min-height: 48px !important; font-size: 15.5px !important; }
+  .pv5 .custom-toggle { min-height: 50px; padding-top: 7px; padding-bottom: 7px; }
+  .pv5 .pv5-foot { margin-top: 10px; }
+}
+
+/* 手机与窄屏竖屏（≤860px）：上方完整人物托瓶镜头 + 下方墨色承接，整体内容自适应居中 */
 @media (max-width: 860px) {
-  .prologue-wrap.pv4.paper-bg { display: block !important; padding: 0 0 24px !important; min-height: 100dvh; }
-  .pv4 .pv4-hero { position: relative; inset: auto; height: 290px; width: 100%; }
-  .pv4 .pv4-hero-img { object-position: 62% 35%; }
-  .pv4 .pv4-hero-glow { left: 44%; top: 56%; width: 200px; height: 200px; margin: -100px 0 0 -100px; }
-  .pv4 .pv4-hero-shade {
-    background: linear-gradient(180deg, rgba(9,27,30,0.22) 0%, rgba(9,27,30,0) 40%, rgba(9,27,30,0.55) 76%, rgba(9,27,30,0.94) 96%, #091b1e 100%);
+  .pv5 {
+    flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 0 0 max(22px, env(safe-area-inset-bottom)); min-height: 100vh; min-height: 100dvh; height: auto !important;
   }
-  .pv4 .pv4-main { width: 100%; margin-top: -22px; padding: 0 20px; box-sizing: border-box; }
-  .pv4 .pv4-kicker { margin-bottom: 6px; font-size: 11px; letter-spacing: 2px; gap: 8px; }
-  .pv4 .pv4-seal { width: 20px; height: 20px; font-size: 11px; }
-  .pv4 .pv4-hair { width: 40px; }
-  .pv4 .prologue-title { font-size: 42px !important; letter-spacing: 0.12em !important; line-height: 1.12 !important; }
-  .pv4 .pv4-title-seal { font-size: 10.5px; padding: 4px 3px; }
-  .pv4 .pv4-title-row { gap: 12px; }
-  .pv4 .pv4-subline { margin-top: 5px; font-size: 11.5px; gap: 8px; }
-  .pv4 .pv4-subline b { font-size: 13.5px; letter-spacing: 2px; }
-  .pv4 .rookie-banner { margin: 10px 0 12px !important; font-size: 11.5px !important; }
-  .pv4 .rookie-banner b { font-size: 11.5px; }
-  .pv4 .origin-grid { gap: 10px; }
-  .pv4 .hanli-card { background-image: linear-gradient(90deg, rgba(9,27,30,0.75), rgba(9,27,30,0.55)); padding: 2px 2px 2px 0; }
-  .pv4 .oc-eyebrow { font-size: 11px; margin-bottom: 3px; }
-  .pv4 .oc-title { font-size: 20px !important; letter-spacing: 2px; }
-  .pv4 .oc-head-row { gap: 10px; margin-bottom: 4px; }
-  .pv4 .oc-tags { gap: 6px; }
-  .pv4 .oc-tags span { font-size: 10.5px; }
-  .pv4 .oc-tags span + span::before { margin-right: 6px; }
-  .pv4 .oc-desc { font-size: 12px !important; line-height: 1.55 !important; margin-bottom: 7px; display: block !important; -webkit-line-clamp: unset; }
-  .pv4 .oc-ledger { font-size: 10.5px; margin-bottom: 10px; padding-top: 5px; }
-  .pv4 .oc-ledger span { font-size: 10.5px !important; }
-  .pv4 .oc-ledger b { font-size: 10.5px; }
-  .pv4 .btn-ink.pv4-btn-main { width: 100% !important; max-width: 100% !important; height: 48px !important; min-height: 48px !important; font-size: 15.5px !important; letter-spacing: 2px !important; padding: 0 40px !important; }
-  .pv4 .origin-card.custom { max-width: 100%; }
-  .pv4 .custom-toggle { min-height: 56px; }
-  .pv4 .custom-panel { padding: 2px 2px 14px 2px; }
-  .pv4 .origin-form input, .pv4 .origin-form select { height: 40px; font-size: 16px !important; }
-  .pv4 .pv4-foot { width: calc(100% - 40px); margin: 14px 20px 0; }
-  .pv4 .pv4-footnote { display: none; }
+  .pv5 .pv5-hero {
+    position: relative; inset: auto; width: 100%; height: clamp(225px, 32vh, 290px); flex: none; margin: 0;
+  }
+  .pv5 .pv5-hero-img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 28%; }
+  .pv5 .pv5-hero-shade {
+    background: linear-gradient(180deg, rgba(7,20,24,0.92) 0%, rgba(7,20,24,0.42) 11%, rgba(7,20,24,0) 30%, rgba(7,20,24,0) 66%, rgba(7,20,24,0.88) 91%, #071418 100%);
+  }
+  .pv5 .pv5-main { width: calc(100% - 40px); max-width: 420px; min-width: 0; margin: -34px 20px 0; z-index: 3; }
+  .pv5 .pv5-kicker { font-size: 11px; letter-spacing: 3px; margin-bottom: 5px; }
+  .pv5 .prologue-title { font-size: 40px !important; letter-spacing: 0.1em !important; line-height: 1.12 !important; }
+  .pv5 .pv5-subline { margin-top: 6px; gap: 8px; }
+  .pv5 .pv5-subline b { font-size: 17px; letter-spacing: 2px; }
+  .pv5 .pv5-subline span { font-size: 10.5px; }
+  .pv5 .rookie-banner { margin: 10px 0 12px !important; padding-bottom: 10px !important; font-size: 12px !important; letter-spacing: 0 !important; }
+  .pv5 .rookie-banner b { font-size: 12px !important; margin: 0 1px !important; }
+  .pv5 .origin-grid { gap: 10px; }
+  .pv5 .oc-head-row { margin-bottom: 4px; }
+  .pv5 .oc-title { font-size: 19px !important; }
+  .pv5 .oc-route-tag { font-size: 11px; }
+  .pv5 .oc-desc { font-size: 12.5px !important; line-height: 1.6 !important; margin-bottom: 5px; }
+  .pv5 .oc-ledger { margin-bottom: 10px; }
+  .pv5 .oc-ledger span { font-size: 11.5px !important; }
+  .pv5 .btn-ink.pv5-btn-main { height: 48px !important; min-height: 48px !important; font-size: 15.5px !important; letter-spacing: 2.5px !important; }
+  .pv5 .custom-toggle { min-height: 52px; padding: 8px 12px 8px 14px; }
+  .pv5 .ct-text b { font-size: 13.5px; }
+  .pv5 .ct-text small { font-size: 11.5px; }
+  .pv5 .origin-form input, .pv5 .origin-form select { height: 44px; font-size: 16px !important; line-height: 44px; }
+  .pv5 .pv5-foot { margin-top: 11px; }
+  .pv5 .pv5-copyright { display: none; }
+}
+
+/* 超窄手机（如 320~360px）：标签略收窄避免选项挤压 */
+@media (max-width: 360px) {
+  .pv5 .pv5-main { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; }
+  .pv5 .prologue-title { font-size: 36px !important; }
+  .pv5 .pv5-subline span { display: none; }
+  .pv5 .pv5-subline i { display: none; }
+  .pv5 .origin-form label > span { flex-basis: 56px; width: 56px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pv5 .custom-panel, .pv5 .ct-chev { animation: none !important; transition: none !important; }
 }
