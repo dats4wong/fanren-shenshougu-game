@@ -864,8 +864,8 @@
     const hanImgs = [illusMap.departure, illusMap.chosen, illusMap.bottle, (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU)];
     const hanCaps = [
       '绣像一 · 五里沟辞亲：娘缝平安符，三叔村口相候',
-      '绣像二 · 彩霞山外：落选农家子，墨神医一眼挑中',
-      '绣像三 · 药庐灯下：师父授功教字，旧青瓶紧闭不开',
+      '绣像二 · 炼骨崖外：记名弟子下山遇墨老，同门共入神手谷',
+      '绣像三 · 药庐灯下：口诀月银翻一番，旧青瓶蒙尘四年',
       '今日起居之处 · 神手谷晨景（合册即入此间）'
     ];
     const cusImgs = [illusMap.mortal, illusMap.breath, illusMap.town];
@@ -1156,6 +1156,257 @@
   }
   FRX.UIScene.guideAction = guideAction;
 
+  // ==================== 神手谷八日程 UI 渲染 ====================
+  function eightDayMainCardHtml(S) {
+    const Gd = Guide();
+    if (!Gd || !Gd.computeEightDay) return '';
+    const ed = Gd.computeEightDay(S);
+    if (!ed.available) return '';
+    const E = esc;
+    if (ed.finished) {
+      if (ed.state && ed.state.endBannerClosed) return '';
+      return `<div class="eight-day-card is-finished">
+        <div class="edc-fin-row">
+          <span class="edc-seal seal-green">历</span>
+          <div class="edc-fin-txt"><b>《神手谷八日程》已圆满走完</b><span>八块核心玩法都亲手摸过一遍了，接下来安心过神手谷的日常日子。</span></div>
+          <div class="edc-fin-btns">
+            <button class="btn-ink btn-dai" data-fact="guideAct" data-act="open_guide">接着看日常细步 ›</button>
+            <button class="btn-ghost" data-fact="sevenRestart">再走一遍</button>
+            <button class="btn-ghost edc-quiet" data-fact="sevenDo" data-code="close_end_banner">知道了 ×</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    if (!ed.active) return '';
+    const cur = ed.days[ed.cur];
+    const p = me(S);
+    const expand = !!(ed.state && ed.state.expandMain);
+    const nextShort = cur.idx < 7 ? ed.days[cur.idx + 1].shortLabel : '';
+
+    // 主按钮（紧凑态与展开态共用同一主行动 code，保证稳定可点）
+    let primaryBtn = '';
+    if (cur.done) {
+      primaryBtn = `<button class="btn-ink btn-zhu edc-main-btn" data-fact="sevenNext">${cur.idx < 7 ? '明日：' + E(nextShort) + ' ›' : '圆满收卷 ›'}</button>`;
+    } else if (cur.key === 'mapshop') {
+      primaryBtn = `<button class="btn-ink btn-zhu edc-main-btn" data-fact="sevenDo" data-code="map_qn">摊开舆图看青牛镇 ›</button>`;
+    } else {
+      const labels = { farm: '去药田 ›', martial: '去武艺页 ›', cultivate: '去药庐修炼 ›', bottle: '翻小绿瓶 ›' };
+      primaryBtn = `<button class="btn-ink btn-zhu edc-main-btn" data-fact="sevenDo" data-code="open_cur">${E(labels[cur.key] || ('去' + cur.shortLabel + ' ›'))}</button>`;
+    }
+
+    const compactDots = ed.days.map(d => `<span class="edc-dot ${d.done ? 'is-done' : (d.current ? 'is-cur' : '')}" title="${E(d.dayLabel)}：${E(d.shortLabel)}${d.done ? '（已达成）' : ''}">${d.done ? '✓' : (d.idx + 1)}</span>`).join('');
+
+    const compactHtml = `<div class="edc-compact-row">
+        <span class="edc-seal">${E(cur.seal)}</span>
+        <div class="edc-c-main">
+          <div class="edc-c-title"><b>八日程 ${cur.idx + 1}/8 · ${E(cur.dayLabel)}：${E(cur.shortLabel)}</b><span class="edc-c-status">${cur.done ? '<i class="ok">今日已达成 ✓</i>' : '已完成 ' + ed.doneCount + '/8'}</span></div>
+          <div class="edc-c-sub">${cur.done ? ('已掌握「' + E(cur.shortLabel) + '」，点右侧按钮接着体验下一项。') : ('去哪点：' + E(cur.where))}</div>
+        </div>
+        <div class="edc-dots" aria-label="八日程进度">${compactDots}</div>
+        <div class="edc-c-btns">
+          ${primaryBtn}
+          <button class="btn-ghost edc-sm-btn" data-fact="sevenDo" data-code="toggle_expand" aria-expanded="false">细览 ▾</button>
+          <button class="btn-ghost edc-sm-btn edc-more-btn" data-fact="sevenManual">总表</button>
+          <button class="btn-ghost edc-sm-btn edc-quiet edc-more-btn" data-fact="sevenDo" data-code="dismiss" title="收起后可在手册「八日程」随时再打开">×</button>
+        </div>
+      </div>`;
+
+    if (!expand) return `<div class="eight-day-card is-compact" data-ui-hook="eight-day-card">${compactHtml}</div>`;
+
+    const pillsHtml = ed.days.map((d, i) => {
+      const cls = d.done ? 'is-done' : (d.current ? 'is-cur' : '');
+      return `<button class="edc-pill ${cls}" data-fact="sevenOpenDay" data-idx="${i}" title="第 ${i+1} 天：${E(d.title)}（点按可直接跳到这一天）">
+        <span class="edcp-top">${d.done ? '✓' : E(d.dayLabel.replace('第','').replace('天',''))}</span>
+        <b>${E(d.shortLabel)}</b>
+      </button>`;
+    }).join('');
+
+    let actionsHtml = '';
+    if (cur.done) {
+      actionsHtml = `<div class="edc-act-row"><span class="edc-done-tag">今日体验已达成 ✓</span>${primaryBtn}</div>`;
+    } else if (cur.key === 'mapshop') {
+      const calc = FRX.Data.calcTravel(p.location, 'qingniu', 'walk') || { days: 2, coin: 1 };
+      const lack = +(Math.max(0, calc.coin - (p.silver || 0))).toFixed(1);
+      const coinTxt = calc.coin > 0 ? calc.coin.toFixed(1) + ' 两' : '不耗脚钱';
+      actionsHtml = `<div class="edc-act-row wrap">
+          ${p.location === 'qingniu'
+            ? `<button class="btn-ink btn-zhu" data-fact="sevenDo" data-code="shop_open">进回春堂药铺柜台 ›</button>`
+            : (lack > 0
+              ? `<button class="btn-sm edc-dis" disabled title="盘缠不够，可先去差事榜挣钱或用右侧旧行情账">步行去青牛镇（盘缠还差 ${lack} 两）</button>`
+              : `<button class="btn-ink btn-zhu" data-fact="sevenDo" data-code="travel_qn">步行去青牛镇（约 ${calc.days} 日 · 路费 ${coinTxt}）</button>`)}
+          <button class="btn-ghost" data-fact="sevenDo" data-code="market_ledger" title="不想花路费赶路？先翻镇上带回的旧行情账也能完成今天">免赶路：翻旧行情账</button>
+        </div>`;
+    } else {
+      actionsHtml = `<div class="edc-act-row wrap">
+          ${primaryBtn}
+          ${cur.key === 'martial' ? `<button class="btn-ghost" data-fact="sevenDo" data-code="martial_watch">先在场边观摩把式（0 钱）</button>` : ''}
+        </div>`;
+    }
+
+    return `<div class="eight-day-card" data-ui-hook="eight-day-card">
+      <div class="edc-expanded-head">
+        <span class="edc-head-note">神手谷八日程 · 只指路不锁路 · 已完成 ${ed.doneCount}/8</span>
+        <div class="edc-head-btns">
+          <button class="btn-ghost edc-sm-btn" data-fact="sevenDo" data-code="toggle_expand" aria-expanded="true">收起细览 ▴</button>
+          <button class="btn-ghost edc-sm-btn" data-fact="sevenManual">八天总表</button>
+          ${!cur.done ? `<button class="btn-ghost edc-sm-btn" data-fact="sevenDo" data-code="skip" title="今天先跳过，直接进入下一天的主题">略过今天</button>` : ''}
+          <button class="btn-ghost edc-sm-btn edc-quiet" data-fact="sevenDo" data-code="dismiss" title="收起后可在「求生指引 → 八日程」随时再打开">收起 ×</button>
+        </div>
+      </div>
+      <div class="edc-pills">${pillsHtml}</div>
+      <div class="edc-body">
+        <div class="edc-main">
+          <span class="edc-mood">${E(cur.dayLabel)} · ${E(cur.mood)}</span>
+          <h4 class="edc-title">${E(cur.title)}</h4>
+          <p class="edc-hook">${E(cur.hook)}</p>
+          <div class="edc-canon"><b>原著依据</b>${E(cur.canonRef.replace(/^原著锚点：/, ''))}</div>
+        </div>
+        <div class="edc-side">
+          <div class="edc-how-line"><b>去哪点</b><span>${E(cur.where)}</span></div>
+          <details class="edc-details" open>
+            <summary>今天具体体验什么与收益账 ▾</summary>
+            <p><strong>做什么：</strong>${E(cur.what)}</p>
+            <p><strong>明白的事：</strong>${E(cur.gain)}</p>
+          </details>
+          ${actionsHtml}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function eightDayDrawerStripHtml(S, drawerType) {
+    const Gd = Guide();
+    if (!Gd || !Gd.eightDayIsForDrawer) return '';
+    const ed = Gd.eightDayIsForDrawer(S, drawerType);
+    if (!ed) return '';
+    const E = esc, cur = ed.curDef, p = me(S);
+    let midHtml = '', rightHtml = '';
+    const nextLabel = cur.idx < 7 ? '明日：' + ed.days[cur.idx + 1].shortLabel + ' ›' : '圆满收卷 ›';
+    const nextBtn = `<button class="btn-ink btn-zhu ed8-btn" data-fact="sevenNext">${E(nextLabel)}</button>`;
+
+    if (cur.done) {
+      const tips = {
+        bag: '家底已看清：银钱、丹药、药材与信件分类都在这了。',
+        farm: '药田本分已做到：水分涨上来了，记得药龄到 3 年才好炼丹。',
+        jobs: '差事榜已认清：想接长短期活看「期限」与「交付地」，别接了忘了交。',
+        martial: '武艺门路已入门：往后积药散人情找厉飞雨换七绝堂真功夫。',
+        cultivate: '真元已涨了一截：上方进度条就是每次苦修与服药攒下的底。',
+        mapshop: '回春堂柜台已认全：一年鲜货交账配药，三年陈药靠自己种。',
+        people: '左近的人与识海风声已开：可顺手跟厉飞雨聊两句，或给风声标个批注。',
+        bottle: '旧青瓶的秘密被你推开了一线——往后夜里多让它见星光。'
+      };
+      midHtml = `<b class="ed8-ok">✓ ${E(cur.dayLabel)}已达成</b><span class="ed8-hint">${E(tips[cur.key] || '今日体验已完成。')}</span>`;
+      rightHtml = nextBtn;
+    } else {
+      midHtml = `<b>${E(cur.dayLabel)} · ${E(cur.shortLabel)}</b><span class="ed8-hint">${E(cur.gain)}</span>`;
+      if (cur.key === 'farm') rightHtml = `<button class="btn-sm zhu" data-fact="sevenDo" data-code="farm_water">帮苗畦浇次水（0 耗时）</button>`;
+      else if (cur.key === 'martial') {
+        const lack = Math.max(0, +(4 - (p.silver || 0)).toFixed(1));
+        rightHtml = `${lack > 0 ? `<button class="btn-sm ed8-dis" disabled>学费差 ${lack} 两</button>` : `<button class="btn-sm zhu" data-fact="sevenDo" data-code="martial_learn">花 4 两拜学外门拳脚（1 日）</button>`}<button class="btn-sm" data-fact="sevenDo" data-code="martial_watch">场边观摩（0 钱）</button>`;
+      } else if (cur.key === 'cultivate') rightHtml = `<button class="btn-sm zhu" data-fact="sevenDo" data-code="cult_one">在蒲团苦修一日</button>`;
+      else if (cur.key === 'mapshop') rightHtml = `<button class="btn-sm zhu" data-fact="sevenDo" data-code="shop_open">进回春堂柜台</button>`;
+      else if (cur.key === 'people') rightHtml = `<button class="btn-sm" data-fact="sevenDo" data-code="open_journal_rumor">也翻翻识海风声 ›</button>`;
+      else if (cur.key === 'bottle') rightHtml = `<button class="btn-sm zhu" data-fact="sevenDo" data-code="bottle_observe">摆到院中守一宿（1 日）</button>`;
+    }
+
+    return `<div class="eight-drawer-strip ${cur.done ? 'is-done' : ''}" data-eight-day="${cur.idx + 1}">
+      <span class="ed8-tag">八日程 ${cur.idx + 1}/8</span>
+      <div class="ed8-mid">${midHtml}</div>
+      <div class="ed8-btns">${rightHtml}${!cur.done ? `<button class="btn-ghost ed8-skip" data-fact="sevenDo" data-code="skip" title="略过今天，明天再体验别的新功能">略过</button>` : ''}</div>
+    </div>`;
+  }
+
+  function eightDayManualHtml(S) {
+    const E = esc, ed = Guide().computeEightDay(S);
+    const cards = ed.days.map((d, i) => `<div class="flow-step-card ${d.done ? 'is-done' : ''} ${d.current ? 'is-cur' : ''}">
+      <div class="fsc-rail"><span class="fsc-num ${d.done ? 'ok' : (d.current ? 'now' : '')}">${d.done ? '✓' : (i + 1)}</span>${i < 7 ? '<span class="fsc-line"></span>' : ''}</div>
+      <div class="fsc-body">
+        <div class="fsc-head"><b class="fsc-title">${E(d.dayLabel)} · ${E(d.title)}</b><div class="fsc-badges">${d.done ? '<span class="fsb done">已亲手体验</span>' : (d.skipped ? '<span class="fsb todo">已略过</span>' : (d.current ? '<span class="fsb cur">今天正在这步</span>' : '<span class="fsb todo">待体验</span>'))}</div></div>
+        <div class="fsc-where">去哪点：${E(d.where)}</div>
+        <div class="fsc-desc">${E(d.hook)}</div>
+        <div style="font-size:13px;color:#3d4944;line-height:1.8;margin-top:6px;">${E(d.what)}</div>
+        <div class="fsc-cost">弄明白的收益：${E(d.gain)}</div>
+        <div class="fsc-canon">原著依据：${E(d.canonRef.replace(/^原著锚点：/, ''))}</div>
+        <div class="fsc-actions">
+          <button class="btn-ink ${d.current ? '' : 'btn-dai'}" data-fact="sevenOpenDay" data-idx="${i}">${d.done ? '再去看看「' + E(d.shortLabel) + '」 ›' : '去第 ' + (i + 1) + ' 天：' + E(d.shortLabel) + ' ›'}</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+    return `<div class="gd-banner">
+      <div style="font-size:13.5px;line-height:1.85;">这是专门给新手排的一套<strong>前期全功能体验</strong>：合上书页后的头八天，每天只带你亲手摸熟一块玩法——从摸家底、种药草，到挣盘缠、学武艺、打坐炼丹、跑市镇认铺子，再到会兄弟、听风声、翻旧瓶。<b>步序推进不占死日历，只指路不锁路</b>；中途闭关多日也不会跳课。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-ink btn-zhu" data-fact="${ed.active ? 'sevenDo' : 'sevenRestart'}" data-code="${ed.active ? 'open_cur' : ''}">${ed.active ? '继续第 ' + (ed.cur + 1) + ' 天：' + E(ed.curDef.shortLabel) + ' ›' : '从头开始八日程 ›'}</button>
+        ${ed.active ? `<button class="btn-ghost" data-fact="sevenRestart">从头再走一遍</button><button class="btn-ghost" data-fact="sevenDo" data-code="dismiss">收起主界面八日程卡</button>` : `<button class="btn-ghost" data-fact="sevenDo" data-code="reopen_active">展开主界面八日程卡</button>`}
+      </div>
+    </div>
+    <div class="gd-sec-title">神手谷八日程 · 全八天一览（点任意一天直接跳转体验）</div>
+    <div class="flow-list">${cards}</div>`;
+  }
+
+  function runEightDayCmd(S, cmd, ctx) {
+    if (!cmd) return;
+    if (cmd.advance && ctx.afterAdvance) ctx.afterAdvance();
+    if (cmd.msg) ctx.toast(cmd.msg);
+    if (cmd.openMapTab || cmd.selectNode || cmd.goNode) {
+      ctx.closeDrawer && ctx.closeDrawer();
+      ctx.goNode(cmd.selectNode || cmd.goNode || 'qingniu');
+      ctx.refresh && ctx.refresh();
+      return;
+    }
+    if (cmd.openDrawer) {
+      ctx.openDrawer(cmd.openDrawer.type, cmd.openDrawer.data || {});
+      ctx.refresh && ctx.refresh();
+      return;
+    }
+    if (cmd.closeDrawer) { ctx.closeDrawer && ctx.closeDrawer(); }
+    ctx.refresh && ctx.refresh();
+    ctx.refreshDrawer && ctx.refreshDrawer();
+  }
+
+  function handleSevenFact(S, fact, el, ctx) {
+    const Gd = Guide();
+    if (!Gd || !Gd.eightDayDo) return;
+    let code = el.dataset.code || '';
+    if (fact === 'sevenOpenTarget') code = 'open_cur';
+    else if (fact === 'sevenNext') code = 'next';
+    else if (fact === 'sevenSkip') code = 'skip';
+    else if (fact === 'sevenDismiss') code = 'dismiss';
+    else if (fact === 'sevenRestart') code = 'restart';
+    else if (fact === 'sevenManual') code = 'manual';
+    else if (fact === 'sevenOpenDay') {
+      const r = Gd.eightDayDo(S, 'open_day', Number(el.dataset.idx));
+      runEightDayCmd(S, r, ctx); return;
+    } else if (fact === 'sevenDo') {
+      if (code === 'toggle_expand') {
+        const st = Gd.ensureEightDay(S);
+        st.expandMain = !st.expandMain;
+        ctx.refresh && ctx.refresh(); return;
+      }
+      if (code === 'close_end_banner') {
+        const st = Gd.ensureEightDay(S);
+        st.endBannerClosed = true;
+        ctx.refresh && ctx.refresh(); ctx.refreshDrawer && ctx.refreshDrawer(); return;
+      }
+      if (code === 'reopen_active') {
+        const st = Gd.ensureEightDay(S);
+        st.active = true; st.finished = false; if (st.cur >= 7) st.cur = 0;
+        ctx.refresh && ctx.refresh(); ctx.refreshDrawer && ctx.refreshDrawer(); return;
+      }
+    }
+    const r = Gd.eightDayDo(S, code);
+    if (code === 'farm_water' && typeof document !== 'undefined' && document.querySelector('.eight-drawer-strip')) {
+      if (r.msg) ctx.toast(r.msg);
+      if (r.advance && ctx.afterAdvance) ctx.afterAdvance();
+      ctx.refresh && ctx.refresh();
+      ctx.refreshDrawer && ctx.refreshDrawer();
+      return;
+    }
+    runEightDayCmd(S, r, ctx);
+  }
+  FRX.UIScene.eightDayMainCardHtml = eightDayMainCardHtml;
+  FRX.UIScene.eightDayDrawerStripHtml = eightDayDrawerStripHtml;
+
   function stepListHtml(steps, E) {
     return steps.map(s => `<div class="gd-step ${s.done ? 'is-done' : ''}">
       <span class="gd-check">${s.done ? '✓' : '○'}</span><span class="gd-txt">${E(s.text)}</span>
@@ -1235,7 +1486,7 @@
     const tlHtml = (() => {
       if (gd.protectSpoiler) {
         const cleanPast = [
-          { age: '10 岁 · 入七玄门', title: '寒门药童入神手谷', canon: '三叔带你进七玄门参加试炼，你在选拔里落了后，却被神手谷的墨神医一眼挑中，收为亲传弟子，传你医术与《长春功》。', why: '安分守己、勤勉做事，把药田种好、把功课练扎实，就是师父眼里最争气的徒弟。', scope: '开局前已发生', _isCur: false },
+          { age: '10 岁 · 入七玄门', title: '落选后遇墨大夫进神手谷', canon: '三叔引荐你入七玄门参选，炼骨崖登山你未在正午前登顶却苦撑到底，被岳堂主破例收为记名弟子；下山路上遇缺药童的墨大夫，你与同是记名的张铁被他一同要回神手谷做炼药童子与采药弟子，学采药炼药医术与《长春功》口诀。', why: '安分守己、勤勉做事，把药田种好、把功课练扎实，就是师父眼里最争气的徒弟。', scope: '开局前已发生', _isCur: false },
           { age: '10 岁 · 拾得叶纹青瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
           { age: '14.5 岁 · 本局开局', title: '种田炼药 · 把日子过稳当', canon: '越历六十四年秋，你在神手谷修习《长春功》到第三层。师父待你温和，近日来常问你功课，百草园的收成也要你多多上心。', why: '先把手头的三件事做顺：浇水收药、打坐练功、交账请安领师父授业。', scope: '你当下所在', _isCur: true }
         ];
@@ -1247,16 +1498,19 @@
 
     const loreSt = FRX.Engine.Lore ? FRX.Engine.Lore.getLoreState(S) : null;
     const curTabVal = S.flags && S.flags.guideTab;
-    const tab = (curTabVal === 'craft' || curTabVal === 'lore') ? curTabVal : 'flow';
+    const tab = (curTabVal === 'craft' || curTabVal === 'lore' || curTabVal === 'eight') ? curTabVal : 'flow';
     const modeTag = gd.mode === 'prep' ? '周全备战（先知）' : '原著细步';
     const awarenessLabel = gd.isHanMode ? (Guide().moAwareness(S).label) : '';
 
     const tabBarHtml = `<div class="guide-tabs-row">
+      <button class="guide-tab-btn ${tab === 'eight' ? 'is-on' : ''}" data-fact="guideTab" data-tab="eight">八日程 · 全功能体验</button>
       <button class="guide-tab-btn ${tab === 'flow' ? 'is-on' : ''}" data-fact="guideTab" data-tab="flow">细步操作流</button>
       <button class="guide-tab-btn ${tab === 'craft' ? 'is-on' : ''}" data-fact="guideTab" data-tab="craft">生计手艺百科</button>
       <button class="guide-tab-btn ${tab === 'lore' ? 'is-on' : ''}" data-fact="guideTab" data-tab="lore">行路图 · 原著风华${loreSt && loreSt.newCount ? '（新' + loreSt.newCount + '）' : ''}</button>
       <button class="guide-tab-origin" data-fact="guideOpenOrigin">卷首前情提要小册 ›</button>
     </div>`;
+
+    if (tab === 'eight') { return tabBarHtml + eightDayManualHtml(S); }
 
     if (tab === 'lore' && FRX.Engine.Lore) {
       FRX.Engine.Lore.markLoreViewed(S);
@@ -1407,6 +1661,7 @@
   }
 
   FRX.UIScene.handleDrawerFact = function (S, fact, el, ctx, dataHolder) {
+    if (fact && fact.indexOf('seven') === 0) { handleSevenFact(S, fact, el, ctx); return; }
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
@@ -1420,7 +1675,7 @@
     if (fact === 'famSendMoney') { const r = FRX.Engine.Homestead.doRemitHome(S); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
 
     // 任务指引与差事榜
-    if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }
+    if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore' || el.dataset.tab === 'eight') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }
     if (fact === 'openLoreBook') { S.flags = S.flags || {}; S.flags.guideTab = 'lore'; ctx.openDrawer('guide', {}); return; }
     if (fact === 'guideOpenOrigin') { ctx.openDrawer('origin', { page: 0 }); return; }
     if (fact === 'originNext' || fact === 'originPrev') {
@@ -1430,7 +1685,7 @@
       refreshDrawer();
       return;
     }
-    if (fact === 'originClose') { ctx.closeDrawer(); ctx.refresh && ctx.refresh(); return; }
+    if (fact === 'originClose') { ctx.closeDrawer(); if (Guide().computeEightDay && Guide().computeEightDay(S).active) { ctx.toast('《神手谷八日程》已展开：第一天，先摸摸自己的行藏家底 ›'); } ctx.refresh && ctx.refresh(); return; }
     if (fact === 'toggleFeatureIntro') {
       S.flags = S.flags || {}; S.flags._introExpanded = S.flags._introExpanded || {};
       const tk = el.dataset.key || 'cultivate';

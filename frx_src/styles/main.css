@@ -2801,3 +2801,126 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .drawer-relay .dr-left b { font-size: 12px !important; }
   .drawer-relay .dr-btns .btn-sm { padding: 5px 8px !important; font-size: 11.5px !important; }
 }
+
+
+/* ==================== 神手谷八日程（国风宣纸卷轴） ==================== */
+.eight-day-card {
+  margin: 10px 0 12px; padding: 12px 14px 13px;
+  background: linear-gradient(135deg, #f8f3e7 0%, #f1eadb 100%);
+  border: 1px solid #b9ab8e; border-radius: 5px;
+  box-shadow: 0 3px 14px rgba(42, 35, 22, 0.07), inset 0 0 0 3px rgba(255, 252, 244, 0.5);
+  position: relative;
+}
+.eight-day-card::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; background: #a63a2b; border-radius: 2px; }
+.edc-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.edc-seal {
+  width: 30px; height: 30px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  background: #a63a2b; color: #fff8ee; font-weight: 700; font-size: 15px; font-family: KaiTi, STKaiti, serif;
+  border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(255,248,238,0.45);
+}
+.edc-seal.seal-green { background: #2f5d50; }
+.edc-head-txt { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; }
+.edc-head-txt b { font-size: 14.5px; color: #253f39; letter-spacing: 0.5px; }
+.edc-head-txt span { font-size: 11.5px; color: #756a58; }
+.edc-head-btns { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.edc-sm-btn { font-size: 11.5px !important; padding: 3px 8px !important; min-height: 26px; color: #5b5245 !important; }
+.edc-quiet { opacity: 0.78; }
+.edc-pills { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; margin: 10px 0 11px; }
+.edc-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 5px 2px; min-height: 44px; background: rgba(255, 252, 245, 0.65);
+  border: 1px solid #d5cbb6; border-radius: 4px; cursor: pointer; color: #6e6455; transition: all 0.16s ease;
+}
+.edc-pill:hover { border-color: #a63a2b; color: #a63a2b; }
+.edc-pill b { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.edcp-top { font-size: 11px; line-height: 1; opacity: 0.85; }
+.edc-pill.is-done { background: rgba(47, 93, 80, 0.10); border-color: rgba(47, 93, 80, 0.42); color: #2f5d50; }
+.edc-pill.is-cur { background: #fbf3df; border: 1.5px solid #a63a2b; color: #8c2f22; box-shadow: 0 0 0 2px rgba(166, 58, 43, 0.12); }
+.edc-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+.edc-mood { display: inline-block; font-size: 11.5px; color: #2f5d50; background: rgba(47, 93, 80, 0.1); border: 1px solid rgba(47, 93, 80, 0.2); padding: 2px 7px; border-radius: 3px; }
+.edc-title { margin: 6px 0 5px; font-size: 16.5px; color: #26332f; font-family: KaiTi, STKaiti, serif; letter-spacing: 0.4px; }
+.edc-hook { margin: 0; font-size: 13px; line-height: 1.8; color: #463f35; }
+.edc-canon { margin-top: 7px; font-size: 11.5px; color: #7a6c56; line-height: 1.65; }
+.edc-canon b { color: #8b5a2b; margin-right: 6px; font-weight: 600; }
+.edc-how-line { display: flex; gap: 8px; font-size: 12.5px; color: #3e3930; line-height: 1.65; margin-bottom: 5px; }
+.edc-how-line b { color: #a63a2b; flex: 0 0 auto; }
+.edc-details { font-size: 12px; color: #524a3f; line-height: 1.72; margin-bottom: 8px; background: rgba(255,252,245,0.55); border: 1px dashed #d6ccb8; border-radius: 4px; padding: 4px 8px; }
+.edc-details summary { cursor: pointer; font-weight: 600; color: #3f564f; font-size: 12px; }
+.edc-details p { margin: 4px 0 2px; }
+.edc-act-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.edc-act-row .btn-ink, .edc-act-row .btn-zhu { padding: 7px 14px; font-size: 13px; border-radius: 4px; }
+.edc-act-row .btn-ghost { font-size: 12px; padding: 6px 9px; color: #5f5648; }
+.edc-done-tag { font-size: 12.5px; font-weight: 700; color: #2f5d50; background: rgba(47,93,80,0.1); padding: 5px 9px; border-radius: 4px; }
+.edc-dis, .ed8-dis {
+  background: #ebe7df !important; color: #5e574d !important; border: 1px solid #cfc7b8 !important;
+  opacity: 1 !important; cursor: not-allowed !important; font-size: 12.5px; padding: 6px 10px; border-radius: 4px;
+}
+.edc-fin-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.edc-fin-txt { flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px; }
+.edc-fin-txt b { font-size: 14px; color: #2f5d50; }
+.edc-fin-txt span { font-size: 12px; color: #635a4d; }
+.edc-fin-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.drawer-eight-host { flex: 0 0 auto; }
+.eight-drawer-strip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 12px; background: linear-gradient(90deg, rgba(47,93,80,0.09), rgba(248,243,231,0.95));
+  border-bottom: 1px solid rgba(47, 93, 80, 0.2);
+}
+.eight-drawer-strip.is-done { background: linear-gradient(90deg, rgba(47,93,80,0.13), rgba(240,247,241,0.96)); }
+.ed8-tag { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #fffaf0; background: #2f5d50; border-radius: 3px; padding: 3px 6px; }
+.ed8-mid { flex: 1 1 240px; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #2c3e38; }
+.ed8-mid b { font-size: 12.5px; white-space: nowrap; }
+.ed8-mid .ed8-ok { color: #2f5d50; }
+.ed8-hint { font-size: 12px; color: #5c5548; }
+.ed8-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.ed8-btns .ed8-btn { padding: 5px 11px !important; font-size: 12px !important; }
+.ed8-skip { font-size: 11.5px !important; padding: 4px 7px !important; color: #756b5c !important; }
+
+@media (max-width: 860px) {
+  .eight-day-card { padding: 9px 10px 10px; margin: 8px 0; }
+  .edc-head-txt b { font-size: 13px; }
+  .edc-head-txt span { font-size: 11px; }
+  .edc-pills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 7px 0 8px; }
+  .edc-pill { min-height: 34px; flex-direction: row; gap: 4px; padding: 3px 4px; }
+  .edc-pill b { font-size: 11.5px; }
+  .edcp-top { font-size: 10.5px; }
+  .edc-body { grid-template-columns: 1fr; gap: 6px; }
+  .edc-title { font-size: 14.5px; margin: 5px 0 4px; }
+  .edc-hook { font-size: 12px; line-height: 1.68; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .edc-canon { display: none; }
+  .edc-how-line { font-size: 11.5px; margin-bottom: 3px; }
+  .edc-act-row .btn-ink, .edc-act-row .btn-zhu { padding: 6px 11px; font-size: 12.5px; }
+  .eight-drawer-strip { padding: 5px 8px; gap: 5px; }
+  .ed8-mid { flex: 1 1 150px; }
+  .ed8-hint { display: none; }
+  .ed8-btns { margin-left: 0; }
+}
+
+/* 八日程主界面紧凑横签（默认态）：只占两行约 88px，不挤首屏「当下可做之事」4 卡 */
+.eight-day-card.is-compact { padding: 9px 14px; margin: 10px 0; }
+.eight-day-card.is-compact .edc-compact-row { display: flex; align-items: center; gap: 12px; }
+.eight-day-card.is-compact .edc-seal { width: 32px; height: 32px; font-size: 16px; flex: 0 0 auto; }
+.eight-day-card .edc-c-main { flex: 1 1 auto; min-width: 0; }
+.eight-day-card .edc-c-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14.5px; color: #1e2f2e; }
+.eight-day-card .edc-c-status { font-size: 12px; color: #7a6b53; font-weight: 400; }
+.eight-day-card .edc-c-status .ok { font-style: normal; color: #2e6b55; font-weight: 600; }
+.eight-day-card .edc-c-sub { font-size: 12.5px; color: #5d655e; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eight-day-card .edc-dots { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.eight-day-card .edc-dot { width: 21px; height: 21px; border-radius: 4px; background: #eee8da; border: 1px solid #ddd3bf; color: #8a7d68; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.eight-day-card .edc-dot.is-cur { background: #a63a2b; border-color: #a63a2b; color: #fff8ee; font-weight: 700; }
+.eight-day-card .edc-dot.is-done { background: #e1efe7; border-color: #9fc5b2; color: #2c6b50; }
+.eight-day-card .edc-c-btns { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; flex-wrap: nowrap; }
+.eight-day-card .edc-c-btns .edc-main-btn { white-space: nowrap; padding: 7px 13px; font-size: 13px; }
+.eight-day-card .edc-expanded-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.eight-day-card .edc-head-note { font-size: 13px; font-weight: 600; color: #26403e; }
+@media (max-width: 1200px) {
+  .eight-day-card .edc-dots { display: none; }
+}
+@media (max-width: 860px) {
+  .eight-day-card.is-compact { padding: 10px 12px; margin: 10px 0; }
+  .eight-day-card.is-compact .edc-compact-row { flex-wrap: wrap; gap: 8px; }
+  .eight-day-card .edc-c-main { flex: 1 1 calc(100% - 44px); }
+  .eight-day-card .edc-c-btns { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .eight-day-card .edc-c-sub { white-space: normal; }
+}

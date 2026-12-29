@@ -731,6 +731,7 @@
         ${retreatBriefHtml(S)}
       </div>
       ${mobileFocusBarHtml(S)}
+      ${FRX.UIScene.eightDayMainCardHtml ? FRX.UIScene.eightDayMainCardHtml(S) : ''}
       <div class="section-head"><h3>当下可做之事</h3><span>日常经营直接做 · 剧情关口会先弹行前确认卡</span></div>
       ${(() => {
         const gd2 = FRX.Engine.Guide ? FRX.Engine.Guide.computeGuide(S) : null;
@@ -820,6 +821,7 @@
       <div class="view-tabs">
         <button class="vtab" data-ui="tab_scene">此地此景</button>
         <button class="vtab active" data-ui="tab_map">山河舆图</button>
+      ${FRX.UIScene.eightDayMainCardHtml ? FRX.UIScene.eightDayMainCardHtml(S) : ''}
         <span class="loc-breadcrumb">山河辽阔，咫尺天涯——赶路必须花真实天数与盘缠</span>
       </div>
       <div class="map-wrap">
@@ -1073,6 +1075,7 @@
   function openDrawer(type, data) {
     G.drawer = type; G.drawerData = data || {}; G._resetDrawerScroll = true;
     if (type === 'bag' && G.S) { G.S.flags = G.S.flags || {}; G.S.flags.viewedBagAt = G.S.day; }
+    if (G.S && FRX.Engine.Guide && FRX.Engine.Guide.eightDayOnVisit) FRX.Engine.Guide.eightDayOnVisit(G.S, type);
     if (type === 'journal') {
       G.journalTab = (data && data.tab) || (data && data.keepTab ? (G.journalTab || 'rumor') : 'rumor');
       if (G.journalTab === 'rumor') markRumorsRead();
@@ -1128,7 +1131,7 @@
         <div class="drawer-panel ${G.drawer === 'test' ? 'test-drawer' : ''}" id="drawerPanel">
           <div class="drawer-head"><h3></h3><button class="drawer-close" data-ui="close_drawer" title="关闭">×</button></div>
           <div class="drawer-tabs" style="display:none;"></div>
-          <div class="drawer-body" id="drawerBody"></div>
+          <div class="drawer-eight-host"></div><div class="drawer-body" id="drawerBody"></div>
           <div class="drawer-relay-host"></div>
         </div>
       </div>`;
@@ -1178,6 +1181,12 @@
     if (G._resetDrawerScroll) G._resetDrawerScroll = false;
 
     // 底部接力条（原 drawerRelayHtml 自带 .drawer-relay 类）用常驻外层包裹更新，避免反复重建按钮
+    const eightHost = layer.querySelector('.drawer-eight-host');
+    if (eightHost) {
+      const eHtml = (G.drawer !== 'origin' && FRX.UIScene.eightDayDrawerStripHtml) ? FRX.UIScene.eightDayDrawerStripHtml(S, G.drawer) : '';
+      if (eightHost._lastHtml !== eHtml) { eightHost.innerHTML = eHtml; eightHost._lastHtml = eHtml; }
+      eightHost.style.display = eHtml ? '' : 'none';
+    }
     const relayWrap = layer.querySelector('.drawer-relay-host');
     if (panel) panel.dataset.drawerKind = drawerTypeStr;
     if (relayWrap) {

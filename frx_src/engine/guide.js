@@ -1529,42 +1529,45 @@
 
   // ==================== 前情提要小册文案（按开局身份区分） ====================
   const ORIGIN_PAGES = {
-    hanli: [
+hanli: [
       {
-        era: '前情之一 · 镜州五里沟', title: '十里八乡叫惯了的「二愣子」',
+        era: '越历六十年前后 · 十岁离家（原著第 1~2 章）',
+        title: '十岁离乡，皮袋底的青瓶',
         paras: [
-          '你叫韩立，乳名二愣子。家在越国镜州青牛镇外一个名叫五里沟的小村子，家里父母种地，上面还有兄姐。地少人多，一年到头土里刨食。临出门那天，娘给你缝了个装平安符的小皮袋挂在脖子上，千叮咛万嘱咐「到了外头，平平安安比啥都强」。',
-          '你小时候放过牛、上山砍过柴，冬天手脚生冻疮也舍不得买副好药。那时候你连「仙人」两个字都觉得离得极远——对五里沟的人来说，人生最大的盼头，无非是镇上饭铺掌柜肯收你去当学徒，或者七玄门今年收外门杂役时管一顿饱饭。',
-          '七岁那年，在青牛镇七玄门内门当差的远房三叔回乡探亲，说今年七玄门要收一批七八岁的孩子入山试炼。你爹娘琢磨着：送出去至少能省家里一张嘴，要是真被仙家武派看上留下，那可是祖坟冒青烟的大事。就这样，你揣着半块干粮进了青牛镇。'
+          '你小名「二愣子」，生在越国建州青牛镇郊外五里沟最穷的一户农家，上面有两个哥哥、一个姐姐。十岁这年，在七玄门产业酒楼当差、刚成为外门弟子的三叔回乡——七玄门五年一次招内门弟子，三叔刚有了推举七至十二岁孩童的资格，下个月便开试炼。爹娘舍不得，你却铁了心要去：家里实在太穷了，你想进大山里的门派站稳脚跟，多挣些银子捎回来，让爹娘兄妹不再挨饿。',
+          '临上路那天，娘往你怀里塞了干粮和几枚铜钱，把一个亲手缝的青布平安符系在你颈上，反复叮嘱「跟着三叔，别逞强」。三叔拍着你瘦窄的肩膀说，七玄门在镜州、建州一带是响当当的武林大派，寻常人想进还进不来。你把平安符贴身收好——那是此后许多年里，你身上最暖的一件东西。'
         ],
-        note: '可自由点「下一页」，看完四页自然进入你的神手谷第一天。'
+        note: '原著考据：韩立小名二愣子，十岁由在七玄门产业当差的三叔引荐参选（招收七至十二岁），初衷是贫寒农家孩子想多挣银子补贴家里。'
       },
       {
-        era: '前情之二 · 落选者的出路', title: '选拔中落了后，却被墨神医一眼挑中',
+        era: '十岁 · 炼骨崖试炼与墨大夫挑人（原著第 4~7 章）',
+        title: '落选者的出路',
         paras: [
-          '七玄门收徒的试炼在彩霞山上，考的是身骨、根底与爬山的狠劲。你岁数小、身板又不算壮实，在那群皮猴子中间半点不出挑——别说内门长老，连外堂教习都没多看你一眼，眼看就要被分派去干挑水劈柴的粗活。',
-          '偏偏那时候，七玄门地位超然的墨神医路过场边。他一手医术神妙，连门主都对他礼敬三分，只是常年深居神手谷少问外务。他指着你这几分农家孩子的木讷与老实体相，说了句「这孩子看着本分，手也稳，跟我去学医罢」。',
-          '就这样，你成了神手谷墨居仁手下少有的亲传弟子。这桩转折连你自己都稀里糊涂——你只知道从那天起，你不再是不配吃饱饭的泥腿子，而是墨师父名正言顺的徒弟。'
+          '炼骨崖登山试炼，富家少年舞岩头一个登顶，还回头冷嘲热讽。你和一起应选的少年张铁拼了命往上爬，终究没能赶在正午前到顶。可你们咬牙死撑到山腰的模样被岳堂主看在眼里——岳堂主破例将你和张铁收为记名弟子，先留在门内跟几位教习习武打根基，半年后再考校：合格者入内门，不合格送去外门。',
+          '张均、吴铭瑞两位师兄领你们下山时，迎面遇上了门内极受敬重的供奉墨大夫——老人六十余岁、高瘦焦黄、白发披肩，一路咳个不停，却连岳堂主都对他恭恭敬敬。墨大夫打量你们一番，开口道：「我现在人手不够，还缺一名炼药童子和一名采药弟子，这两人跟我走吧。」就这样，你和张铁一起被带进了七玄门最神秘的药庐山谷——神手谷。',
+          '入谷第一晚，是张铁给你递来两个热馒头：「快吃点东西吧，吃完晚饭要去见墨老那。」你捧着热馒头心头一暖，脱口喊了他一声「张哥」。夜里墨大夫立规矩：他教你们采药、炼药和救人的医术，但「决不会教你们武功」，只授一套修身养性的无名口诀；半年后只考这套口诀，练不出名堂照样赶去外门。'
         ],
-        note: '原著注：韩立初入神手谷时确实并非资质惊艳之辈，正因看似普通、老实可塑，才格外让墨居仁「称心」。'
+        note: '原著考据：二人并未落选直接跟墨走，而是先被岳堂主收为记名弟子，途中被墨大夫以「缺一名炼药童子、一名采药弟子」挑走；馒头之交与「教医药不教武功、半年只考口诀」皆出自原文。'
       },
       {
-        era: '前情之三 · 神手谷四年半', title: '教你识字的师父，与皮袋底的小绿瓶',
+        era: '十岁至十四岁半 · 神手谷岁月（原著第 7~15 章）',
+        title: '神手谷四年半：兄弟、月银与旧瓶',
         paras: [
-          '神手谷的日子清静得像一口古井。墨师父对你极好：给你吃白米饭细面馍，过年还添新衣；他怕你不识字看不懂药方，亲自握着你的手一笔一画教《千字文》，再教你背药性歌诀。传你《长春功》时，他还立过一个让你眼睛发亮的规矩——口诀每练高一层，每月赏给你的银钱就翻一倍！你为了多领月钱练功更勤快了，如今练到了第三层。',
-          '你脖子上娘缝的平安符皮袋里，除了那张平安符，还压着一件连师父也没细提过的旧东西：十岁刚入谷那年秋天，你去寻同伴张铁的路上踢开落叶，踢出来一只沉甸甸的细颈小瓶，绿莹莹的瓶身上刻着几片叶子纹路。当时你稀奇了好些日子，夜里把它放屋外还见过一回星光往瓶身上聚的怪景，可瓶盖任你怎么拧、拿石头怎么砸都纹丝不动。后来师父让你专心冲第一层口诀，你一忙就把它忘在皮袋最底下，一晃就是四年多。',
-          '如今《长春功》卡在第三层进不了第四层，墨师父非但没催你，反而常说「孩子家长身体最要紧」。你打心底里敬他、信他——至于皮袋底那只打不开的小绿瓶，不过是个有点古怪的玩意儿罢了。'
+          '你拼死练那套无名口诀，最初图的只是内门弟子的好待遇——能多领月银，托人捎回五里沟给爹娘改善日子。半年后你真在体内练出一丝微凉内息，被墨大夫大喜收为正式亲传弟子，还有一句话你记到了今天：「每把这口诀修炼提高一层，我就把每月该发给你的银子，再提高一倍。」同一屋檐下，张铁口诀却毫无反应，墨大夫看过他根骨后让他改修外门横练硬功《象甲功》，从此泡苦药汁、挨木棒淬骨，常对着你羡慕「你这功夫只要坐着念经就行」。',
+          '一个心细沉默，一个憨厚肯吃苦，出身相近脾气相投，你们成了无话不说的好兄弟。可就在两年前（你约十二岁时），张铁刚练成《象甲功》第三层，忽然留下一封「要去江湖闯荡」的告辞信，人就没了踪影。满门轩然大波，多亏墨大夫出面求情，才没连累推荐他的三叔和家里人。你为此难过了好几天，心里隐隐觉得不太对，末了也只能安慰自己：兴许是张哥怕练第四层太苦，偷偷下山闯江湖去了吧……',
+          '这四年半，墨大夫待你极好：独门花岗岩石室、汤药灵草几乎倾尽家底供你用，医术也手把手倾囊相授。只是近两年他咳嗽更重了，对你的口诀进境问得格外勤——你的无名口诀涨到第三层便像进了窄胡同，已年余少有长进，墨大夫念叨着外头珍稀药材被你用得所剩无几，正打算下山寻药。十岁那年你去寻张铁的路上踢开落叶，捡到一只刻着叶纹的青绿小瓶，敲砸都弄不开，后来一门心思闭关，把它塞进平安符皮袋底，一忘就是四年。'
         ],
-        note: '此时的你，并未测过灵根，更不知仙门二字背后的玄机；那瓶子里究竟装着什么，连你自己也不知道。'
+        note: '原著考据：「每高一层月银翻倍」、张铁修《象甲功》后与韩立的情分、两年前留书失踪且墨大夫求情免连累三叔、口诀三层停滞与墨大夫欲下山寻药，均见原著第 8~15 章。张铁下落真相此刻角色不知，绝不提前揭破。'
       },
       {
-        era: '前情之四 · 今天起怎么活', title: '神手谷弟子的头七日：三件事就够',
+        era: '越历六十四年秋 · 开局当下',
+        title: '十四岁半：从八天摸熟神手谷开始',
         paras: [
-          '今天是你十四岁半寻常的一天。别急着满世界乱跑——先把这三件你天天在做的事拾掇顺：第一，去百草园看看药苗干了没有，浇浇水、收收药；第二，去药庐静室坐下来练几天《长春功》，看看自己到底怎么变强；第三，拿收好的药材去后屋见见师父，交上公账、请他替你搭搭脉。',
-          '做每件事时别慌：第一次打开药田、药庐或后屋，页面上方都会有一张说明卡告诉你「这是干什么的、怎么点、做了能得什么」。右侧的「任务指引」和顶栏「分步手册」也会一步步带你做，做完了自动打勾。',
-          '韩立这人打小就不爱多话，凡事习惯先看明白再动手。你要是睡午觉醒来实在闲得慌，不妨去摸摸脖子上那旧皮袋里压了四年的小青瓶——把它摆在晴夜院子里看看星光，说不定能看出点别的门道。路是一点一点走出来的。'
+          '十四岁半的你，长成了皮肤黝黑、沉默坚毅的少年。外人只当神手谷有个医术还行的韩医徒，你自己也把日子过得很收着：照看百草园的药苗、按时给师父交药账请安、在药庐蒲团上一坐就是大半天。师父待你有衣食授业之恩，你知恩；穷人家的孩子出门早，你也习惯凡事先摸摸自己的家底、给自己多留一分退路。',
+          '山外也并非与世隔绝：彩霞山那边，刀法极俊、年轻弟子人人叫好的「厉师兄」厉飞雨名声正盛；门内与野狼帮的冲突一年紧过一年，连你练的那粒分十次当药引服过、认得气味的「抽髓丸」——江湖险恶，有时就藏在一颗补身药丸里。交朋友、识人心、攒盘缠，都是凡俗日子里练出来的本事。',
+          '为了让第一次进神手谷的人不走懵，合上这本小册后，主界面会展开一卷《神手谷八日程》：头八天每天只带你亲手摸熟一块玩法——第一天盘家底（行藏），第二天跟师父种药（百草园药田），第三天为家里盘缠识差事榜与跑腿，第四天听演武声起学武心（武艺外功），第五天进药庐学静修炼丹，第六天看山河舆图跑青牛镇药铺，第七天去会左近熟人、翻识海《听闻录》辨风声，第八天夜深人静再把皮袋底那只旧青瓶拿出来瞧瞧。它只指路不锁路，随时可以跳过或收起。'
         ],
-        note: '看完这页点下方「翻开今日的日子」，神手谷的晨光正等着你。'
+        note: '下一步：点「翻开今日的日子 ›」合上小册，在神手谷主界面上方找到「神手谷八日程」开始第一天体验。'
       }
     ],
     custom: [
@@ -1627,9 +1630,317 @@
     return fg;
   }
 
+
+  // ==================== 神手谷八日程（前期全功能体验卷） ====================
+  // 设计契约：
+  // 1) 步序驱动（cur = 0..7），不死卡世界日历天——闭关/赶路多日也不会跳课或丢进度；
+  // 2) 只指路不锁路：所有面板随时可自由打开，每天可略过、整套可收起或随时重开；
+  // 3) 角色认知防剧透：全程以「弟子本分 + 未知不点破」视角叙述，不出现墨大夫杀机、张铁铁奴真相、绿液催熟用途；
+  // 4) 每天设 0 前置可完成动作，同时玩家自行按正常玩法操作（浇水/苦修/学武/打开面板）也会自动判定打勾。
+  const EIGHT_DAYS = [
+    {
+      idx: 0, dayLabel: '第一天', shortLabel: '盘家底', key: 'bag', seal: '安',
+      title: '安心盘一遍自己的行藏',
+      mood: '初入稳妥日常 · 先摸家底',
+      hook: '穷人家的孩子进了山门，头一件事总是把贴身的东西摸一遍、心里过个数——家当不厚，更得心里有数。',
+      where: '左侧导航「行藏 · 袖里乾坤」',
+      what: '打开行藏看看：白银存在哪、丹药和草药怎么分类、信件与信物在哪一格。颈上娘缝的平安符皮袋也在最贴身的地方（袋底那只旧青瓶先不用动它，留到第八天）。',
+      gain: '学会以后所有「兜里有什么、能不能服丹、卖不卖得起」都回来这格查。',
+      canonRef: '原著锚点：韩立自幼家境贫寒、性格谨慎，凡事习惯先盘家底给自己留退路。',
+      act: 'open_bag', drawers: ['bag']
+    },
+    {
+      idx: 1, dayLabel: '第二天', shortLabel: '种药草', key: 'farm', seal: '田',
+      title: '照师父吩咐照看百草园药田',
+      mood: '晨露下地 · 学一门吃饭本分',
+      hook: '一早后屋传话：墨大夫让你去把百草园的药苗照料好。神手谷弟子的本分，头一条就是种得出药、交得上公账。',
+      where: '主界面场景卡「百草园 · 药田」',
+      what: '看四畦药苗的药龄、水分和长势，亲手给苗畦浇一遍水（浇水不花时日）。顺便看清两件大事：交 1 株寻常药材给师父「交公账」能得 6 两赏银（约三日一轮）；但炼黄龙丹要的三年陈药，药铺买不到，必须自己种够年份。',
+      gain: '跑通「浇水管苗 → 养年份 → 交账领赏银 / 留药炼丹」核心循环，不再把种田当摆设。',
+      canonRef: '原著锚点：墨大夫在神手谷以种药炼药为本职，百草园药田是韩立安身立命的根本。',
+      act: 'open_farm', drawers: ['farm']
+    },
+    {
+      idx: 2, dayLabel: '第三天', shortLabel: '挣盘缠', key: 'jobs', seal: '银',
+      title: '为家里盘缠去识差事榜与帮衬活',
+      mood: '惦记五里沟 · 攒银钱的盼头',
+      hook: '入七玄门图的就是多挣银钱补贴爹娘。墨大夫后屋常有杂活派给你；而路过外院差事榜，才发现门内委托和坊市订单也能赚盘缠。',
+      where: '左侧导航「差事榜 · 委托」（顺路也可开后屋见墨大夫）',
+      what: '去差事榜看看每张委托的「交付地、剩余期限、赏银、主顾信誉」——注意接了不去交过期就作废。也可去后屋找师父看看跑腿帮衬的小活（八日一批，不可连轴刷）。',
+      gain: '分清「差事榜委托、墨大夫后屋帮衬、药田交公账」三条正当来钱路，知道赶路前先看盘缠够不够。',
+      canonRef: '原著锚点：第 7 章韩立为内门高月银拼命练功；第 14 章墨大夫更以「每高一层月银翻倍」激励他。',
+      act: 'open_jobs', drawers: ['jobs']
+    },
+    {
+      idx: 3, dayLabel: '第四天', shortLabel: '学武艺', key: 'martial', seal: '武',
+      title: '听见百锻堂刀枪声，起学武傍身的心',
+      mood: '演武声起 · 一点少年的好胜',
+      hook: '出谷办事路过演武场，刀枪相撞和师兄弟的叫好声一阵高过一阵。你从小就眼馋真刀真枪，可墨大夫早立过规矩「我决不会教你们武功」——无名口诀强身却打不了人，你心里悄悄动了学两门凡俗拳脚防身的念头。',
+      where: '左侧导航「武艺 · 拳脚刀剑」（修炼面板 · 武艺页）',
+      what: '看看外门拳脚、横练功夫和七绝堂武学分别找谁学。尤其记住一条原著里的门路：厉飞雨身负七绝堂绝学，你将来能用配止痛药散的人情，跟他换取《狂蟒劲》《缠丝手》《眨眼剑法》的路子。',
+      gain: '看懂武艺与仙法的分工（法力未起前，拳脚刀剑是第二条命）以及厉飞雨武学线的入口。',
+      canonRef: '原著锚点：第 10 章韩立眼馋兵器被墨大夫严禁学武；第 21、33 章止痛药散换七绝堂武学。',
+      act: 'open_martial', drawers: ['cultivate'], tabRequire: 'martial'
+    },
+    {
+      idx: 4, dayLabel: '第五天', shortLabel: '练口诀', key: 'cultivate', seal: '丹',
+      title: '坐进药庐蒲团：静修与丹炉的门道',
+      mood: '蒲团青烟 · 沉静打熬修为',
+      hook: '墨大夫近来咳嗽勤了，每日都要问你的口诀进境。可第三层像进了窄胡同，干坐着长得慢——今天把吐纳、服丹和炼丹三件事一次看明白。',
+      where: '主界面场景卡「药庐修炼」（仙法吐纳与丹炉页）',
+      what: '看真元修为冲层条、纯苦修与丹药助修的区别（丹药快但积丹毒）、下方丹炉配方需要的药材年份。亲手在蒲团苦修一日试试真元跳动，也可去后屋请师父搭脉指点。',
+      gain: '明白真元怎么涨、丹毒为什么涨、药材年份为什么是炼丹的死门槛。',
+      canonRef: '原著锚点：第 15 章口诀三层瓶颈、墨大夫珍稀药材将尽而更催进度。',
+      act: 'open_cultivate', drawers: ['cultivate'], tabForbid: 'martial'
+    },
+    {
+      idx: 5, dayLabel: '第六天', shortLabel: '看舆图跑铺', key: 'mapshop', seal: '行',
+      title: '摊开山河舆图，去青牛镇认药铺',
+      mood: '推门见天地 · 脚程与盘缠',
+      hook: '总闷在谷里，买种子、卖药材、捎家书都不方便。药田的种子和山外的行情，都得往青牛镇跑——今天把舆图和药铺买卖一次认熟。',
+      where: '顶部「山河舆图」+ 青牛镇「回春堂药铺」',
+      what: '在舆图上点青牛镇看距离、天数和路费；步行去一趟青牛镇，走进回春堂柜台看看种子和药材怎么买卖。药铺只卖一年生鲜货，卖回铺子按药龄五成回收——同年同区买来再卖回只会亏钱。',
+      gain: '看懂舆图脚钱路程、出门盘缠规划，以及药铺买卖的实在账（三年陈药仍须自己种）。',
+      canonRef: '原著锚点：韩立早年买种子、采买杂物多去青牛镇市井与回春堂（孙药师线）。',
+      act: 'seven_map_qn', drawers: ['shop']
+    },
+    {
+      idx: 6, dayLabel: '第七天', shortLabel: '会人听风', key: 'people', seal: '友',
+      title: '会一会左近的人，开识海辨江湖风声',
+      mood: '兄弟情分 · 耳目渐开',
+      hook: '人活一世，两个好兄弟最难忘：张哥四年前那顿热馒头的情分还在，可两年前他留书说去江湖闯，到现在杳无音信，你偶尔会惦记他在外头吃没吃饱。眼下在山门里，同门厉飞雨这条汉子值得你深交；谷里扫地的药童阿桑、外院巡山师兄嘴里，也都藏着七玄门与野狼帮的活消息。',
+      where: '左近人物抽屉 + 左侧「识海 · 听闻录」',
+      what: '打开左近人物找厉飞雨说说话（他练功内伤和剧痛缠身，你给他配止痛药散能结下大人情、换药份学武）。再翻开识海《听闻录》：江湖消息有真有假，给一条风声标个「信 / 疑 / 假」批注，或点「在舆图落淡墨点」记方位（只标记不派单）。',
+      gain: '跑通「登门结交 → 人情换药/换线索 → 风声批注与舆图私注」的人际情报链。',
+      canonRef: '原著锚点：张铁馒头与留书之交（第 6、13、15 章）；厉飞雨以止痛药相交、交情换武学（第 20~21、33 章）。',
+      act: 'nearby_people', drawers: ['nearbyPeople', 'journal']
+    },
+    {
+      idx: 7, dayLabel: '第八天', shortLabel: '夜观旧瓶', key: 'bottle', seal: '瓶',
+      title: '吹灯之前，把皮袋底的小绿瓶再翻出来',
+      mood: '万籁俱静 · 四年旧物生微光',
+      hook: '八天下来，谷里谷外的门道你都亲手摸过一遍了。夜里吹灯前，手指又摸到平安符皮袋最深处——那只四年前落叶堆里捡来、石杵都砸不开的小绿瓶，安安静静躺了四年。如今你读过师父不少杂书，总觉得天底下不该有只这样好看的空瓶。',
+      where: '行藏里的小绿瓶专属卡「拿出来细究」',
+      what: '打开小绿瓶探奇，今夜月色清朗，把瓶子摆到屋后无遮无挡的院子里，你自己搬个凳子远远守一宿。看它到底会不会起变化（后面能试出什么，全凭你自己一步步探，不提前给答案）。',
+      gain: '亲手推开小绿瓶探索的第一步；八日程结业后，自然接上日常修炼、种田与后续求生指引。',
+      canonRef: '原著锚点：第 11~14 章小瓶室内光丝微弱、搬至屋外无遮处才聚成光团之秘（角色未知用途）。',
+      act: 'open_bottle', drawers: ['bottleMystery']
+    }
+  ];
+
+  function ensureEightDay(S) {
+    S.flags = S.flags || {};
+    if (!S.flags.sevenDay || typeof S.flags.sevenDay !== 'object') {
+      const isHan = S.mode === 'hanli' || !!(S.playerUid && S.people && S.people[S.playerUid] && S.people[S.playerUid].isHanLi);
+      S.flags.sevenDay = { active: isHan, cur: 0, done: {}, skipped: {}, marks: {}, snaps: {}, finished: false };
+    }
+    const st = S.flags.sevenDay;
+    st.done = st.done || {}; st.skipped = st.skipped || {}; st.marks = st.marks || {}; st.snaps = st.snaps || {};
+    if (st.cur == null || st.cur < 0 || st.cur > 7) st.cur = 0;
+    // 进入某一天的第一次计算时记录基线快照（只记一次，保证后续增量可判定）
+    if (!st.snaps[st.cur]) {
+      const p = S.people[S.playerUid];
+      const moistureSum = (S.plots || []).reduce((s, pl) => s + (pl.moisture || 0), 0);
+      st.snaps[st.cur] = {
+        moistureSum,
+        exp: p ? (p.exp || 0) : 0,
+        know: (FRX.Engine.Martial && p) ? FRX.Engine.Martial.knowCount(p) : 0
+      };
+    }
+    return st;
+  }
+
+  function eightDayOnVisit(S, drawerType) {
+    if (!S || S.mode !== 'hanli') return;
+    const st = ensureEightDay(S);
+    st.marks['visited_' + drawerType] = true;
+    const p = S.people[S.playerUid];
+    if (drawerType === 'shop' && p && p.location === 'qingniu') st.marks.visited_shop = true;
+  }
+
+  function eightDayIsDoneNow(S, st, i) {
+    const m = st.marks, snap = st.snaps[i] || null;
+    const p = S.people[S.playerUid];
+    if (st.done[i]) return true;
+    switch (i) {
+      case 0: return !!m.visited_bag;
+      case 1: {
+        const ms = (S.plots || []).reduce((s, pl) => s + (pl.moisture || 0), 0);
+        return !!(m.sevenFarmCare || (snap && ms > (snap.moistureSum || 0) + 1));
+      }
+      case 2: return !!(m.visited_jobs || m.sevenJobScout || m.visited_moStage);
+      case 3: {
+        const know = (FRX.Engine.Martial && p) ? FRX.Engine.Martial.knowCount(p) : 0;
+        return !!(m.sevenMartialWatch || (snap && know > (snap.know || 0)));
+      }
+      case 4: return !!((snap && p && (p.exp || 0) > (snap.exp || 0) + 0.3));      case 5: return !!(m.visited_shop || m.sevenMarketLedger);
+      case 6: return !!(m.visited_nearbyPeople || m.visited_journal);
+      case 7: return FRX.Engine.Laws.bottleStageOf(S.world.bottle) !== 'forgotten';
+    }
+    return false;
+  }
+
+  function computeEightDay(S) {
+    if (!S) return { state: null, days: [], active: false, cur: 0, doneCount: 0, finished: true, available: false };
+    const available = (S.mode === 'hanli');
+    const st = ensureEightDay(S);
+    // 幂等补写已完成标记（只写本模块自有 done 字典，不影响任何数值）
+    for (let i = 0; i < 8; i++) {
+      if (!st.done[i] && eightDayIsDoneNow(S, st, i)) st.done[i] = true;
+    }
+    const curDef = EIGHT_DAYS[st.cur];
+    const days = EIGHT_DAYS.map((d, i) => ({
+      ...d,
+      done: !!st.done[i],
+      skipped: !!st.skipped[i] && !st.done[i],
+      current: i === st.cur && st.active && !st.finished
+    }));
+    const doneCount = days.filter(d => d.done).length;
+    return {
+      available, state: st, days, cur: st.cur, curDef: days[st.cur] || days[0],
+      active: !!(st.active && available && !st.finished),
+      finished: !!st.finished,
+      doneCount
+    };
+  }
+
+  function eightDayIsForDrawer(S, drawerType) {
+    const info = computeEightDay(S);
+    if (!info.active) return null;
+    const d = info.curDef;
+    if (!d || d.drawers.indexOf(drawerType) < 0) return null;
+    if (d.key === 'martial' && S.flags.cultivateTab === 'martial') return info;
+    if (d.key === 'martial') return null;
+    if (d.key === 'cultivate' && S.flags.cultivateTab === 'martial') return null;
+    if (d.key === 'mapshop' && (drawerType !== 'shop' || S.people[S.playerUid].location !== 'qingniu')) return null;
+    return info;
+  }
+
+  function eightDayOpenTargetCmd(S, idx) {
+    const p = S.people[S.playerUid];
+    switch (idx) {
+      case 0: return { openDrawer: { type: 'bag', data: {} } };
+      case 1: return { openDrawer: { type: 'farm', data: { scope: p.location === 'wuli' ? 'wuli' : 'shenshou' } } };
+      case 2: return { openDrawer: { type: 'jobs', data: {} } };
+      case 3: S.flags.cultivateTab = 'martial'; return { openDrawer: { type: 'cultivate', data: {} } };
+      case 4: S.flags.cultivateTab = 'xiuxian'; return { openDrawer: { type: 'cultivate', data: {} } };
+      case 5: return { goNode: 'qingniu', openMapTab: true };
+      case 6: return { openDrawer: { type: 'nearbyPeople', data: {} } };
+      case 7: return { openDrawer: { type: 'bottleMystery', data: {} } };
+    }
+    return { closeDrawer: true };
+  }
+
+  // 引擎动作：只返回 UI 指令与消息，由 UI 层执行打开/关窗/切 Tab（推进时钟统一用正式 Actions.advanceTime）
+  function eightDayDo(S, code, idxParam) {
+    const st = ensureEightDay(S);
+    const p = S.people[S.playerUid];
+    const A = FRX.Engine.Actions;
+    switch (code) {
+      case 'open_cur':
+        return Object.assign({ ok: true }, eightDayOpenTargetCmd(S, st.cur));
+      case 'open_day': {
+        const n = Number(idxParam);
+        if (!(n >= 0 && n < 8)) return { ok: false, msg: '没有这一天。' };
+        if (st.finished) { st.finished = false; st.active = true; }
+        else st.active = true;
+        st.cur = n;
+        return Object.assign({ ok: true, silent: true }, eightDayOpenTargetCmd(S, n));
+      }
+      case 'next': {
+        if (st.cur >= 7) {
+          st.finished = true; st.active = false;
+          return { ok: true, msg: '八日程圆满走完！谷里谷外的门道你已经亲手摸了一遍，往后的路按你自己的主意走。', closeDrawer: true };
+        }
+        st.cur += 1;
+        return Object.assign({ ok: true }, eightDayOpenTargetCmd(S, st.cur));
+      }
+      case 'skip': {
+        st.skipped[st.cur] = true;
+        return eightDayDo(S, 'next');
+      }
+      case 'dismiss':
+        st.active = false;
+        return { ok: true, msg: '已收起八日程横卷，不影响自由游玩——随时可在「求生指引 → 八日程」重开。', closeDrawer: false };
+      case 'restart':
+        S.flags.sevenDay = { active: true, cur: 0, done: {}, skipped: {}, marks: {}, snaps: {}, finished: false };
+        return Object.assign({ ok: true, msg: '已从头展开八日程。第一天：盘一盘你的行藏家底。' }, eightDayOpenTargetCmd(S, 0));
+      case 'manual': {
+        S.flags.guideTab = 'eight';
+        return { ok: true, openDrawer: { type: 'guide', data: {} } };
+      }
+      case 'farm_water': {
+        const idx = (S.plots || []).findIndex(pl => pl.where === 'shenshou' && pl.herbId && !pl.wilt);
+        const useIdx = idx >= 0 ? idx : 0;
+        const r = A.water(S, useIdx);
+        st.marks.sevenFarmCare = true;
+        eightDayIsDoneNow(S, st, 1); st.done[1] = true;
+        return { ok: true, advance: false, msg: r && r.msg ? r.msg + '（今日百草园本分已体验 ✓）' : '你替苗畦松土浇透了水，今日药田本分已体验。' };
+      }
+      case 'martial_watch':
+        st.marks.sevenMartialWatch = true; st.done[3] = true;
+        return { ok: true, msg: '你在演武场边蹲了半晌，把教习打的那套外门把式步架记在了心里：下盘要稳、出拳走腰，不靠仙家真气也能伤人。今日学武的念头算是落了地。' };
+      case 'martial_learn': {
+        const r = FRX.Engine.Martial.marketLearn(S, p, 'basic_fist');
+        if (r && r.ok) { st.marks.sevenMartialWatch = true; st.done[3] = true; }
+        return { ok: !!(r && r.ok), advance: !!(r && r.ok), msg: (r && r.msg) || '求学未果。' };
+      }
+      case 'cult_one': {
+        const r = A.cultivate(S, 1, '');
+        return { ok: !!(r && r.ok !== false), advance: true, msg: (r && r.msg ? r.msg : '你在蒲团上静心苦修了一日，真元略有增长。') + '（今日药庐静修已体验 ✓）' };
+      }
+      case 'map_qn':
+        st.marks.sevenMapSeen = true;
+        return { ok: true, openMapTab: true, selectNode: 'qingniu', closeDrawer: true };
+      case 'travel_qn': {
+        const calc = FRX.Data.calcTravel(p.location, 'qingniu', 'walk');
+        const r = A.travelTo(S, 'qingniu', 'walk');
+        if (r && r.ok) st.marks.sevenMapSeen = true;
+        const out = { ok: !!(r && r.ok), advance: !!(r && r.ok), msg: (r && r.msg) || '已启程。' };
+        if (r && r.ok && p.location === 'qingniu' && st.cur === 5) {
+          // 抵达青牛镇立刻领进药铺柜台
+          return Object.assign(out, { openDrawer: { type: 'shop', data: { shopId: 'pharmacy' } } });
+        }
+        return out;
+      }
+      case 'shop_open': {
+        if (p.location !== 'qingniu') return { ok: false, msg: '得亲自到青牛镇才进得回春堂的门——先在舆图启程过来，或点旁边的「翻旧行情账」。' };
+        st.marks.visited_shop = true; st.marks.visited_shop = true; st.done[5] = true;
+        return { ok: true, openDrawer: { type: 'shop', data: { shopId: 'pharmacy' } } };
+      }
+      case 'market_ledger':
+        st.marks.sevenMapSeen = true; st.marks.sevenMarketLedger = true; st.done[5] = true;
+        return { ok: true, msg: '你翻开从前镇上带回的旧货价单，把门道记明白了：药铺只卖一年鲜货（2 株一份），回收按药龄市价五成给；三年陈丹药自己种才稳。今天不想赶路，这笔账也算认全了。' };
+      case 'open_journal_rumor':
+        st.marks.visited_journal = true; st.done[6] = true;
+        return { ok: true, openDrawer: { type: 'journal', data: { tab: 'rumor' } } };
+      case 'bottle_observe': {
+        const r = FRX.Engine.Laws.startBottleObserve(S, p);
+        if (r && r.ok) st.done[7] = true;
+        const info = computeEightDay(S);
+        if (info.doneCount >= 8) { st.finished = true; st.active = false; }
+        return { ok: !!(r && r.ok), advance: !!(r && r.ok), msg: (r && r.msg) || '你重新端详了那只旧青瓶。', openDrawer: { type: 'bottleMystery', data: {} } };
+      }
+    }
+    return { ok: false, msg: '未识别的日程指令。' };
+  }
+
+  // 每次 UI 调用动作前后同步一次 done 标记（不弹消息、幂等）
+  function syncEightDone(S) {
+    const ed = computeEightDay(S);
+    const st = ed.state;
+    if (!st) return ed;
+    if (st.cur >= 7 && st.done[7] && Object.keys(st.done).length >= 7) {
+      const allCoreDone = [0,1,2,3,4,5,6].every(i => st.done[i]);
+      if (allCoreDone && !st.finished) { st.finished = true; st.active = false; }
+    }
+    return computeEightDay(S);
+  }
+
   FRX.Engine.Guide = {
     ensure, note, spoilerOn, toggleSpoiler, moAwareness, moDoubtOf, FEATURE_GUIDES, getFeatureGuide, bottleDailyStepInfo, ORIGIN_PAGES,
     computeGuide, HANLI_TIMELINE, JOBS, jobBoardView, acceptJob, deliverJob, dropJob, jobById,
-    guideMode, setGuideMode, featureState, gateInfo
+    guideMode, setGuideMode, featureState, gateInfo,
+    EIGHT_DAYS, ensureEightDay, computeEightDay, eightDayOnVisit, eightDayIsForDrawer, eightDayDo, syncEightDone
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

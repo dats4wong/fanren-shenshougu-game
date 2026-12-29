@@ -748,21 +748,7 @@ assert(await cdp.eval(`(() => {
     await clickEl(cdp, '#drawerBody [data-fact="pureDrop"][data-idx="0"]', '对甲畦百年灵药纯滴绿液');
     await new Promise(r => setTimeout(r, 200));
     assert(await cdp.eval(`(() => { const sc = document.querySelector('.farm-scene.has-pure-fx'); return !!(sc && sc.querySelector('.fx-greendrop') && sc.querySelector('.fx-gold-ring') && sc.querySelector('.fx-gain-text')); })()`), '纯滴绿液触发灵液滴落、翠光爆发、金环与年份飘字动效层');
-    // 用 Web Animations API 精确定格在绿液刚入土爆发、药苗上冲与飘字全亮的同一时刻（验证真实第 0.95 秒合成画面）
-    await cdp.eval(`(() => {
-      document.getAnimations().forEach(a => {
-        const t = a.effect && a.effect.target;
-        if (t && (t.closest('.farm-fx-layer') || (t.classList && t.classList.contains('plant-anim')))) {
-          a.pause();
-          // 找到纯滴田块的动画统一推进至 950ms；其余田块保持自然摇曳
-          if (t.closest('.farm-scene.has-pure-fx') || (t.classList && t.classList.contains('plant-anim') && t.closest('.farm-scene.has-pure-fx'))) a.currentTime = 950;
-        }
-      });
-    })()`);
-    await new Promise(r => setTimeout(r, 60));
-    await cdp.shot('30d_farm_pure_drop_fx.png');
-
-    // 回归断言：特效播放中重绘抽屉，动画应无缝续播而非从头重播
+    // 回归断言：特效播放中重绘抽屉，动画应无缝续播而非从头重播（先测真实时钟续播，避免手动快进 currentTime 干扰校时基准）
     const fxCont = await cdp.eval(`(async () => {
       const findT = () => { const el = document.querySelector('.farm-scene.has-pure-fx .fx-gold-ring'); if (!el) return null; const a = el.getAnimations()[0]; return a ? a.currentTime : null; };
       document.querySelectorAll('.farm-scene.has-pure-fx *').forEach(el => el.getAnimations().forEach(a => a.play()));
@@ -773,6 +759,18 @@ assert(await cdp.eval(`(() => {
       return { t1, t2, synced: t2 !== null && t1 !== null && t2 >= t1 - 20 };
     })()`);
     assert(fxCont.synced, '药田特效跨抽屉 innerHTML 重绘按时钟无缝续播不重播（实测 ' + JSON.stringify(fxCont) + '）');
+    // 续播验证通过后再用 Web Animations API 定格在 950ms 画面做目检截图（截图 IO 耗时不再挤占 2.5s 特效窗口）
+    await cdp.eval(`(() => {
+      document.getAnimations().forEach(a => {
+        const t = a.effect && a.effect.target;
+        if (t && (t.closest('.farm-fx-layer') || (t.classList && t.classList.contains('plant-anim')))) {
+          a.pause();
+          if (t.closest('.farm-scene.has-pure-fx') || (t.classList && t.classList.contains('plant-anim') && t.closest('.farm-scene.has-pure-fx'))) a.currentTime = 950;
+        }
+      });
+    })()`);
+    await new Promise(r => setTimeout(r, 60));
+    await cdp.shot('30d_farm_pure_drop_fx.png');
 
     await cdp.eval(`window.__FRX_TEST__.drawer('farm', { scope: 'shenshou' });`);
     await clickEl(cdp, '#drawerBody [data-fact="waterPlot"][data-idx="2"]', '对丙畦嫩芽浇水');
