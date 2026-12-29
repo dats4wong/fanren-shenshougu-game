@@ -772,7 +772,7 @@ assert(await cdp.eval(`(() => {
       const t2 = findT();
       return { t1, t2, synced: t2 !== null && t1 !== null && t2 >= t1 - 20 };
     })()`);
-    assert(fxCont.synced, '药田特效跨抽屉 innerHTML 重绘按时钟无缝续播不重播（t1=' + Math.round(fxCont.t1 || 0) + 'ms → 重绘后 t2=' + Math.round(fxCont.t2 || 0) + 'ms）');
+    assert(fxCont.synced, '药田特效跨抽屉 innerHTML 重绘按时钟无缝续播不重播（实测 ' + JSON.stringify(fxCont) + '）');
 
     await cdp.eval(`window.__FRX_TEST__.drawer('farm', { scope: 'shenshou' });`);
     await clickEl(cdp, '#drawerBody [data-fact="waterPlot"][data-idx="2"]', '对丙畦嫩芽浇水');

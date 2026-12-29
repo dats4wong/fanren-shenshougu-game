@@ -376,10 +376,10 @@
           '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
         '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    // 卷首 v5：韩立动画骨相少年倒推 + 定稿带盖青瓶同画一体；全视口自适应垂直居中 + 单栏栅格严对齐
+    // 卷首 v6：保留动画骨相韩立+定稿带盖青瓶大图，左栏去“资料卡”结构，改电影海报双墨签菜单
     const kvImg = (FRX.UIArt && FRX.UIArt.COVER_KV_IMG) ? FRX.UIArt.COVER_KV_IMG : '';
 
-    return '<div class="prologue-wrap pv5">' +
+    return '<div class="prologue-wrap pv5 pv6">' +
       '<div class="pv5-hero" aria-hidden="true">' +
         (kvImg ? '<img class="pv5-hero-img" src="' + kvImg + '" alt="">' : '') +
         '<div class="pv5-hero-shade"></div>' +
@@ -388,36 +388,36 @@
         '<div class="pv5-kicker">山河岁月卷 · 人界篇</div>' +
         '<h1 class="prologue-title">凡人修仙传</h1>' +
         '<div class="pv5-subline"><b>神手谷生死局</b><i></i><span>越国镜州 · 仙缘与死劫同在一线</span></div>' +
-        '<div class="rookie-banner">零门槛入坑：<b>韩立线</b>细步指引 · <b>自创线</b>自由闯荡</div>' +
+        '<div class="rookie-banner">凡人微命 · 旧瓶未启 · 一线仙缘</div>' +
         '<div class="origin-grid">' +
           '<section class="origin-card hanli-card">' +
-            '<div class="oc-head-row"><h2 class="oc-title">韩立正传</h2><span class="oc-route-tag">正史线 · 路人首选</span></div>' +
-            '<p class="oc-desc">皮袋深处，那只四年未启的旧青瓶，<br>师父恩重如山——安稳度日，还是亲手改命？</p>' +
-            '<div class="oc-ledger"><span>越历六十四年秋 · 神手谷医徒 · 长春功三层</span></div>' +
-            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main" data-ui="start_hanli"><span class="bm-label">入韩立身 · 赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
+            '<div class="mk-eyebrow">正史 · 韩立</div>' +
+            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main pv6-menu-main" data-ui="start_hanli"><span class="bm-label">入韩立身</span><span class="mk-dest">赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
+            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁旧青瓶紧闭</span></div>' +
           '</section>' +
           '<section class="origin-card custom">' +
-            '<button type="button" class="custom-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
-              '<span class="ct-text"><b>自定命格 · 自创生涯</b><small>灵根随机可选 · 凡胎亦可行 · 自由改命</small></span>' +
+            '<button type="button" class="custom-toggle pv6-menu-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
+              '<span class="ct-text"><b>自开命格</b><small>自创生涯 · 自定出身</small></span>' +
               '<span class="ct-act">展开<i class="ct-chev" aria-hidden="true"></i></span>' +
             '</button>' +
+            '<div class="of-note">灵根可择 · 凡胎亦可 · 降生之地由你挑</div>' +
             '<div class="custom-panel" id="customMingPan">' +
-              '<p class="custom-brief">你不是韩立。青牛镇药徒、五里沟农家子，或神手谷一个药童——仙凡两途，全由你走。</p>' +
+              '<div class="fate-card-title"><b>命格帖</b><span>落笔择命 · 仙凡自分</span></div>' +
+              '<p class="custom-brief">青牛镇药徒、农家子，或神手谷药童。不是韩立，这一世由你定。</p>' +
               '<div class="origin-form">' +
                 '<label><span>姓名</span><input id="customName" placeholder="留空则随机取名" maxlength="8"></label>' +
-                '<label><span>天命预设</span><select id="customRoot">' +
-                  '<option value="">天命随机（仙门测灵方知）</option>' +
+                '<label><span>天命</span><select id="customRoot">' +
+                  '<option value="">天命随机（测灵方知）</option>' +
                   '<option value="five">五灵根（艰难修行）</option>' +
                   '<option value="four">四灵根（伪灵根）</option>' +
                   '<option value="triple">三灵根（真灵根）</option>' +
                   '<option value="none">无灵根（凡胎江湖）</option>' +
                 '</select></label>' +
-                '<label><span>投胎落点</span><select id="customOrigin">' +
-                  '<option value="qingniu">青牛镇 · 市井药摊之家</option>' +
-                  '<option value="wuli">五里沟 · 邻村寒门农家</option>' +
-                  '<option value="shenshou">七玄门神手谷 · 杂役药童</option>' +
+                '<label><span>落点</span><select id="customOrigin">' +
+                  '<option value="qingniu">青牛镇 · 市井药摊</option>' +
+                  '<option value="wuli">五里沟 · 寒门农家</option>' +
+                  '<option value="shenshou">神手谷 · 杂役药童</option>' +
                 '</select></label>' +
-                '<div class="of-note">天命预设仅供玩家择命，角色本人开局并不知情。</div>' +
               '</div>' +
               '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">投身此世 · 自开生涯</button></div>' +
             '</div>' +
@@ -425,7 +425,7 @@
         '</div>' +
         '<div class="pv5-foot">' +
           '<details class="prologue-saves saves-fold"' + (hasSave ? ' open' : '') + '>' +
-            '<summary><span class="sf-left"><b>旧卷续读与存档</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存读<i class="sf-arrow"></i></span></summary>' +
+            '<summary><span class="sf-left"><b>旧卷续读</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存档<i class="sf-arrow"></i></span></summary>' +
             '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
           '</details>' +
         '</div>' +
@@ -689,7 +689,12 @@
       jiayuan: '越国南部第一大城，朱门酒肉与市井叫卖声交织。城心偏南那堵高高的白墙黛瓦，便是墨府——高墙之内，有你需要的东西，也有看不见的刀。'
     };
 
-    const hotspotsHtml = (sc.hotspots || []).map(h => `<button class="hotspot" style="left:${h.x}%;top:${h.y}%;" data-hot="${E(h.action)}" data-hotdata="${E(h.data || '')}">${E(h.label)}<span class="hs-tip">${E(h.hint || '')}</span></button>`).join('');
+    const kvUrl = (p.location === 'shenshou' && FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) ? FRX.UIArt.SCENE_KV_SHENSHOU : '';
+    const kvPos = { openFarm: [36, 80], openRoom: [47, 64], openMoHouse: [70, 25], openBackHill: [85, 65] };
+    const hotspotsHtml = (sc.hotspots || []).map(h => {
+      const pos = (kvUrl && kvPos[h.action]) ? kvPos[h.action] : [h.x, h.y];
+      return `<button class="hotspot" style="left:${pos[0]}%;top:${pos[1]}%;" data-hot="${E(h.action)}" data-hotdata="${E(h.data || '')}">${E(h.label)}<span class="hs-tip">${E(h.hint || '')}</span></button>`;
+    }).join('');
 
     return `
       <div class="view-tabs">
@@ -698,11 +703,11 @@
         ${FRX.UIScene.offerAscendAvailable(S) ? `<button class="btn-sm zhu" style="margin-left:14px;padding:6px 12px;font-size:13px;" data-ui="ascend_choice">仙缘已至 · 赴仙门测灵结卷</button>` : ''}
         <span class="loc-breadcrumb">身在 · ${E(node ? node.name : p.location)}</span>
       </div>
-      <div class="scroll-painting season-${(S.date && S.date.month) ? (Math.floor(((S.date.month - 1) % 12 + 12) % 12 / 3) + 1) : 2}">
-        ${FRX.UIArt.sceneSVG(artKind)}
+      <div class="scroll-painting ${kvUrl ? 'has-scene-kv' : ''} season-${(S.date && S.date.month) ? (Math.floor(((S.date.month - 1) % 12 + 12) % 12 / 3) + 1) : 2}">
+        ${kvUrl ? '<img class="scene-kv-img" src="' + kvUrl + '" alt="神手谷晨雾">' : FRX.UIArt.sceneSVG(artKind)}
         <div class="painting-title">
-          <div class="vtitle">${E(sc.title)}</div>
-          <div class="vsub">${E(node ? node.faction : '')}</div>
+          <div class="vtitle">${E(kvUrl ? sc.title.split(' · ')[0] : sc.title)}</div>
+          <div class="vsub">${kvUrl ? '药庐百草' : E(node ? node.faction : '')}</div>
         </div>
         <div class="painting-meta">
           <span class="pill-ink">灵气浓度 ${node ? node.qi : 1.0}</span>
@@ -1412,7 +1417,7 @@
       renderModalLayer(); syncMobileShell(); return;
     }
 
-    app.className = 'app-shell paper-bg';
+    app.className = 'app-shell paper-bg in-world';
     let centerHtml = '';
     if (S.stage) centerHtml = theatreHtml(S);
     else centerHtml = G.tab === 'map' ? mapViewHtml(S) : sceneViewHtml(S);

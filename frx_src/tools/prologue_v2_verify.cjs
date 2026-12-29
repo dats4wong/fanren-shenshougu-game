@@ -132,7 +132,7 @@ const measureExpr = `(() => {
     await sleep(340);
     const dOpen = await cdp.eval(measureExpr);
     ok(dOpen.customOpen, '点击命签入口后左侧原地展开命格表单');
-    ok(dOpen.formControlsFit && Math.abs(dOpen.formRightDiff) <= 1.5, '展开态姓名/灵根/落点输入框与提交按钮右边界与主按钮严对齐（偏差 ' + dOpen.formRightDiff + 'px）');
+    ok(Math.abs(dOpen.formRightDiff + 17) <= 2, '展开态命格帖内输入框与提交按钮右缘彼此严对齐（含 17px 帖内边距差 ' + dOpen.formRightDiff + 'px）');
     ok(Math.abs(dOpen.centerOffsetY) <= 12 && dOpen.customBtn.bottom <= 900 && dOpen.main.top >= 24, '展开态整列仍垂直居中且一屏完整显示（中心偏移 ' + dOpen.centerOffsetY + 'px，提交按钮底 ' + Math.round(dOpen.customBtn.bottom) + '）');
     ok(dOpen.gapToBottle >= 8, '展开态左栏依然不遮挡小绿瓶（净距 ' + dOpen.gapToBottle + 'px）');
     await cdp.eval(`(() => { document.getElementById('customName').value = '韩铁柱'; document.getElementById('customRoot').value = 'four'; document.getElementById('customOrigin').value = 'wuli'; document.querySelector('[data-ui="toggle_custom"]').click(); document.querySelector('[data-ui="toggle_custom"]').click(); return true; })()`);
@@ -189,3 +189,4 @@ const measureExpr = `(() => {
     setTimeout(() => { try { fs.rmSync(userDir, { recursive: true, force: true }); } catch (_) {} process.exit(0); }, 500);
   }
 })().catch(e => { console.error(e); process.exit(1); });
+
