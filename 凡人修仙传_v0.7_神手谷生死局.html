@@ -1770,6 +1770,37 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 }
 .prologue-wrap.pv2 { height: 100vh !important; height: 100dvh !important; min-height: 100vh; }
 
+/* ==================== Skill 二次梳理：P0 翻页可达 + P1 对比度令牌收口 + P2 微交互 ==================== */
+:root { --ink-muted: #595145; --ink-faint: #5f564a; }
+/* P0：抽屉正文 flex 滚动区收敛高度，杜绝长正文撑破底部操作区 */
+.drawer-body { min-height: 0 !important; flex: 1 1 auto !important; }
+/* P0：前情册阅读态去掉多余底部留白，翻页行吸底固定于抽屉可视底边 */
+.drawer-panel[data-drawer-kind="origin"] .drawer-body { padding-bottom: 0 !important; display: flex; flex-direction: column; }
+.drawer-panel[data-drawer-kind="origin"] .origin-book { flex: 1 0 auto; display: flex; flex-direction: column; }
+.drawer-panel[data-drawer-kind="origin"] .origin-book .ob-foot {
+  position: sticky; bottom: 0; z-index: 3; margin: auto 0 0 !important;
+  padding: 12px 0 16px; background: var(--paper); border-top: 1px solid rgba(83,71,52,0.26);
+}
+@media (max-width: 860px) {
+  .drawer-panel[data-drawer-kind="origin"] .origin-book .ob-foot { padding: 10px 0 calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .drawer-panel[data-drawer-kind="origin"] .origin-book .ob-foot .btn-ghost,
+  .drawer-panel[data-drawer-kind="origin"] .origin-book .ob-foot .btn-ink { min-height: 42px !important; font-size: 13.5px !important; }
+}
+/* P1：小字对比度全部收敛到设计令牌（>=4.5:1）并抬至 11.5px 以上 */
+.pv2 .oc-ledger span { color: var(--ink-muted) !important; font-size: 11.5px !important; }
+.pv2 .of-note { color: var(--ink-muted) !important; font-size: 11.5px !important; }
+.pv2 .sf-hint, .pv2 .sf-right { color: var(--ink-muted) !important; font-size: 11.5px !important; }
+.pv2 .save-empty-pill { color: var(--ink-muted) !important; }
+.pv2 .sfc-info span { color: var(--ink-muted) !important; font-size: 11.5px !important; }
+.mobile-tabbar .m-tab-btn small { color: var(--ink-soft) !important; font-size: 11px !important; }
+.fold-nav summary span, .fold-cards summary span { color: var(--ink-soft) !important; font-size: 11.5px !important; }
+.ac-badge.guide-badge, .guide-badge { background: #7d6029 !important; color: #fff !important; }
+/* P2：主按钮轻压反馈与键盘焦点环（disabled 不参与动效） */
+.btn-ink:not(:disabled), .btn-zhu:not(:disabled), .btn:not(:disabled) { transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease; }
+.btn-ink:not(:disabled):active, .btn-zhu:not(:disabled):active, .btn:not(:disabled):active { transform: scale(0.985); }
+.btn-ink:focus-visible, .btn-zhu:focus-visible, .btn-ghost:focus-visible, .btn:focus-visible,
+.saves-fold summary:focus-visible, .drawer-close:focus-visible { outline: 2px solid var(--zhu); outline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -12049,7 +12080,7 @@ FRX.UIArt.resolvePropKey = function (itemId, name, cat) {
         <label class="btn-sm" style="cursor:pointer;padding:6px 12px;border:1px solid rgba(83,71,52,0.4);border-radius:4px;background:#fbf7ee;">选择 .json 存档文件<input type="file" id="impFileInput" accept=".json,.txt,application/json,text/plain" style="display:none;"></label>
         <span id="impFileName" style="font-size:12px;color:#6e6456;">未选择文件（也可直接粘贴下方文本）</span>
       </div>
-      <textarea id="impTa" placeholder="把朋友发给你的存档文本完整粘贴到这里，或直接点上方按钮选择 .json 存档文件……" style="width:100%;height:140px;font-size:11px;line-height:1.5;box-sizing:border-box;padding:8px;"></textarea>
+      <textarea id="impTa" placeholder="把朋友发给你的存档文本完整粘贴到这里，或直接点上方按钮选择 .json 存档文件……" style="width:100%;height:140px;font-size:13px;line-height:1.5;box-sizing:border-box;padding:8px;"></textarea>
       <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <label for="impSlotSel" style="font-size:13px;">导入方式：</label>
         <select id="impSlotSel" style="flex:1;min-width:220px;padding:6px 8px;font-size:13px;">${slotOpts}</select>
@@ -12701,7 +12732,7 @@ FRX.UIArt.resolvePropKey = function (itemId, name, cat) {
 
     const heartUrgent = hearts.length > 1 || /虫丸|阴毒|攻打|升仙令/.test(hearts[0].text);
     const heartsAllHtml = hearts.map((h, i) => `<div class="heart-card" style="margin:8px 10px 6px;">
-      <div class="heart-head"><span>心 上 事 ${hearts.length > 1 ? (i + 1) : ''}</span><span style="color:#8c8273;font-size:11px;">非强制 · 随处境而生</span></div>
+      <div class="heart-head"><span>心 上 事 ${hearts.length > 1 ? (i + 1) : ''}</span><span style="color:var(--ink-soft);font-size:12px;">非强制 · 随处境而生</span></div>
       <div class="heart-body">${E(h.text)}</div>
       ${h.btn ? `<div class="heart-actions"><button class="heart-btn" data-ui="${E(h.btn.ui)}">${E(h.btn.label)} →</button></div>` : ''}
     </div>`).join('');
@@ -12835,7 +12866,7 @@ FRX.UIArt.resolvePropKey = function (itemId, name, cat) {
       }
     } else if (G.drawer === 'journal') {
       const famUnread = (FRX.Engine.Homestead ? FRX.Engine.Homestead.unreadCount(S) : 0);
-      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:11px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
+      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:12px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
       tabsHtml = tabs.map(t => `<button class="dtab ${G.journalTab === t[0] ? 'active' : ''}" data-journaltab="${t[0]}">${t[1]}</button>`).join('');
       bodyHtml = journalBodyHtml(S, G.journalTab);
     } else if (G.drawer === 'save') {
@@ -12906,9 +12937,12 @@ FRX.UIArt.resolvePropKey = function (itemId, name, cat) {
 
     // 底部接力条（原 drawerRelayHtml 自带 .drawer-relay 类）用常驻外层包裹更新，避免反复重建按钮
     const relayWrap = layer.querySelector('.drawer-relay-host');
+    if (panel) panel.dataset.drawerKind = drawerTypeStr;
     if (relayWrap) {
-      const rHtml = drawerRelayHtml(S);
+      // 前情册为沉浸阅读态：不叠加底部药田细步接力浮条，合上小册后由主界面指引接手
+      const rHtml = G.drawer === 'origin' ? '' : drawerRelayHtml(S);
       if (relayWrap._lastHtml !== rHtml) { relayWrap.innerHTML = rHtml; relayWrap._lastHtml = rHtml; }
+      relayWrap.style.display = rHtml ? '' : 'none';
     }
 
     if (FRX.UIScene && FRX.UIScene.syncFarmFxClocks) FRX.UIScene.syncFarmFxClocks();
@@ -13441,7 +13475,7 @@ FRX.UIArt.resolvePropKey = function (itemId, name, cat) {
       if (act === 'export') {
         if (!G.S) return;
         const txt = FRX.Engine.Save.exportText(G.S);
-        const done = () => openCustomModal('存档文本已生成（全选复制发给朋友即可）', `<textarea id="expTa" style="width:100%;height:200px;font-size:11px;">${E(txt)}</textarea>`);
+        const done = () => openCustomModal('存档文本已生成（全选复制发给朋友即可）', `<textarea id="expTa" style="width:100%;height:200px;font-size:13px;">${E(txt)}</textarea>`);
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('存档文本已复制到剪贴板，直接粘贴发给朋友即可！')).catch(done);
         else done();
       }

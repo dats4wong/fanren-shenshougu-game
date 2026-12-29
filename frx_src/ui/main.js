@@ -315,7 +315,7 @@
         <label class="btn-sm" style="cursor:pointer;padding:6px 12px;border:1px solid rgba(83,71,52,0.4);border-radius:4px;background:#fbf7ee;">选择 .json 存档文件<input type="file" id="impFileInput" accept=".json,.txt,application/json,text/plain" style="display:none;"></label>
         <span id="impFileName" style="font-size:12px;color:#6e6456;">未选择文件（也可直接粘贴下方文本）</span>
       </div>
-      <textarea id="impTa" placeholder="把朋友发给你的存档文本完整粘贴到这里，或直接点上方按钮选择 .json 存档文件……" style="width:100%;height:140px;font-size:11px;line-height:1.5;box-sizing:border-box;padding:8px;"></textarea>
+      <textarea id="impTa" placeholder="把朋友发给你的存档文本完整粘贴到这里，或直接点上方按钮选择 .json 存档文件……" style="width:100%;height:140px;font-size:13px;line-height:1.5;box-sizing:border-box;padding:8px;"></textarea>
       <div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <label for="impSlotSel" style="font-size:13px;">导入方式：</label>
         <select id="impSlotSel" style="flex:1;min-width:220px;padding:6px 8px;font-size:13px;">${slotOpts}</select>
@@ -967,7 +967,7 @@
 
     const heartUrgent = hearts.length > 1 || /虫丸|阴毒|攻打|升仙令/.test(hearts[0].text);
     const heartsAllHtml = hearts.map((h, i) => `<div class="heart-card" style="margin:8px 10px 6px;">
-      <div class="heart-head"><span>心 上 事 ${hearts.length > 1 ? (i + 1) : ''}</span><span style="color:#8c8273;font-size:11px;">非强制 · 随处境而生</span></div>
+      <div class="heart-head"><span>心 上 事 ${hearts.length > 1 ? (i + 1) : ''}</span><span style="color:var(--ink-soft);font-size:12px;">非强制 · 随处境而生</span></div>
       <div class="heart-body">${E(h.text)}</div>
       ${h.btn ? `<div class="heart-actions"><button class="heart-btn" data-ui="${E(h.btn.ui)}">${E(h.btn.label)} →</button></div>` : ''}
     </div>`).join('');
@@ -1101,7 +1101,7 @@
       }
     } else if (G.drawer === 'journal') {
       const famUnread = (FRX.Engine.Homestead ? FRX.Engine.Homestead.unreadCount(S) : 0);
-      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:11px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
+      const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:12px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
       tabsHtml = tabs.map(t => `<button class="dtab ${G.journalTab === t[0] ? 'active' : ''}" data-journaltab="${t[0]}">${t[1]}</button>`).join('');
       bodyHtml = journalBodyHtml(S, G.journalTab);
     } else if (G.drawer === 'save') {
@@ -1172,9 +1172,12 @@
 
     // 底部接力条（原 drawerRelayHtml 自带 .drawer-relay 类）用常驻外层包裹更新，避免反复重建按钮
     const relayWrap = layer.querySelector('.drawer-relay-host');
+    if (panel) panel.dataset.drawerKind = drawerTypeStr;
     if (relayWrap) {
-      const rHtml = drawerRelayHtml(S);
+      // 前情册为沉浸阅读态：不叠加底部药田细步接力浮条，合上小册后由主界面指引接手
+      const rHtml = G.drawer === 'origin' ? '' : drawerRelayHtml(S);
       if (relayWrap._lastHtml !== rHtml) { relayWrap.innerHTML = rHtml; relayWrap._lastHtml = rHtml; }
+      relayWrap.style.display = rHtml ? '' : 'none';
     }
 
     if (FRX.UIScene && FRX.UIScene.syncFarmFxClocks) FRX.UIScene.syncFarmFxClocks();
@@ -1707,7 +1710,7 @@
       if (act === 'export') {
         if (!G.S) return;
         const txt = FRX.Engine.Save.exportText(G.S);
-        const done = () => openCustomModal('存档文本已生成（全选复制发给朋友即可）', `<textarea id="expTa" style="width:100%;height:200px;font-size:11px;">${E(txt)}</textarea>`);
+        const done = () => openCustomModal('存档文本已生成（全选复制发给朋友即可）', `<textarea id="expTa" style="width:100%;height:200px;font-size:13px;">${E(txt)}</textarea>`);
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast('存档文本已复制到剪贴板，直接粘贴发给朋友即可！')).catch(done);
         else done();
       }
