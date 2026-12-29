@@ -366,84 +366,89 @@
   // ==================== 开局页 ====================
   function renderPrologue() {
     const slots = FRX.Engine.Save.listSlots();
+    const hasSave = slots.some(s => !s.empty);
+    const saveCount = slots.filter(s => !s.empty).length;
     const saveHtml = slots.map(s => s.empty
-      ? `<div style="padding:9px 14px;border:1px dashed rgba(83,71,52,0.3);border-radius:5px;color:#8c8273;font-size:12.5px;">第 ${s.slot} 号卷匣 · 空</div>`
-      : `<div style="padding:9px 14px;background:rgba(255,252,245,0.85);border:1px solid rgba(83,71,52,0.35);border-radius:5px;font-size:12.5px;display:flex;align-items:center;gap:10px;">
-          <div><b>卷匣 ${s.slot} · ${E(s.name)}</b>（第 ${s.lifeNum} 世 · ${s.age} 岁）<br><span style="color:#8c8273;font-size:11px;">存于 ${new Date(s.savedAt).toLocaleString('zh-CN')}</span></div>
-          <button class="btn-ghost" data-ui="load_slot" data-slot="${s.slot}">续读此卷</button>
-          <button class="btn-ghost" data-ui="del_slot" data-slot="${s.slot}" style="color:#9b3a2e;" title="删除此卷匣存档">删</button>
-        </div>`).join('') + `<div style="margin-top:8px;text-align:right;"><button class="btn-ghost" data-ui="import_save_menu" style="font-size:12px;">导入外部存档（文件 / 文本）</button></div>`;
+      ? '<div class="save-empty-pill">第 ' + s.slot + ' 号卷匣 · 空</div>'
+      : '<div class="save-filled-card">' +
+          '<div class="sfc-info"><b>卷匣 ' + s.slot + ' · ' + E(s.name) + '</b><span>' + s.lifeNum + ' 世 · ' + s.age + ' 岁 · 存于 ' + new Date(s.savedAt).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) + '</span></div>' +
+          '<div class="sfc-btns"><button class="btn-ghost" data-ui="load_slot" data-slot="' + s.slot + '">续读此卷</button>' +
+          '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
+        '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    return `<div class="prologue-wrap paper-bg">
-      <div class="prologue-bg-ink"></div>
-      <div class="brand-seal"><span class="seal-box" style="width:28px;height:28px;font-size:15px;">凡</span>山河岁月卷 · 人界篇</div>
-      <h1 class="prologue-title">凡人修仙传</h1>
-      <div class="prologue-sub">《神手谷生死局》 · v0.7.1 第一圈垂直切片<br>
-        <span style="font-size:13px;color:#6b6254;">这是一个有生命倒计时的自由修仙世界。<span class="pc-only">右栏</span><span class="m-only">底部「指引」页</span>给你一步能点的细步指引，但你可以随时走自己的路。</span>
-      </div>
-      <div class="rookie-banner">
-        <b>没读过《凡人修仙传》也能直接玩：</b>你是一个想在小世界里活命、变强的凡人。
-        <div class="rookie-steps-line"><span>① <span class="pc-only">右栏</span><span class="m-only">底部「指引」页</span>大红钮告诉你眼下做什么</span><span>② 亲手试出小绿瓶与丹药的用处</span><span>③ 世界时钟不等人，死线自己会来</span></div>
-      </div>
-      <div class="origin-grid">
-        <div class="origin-card hanli-card">
-          <div class="oc-head">
-            <div class="oc-portrait portrait-frame">${FRX.UIArt.portraitSVG('hanli', 'normal')}</div>
-            <div>
-              <div class="oc-tag">正史正传 · 医徒开局</div><div class="oc-tag rookie">路人首选推荐</div><div class="oc-tag dai">身在局中</div>
-              <h2 class="oc-title">韩立正传 · 神手谷医徒</h2>
-            </div>
-          </div>
-          <div class="oc-desc">越历六十四年秋，你十四岁半，从五里沟穷山沟被三叔带出来已四年半，是七玄门神手谷医徒，《长春功》炼气三层。<br>
-            墨师父教你识字辨药、传你内功，待你恩重如山；胸前皮袋里压着一只<b>四年前捡来、始终打不开的小绿瓶</b>。往后是安稳度日，还是亲手撞破迷雾活出自己的命——全看你每一步怎么选。</div>
-          <div class="oc-highlights"><span>瓶 · 亲手试出小瓶秘密</span><span>药 · 种田炼丹攒本钱</span><span>剑 · 习武斗法闯生死</span></div>
-          <div class="oc-starter-ledger" aria-label="开局随身账签">
-            <div><span>入局时刻</span><b>越历64年秋 · 镜州神手谷</b></div>
-            <div><span>身份修为</span><b>七玄门医徒 · 长春功三层</b></div>
-            <div><span>随身底牌</span><b>小绿瓶（未解）· 黄龙丹3粒</b></div>
-            <div><span>盘缠指引</span><b>白银6.5两 · 不剧透原著细步线</b></div>
-          </div>
-          <button class="btn-ink btn-zhu" data-ui="start_hanli">入 韩 立 身 · 赴 神 手 谷</button>
-        </div>
-        <div class="origin-card custom">
-          <div class="oc-head">
-            <div class="oc-portrait portrait-frame">${FRX.UIArt.portraitSVG('custom', 'smile')}</div>
-            <div>
-              <div class="oc-tag dai">旁支生涯 · 命格随机</div><div class="oc-tag">夺瓶改命亦可</div>
-              <h2 class="oc-title">自创角色 · 入局镜州</h2>
-            </div>
-          </div>
-          <div class="oc-desc">你不叫韩立。你只是青牛镇药摊学徒、五里沟佃户家小子，或神手谷一个杂役药童。老辈人常说深山里有能飞天遁地、寿元数百年的修仙者，可一粒引气散就要几十两银，仙门灵根门槛更是天堑。<br>
-            你的天命或许是三灵根、四灵根，甚至<b>无灵根凡胎</b>——在引气入体或仙门测灵前没人给你准话。<b>搏一线仙缘，还是凭武艺与脑子挣一份人间家业，全由你自己走。</b></div>
-          <div class="origin-form">
-            <label>给自己取个名 <input id="customName" placeholder="留空则随机姓名" maxlength="8"></label>
-            <label>天命根骨预设
-              <select id="customRoot">
-                <option value="">天命随机（角色开局不知，待试灵或测灵）</option>
-                <option value="five">五灵根（艰难修行）</option>
-                <option value="four">四灵根（伪灵根）</option>
-                <option value="triple">三灵根（真灵根）</option>
-                <option value="none">无灵根（凡胎江湖）</option>
-              </select>
-            </label>
-            <label>投胎落点
-              <select id="customOrigin">
-                <option value="qingniu">青牛镇 · 市井药摊之家</option>
-                <option value="wuli">五里沟 · 邻村寒门农家</option>
-                <option value="shenshou">七玄门神手谷 · 杂役药童</option>
-              </select>
-            </label>
-          </div>
-          <div style="font-size:12px;color:#7a6f60;margin-top:8px;line-height:1.7;">注：「天命预设」只供玩家选命，角色本人并不知道——江湖门派只测根骨武学，灵根几等须仙门测灵碑或仙师法器才能勘破。</div>
-          <button class="btn-ink btn-dai" data-ui="start_custom">投 身 此 世 · 自 开 生 涯</button>
-        </div>
-      </div>
-      <div class="prologue-saves">
-        <h4>旧卷续读（存档仅存于本机浏览器 localStorage，与旧版测试档完全隔离）</h4>
-        <div class="save-pills">${saveHtml}</div>
-        <div style="margin-top:8px;font-size:11.5px;color:#7a6f60;line-height:1.6;text-align:center;">提示：点场景墨牌、此地去处或下方行动卡皆可行事；「山河舆图」看天下大势，右栏细步指引随进度自动更新。</div>
-      </div>
-    </div>`;
+    const bgSvg = '<svg class="pv2-landscape" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="pv2Mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3ecdc" stop-opacity="0"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0.92"/></linearGradient>' +
+        '<radialGradient id="pv2Sun" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#b56a45" stop-opacity="0.13"/><stop offset="100%" stop-color="#b56a45" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="pv2M1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c9a92" stop-opacity="0.20"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="pv2M2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4d726b" stop-opacity="0.17"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
+        '<linearGradient id="pv2M3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2f4f4f" stop-opacity="0.14"/><stop offset="100%" stop-color="#f3ecdc" stop-opacity="0"/></linearGradient>' +
+      '</defs>' +
+      '<circle cx="1150" cy="190" r="180" fill="url(#pv2Sun)"/>' +
+      '<circle cx="1150" cy="190" r="52" fill="none" stroke="#b56a45" stroke-opacity="0.10" stroke-width="1.2"/>' +
+      '<path d="M0,390 Q120,315 250,352 T520,305 T790,345 T1080,298 T1320,340 L1440,322 L1440,620 L0,620 Z" fill="url(#pv2M1)"/>' +
+      '<path d="M0,450 Q95,370 205,415 Q330,335 455,405 Q590,350 720,420 Q860,358 995,410 Q1130,345 1265,405 Q1360,380 1440,418 L1440,620 L0,620 Z" fill="url(#pv2M2)"/>' +
+      '<path d="M0,520 Q160,448 320,505 Q470,470 640,530 Q840,478 1010,518 Q1190,450 1360,505 L1440,490 L1440,620 L0,620 Z" fill="url(#pv2M3)"/>' +
+      '<rect x="0" y="420" width="1440" height="200" fill="url(#pv2Mist)"/>' +
+    '</svg>';
+
+    return '<div class="prologue-wrap pv2 paper-bg">' +
+      bgSvg + '<div class="pv2-bg-fade"></div>' +
+      '<div class="pv2-head">' +
+        '<div class="pv2-kicker"><i class="pv2-hair"></i><span class="seal-box pv2-seal">凡</span><b>山河岁月卷 · 人界篇</b><i class="pv2-hair"></i></div>' +
+        '<h1 class="prologue-title">凡人修仙传</h1>' +
+        '<div class="pv2-subline"><b>神手谷生死局</b><span class="pv2-dot">·</span><span class="pv2-motto">越国镜州 · 仙缘与死劫同在一线</span></div>' +
+      '</div>' +
+      '<div class="rookie-banner">没读过原著也能玩：<b>韩立正传</b>有细步指路，<b>自创生涯</b>自由闯荡</div>' +
+      '<div class="origin-grid">' +
+        '<div class="origin-card hanli-card">' +
+          '<div class="oc-body">' +
+            '<div class="oc-portrait"><div class="oc-moon"></div>' + FRX.UIArt.portraitSVG("hanli", "normal") + '<span class="oc-seal-name">韩立</span></div>' +
+            '<div class="oc-info">' +
+              '<div class="oc-eyebrow zhu">正史正传 · 路人首选</div>' +
+              '<h2 class="oc-title">韩立正传</h2>' +
+              '<div class="oc-tags"><span>小绿瓶之谜</span><span>种田炼丹</span><span>细步指路</span></div>' +
+              '<p class="oc-desc">十四岁半入七玄门，师从墨居仁，胸前皮袋压着一只四年未开的小绿瓶。师父待你恩重如山——往后是安稳度日，还是亲手走出自己的命？</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="oc-ledger"><div><span>入局时刻</span><b>越历六十四年秋 · 镜州神手谷</b></div><div><span>身份修为</span><b>七玄门医徒 · 长春功三层</b></div><div><span>随身底牌</span><b>小绿瓶（未解）· 黄龙丹3粒 · 白银6.5两</b></div></div>' +
+          '<div class="oc-foot"><button class="btn-ink btn-zhu" data-ui="start_hanli">入韩立身 · 赴神手谷</button></div>' +
+        '</div>' +
+        '<div class="origin-card custom">' +
+          '<div class="oc-body">' +
+            '<div class="oc-portrait"><div class="oc-moon"></div>' + FRX.UIArt.portraitSVG("custom", "smile") + '<span class="oc-seal-name dai">无名氏</span></div>' +
+            '<div class="oc-info">' +
+              '<div class="oc-eyebrow dai">旁支生涯 · 命格自择</div>' +
+              '<h2 class="oc-title">自创生涯</h2>' +
+              '<div class="oc-tags dai"><span>灵根随机可选</span><span>凡胎亦可行</span><span>自由改命</span></div>' +
+              '<p class="oc-desc">你不是韩立。只是青牛镇药徒、五里沟农家子，或神手谷一个药童。灵根未定，仙凡两途——搏一线仙缘，还是凭武艺挣一份人间家业，全由你走。</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="origin-form">' +
+            '<label><span>姓名</span><input id="customName" placeholder="留空则随机取名" maxlength="8"></label>' +
+            '<label><span>天命预设</span><select id="customRoot">' +
+              '<option value="">天命随机（开局不知，待仙门测灵）</option>' +
+              '<option value="five">五灵根（艰难修行）</option>' +
+              '<option value="four">四灵根（伪灵根）</option>' +
+              '<option value="triple">三灵根（真灵根）</option>' +
+              '<option value="none">无灵根（凡胎江湖）</option>' +
+            '</select></label>' +
+            '<label><span>投胎落点</span><select id="customOrigin">' +
+              '<option value="qingniu">青牛镇 · 市井药摊之家</option>' +
+              '<option value="wuli">五里沟 · 邻村寒门农家</option>' +
+              '<option value="shenshou">七玄门神手谷 · 杂役药童</option>' +
+            '</select></label>' +
+            '<div class="of-note">天命预设只供玩家择命，角色本人并不知情。</div>' +
+          '</div>' +
+          '<div class="oc-foot"><button class="btn-ink btn-dai" data-ui="start_custom">投身此世 · 自开生涯</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<details class="prologue-saves saves-fold"' + (hasSave ? ' open' : '') + '>' +
+        '<summary><span class="sf-left"><i class="sf-seal">卷</i><b>旧卷续读与存档</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存读 · 不上传云端<i class="sf-arrow"></i></span></summary>' +
+        '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
+      '</details>' +
+      '<div class="pv2-footnote">v0.7.1 · 凡人修仙传同人单机沙盒</div>' +
+    '</div>';
   }
 
   // ==================== 死亡《生平录》与投胎 ====================
