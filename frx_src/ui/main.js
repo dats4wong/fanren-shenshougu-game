@@ -1601,6 +1601,8 @@
 
   document.addEventListener('click', (ev) => {
     const t = ev.target;
+    const disBtn = t && t.closest ? t.closest('button') : null;
+    if (disBtn && disBtn.disabled) return;
     playUiSoundForTarget(t);
 
     // 1. 版本号点击 3 次开测试抽屉

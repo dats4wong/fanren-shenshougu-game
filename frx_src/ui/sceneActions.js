@@ -664,7 +664,7 @@
         const it = FRX.Data.Items[id];
         if (!it) return '';
         const price = (it.priceS ? it.priceS : (it.priceLS || 5) * 4.5) * mult * 1.1;
-        return `<div class="item-row"><div><div class="ir-name">${E(it.name)} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${E(it.desc)}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}">买下</button></div></div>`;
+        return `<div class="item-row"><div><div class="ir-name">${E(it.name)} <span style="color:#a63a2b;font-size:13px;">${price.toFixed(1)} 两</span></div><div class="ir-desc">${E(it.desc)}</div></div><div class="ir-btns"><button class="btn-sm zhu" data-fact="buyItem" data-sid="${shopId}" data-iid="${id}" ${p.silver < price ? 'disabled' : ''}>${p.silver < price ? '银钱不足' : '买下'}</button></div></div>`;
       }).join('');
       const sellRows = p.inv.map((it, i) => {
         const def = FRX.Data.Items[it.id];
@@ -981,7 +981,7 @@
       const def = M.MARTIAL_DEFS[k], item = sk[k], need = M.expNeed(item.lv);
       const isMax = item.lv >= def.maxLv;
       const pct = isMax ? 100 : Math.min(100, Math.round(item.exp / need * 100));
-      const extraBtn = k === 'luoyan' && !isMax ? `<button class="btn-ink" data-fact="martialThorn">赴后山荆棘林挂铃苦修（1 日·体力35·刮伤或耗养精丹免伤）</button>` : '';
+      const extraBtn = k === 'luoyan' && !isMax ? `<button class="btn-ink" data-fact="martialThorn" ${st < 15 ? 'disabled' : ''}>${st < 15 ? '赴后山荆棘林苦修（体力见底 · 先歇息蓄力）' : '赴后山荆棘林挂铃苦修（1 日·体力35·刮伤或耗养精丹免伤）'}</button>` : '';
       return `<div class="card" style="margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;">
           <b style="font-size:15.5px;color:#2f4f4f;">《${E(def.name)}》 <span style="font-size:12px;font-weight:normal;color:#8a6d3b;">${E(def.tag)}</span></b>
@@ -991,7 +991,7 @@
         <div style="font-size:11.5px;color:#8c8273;margin-bottom:6px;">${isMax ? '已臻化境（圆满）' : ('熟练 ' + item.exp + ' / ' + need)} · 实战效用：${E(def.effect)}</div>
         <div style="font-size:12.5px;line-height:1.65;color:#4d4439;">${E(def.desc)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
-          ${!isMax ? `<button class="btn-ink" data-fact="martialPractice" data-key="${k}">当日演武修习（耗 1 日 · 体力 30）</button>` : ''}
+          ${!isMax ? `<button class="btn-ink" data-fact="martialPractice" data-key="${k}" ${st < 12 ? 'disabled' : ''}>${st < 12 ? '当日演武修习（体力见底 · 需先歇息）' : '当日演武修习（耗 1 日 · 体力 30）'}</button>` : ''}
           ${extraBtn}
         </div>
       </div>`;
@@ -1002,7 +1002,7 @@
       return `<div class="act-card full-w" style="display:block;margin-bottom:8px;">
         <div class="ac-title">${E(M.MARTIAL_DEFS[k].name)} <span style="font-size:12px;color:#8a6d3b;">学费 ${cost} 两银 · 耗时 1 日</span></div>
         <div class="ac-sub" style="margin:4px 0;">${E(desc)}</div>
-        <div style="text-align:right;">${learned ? '<span style="font-size:12px;color:#3c6b52;font-weight:bold;">已入门（在上方列表中演练精进）</span>' : `<button class="btn-ink" data-fact="martialLearnMarket" data-key="${k}">付学费拜师学艺（${cost} 两）</button>`}</div>
+        <div style="text-align:right;">${learned ? '<span style="font-size:12px;color:#3c6b52;font-weight:bold;">已入门（在上方列表中演练精进）</span>' : `<button class="btn-ink" data-fact="martialLearnMarket" data-key="${k}" ${(p.silver || 0) < cost ? 'disabled' : ''}>${(p.silver || 0) < cost ? '学费 ' + cost + ' 两 · 银钱不足' : '付学费拜师学艺（' + cost + ' 两）'}</button>`}</div>
       </div>`;
     };
 
@@ -1354,6 +1354,8 @@
             <button class="btn-sm" data-fact="jobDrop" data-cid="${item.id}">放弃</button>
           </div>
         </div>`;
+      } else if (item.status === 'cooldown') {
+        btnArea = `<button class="btn-sm" disabled title="${E(item.statusText)}">还需 ${item.cdLeft} 天出新单</button>`;
       } else {
         btnArea = `<span style="font-size:12px;color:#8c8273;">${E(item.statusText)}</span>`;
       }

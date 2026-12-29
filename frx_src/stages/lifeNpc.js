@@ -130,7 +130,9 @@
         // 原著第 33~35 章：止痛散换七绝堂武艺与《眨眼剑法》偷谱
         const lt = S.flags.lifeiTrade || { pillStock: 0 };
         const mLv = (k) => (FRX.Engine.Martial ? FRX.Engine.Martial.skillLv(me, k) : 0);
-        acts.push({ key: 'lifei_give_pain', label: '替他配止痛药散压一压练功剧痛（耗 2 株普通草药，或无药时花 2 两银抓药）', sub: '他近来常按腰肋、额头冒虚汗却嘴硬不说。配药送暖最结人情（可得 2 份武学交换药份，现存 ' + (lt.pillStock || 0) + ' 份）' });
+        const painHerbs = me.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'herb').reduce((s, it) => s + (it.count || 1), 0);
+        const canPain = painHerbs >= 2 || (me.silver || 0) >= 2;
+        acts.push({ key: 'lifei_give_pain', disabled: !canPain, label: '替他配止痛药散压一压练功剧痛（耗 2 株普通草药，或无药时花 2 两银抓药）', sub: canPain ? '他近来常按腰肋、额头冒虚汗却嘴硬不说。配药送暖最结人情（可得 2 份武学交换药份，现存 ' + (lt.pillStock || 0) + ' 份）' : '药篓普通草药不够 2 株（现存 ' + painHerbs + ' 株），银钱也不够 2 两抓药（现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）——先攒药或攒钱' });
         if ((lt.pillStock || 0) >= 1) {
           if (mLv('kuangmang') === 0) acts.push({ key: 'lifei_learn_km', label: '拿药份作谢，请他私授七绝堂《狂蟒劲》', sub: '耗 1 份药份人情 · 刚猛内劲，极吃内家真气配合（在未寻到合适内功时练了威力打折）' });
           if (mLv('chansi') === 0) acts.push({ key: 'lifei_learn_cs', label: '拿药份作谢，请他私授七绝堂《缠丝手》', sub: '耗 1 份药份人情 · 小巧柔劲擒拿，不苛求刚猛内力，讲究指腕巧劲' });
@@ -140,11 +142,12 @@
         }
         if (lt.askedSword && !lt.gotScroll) {
           const elig = FRX.Engine.Martial ? FRX.Engine.Martial.zhaoyanEligible(me) : { ok: true };
-          acts.push({ key: 'lifei_get_scroll', label: '郑重托付他从七绝堂悄悄把《眨眼剑法》剑谱带出来（需 2 份止痛散药份作谢）', sub: elig.ok ? ('现存药份 ' + (lt.pillStock || 0) + '/2 份 · 借你默记数日后他再放回原地，冒些门规风险' ) : ('你的条件受限：' + elig.reason) });
+          const canScroll = elig.ok && (lt.pillStock || 0) >= 2;
+          acts.push({ key: 'lifei_get_scroll', disabled: !canScroll, label: '郑重托付他从七绝堂悄悄把《眨眼剑法》剑谱带出来（需 2 份止痛散药份作谢）', sub: !elig.ok ? ('你的条件受限：' + elig.reason) : (canScroll ? ('现存药份 ' + (lt.pillStock || 0) + '/2 份 · 借你默记数日后他再放回原地，冒些门规风险') : ('药份还不够（现存 ' + (lt.pillStock || 0) + '/2 份）——再替他配 ' + (2 - (lt.pillStock || 0)) + ' 次止痛药散凑齐药份')) });
         }
       } else if (n.uid === 'npc_sun') {
         acts.push({ key: 'ask_agri', label: '向他请教常见药草的栽种习性，请他指点配肥', sub: '长者的经验之谈：学会怎么给灵田除草防烧根' });
-        acts.push({ key: 'buy_seed_here', label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: '花 2.5 两银子，治凡病与练手炼丹都够用' });
+        acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: (me.silver || 0) >= 2.5 ? '花 2.5 两银子，治凡病与练手炼丹都够用' : '需 2.5 两银钱，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，还差一点才够买种' });
         if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '把手里的一把药材折价卖给回春堂', sub: '按品相与药龄结算，省去跑去药铺柜台的时间' });
       } else if (n.uid === 'npc_hanli') {
         if (invHas('pill_bigu')) acts.push({ key: 'give_bigu', label: '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒）' });
@@ -155,13 +158,13 @@
         const dLeft = Math.max(0, (S.flags.moLastDeliverDay != null ? S.flags.moLastDeliverDay : -99) + 3 - S.day);
         const pLeft = Math.max(0, (S.flags.moLastTeachDay != null ? S.flags.moLastTeachDay : -99) + 12 - S.day);
         if (me.uid === 'npc_hanli') {
-          acts.push({ key: 'mo_deliver', label: `把近日收好的药材挑出一株，呈给师父交百草园公账（药篓存药 ${herbCount} 株）`, sub: dLeft > 0 ? `上次刚交过公账，师父说还要再隔 ${dLeft} 日才收下一批（此时呈药不耗时）` : (herbCount === 0 ? '当前药篓空空：未收药材前去交不会扣时日，可先点下方去百草园收药' : '交寻常药材换 6 两赏钱与师父放心（优先挑年份低的交，好药留着自己用）') });
-          acts.push({ key: 'mo_check', label: `恭请师父搭脉考校功课，求他老人家指点行气诀窍${pLeft > 0 ? `（还需隔 ${pLeft} 日）` : ''}`, sub: '师父授徒不要钱：指点口诀得内息精进（隔 12 日可再请），遇他心情好还赏丹药零花（未到间隔日不扣时日）' });
+          acts.push({ key: 'mo_deliver', disabled: dLeft > 0 || herbCount === 0, label: `把近日收好的药材挑出一株，呈给师父交百草园公账（药篓存药 ${herbCount} 株）`, sub: dLeft > 0 ? `每 3 日收下一批 · 还需静候 ${dLeft} 日再呈` : (herbCount === 0 ? '药篓空空无药可交 · 可先点下方「顺路去百草园」收一茬药草' : '交寻常药材换 6 两赏钱与师父放心（优先挑年份低的交，好药留着自己用）') });
+          acts.push({ key: 'mo_check', disabled: pLeft > 0, label: pLeft > 0 ? `恭请师父搭脉考校功课（还需静候 ${pLeft} 日）` : '恭请师父搭脉考校功课，求他老人家指点行气诀窍', sub: '师父授徒不要钱：指点口诀得内息精进（隔 12 日可再请），遇他心情好还赏丹药零花' });
           if (herbCount === 0 || dLeft > 0) {
             acts.push({ key: 'goto_farm', label: '顺路去百草园打理药田、收几株药材 ›', sub: '结束本次拜会（不耗时日），直接打开百草园面板浇水或收获' });
           }
         } else {
-          acts.push({ key: 'mo_check', label: '递上 2 两诊金，请墨神医替自己把把脉看看根骨经络', sub: '外人求神医问诊需付诊金 2 两（非本门弟子不传功法口诀）' });
+          acts.push({ key: 'mo_check', disabled: (me.silver || 0) < 2, label: '递上 2 两诊金，请墨神医替自己把把脉看看根骨经络', sub: (me.silver || 0) >= 2 ? '外人求神医问诊需付诊金 2 两（非本门弟子不传功法口诀）' : '需 2 两诊金，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，银钱不够' });
         }
       } else if (n.uid === 'npc_jinguang') {
         acts.push({ key: 'ask_jinguang', label: '假装仰慕仙法，奉承他几句并套问七派仙门的事', sub: '金光上人好面子，三两句吹捧就能让他飘飘然' });
@@ -171,13 +174,13 @@
     } else {
       // 民俗乡邻各有自己的生意和分寸
       if (fid === 'folk_liu') {
-        acts.push({ key: 'tea_listen_stage', label: '要一壶粗茶听茶博士说书讲古（2 钱银）', sub: '从说书段子和南来北往的客人嘴里淘换情报' });
+        acts.push({ key: 'tea_listen_stage', disabled: (me.silver || 0) < 0.2, label: '要一壶粗茶听茶博士说书讲古（2 钱银）', sub: (me.silver || 0) >= 0.2 ? '从说书段子和南来北往的客人嘴里淘换情报' : '茶钱需 0.2 两（2 钱银），你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，凑不够茶钱' });
       } else if (fid === 'folk_qian') {
         acts.push({ key: 'smith_tips', label: '请教防身兵刃与暗器的门道（铁莲子 vs 透骨针）', sub: '老匠人一眼能看出你手上的功夫底子' });
       } else if (fid === 'folk_sang' || fid === 'folk_tong') {
         acts.push({ key: 'sang_rumor', label: '塞给阿桑一颗糖，问他最近墨大夫或后山有什么动静', sub: '小孩嘴快，知道的密事未必少（韩立线听后可留意蹊跷处）' });
       } else {
-        acts.push({ key: 'buy_seed_here', label: '买两包普通草种备着（花 2.5 两）', sub: '种田养家总是用得上的' });
+        acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '买两包普通草种备着（花 2.5 两）', sub: (me.silver || 0) >= 2.5 ? '种田养家总是用得上的' : '需 2.5 两银钱，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两不够买种' });
       }
     }
     acts.push({ key: 'bye', label: '拱手告辞：“改日再来看你。”', sub: '转身离开回到日常（告辞离开不推进时日）' });

@@ -27,7 +27,22 @@ html, body {
 }
 button, input, select { font-family: var(--serif); }
 button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.45; }
+button:disabled {
+  cursor: not-allowed !important; opacity: 1 !important;
+  background: #ebe7df !important; color: #7e776c !important;
+  border-color: #d5cec1 !important; box-shadow: none !important;
+  transform: none !important;
+}
+button:disabled:hover, .tbtn:disabled:hover, .act-card:disabled:hover {
+  background: #ebe7df !important; border-color: #d5cec1 !important;
+  transform: none !important; box-shadow: none !important;
+}
+.tbtn:disabled .t-label, .tbtn:disabled .t-sub, .act-card:disabled .ac-title, .act-card:disabled .ac-sub,
+.act-card:disabled .t-sub, .act-card:disabled span, .act-card:disabled i {
+  color: #7e776c !important; background-color: transparent !important;
+}
+.btn-ink:disabled { background: #ebe7df !important; color: #7e776c !important; }
+button:disabled i.gate-tag { color: #8c8579 !important; border-color: #cfc8bb !important; background: transparent !important; }
 
 /* 宣纸肌理底纹（CSS 渐变叠加，无外部图片） */
 .paper-bg {
