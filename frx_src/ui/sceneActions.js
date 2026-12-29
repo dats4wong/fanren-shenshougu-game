@@ -851,10 +851,28 @@
     const pages = isHan ? Guide().ORIGIN_PAGES.hanli : Guide().ORIGIN_PAGES.custom;
     const page = Math.max(0, Math.min(pages.length - 1, Number(data.page || 0)));
     const cur = pages[page];
+    const illusMap = (FRX.UIArt && FRX.UIArt.STORY_ILLUS) || {};
+    const hanImgs = [illusMap.departure, illusMap.chosen, illusMap.bottle, (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU)];
+    const hanCaps = [
+      '绣像一 · 五里沟辞亲：娘缝平安符，三叔村口相候',
+      '绣像二 · 彩霞山外：落选农家子，墨神医一眼挑中',
+      '绣像三 · 药庐灯下：师父授功教字，旧青瓶紧闭不开',
+      '今日起居之处 · 神手谷晨景（合册即入此间）'
+    ];
+    const cusImgs = [illusMap.mortal, illusMap.breath, illusMap.town];
+    const cusCaps = [
+      '世道百态 · 山脚官道行路凡人，遥望云海仙山',
+      '灵根自证 · 蒲团吐纳感气：根骨在气机不在脸',
+      '立足谋生 · 青牛镇药摊街市：先攒银再谈仙缘'
+    ];
+    const illusUrl = (isHan ? hanImgs[page] : cusImgs[page]) || '';
+    const illusCap = isHan ? (hanCaps[page] || '') : (cusCaps[page] || '');
+    const illusHtml = illusUrl ? `<figure class="ob-illus"><div class="ob-illus-frame"><img class="ob-illus-img" src="${illusUrl}" alt="${E(illusCap)}"><span class="ob-illus-seal">${isHan ? '绣像' : '插图'}</span></div><figcaption class="ob-illus-cap">${E(illusCap)}</figcaption></figure>` : '';
     return `<div class="origin-book">
       <div class="ob-ribbon"><span>${isHan ? '韩立正传 · 神手谷纪事' : '自创生涯 · 仙凡纪事'}</span><span>第 ${page + 1} / ${pages.length} 页</span></div>
       <div class="ob-era">${E(cur.era)}</div>
       <h2 class="ob-title">${E(cur.title)}</h2>
+      ${illusHtml}
       <div class="ob-paras">${cur.paras.map(p => `<p>${E(p)}</p>`).join('')}</div>
       <div class="ob-note">${E(cur.note)}</div>
       <div class="ob-foot">

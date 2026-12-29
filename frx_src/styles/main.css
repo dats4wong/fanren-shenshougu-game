@@ -2426,3 +2426,94 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .in-world .nav-col { background-color: #102326 !important; }
 }
 
+/* ==================== 命格帖 v2：择签式可视化自选（去 select 表单感） ==================== */
+.pv5.pv6 .custom-panel .origin-form { margin: 0 0 8px; }
+.pv5.pv6 .mp-name-row { display: flex; align-items: center; gap: 8px; margin: 0 !important; }
+.pv5.pv6 .mp-name-row > span { flex: 0 0 30px !important; width: 30px !important; font-size: 12.5px !important; color: #ead7a8 !important; }
+.pv5.pv6 .mp-name-row input { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 36px !important; line-height: 36px !important; padding: 0 10px !important; font-size: 15px !important; }
+.mp-dice-btn {
+  flex: 0 0 auto; height: 36px; padding: 0 11px; cursor: pointer;
+  background-color: #1f4147 !important; color: #f0dfb2 !important; border: 1px solid rgba(217, 179, 108, 0.42) !important;
+  border-radius: 2px; font-size: 12.5px; letter-spacing: 2px; font-family: "STKaiti", "KaiTi", serif;
+}
+.mp-dice-btn:hover { background-color: #2c565d !important; border-color: #d9b36c !important; }
+.mp-sec-label { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 4px; }
+.mp-sec-label span { font-size: 12.5px; letter-spacing: 2px; color: #e9d39f; font-weight: bold; }
+.mp-sec-label em { font-style: normal; font-size: 10.5px; letter-spacing: 0.5px; color: #b8d4c9; }
+.mp-root-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.mp-chip {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 46px; padding: 4px 2px 3px; cursor: pointer; border-radius: 2px;
+  background-color: #153237 !important; color: #e2f0ea !important;
+  border: 1px solid rgba(196, 169, 104, 0.24) !important; border-top: 2px solid rgba(196, 169, 104, 0.24) !important;
+  transition: background-color .15s ease, border-color .15s ease !important;
+}
+.mp-chip b { font-family: "STKaiti", "KaiTi", serif; font-size: 15px; font-weight: bold; letter-spacing: 0.5px; color: #eef5f1 !important; line-height: 1.15; }
+.mp-chip small { font-size: 10px; letter-spacing: 0; color: #b8d4c9 !important; line-height: 1.2; }
+.mp-chip:hover { background-color: #1f454b !important; border-color: rgba(217, 179, 108, 0.55) !important; }
+.mp-chip.is-sel { background-color: #2d3e2c !important; border-color: #d9b36c !important; border-top-color: #c94636 !important; box-shadow: inset 0 0 0 1px rgba(217, 179, 108, 0.28) !important; }
+.mp-chip.is-sel b { color: #ffe39a !important; }
+.mp-chip.is-sel small { color: #f2d9b0 !important; }
+
+.mp-origin-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mp-org-card {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+  min-height: 46px; padding: 5px 10px; cursor: pointer; text-align: left; border-radius: 2px;
+  background-color: #153237 !important; border: 1px solid rgba(196, 169, 104, 0.24) !important; border-left: 3px solid rgba(196, 169, 104, 0.24) !important;
+}
+.mp-org-card b { font-family: "STKaiti", "KaiTi", serif; font-size: 16px; letter-spacing: 2px; color: #eef5f1 !important; line-height: 1.1; }
+.mp-org-card small { font-size: 10.5px; letter-spacing: 0.5px; color: #b8d4c9 !important; }
+.mp-org-card:hover { background-color: #1f454b !important; border-color: rgba(217, 179, 108, 0.55) !important; }
+.mp-org-card.is-sel { background-color: #2d3e2c !important; border-color: #d9b36c !important; border-left-color: #c94636 !important; }
+.mp-org-card.is-sel b { color: #ffe39a !important; }
+.mp-org-card.is-sel small { color: #f2d9b0 !important; }
+
+.mp-verdict {
+  margin-top: 7px; padding: 5px 9px; background-color: #0a1e22 !important;
+  border-left: 2px solid #c9a35a; border-radius: 0 2px 2px 0;
+}
+.mp-verdict p { margin: 0; font-size: 11.5px; line-height: 1.5; color: #d7ebe2 !important; letter-spacing: 0.3px; }
+.mp-verdict p.mv-root { color: #f0ddb0 !important; margin-bottom: 2px; }
+.pv5.pv6 .custom-panel .oc-foot { margin-top: 9px !important; }
+.pv5 .btn-ink.pv5-btn-custom { min-height: 38px !important; height: 38px !important; }
+
+@media (max-width: 860px) {
+  .mp-chip { min-height: 48px; }
+  .mp-chip b { font-size: 14px; }
+  .mp-chip small { font-size: 9.5px; }
+  .mp-org-card { padding: 6px 8px; }
+  .mp-org-card b { font-size: 15px; }
+}
+
+/* ==================== 前情册「绣像插图」话本版 ==================== */
+.drawer-panel[data-drawer-kind="origin"] .origin-book { padding-top: 18px; }
+.drawer-panel[data-drawer-kind="origin"] .ob-ribbon { margin-bottom: 14px; padding-bottom: 8px; }
+.drawer-panel[data-drawer-kind="origin"] .ob-era { margin-bottom: 5px; }
+.drawer-panel[data-drawer-kind="origin"] .ob-title { margin-bottom: 12px !important; }
+.ob-illus { margin: 0 0 14px; }
+.ob-illus-frame {
+  position: relative; width: 100%; height: clamp(138px, 19.5vh, 178px);
+  border-radius: 3px; overflow: hidden; background-color: #183236;
+  border: 1px solid rgba(155, 123, 62, 0.45);
+  box-shadow: 0 0 0 3px #fbf7ee, 0 0 0 4px rgba(155, 123, 62, 0.28), 0 6px 18px rgba(35, 45, 38, 0.12);
+}
+.ob-illus-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.ob-illus-seal {
+  position: absolute; right: 10px; top: 10px; padding: 3px 6px;
+  background-color: rgba(166, 46, 34, 0.92); color: #fff8ef; border-radius: 2px;
+  font-family: "STKaiti", "KaiTi", serif; font-size: 12px; letter-spacing: 2px; line-height: 1.2;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.ob-illus-cap {
+  margin-top: 7px; text-align: center; font-size: 12px; line-height: 1.5; letter-spacing: 0.8px;
+  color: #5c503d; font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+}
+.drawer-panel[data-drawer-kind="origin"] .ob-paras p { margin-bottom: 10px !important; line-height: 1.88 !important; text-indent: 2em; }
+.drawer-panel[data-drawer-kind="origin"] .ob-note { margin-top: 10px !important; padding: 8px 12px !important; font-size: 12.5px !important; line-height: 1.65 !important; }
+
+@media (max-width: 860px) {
+  .drawer-panel[data-drawer-kind="origin"] .ob-illus-frame { height: 126px; box-shadow: 0 0 0 2px #fbf7ee, 0 0 0 3px rgba(155, 123, 62, 0.25); }
+  .drawer-panel[data-drawer-kind="origin"] .ob-illus-cap { font-size: 11px; margin-top: 5px; text-align: center; letter-spacing: 0.3px; }
+  .drawer-panel[data-drawer-kind="origin"] .ob-illus-seal { font-size: 11px; padding: 2px 5px; right: 7px; top: 7px; }
+}
+

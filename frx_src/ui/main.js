@@ -402,24 +402,31 @@
             '</button>' +
             '<div class="of-note">灵根可择 · 凡胎亦可 · 降生之地由你挑</div>' +
             '<div class="custom-panel" id="customMingPan">' +
-              '<div class="fate-card-title"><b>命格帖</b><span>落笔择命 · 仙凡自分</span></div>' +
-              '<p class="custom-brief">青牛镇药徒、农家子，或神手谷药童。不是韩立，这一世由你定。</p>' +
+              '<div class="fate-card-title"><b>命格帖</b><span>择签落笔 · 仙凡自分</span></div>' +
               '<div class="origin-form">' +
-                '<label><span>姓名</span><input id="customName" placeholder="留空则随机取名" maxlength="8"></label>' +
-                '<label><span>天命</span><select id="customRoot">' +
-                  '<option value="">天命随机（测灵方知）</option>' +
-                  '<option value="five">五灵根（艰难修行）</option>' +
-                  '<option value="four">四灵根（伪灵根）</option>' +
-                  '<option value="triple">三灵根（真灵根）</option>' +
-                  '<option value="none">无灵根（凡胎江湖）</option>' +
-                '</select></label>' +
-                '<label><span>落点</span><select id="customOrigin">' +
-                  '<option value="qingniu">青牛镇 · 市井药摊</option>' +
-                  '<option value="wuli">五里沟 · 寒门农家</option>' +
-                  '<option value="shenshou">神手谷 · 杂役药童</option>' +
-                '</select></label>' +
+                '<label class="mp-name-row"><span>姓名</span><input id="customName" placeholder="留空随机取名" maxlength="8"><button type="button" class="mp-dice-btn" data-ui="roll_name" title="掷一枚乡土名">掷名</button></label>' +
               '</div>' +
-              '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">投身此世 · 自开生涯</button></div>' +
+              '<div class="mp-sec-label"><span>天命根骨</span><em>玩家暗定 · 角色开局仍不自知</em></div>' +
+              '<input type="hidden" id="customRoot" value="">' +
+              '<div class="mp-root-row" role="group" aria-label="天命根骨">' +
+                '<button type="button" class="mp-chip is-sel" data-ui="pick_root" data-root="" aria-pressed="true"><b>随缘</b><small>测灵方晓</small></button>' +
+                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="five" aria-pressed="false"><b>五灵根</b><small>至艰慢熬</small></button>' +
+                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="four" aria-pressed="false"><b>四灵根</b><small>伪灵根</small></button>' +
+                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="triple" aria-pressed="false"><b>三灵根</b><small>真灵根</small></button>' +
+                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="none" aria-pressed="false"><b>凡胎</b><small>无灵根</small></button>' +
+              '</div>' +
+              '<div class="mp-sec-label"><span>降生落点</span><em>定你睁眼时的饭碗与门槛</em></div>' +
+              '<input type="hidden" id="customOrigin" value="qingniu">' +
+              '<div class="mp-origin-row" role="group" aria-label="降生落点">' +
+                '<button type="button" class="mp-org-card is-sel" data-ui="pick_origin" data-origin="qingniu" aria-pressed="true"><b>青牛镇</b><small>市井药摊</small></button>' +
+                '<button type="button" class="mp-org-card" data-ui="pick_origin" data-origin="wuli" aria-pressed="false"><b>五里沟</b><small>寒门农家</small></button>' +
+                '<button type="button" class="mp-org-card" data-ui="pick_origin" data-origin="shenshou" aria-pressed="false"><b>神手谷</b><small>杂役药童</small></button>' +
+              '</div>' +
+              '<div class="mp-verdict" id="mpVerdict" aria-live="polite">' +
+                '<p class="mv-root">根骨随缘：天命好坏不自知，日后靠吐纳感气或服引气散亲手试出答案。</p>' +
+                '<p class="mv-org">落点 · 青牛镇：回春堂药铺与集市就在街面，打短工、卖药材活络，消息也灵。</p>' +
+              '</div>' +
+              '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">以此命格 · 投身此世</button></div>' +
             '</div>' +
           '</section>' +
         '</div>' +
@@ -1801,6 +1808,44 @@
       if (ub) ub.setAttribute('aria-expanded', open ? 'true' : 'false');
       const act = ub ? ub.querySelector('.ct-act') : null;
       if (act) act.innerHTML = (open ? '收起' : '展开') + '<i class="ct-chev" aria-hidden="true"></i>';
+      return;
+    }
+    if (cmd === 'roll_name') {
+      const pool = ['张石头', '陈阿禾', '林小树', '周铁生', '柳冬青', '王栓柱', '李谷雨', '赵阿荞', '孙守田', '何青禾'];
+      const inp = document.getElementById('customName');
+      if (inp) { const cur = inp.value.trim(); let next = cur; for (let i = 0; i < 6 && next === cur; i++) next = pool[Math.floor(Math.random() * pool.length)]; inp.value = next; inp.focus(); }
+      return;
+    }
+    if (cmd === 'pick_root') {
+      const key = ub.getAttribute('data-root') || '';
+      const tips = {
+        '': '根骨随缘：天命好坏不自知，日后靠吐纳感气或服引气散亲手试出答案。',
+        'five': '五灵根（至艰）：五行杂气引气慢、修仙路长，但五行俱全后劲韧。开局不自知，熬得住才有戏。',
+        'four': '四灵根（伪灵根）：修行慢半拍，最接近韩立的凡人命格——资质不惊艳，靠心细、肯熬与机缘破局。',
+        'triple': '三灵根（真灵根）：引气吐纳比伪灵根顺溜不少，仙门路上稍占先手，但人心险恶一样不少。',
+        'none': '无灵根（凡胎江湖）：仙门无缘，可种田经商、习武行医照样攒家业闯名头，还能给来世留藏宝线索。'
+      };
+      const hid = document.getElementById('customRoot');
+      if (hid) hid.value = key;
+      const panel = document.getElementById('customMingPan');
+      if (panel) panel.querySelectorAll('[data-ui="pick_root"]').forEach(b => { const on = b.getAttribute('data-root') === key; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      const rt = document.querySelector('#mpVerdict .mv-root');
+      if (rt) rt.textContent = tips[key] || tips[''];
+      return;
+    }
+    if (cmd === 'pick_origin') {
+      const key = ub.getAttribute('data-origin') || 'qingniu';
+      const tips = {
+        'qingniu': '落点 · 青牛镇：回春堂药铺与集市就在街面，打短工、卖药材活络，消息也灵。',
+        'wuli': '落点 · 五里沟：韩立老家同款山村民风淳朴、开销省，下地种药练身板，从泥土里找仙缘。',
+        'shenshou': '落点 · 神手谷：睁眼就是药田与后屋，近水楼台能接药园差事，但也更早身处墨大夫眼皮底下。'
+      };
+      const hid = document.getElementById('customOrigin');
+      if (hid) hid.value = key;
+      const panel = document.getElementById('customMingPan');
+      if (panel) panel.querySelectorAll('[data-ui="pick_origin"]').forEach(b => { const on = b.getAttribute('data-origin') === key; b.classList.toggle('is-sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      const ot = document.querySelector('#mpVerdict .mv-org');
+      if (ot) ot.textContent = tips[key] || tips.qingniu;
       return;
     }
     if (cmd === 'start_hanli') {

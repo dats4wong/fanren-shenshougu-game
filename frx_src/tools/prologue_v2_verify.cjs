@@ -87,7 +87,7 @@ const measureExpr = `(() => {
     hasBanner: !!document.querySelector('.rookie-banner'),
     customOpen, formRightMax, formRightDiff: customOpen ? +(formRightMax - b1.right).toFixed(1) : 0,
     customBtn: r(document.querySelector('[data-ui="start_custom"]')),
-    formControlsFit: customOpen ? ['#customName', '#customRoot', '#customOrigin'].every(s => { const c = r(document.querySelector(s)); return c.left >= mr.left - 0.5 && c.right <= mr.right + 0.5 && c.right > c.left + 120; }) : true
+    formControlsFit: customOpen ? ['#customName', '.mp-root-row', '.mp-origin-row'].every(s => { const c = r(document.querySelector(s)); return c && c.w > 120 && c.left >= mr.left - 0.5 && c.right <= mr.right + 0.5; }) : true
   };
 })()`;
 
