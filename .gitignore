@@ -10,3 +10,6 @@ frx_src/backup*/
 Thumbs.db
 node_modules/
 *.log
+
+shots_mobile/
+frx_src/shots/

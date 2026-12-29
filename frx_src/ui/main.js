@@ -261,11 +261,11 @@
       <div class="brand-seal"><span class="seal-box" style="width:28px;height:28px;font-size:15px;">凡</span>山河岁月卷 · 人界篇</div>
       <h1 class="prologue-title">凡人修仙传</h1>
       <div class="prologue-sub">《神手谷生死局》 · v0.7.1 第一圈垂直切片<br>
-        <span style="font-size:13px;color:#6b6254;">这是一个有生命倒计时的自由修仙世界。右栏给你一步能点的细步指引，但你可以随时走自己的路。</span>
+        <span style="font-size:13px;color:#6b6254;">这是一个有生命倒计时的自由修仙世界。<span class="pc-only">右栏</span><span class="m-only">底部「指引」页</span>给你一步能点的细步指引，但你可以随时走自己的路。</span>
       </div>
       <div class="rookie-banner">
         <b>没读过《凡人修仙传》也能直接玩：</b>你是一个想在小世界里活命、变强的凡人。
-        <div class="rookie-steps-line"><span>① 右栏大红钮告诉你眼下做什么</span><span>② 亲手试出小绿瓶与丹药的用处</span><span>③ 世界时钟不等人，死线自己会来</span></div>
+        <div class="rookie-steps-line"><span>① <span class="pc-only">右栏</span><span class="m-only">底部「指引」页</span>大红钮告诉你眼下做什么</span><span>② 亲手试出小绿瓶与丹药的用处</span><span>③ 世界时钟不等人，死线自己会来</span></div>
       </div>
       <div class="origin-grid">
         <div class="origin-card hanli-card">
@@ -1201,15 +1201,74 @@
   }
 
   // ==================== 主渲染入口 ====================
+  // ==================== 移动端自适应外壳（<=860px 生效，桌面零影响） ====================
+  function isMobileViewport() {
+    try { return window.matchMedia('(max-width: 860px)').matches; } catch (_) { return window.innerWidth <= 860; }
+  }
+  function applyMobileTabUI() {
+    const app = document.getElementById('app');
+    const bar = document.getElementById('mobileTabbar');
+    const t = G.mTab || 'stage';
+    if (app) app.setAttribute('data-mview', t);
+    if (bar) bar.querySelectorAll('[data-mtab]').forEach(b => { b.classList.toggle('active', b.getAttribute('data-mtab') === t); });
+  }
+  function syncMobileShell() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const isMainShell = app.classList.contains('app-shell') && !!app.querySelector(':scope > .workspace');
+    const S = G.S;
+    let bar = document.getElementById('mobileTabbar');
+    if (!isMainShell) {
+      if (typeof app.removeAttribute === 'function') app.removeAttribute('data-mview');
+      if (bar) bar.remove();
+      return;
+    }
+    if (!G.mTab || ['stage','guide','nav'].indexOf(G.mTab) < 0) G.mTab = 'stage';
+    if (S && S.stage) {
+      app.setAttribute('data-mview', 'stage');
+      if (bar) bar.remove();
+    } else {
+      if (!bar) {
+        bar = document.createElement('nav');
+        bar.id = 'mobileTabbar';
+        bar.className = 'mobile-tabbar';
+        bar.innerHTML = '<button type="button" class="m-tab-btn" data-mtab="stage"><b>此地</b><small>场景与行动</small></button>' +
+          '<button type="button" class="m-tab-btn" data-mtab="guide"><b>指引</b><small>细步·记录·心事</small></button>' +
+          '<button type="button" class="m-tab-btn" data-mtab="nav"><b>事务</b><small>角色·菜单<span class="m-unread-wrap" style="display:none"> · <i class="m-tab-dot"></i></span></small></button>' +
+          '<button type="button" class="m-tab-btn" data-mtab="bag"><b>行囊</b><small>背包·吃药</small></button>';
+        app.appendChild(bar);
+        bar.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('[data-mtab]');
+          if (!btn) return;
+          const t = btn.getAttribute('data-mtab');
+          if (t === 'bag') { openDrawer('bag'); render(); return; }
+          G.mTab = t;
+          applyMobileTabUI();
+        });
+      }
+      applyMobileTabUI();
+      const uw = bar.querySelector('.m-unread-wrap');
+      if (uw) uw.style.display = hasUnreadRumors(S) ? 'inline' : 'none';
+    }
+    if (!G._mGlobalBound) {
+      G._mGlobalBound = true;
+      window.addEventListener('resize', () => { syncMobileShell(); });
+      document.addEventListener('click', (ev) => {
+        if (!isMobileViewport()) return;
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-hot],[data-stagekey],[data-card]') : null;
+        if (el && G.S && !G.S.stage) { G.mTab = 'stage'; applyMobileTabUI(); }
+      });
+    }
+  }
   function render() {
     const app = document.getElementById('app');
-    if (!G.S) { app.className = 'paper-bg'; app.innerHTML = renderPrologue(); renderModalLayer(); return; }
+    if (!G.S) { app.className = 'paper-bg'; app.innerHTML = renderPrologue(); renderModalLayer(); syncMobileShell(); return; }
     const S = G.S;
     // 戏台沉浸守卫：一旦进入任何戏台，自动收起并清空所有抽屉，避免抽屉遮罩盖住戏台选项按钮
     if (S.stage && G.drawer) { G.drawer = null; G.drawerData = {}; const dlEl = document.getElementById('drawerLayer'); if (dlEl) dlEl.innerHTML = ''; }
-    if (S.stage && G._lastStageObj !== S.stage) { G._lastStageObj = S.stage; const tz = document.getElementById('toastZone'); if (tz) tz.innerHTML = ''; } else if (!S.stage && G._lastStageObj) { G._lastStageObj = null; }
-    if (G.rebirthIntro) { app.className = 'paper-bg'; app.innerHTML = renderRebirthIntro(S); renderModalLayer(); return; }
-    if (S.pendingRebirth) { app.className = ''; app.innerHTML = renderRebirthPage(S); renderModalLayer(); return; }
+    if (S.stage && G._lastStageObj !== S.stage) { G.mTab = 'stage'; G._lastStageObj = S.stage; const tz = document.getElementById('toastZone'); if (tz) tz.innerHTML = ''; } else if (!S.stage && G._lastStageObj) { G._lastStageObj = null; }
+    if (G.rebirthIntro) { app.className = 'paper-bg'; app.innerHTML = renderRebirthIntro(S); renderModalLayer(); syncMobileShell(); return; }
+    if (S.pendingRebirth) { app.className = ''; app.innerHTML = renderRebirthPage(S); renderModalLayer(); syncMobileShell(); return; }
     if (G.ascendSummary) {
       app.className = 'paper-bg';
       const mp = me();
@@ -1235,7 +1294,7 @@
           </div>
         </div>
       </div></div>`;
-      renderModalLayer(); return;
+      renderModalLayer(); syncMobileShell(); return;
     }
 
     app.className = 'app-shell paper-bg';
@@ -1253,6 +1312,12 @@
       G._shellHtml = { top: topHtml, crisis: crisisHtml, nav: navHtml, center: centerHtml, side: sideHtml };
     } else {
       const prevH = G._shellHtml || {};
+      const _keepEl = (sel) => app.querySelector(sel) || {};
+      const scrollKeep = {
+        st: (document.getElementById('stageCol') || {}).scrollTop || 0,
+        nv: _keepEl(':scope > .workspace > aside.nav-col').scrollTop || 0,
+        sd: _keepEl(':scope > .workspace > aside.side-col').scrollTop || 0
+      };
       const stageCol = document.getElementById('stageCol');
       if (stageCol && centerHtml !== prevH.center) { stageCol.innerHTML = centerHtml; }
       const ws = app.querySelector('.workspace');
@@ -1284,11 +1349,15 @@
       if (navHtml !== prevH.nav) swapChild(app.querySelector(':scope > .workspace > aside.nav-col'), navHtml, (nn) => ws.insertBefore(nn, stageCol));
       if (sideHtml !== prevH.side) swapChild(app.querySelector(':scope > .workspace > aside.side-col'), sideHtml, (nn) => ws.appendChild(nn));
       G._shellHtml = { top: topHtml, crisis: crisisHtml, nav: navHtml, center: centerHtml, side: sideHtml };
+      const _sk1 = document.getElementById('stageCol'); if (_sk1) _sk1.scrollTop = scrollKeep.st;
+      const _sk2 = app.querySelector(':scope > .workspace > aside.nav-col'); if (_sk2) _sk2.scrollTop = scrollKeep.nv;
+      const _sk3 = app.querySelector(':scope > .workspace > aside.side-col'); if (_sk3) _sk3.scrollTop = scrollKeep.sd;
     }
     const nb = document.getElementById('narrBox');
     if (nb) nb.scrollTop = nb.scrollHeight;
     renderDrawer();
     renderModalLayer();
+    syncMobileShell();
     // 数值与破境即时反馈：真元增长在左栏修为条飘起金色数字，破境弹出非阻塞印章横幅与钟磬声
     try {
       const mp = me();
