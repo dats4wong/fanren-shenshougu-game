@@ -2517,3 +2517,191 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .drawer-panel[data-drawer-kind="origin"] .ob-illus-seal { font-size: 11px; padding: 2px 5px; right: 7px; top: 7px; }
 }
 
+/* ==================== 局内功能面板升级：宽书案画屏 + 精绘场景横幅 + 核心资产横卡 ==================== */
+@keyframes bookScreenIn { from { opacity: 0; transform: translateY(12px) scale(0.99); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 861px) {
+  .drawer-mask {
+    justify-content: center; align-items: center; padding: 22px 26px 30px; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 46%, rgba(25, 54, 55, 0.34) 0%, rgba(9, 22, 24, 0.58) 100%);
+    backdrop-filter: blur(3px);
+  }
+  .drawer-panel {
+    width: min(1080px, 90vw); height: min(840px, 92vh); max-height: 92vh;
+    border-radius: 8px; border: 1px solid rgba(203, 177, 112, 0.62);
+    box-shadow: 0 30px 90px rgba(4, 14, 16, 0.55), 0 0 0 5px rgba(16, 35, 38, 0.38), inset 0 0 0 1px rgba(255, 248, 228, 0.12);
+    overflow: hidden; background: #f6f1e5; animation: bookScreenIn 0.26s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .drawer-head {
+    background: linear-gradient(180deg, #19373a 0%, #102528 100%);
+    border-bottom: 2px solid rgba(198, 168, 102, 0.65); padding: 11px 22px;
+  }
+  .drawer-head h3 { color: #f4ecda; font-size: 20px; letter-spacing: 4px; display: flex; align-items: center; gap: 11px; font-family: "STKaiti", "KaiTi", "Songti SC", serif; }
+  .drawer-head h3::before { content: ""; display: inline-block; width: 6px; height: 20px; background: #c54633; border-radius: 1px; box-shadow: 0 0 0 2px rgba(197, 70, 51, 0.22); }
+  .drawer-close {
+    color: #efe3c6; border: 1px solid rgba(214, 190, 130, 0.42); background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px; width: 38px; height: 38px; font-size: 21px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .drawer-close:hover { background: #a63a2b; border-color: #c55846; color: #fff; }
+  .drawer-tabs { background: #eee7d5; border-bottom: 1px solid rgba(126, 108, 74, 0.3); padding: 6px 22px 0; gap: 6px; }
+  .drawer-tabs .dtab { padding: 8px 14px; color: #5d5648; border-bottom: 3px solid transparent; font-size: 13.5px; }
+  .drawer-tabs .dtab.active { color: #1d4c47; font-weight: 700; border-bottom-color: #b23c2b; }
+  .drawer-body { background: radial-gradient(circle at 50% 0%, #faf6ec 0%, #f2ecdf 100%); padding-left: 24px; padding-right: 24px; }
+  .drawer-panel[data-drawer-kind="origin"] .origin-book { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+}
+
+/* 场景精绘题眉横幅（药田/修炼共用） */
+.p-banner {
+  position: relative; height: 112px; border-radius: 6px; background-size: cover; background-position: center 56%;
+  overflow: hidden; margin: 6px 0 12px; border: 1px solid rgba(78, 106, 94, 0.45);
+  box-shadow: 0 4px 16px rgba(20, 44, 40, 0.16); display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 12px; padding: 12px 18px; box-sizing: border-box;
+}
+.p-banner .pb-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 28, 28, 0.82) 0%, rgba(12, 32, 32, 0.48) 40%, rgba(10, 24, 24, 0.04) 70%),
+              linear-gradient(0deg, rgba(8, 22, 22, 0.48) 0%, rgba(8, 22, 22, 0) 55%);
+}
+.p-banner .pb-txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 3px; }
+.p-banner .pb-kicker { font-size: 11.5px; color: #e6cf91; letter-spacing: 2.5px; font-weight: 700; }
+.p-banner .pb-txt b { font-size: 22px; color: #fbf6e8; letter-spacing: 3px; font-family: "STKaiti", "KaiTi", "Songti SC", serif; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+.p-banner .pb-foot {
+  position: relative; z-index: 1; font-size: 11.5px; color: #f4eee0; letter-spacing: 0.4px;
+  background: rgba(14, 34, 34, 0.72); border: 1px solid rgba(214, 190, 130, 0.28); padding: 4px 10px; border-radius: 4px;
+}
+
+/* 药田：水土条紧凑、四畦左画右文横卡、小绿瓶薄条 */
+.farm-soil-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  background: #e8efe8; border: 1px solid #b4c8ba; border-radius: 5px; padding: 5px 12px; margin: 2px 0 8px; font-size: 12.5px;
+}
+.farm-soil-bar .fsb-main { color: #244f47; }
+.farm-soil-bar .fsb-fold { margin-left: auto; }
+.farm-soil-bar .fsb-detail { font-size: 12.5px; }
+.step-tip-banner {
+  margin: 6px 0 8px !important; padding: 7px 12px !important; font-size: 12.5px !important; line-height: 1.55 !important;
+  background: #fbf2e2 !important; border: 1px solid #dcc18e !important; border-left: 3px solid #b23c2b !important; border-radius: 4px !important; color: #5a4124 !important;
+}
+.farm-grid { gap: 12px; }
+.drawer-body .farm-grid > .plot-card {
+  background: #fcf9f1; border: 1px solid rgba(78, 112, 98, 0.36); border-top: 3px solid #2d5d54;
+  border-radius: 6px; padding: 9px 12px 11px; box-shadow: 0 3px 10px rgba(32, 54, 48, 0.06); margin-bottom: 0;
+}
+.drawer-body .plot-card h5 { font-size: 14.5px; color: #1f4c45; letter-spacing: 0.8px; margin-bottom: 6px; }
+.pc-body { display: grid; grid-template-columns: 43% minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.pc-art { min-width: 0; display: flex; }
+.pc-art .farm-scene {
+  flex: 1; width: 100%; height: auto; min-height: 158px; margin: 0;
+  border: 1px solid rgba(74, 106, 88, 0.34); border-radius: 5px; background: #e1eee7;
+  box-shadow: inset 0 0 0 3px rgba(252, 249, 240, 0.28);
+}
+.farm-age-tag:not(.is-centenarian) { background: rgba(24, 58, 52, 0.86); color: #f5efe0; border-color: rgba(214, 190, 130, 0.45); border-radius: 3px; }
+.pc-info { display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; min-width: 0; }
+.pc-info .plot-age-line { font-size: 14px !important; color: #1f4c45 !important; letter-spacing: 0.3px; }
+.pc-info .plot-bars { margin: 0; gap: 3px; font-size: 11px; color: #6d6657; }
+.pc-info .mini-track { height: 6px; background: rgba(90, 110, 95, 0.14); }
+.pc-info .moist-fill { background: linear-gradient(90deg, #4c9086, #77b5a8); }
+.pc-info .plot-ops { margin-top: auto; padding-top: 3px; gap: 5px; }
+.pc-info .plot-ops .btn-sm { padding: 4px 8px; font-size: 12px; min-height: 28px; line-height: 1.2; border-radius: 4px; }
+.pc-info .plot-ops button[data-fact="waterPlot"] { background: #e0efea; border-color: #73a699; color: #1b544c; font-weight: 700; }
+.pc-info .plot-ops button[data-fact="waterPlot"]:hover { background: #2d6a5f; border-color: #2d6a5f; color: #fff; }
+/* 桌面宽画屏专属网格：行动单固定 2×2、丹方双栏、小绿瓶单行薄条 */
+@media (min-width: 861px) {
+  .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .recipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  .recipe-grid .recipe-card { margin-bottom: 0 !important; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px 14px; }
+  .recipe-grid .recipe-card .ir-btns { justify-content: flex-end; }
+  .recipe-grid .recipe-card .recipe-desc-sub { font-size: 11.5px; }
+  .pc-info .plot-ops .harvest-btn.zhu { margin-left: auto; }
+}
+.cult-banner { background-position: center 48%; }
+.cult-banner .pb-shade { background: linear-gradient(90deg, rgba(10, 28, 28, 0.80) 0%, rgba(12, 32, 32, 0.36) 30%, rgba(10, 24, 24, 0.02) 54%), linear-gradient(0deg, rgba(8, 22, 22, 0.45) 0%, rgba(8, 22, 22, 0) 55%); }
+
+.bottle-banner-card.bottle-strip {
+  margin-top: 12px !important; margin-bottom: 0 !important; padding: 8px 12px !important;
+  background: #f1f5ef !important; border: 1px solid #b8cbbd !important; border-left: 4px solid #3c6b52 !important;
+  border-radius: 5px !important; display: flex; align-items: center; gap: 10px;
+}
+.bottle-strip .bbs-ic { flex-shrink: 0; width: 34px; height: 36px; display: flex; align-items: center; justify-content: center; }
+.bottle-strip .bbs-ic svg, .bottle-strip .bbs-ic img { max-width: 32px !important; max-height: 36px !important; width: auto; height: 100%; }
+.bottle-strip .bbs-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.bottle-strip .bbs-txt b { font-size: 13px; color: #2c4d3b; }
+.bottle-strip .bbs-txt span { font-size: 11.5px; color: #6a6357; }
+
+/* 修炼：境界外显卡与丹方双栏感 */
+.realm-stage-card {
+  display: flex !important; align-items: center; justify-content: space-between; gap: 20px;
+  background: linear-gradient(135deg, #eaf3ee 0%, #f7f1e2 100%) !important;
+  border: 1px solid rgba(62, 108, 95, 0.38) !important; border-left: 4px solid #2d6a5d !important;
+  border-radius: 6px !important; padding: 14px 18px !important; margin-bottom: 12px !important;
+}
+.realm-stage-card .rsc-main { flex: 1; min-width: 0; }
+.realm-stage-card .rsc-kicker { display: inline-block; font-size: 11px; color: #b23c2b; font-weight: 700; letter-spacing: 2px; margin-bottom: 2px; }
+.realm-stage-card .ir-name { font-size: 23px; color: #1f4741; letter-spacing: 2px; margin: 0 0 9px; font-family: "STKaiti", "KaiTi", "Songti SC", serif; font-weight: 700; }
+.realm-stage-card .rsc-root { font-size: 12.5px; font-style: normal; color: #55665d; letter-spacing: 0.3px; margin-left: 10px; font-family: "Microsoft YaHei", sans-serif; font-weight: 400; }
+.realm-stage-card .rsc-expbar {
+  position: relative; width: min(440px, 100%); height: 19px; border-radius: 10px;
+  background: rgba(45, 106, 93, 0.13); border: 1px solid rgba(45, 106, 93, 0.24); overflow: hidden; margin-bottom: 8px;
+}
+.realm-stage-card .rsc-expfill { height: 100%; background: linear-gradient(90deg, #357a6b, #7ab99d); border-radius: 10px; transition: width 0.3s ease; }
+.realm-stage-card .rsc-expbar span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #143b33; letter-spacing: 0.4px; }
+.realm-stage-card .ir-desc { max-width: none; font-size: 12px; color: #5c5a50; line-height: 1.6; }
+.realm-stage-card .rsc-btn { padding: 10px 18px; font-size: 13.5px; min-width: 112px; flex-shrink: 0; }
+
+/* 主界面中栏「当下可做之事」：墨签行动单（只改内边距对齐与色块，不加高卡片） */
+.action-grid { counter-reset: actSeal; }
+.action-grid .act-card {
+  position: relative; text-align: left;
+  background: linear-gradient(90deg, rgba(39, 83, 77, 0.10) 0 38px, #fcf9f1 38px) !important;
+  border: 1px solid rgba(86, 108, 94, 0.28) !important; border-left: 3px solid #2d5d54 !important;
+  border-radius: 5px !important; padding: 10px 13px !important;
+  box-shadow: 0 2px 6px rgba(26, 48, 42, 0.04); transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.action-grid .act-card::before {
+  counter-increment: actSeal; content: counter(actSeal);
+  position: absolute; left: 10px; top: 11px; width: 20px; height: 20px; border-radius: 3px;
+  background: #2d5d54; color: #f8f1de; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center;
+  font-family: Georgia, "Songti SC", serif;
+}
+.action-grid .act-card .ac-title { padding-left: 34px; }
+.action-grid .act-card .ac-sub { padding-left: 34px; color: #5b564b; font-size: 12px; line-height: 1.5; }
+.action-grid .act-card:hover { border-color: #2d5d54 !important; box-shadow: 0 5px 14px rgba(26, 58, 50, 0.12); }
+.action-grid .act-card.special { border-left-color: #9b7b3e !important; }
+.action-grid .act-card.special::before { background: #9b7b3e; }
+.action-grid .act-card.danger { border-left-color: #a63a2b !important; }
+.action-grid .act-card.danger::before { background: #a63a2b; }
+.action-grid .act-card.guide-focus {
+  border-color: rgba(178, 60, 43, 0.62) !important; border-left: 4px solid #b23c2b !important;
+  background: linear-gradient(90deg, rgba(178, 60, 43, 0.11) 0 38px, #fffaf0 38px) !important;
+  box-shadow: 0 0 0 2px rgba(178, 60, 43, 0.12), 0 4px 12px rgba(178, 60, 43, 0.08);
+}
+.action-grid .act-card.guide-focus::before { background: #b23c2b; }
+
+/* 左栏底部「此地去处」收敛为紧凑次级捷径，减轻四套重复导航感 */
+.nav-col .place-box { padding: 8px 10px !important; margin-top: 8px !important; background: rgba(235, 230, 214, 0.55) !important; border-color: rgba(138, 125, 98, 0.3) !important; }
+.nav-col .place-box .place-link { padding-top: 4px !important; padding-bottom: 4px !important; font-size: 12.5px !important; }
+
+/* 手机端（≤860px）：抽屉保持全屏，药畦恢复上图下文保触控宽度，横幅缩高 */
+@media (max-width: 860px) {
+  .p-banner { height: 88px; padding: 9px 12px; margin: 4px 0 10px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; background-position: center 52%; }
+  .p-banner .pb-txt b { font-size: 17px; letter-spacing: 1.5px; }
+  .p-banner .pb-kicker { font-size: 10px; letter-spacing: 1.5px; }
+  .p-banner .pb-foot { display: none; }
+  .pc-body { display: block; }
+  .pc-art .farm-scene { height: 132px; min-height: 0; margin-bottom: 7px; }
+  .pc-info .plot-bars { margin: 5px 0; }
+  .pc-info .plot-ops .btn-sm { font-size: 12.5px; padding: 7px 10px; min-height: 36px; }
+  .pc-info .plot-ops .harvest-btn.zhu { margin-left: 0; }
+  .bottle-strip { flex-wrap: wrap; }
+  .bottle-strip .bbs-ic { display: none; }
+  .realm-stage-card { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px !important; }
+  .realm-stage-card .ir-name { font-size: 20px; }
+  .realm-stage-card .rsc-root { display: block; margin-left: 0; margin-top: 3px; font-size: 12px; }
+  .realm-stage-card .rsc-btn { width: 100%; min-height: 42px; }
+}
+
+
+
+@media (min-width: 861px) {
+  .bottle-banner-card.bottle-strip .bbs-txt { flex-direction: row; align-items: baseline; gap: 10px; }
+}

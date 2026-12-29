@@ -54,7 +54,7 @@
   FRX.UIScene.syncFarmFxClocks = syncFarmFxClocks;
   function soilTone(m) {
     const t = Math.max(0, Math.min(1, Number(m || 0) / 100));
-    const a = [204, 182, 145], b = [108, 82, 57];
+    const a = [176, 152, 116], b = [96, 74, 54];
     const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
     return 'rgb(' + c.join(',') + ')';
   }
@@ -127,13 +127,14 @@
     return `<div class="farm-scene${isPureFx ? ' has-pure-fx' : ''}" data-fx-key="${fxKey}" data-fx-stamp="${activeFx ? activeFx.stamp : ''}">
       <svg viewBox="0 0 220 138" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
-          <linearGradient id="farmSky_${fxKey}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pl.kind === 'spirit' ? '#eaf1e7' : '#f3eee2'}"/><stop offset="100%" stop-color="#e7dfc9"/></linearGradient>
+          <linearGradient id="farmSky_${fxKey}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pl.kind === 'spirit' ? '#e3efe9' : '#eef1e6'}"/><stop offset="100%" stop-color="${pl.kind === 'spirit' ? '#c8dcd0' : '#d3ddcb'}"/></linearGradient>
           <radialGradient id="farmGlow_${fxKey}"><stop offset="0%" stop-color="#f7d96b" stop-opacity="0.75"/><stop offset="100%" stop-color="#f7d96b" stop-opacity="0"/></radialGradient>
         </defs>
         <rect x="0" y="0" width="220" height="138" fill="url(#farmSky_${fxKey})"/>
-        <path d="M0,68 Q42,42 88,64 T220,60 L220,108 L0,108Z" fill="#b8c6b4" opacity="0.34"/>
+        <path d="M0,72 Q28,38 64,60 T130,50 T220,64 L220,100 L0,100Z" fill="#7ea18d" opacity="0.34"/>
+        <path d="M0,84 Q55,58 112,78 T220,74 L220,102 L0,102Z" fill="#4f7b67" opacity="0.32"/>
         <!-- 竹篱 -->
-        <g stroke="#a68e65" stroke-width="1.4" opacity="0.48"><path d="M0,82 L220,80 M0,89 L220,87"/><path d="M18,76 L18,96 M56,75 L56,95 M96,74 L96,94 M136,75 L136,95 M176,74 L176,94 M210,74 L210,94"/></g>
+        <g stroke="#8a754d" stroke-width="1.4" opacity="0.62"><path d="M0,82 L220,80 M0,89 L220,87"/><path d="M18,76 L18,96 M56,75 L56,95 M96,74 L96,94 M136,75 L136,95 M176,74 L176,94 M210,74 L210,94"/></g>
         <!-- 田垄与泥土 -->
         <path class="soil-fill-path" d="M-10,96 Q110,84 230,96 L230,146 L-10,146Z" fill="${tone}"/>
         <path d="M0,112 Q110,103 220,112 M0,126 Q110,120 220,126" stroke="rgba(58,40,22,0.28)" stroke-width="2.2" fill="none"/>
@@ -363,12 +364,10 @@
     const bMastered = Laws().isBottleMastered(S);
     const bStageLabels = { forgotten: '瓶盖死紧打不开 · 用途不明', absorbing: '正在夜夜吸星光蓄露 · 尚未开盖', unsealed: '瓶已开盖 · 一滴绿水药性未明', spilled: '试药残水泼苗 · 等一夜长开验毒' };
     const bottleBanner = (hasB && !bMastered)
-      ? `<div class="bottle-banner-card" style="margin-bottom:14px;padding:13px 15px;background:#f4f0e2;border:1px solid #b9c8b3;border-left:4px solid #3c6b52;border-radius:5px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div style="display:flex;align-items:center;gap:10px;">${FRX.UIArt && FRX.UIArt.bottleIconHtml ? FRX.UIArt.bottleIconHtml(Laws().bottleStageOf(bottle) !== 'forgotten' && Laws().bottleStageOf(bottle) !== 'absorbing', 'farm-bottle-ic') : ''}<div><b style="font-size:14.5px;color:#2c4d3b;">小绿瓶（${E(bStageLabels[Laws().bottleStageOf(bottle)] || '来历不明')}）</b>
-              <div style="font-size:12.5px;color:#5b544a;margin-top:4px;">十岁捡来一直没打开的小绿瓶，没摸透它的脾气之前，你不敢随便拿药水往公田和嘴里试。</div></div></div>
-            <button class="btn-tonal-zhu" data-fact="openBottleMystery">拿出小瓶细究 ›</button>
-          </div>
+      ? `<div class="bottle-banner-card bottle-strip">
+          <span class="bbs-ic">${FRX.UIArt && FRX.UIArt.bottleIconHtml ? FRX.UIArt.bottleIconHtml(Laws().bottleStageOf(bottle) !== 'forgotten' && Laws().bottleStageOf(bottle) !== 'absorbing', 'farm-bottle-ic') : ''}</span>
+          <div class="bbs-txt"><b>小绿瓶 · ${E(bStageLabels[Laws().bottleStageOf(bottle)] || '来历不明')}</b><span>捡来多年未启的小瓶，未摸清脾气前不拿公田和性命乱试。</span></div>
+          <button class="btn-sm zhu" data-fact="openBottleMystery">拿出细究 ›</button>
         </div>` : '';
     const headInfo = `<div class="farm-soil-bar">
       <span class="fsb-main"><b>水土</b>：水分+养分</span>
@@ -383,7 +382,7 @@
         return `<div class="step-tip-banner"><b>眼下这一步怎么做：</b>给任意一畦点两下【浇水】（不花银也不耗时日）。浇满 2 次后底部接力条就会亮起下一步【去修炼 ›】！</div>`;
       }
       return '';
-    })() + bottleBanner + (() => {
+    })() + (() => {
       if (!bMastered || scope !== 'shenshou' || p.layer >= 4) return '';
       const c3 = (hid) => p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= 3).reduce((s, x) => s + (x.count || 1), 0);
       const swH = c3('herb_sanwu'), hlH = c3('herb_huanglong');
@@ -416,19 +415,23 @@
       const ageY = Math.round(pl.ageDays / 365 * 10) / 10;
       return `<div class="plot-card" data-plot-idx="${idx}" data-plot-sig="${plotSceneSig(pl)}">
         <h5>${E(pl.name)} <span class="badge-stat ${pl.wilt ? 'warn' : ''}">${pl.wilt ? '病蔫烧根' : (pl.kind === 'spirit' ? '灵田' : '凡田')}</span></h5>
-        ${plotSceneHtml(pl, idx, scope)}
-        <div class="plot-age-line" style="font-size:13.5px;color:#2f4f4f;font-weight:bold;">${herb ? E(herb.name) + ' · 约 ' + ageY + ' 年药龄' : '空畦 · 尚未下种'}</div>
-        <div class="plot-bars">
-          <div><span class="moist-label">水分 ${Math.round(pl.moisture)}%</span><div class="mini-track"><div class="mini-fill moist-fill" style="width:${Math.min(100, pl.moisture)}%"></div></div></div>
-          <div><span class="nutri-label">养分 ${Math.round(pl.nutrient)}% · 丹渣偏性 ${Math.round(pl.zhaBias || 0)}</span><div class="mini-track"><div class="mini-fill nutri-fill" style="width:${Math.min(100, pl.nutrient)}%;background:#9b7b3e;"></div></div></div>
-        </div>
-        <div class="plot-ops">
-          <button class="btn-sm" data-fact="waterPlot" data-idx="${idx}">浇水</button>
-          <button class="btn-sm" data-fact="fertNormal" data-idx="${idx}">普通粪肥</button>
-          <button class="btn-sm" data-fact="fertZha" data-idx="${idx}">撒丹渣肥</button>
-          <button class="btn-sm" data-fact="flushPlot" data-idx="${idx}">冲水洗田</button>
-          ${hasB && bMastered && pl.herbId ? `<button class="btn-sm ${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? 'zhu plot-pure-rec' : ''}" data-fact="pureDrop" data-idx="${idx}" data-rec="${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '1' : '0'}">${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '★ ' : ''}纯滴绿液(+100年)</button>` : ''}
-          ${pl.herbId ? `<button class="btn-sm ${ageY >= 3 ? 'zhu' : ''}" data-fact="harvestPlot" data-idx="${idx}" title="${ageY >= 3 ? '药龄达3年，既可炼丹也可交公账' : '嫩苗未到3年炼丹线，但可收去交公账换赏银'}">${ageY >= 3 ? '收获炼丹药材' : '收嫩苗交公账'}</button>` : `<button class="btn-sm" data-fact="openSowPicker" data-idx="${idx}">下种 ▾</button>`}
+        <div class="pc-body">
+          <div class="pc-art">${plotSceneHtml(pl, idx, scope)}</div>
+          <div class="pc-info">
+            <div class="plot-age-line" style="font-size:13.5px;color:#2f4f4f;font-weight:bold;">${herb ? E(herb.name) + ' · 约 ' + ageY + ' 年药龄' : '空畦 · 尚未下种'}</div>
+            <div class="plot-bars">
+              <div><span class="moist-label">水分 ${Math.round(pl.moisture)}%</span><div class="mini-track"><div class="mini-fill moist-fill" style="width:${Math.min(100, pl.moisture)}%"></div></div></div>
+              <div><span class="nutri-label">养分 ${Math.round(pl.nutrient)}% · 丹渣偏性 ${Math.round(pl.zhaBias || 0)}</span><div class="mini-track"><div class="mini-fill nutri-fill" style="width:${Math.min(100, pl.nutrient)}%;background:#9b7b3e;"></div></div></div>
+            </div>
+            <div class="plot-ops">
+              <button class="btn-sm water-btn" data-fact="waterPlot" data-idx="${idx}">浇水</button>
+              <button class="btn-sm" data-fact="fertNormal" data-idx="${idx}">普通粪肥</button>
+              <button class="btn-sm" data-fact="fertZha" data-idx="${idx}">撒丹渣肥</button>
+              <button class="btn-sm" data-fact="flushPlot" data-idx="${idx}">冲水洗田</button>
+              ${hasB && bMastered && pl.herbId ? `<button class="btn-sm ${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? 'zhu plot-pure-rec' : ''}" data-fact="pureDrop" data-idx="${idx}" data-rec="${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '1' : '0'}">${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '★ ' : ''}纯滴绿液(+100年)</button>` : ''}
+              ${pl.herbId ? `<button class="btn-sm ${ageY >= 3 ? 'zhu harvest-btn' : 'harvest-btn'}" data-fact="harvestPlot" data-idx="${idx}" title="${ageY >= 3 ? '药龄达3年，既可炼丹也可交公账' : '嫩苗未到3年炼丹线，但可收去交公账换赏银'}">${ageY >= 3 ? '收获炼丹药材' : '收嫩苗交公账'}</button>` : `<button class="btn-sm harvest-btn" data-fact="openSowPicker" data-idx="${idx}">下种 ▾</button>`}
+            </div>
+          </div>
         </div>
         ${data.sowIdx === idx ? `<div style="margin-top:8px;border-top:1px dashed #cbbda3;padding-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
           ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : '<span style="font-size:12px;color:#8c8273;">身上没有药种，去回春堂买几包吧</span>'}
@@ -446,7 +449,7 @@
       </div>
     </div>` : '');
     const hmFoot = (FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
-    return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: hmFoot + extraBar, plotList: plots };
+    return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: bottleBanner + hmFoot + extraBar, plotList: plots };
     
   }
 
@@ -547,8 +550,9 @@
 
     if (type === 'farm') {
       const fp = farmParts(S, data || {});
-      const sowStr = String((data && data.sowIdx) == null ? '' : data.sowIdx);
-      return `<div class="farm-head-slot">${fp.headHtml}</div><div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
+      const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.farm) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
+      const farmBanner = bannerUrl ? `<div class="p-banner farm-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">神手谷 · 百草园药圃</span><b>晨露润四畦，锄草见药香</b></div><span class="pb-foot">点药畦「浇水」不花时日 · 药龄三年可炼丹交账</span></div>` : '';
+      return `<div class="farm-head-slot">${fp.headHtml}</div>${farmBanner}<div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
     }
 
     if (type === 'cultivate') {
@@ -564,13 +568,18 @@
       const expNeed = Laws().LAYER_EXP[p.layer] || 0;
       const qi = (FRX.Data.Nodes[p.location] || {}).qi || 1;
       const pillsInBag = p.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'pill');
-      return ctBar + `<div class="item-row" style="background:rgba(47,79,79,0.06);border-color:rgba(47,79,79,0.25);">
-        <div>
-          <div class="ir-name">${E(Laws().realmLabel(p))} · 灵根：${E(Laws().rootStatusText(p))}</div>
+      const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.cultivate) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
+      const cultBanner = bannerUrl ? `<div class="p-banner cult-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">药庐静室 · 吐纳丹炉</span><b>一炉沉烟定，周天自流转</b></div><span class="pb-foot">静坐闭关耗时日 · 服丹提速需防丹毒</span></div>` : '';
+      const expPct = expNeed > 0 ? Math.max(0, Math.min(100, Math.round((p.exp || 0) / expNeed * 100))) : 0;
+      return ctBar + cultBanner + `<div class="item-row realm-stage-card">
+        <div class="rsc-main">
+          <span class="rsc-kicker">当前修行境界</span>
+          <div class="ir-name">${E(Laws().realmLabel(p))} <em class="rsc-root">灵根：${E(Laws().rootStatusText(p))}</em></div>
+          <div class="rsc-expbar"><div class="rsc-expfill" style="width:${expPct}%"></div><span>真元修为 ${Math.round(p.exp)} / ${Math.round(expNeed)}（${expPct}%）</span></div>
           <div class="ir-desc">真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
         </div>
         <div class="ir-btns">
-          <button class="btn-sm zhu" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>冲击下一层</button>
+          <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>冲击下一层</button>
         </div>
       </div>
 
@@ -621,7 +630,7 @@
       })()}
 
       <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（需先备齐达标年份药材；一炉耗时两日，附产丹渣肥）</h4>
-      ${Object.entries(FRX.Data.Recipes).map(([rid, r]) => {
+      <div class="recipe-grid">${Object.entries(FRX.Data.Recipes).map(([rid, r]) => {
         const lacks = r.herbIds.map((hid, i) => {
           const have = p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= r.minYears[i]).reduce((s, x) => s + (x.count || 1), 0);
           return have >= 2 ? null : { hid, name: FRX.Data.Items[hid].name, minY: r.minYears[i], have };
@@ -643,7 +652,7 @@
             ${ready ? `<button class="btn-sm zhu" data-fact="refine" data-rid="${rid}">开炉炼一炉</button>` : `<button class="btn-sm" data-fact="goHerbSource" data-hid="${lacks[0].hid}">去备齐药草 ›</button>`}
           </div>
         </div>`;
-      }).join('')}
+      }).join('')}</div>
 
       <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹药服用与书卷研读</h4>
       ${pillsInBag.length ? pillsInBag.slice().sort((a, b) => {

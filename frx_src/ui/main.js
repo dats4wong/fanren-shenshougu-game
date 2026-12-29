@@ -1091,9 +1091,6 @@
       const tabs = [['all', '全部'], ['pill', '丹药'], ['herb', '药材种子'], ['weapon', '兵刃毒物'], ['artifact', '法器符箓'], ['token', '信物书卷']];
       tabsHtml = tabs.map(t => `<button class="dtab ${G.bagTab === t[0] ? 'active' : ''}" data-bagtab="${t[0]}">${t[1]}</button>`).join('');
       bodyHtml = bagBodyHtml(S, G.bagTab);
-      if (S.flags && !(S.flags.seenFeatureIntro && S.flags.seenFeatureIntro.bag)) {
-        bodyHtml = `<div class="intro-top-wrap">${FRX.UIScene.featureIntroHtml(S, 'bag')}</div>` + bodyHtml;
-      }
     } else if (G.drawer === 'journal') {
       const famUnread = (FRX.Engine.Homestead ? FRX.Engine.Homestead.unreadCount(S) : 0);
       const tabs = [['rumor', '识海 · 《听闻录》'], ['log', '此生手记'], ['family', '家书旧物' + (famUnread ? '<span style="color:#a63a2b;font-size:12px;margin-left:2px;">●</span>' : '')], ['past', '前世与私标'], ['letters', '信物与承诺']];
