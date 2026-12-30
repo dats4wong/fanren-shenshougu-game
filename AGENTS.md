@@ -41,4 +41,5 @@ node frx_src/tools/drawer_a11y_verify.cjs # 抽屉可读性与翻页遮挡专项
 
 ## 7. 推送网络提示
 - 本机 git 凭据已缓存（账号 dats4wong）。若 push 网络超时，按机器情况指定代理（如 `git -c http.proxy=http://127.0.0.1:7890 push origin main`）；直连畅通的机器不要强加代理。
+- 若 `git push` 直连与代理均超时（如本机 7890 代理节点断流），可通过 GitHub Git Data API 用直连（`ProxyHandler({})` 绕过失效代理）上传本地 HEAD 改动文件的 blob/tree/commit，使远端 commit sha 与本地 HEAD 字节级一致，再在确认远端 `main` 等于其父提交时快进更新 `refs/heads/main`；推后用 API `GET /git/ref/heads/main` 核实远端 sha 并 `git update-ref refs/remotes/origin/main <sha>` 对齐本地缓存，绝不盲目 `--force`。
 - 任何提交、日志、脚本中都不得写入 token、私人凭据或无关私人路径。
