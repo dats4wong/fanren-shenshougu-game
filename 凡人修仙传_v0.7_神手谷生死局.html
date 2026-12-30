@@ -3562,7 +3562,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       { id: 'folk_qian', name: '钱铁匠', role: '铁匠铺掌锤', age: 44, desire: '攒钱送小儿子去七玄门学武', secret: '前夜偷偷替一个蒙面人打了一批透骨袖箭', relationText: '胳膊比常人大腿粗，话少，手艺极扎实' }
     ],
     shenshou: [
-      { id: 'folk_tong', name: '药童阿桑', role: '神手谷扫地杂役', age: 11, desire: '盼着韩神医教他识两个字', secret: '无意撞见过墨大夫半夜在后屋烧黄纸', relationText: '山里猎户家送来的娃儿，胆小，干活极勤快' }
+      { id: 'folk_tong', name: '药童阿桑', role: '神手谷扫地杂役', age: 11, desire: '盼着韩立哥哥教他识两个字', secret: '半夜起夜时瞧见后屋窗户亮过一回古怪的光', relationText: '山里猎户家送来的娃儿，胆小，干活极勤快' }
     ],
     caimen: [
       { id: 'folk_chen', name: '陈师兄', role: '七玄门巡山武师', age: 29, desire: '在年终大比里排进前二十', secret: '欠了镇南赌坊十几两银子', relationText: '为人豪爽，巡山时最爱拉人说野狼帮最近的动静' }
@@ -5778,6 +5778,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       if (rep.stoppedBy && toId === 'shenshou') p.location = 'caimen';
       else if (rep.stoppedBy && toId === 'caimen' && rep.daysPassed < calc.days) p.location = oldLoc === 'qingniu' ? 'qingniu' : p.location;
       else p.location = toId;
+      if (p.location !== oldLoc) { p._lastTravelFrom = oldLoc; p._lastTravelArriveDay = S.day; }
       // 若玩家主动要去七玄门或神手谷且已到大门口附近，且大战正在激烈期（剩 30 天内），弹出是否进场的舞台由 UI 提示（这里不自动开）
     }
     const msg = '你以「' + calc.label + '」离开了' + fromName + '，在官道和山路上走了 ' + rep.daysPassed + ' 天（食宿盘缠花去 ' + calc.coin.toFixed(1) + ' 两），' + (p.location === toId ? '顺利抵达' + Nodes()[toId].name + '。' : (rep.stoppedBy || '停在半道。'));
@@ -6021,16 +6022,20 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   api.readBook = function (S, itemId) {
     const p = api.player(S);
     if (Sref().countItem(p, itemId) <= 0) return { ok: false, msg: '你手上没有这本书。' };
+    // 防刷铁则：已研读通透的手批册子再次翻阅只作温习，不重复耗 6 日、不重复叠加药理属性
+    if (itemId === 'book_sun_notes' && (p.alchNotesBonus || 0) >= 0.08) return { ok: false, msg: '这本《炮炙札记》你已逐页吃透，再翻也难添新得（成丹心得已记牢，无须再耗六日）。' };
+    if (itemId === 'book_mo_notes' && p.hasMoBook) return { ok: false, msg: '《青囊医方残卷》里的字句你早已烂熟于心，再读只是温习，不必再耗六日。' };
     Clock().advanceDays(S, 6, {});
+    p._lastReadBookDay = S.day;
     if (itemId === 'book_sun_notes') {
-      p.alchNotesBonus = 0.08; p.pharmacology = (p.pharmacology || 20) + 10;
-      api.note(S, '你花了六天把孙药师那本写满批注的《炮炙札记》翻烂了边角。那些前人用一炉炉废丹换来的火候口诀，让你少走三年弯路（药理 +10，炼丹成丹率永久 +8%）。');
-      return { ok: true, msg: '研读孙药师手批《炮炙札记》完毕：药理 +10，炼丹成丹率永久 +8%。你把每一页边角的小字都记在了心里。' };
+      p.alchNotesBonus = 0.08; p.pharmacology = Math.min(95, (p.pharmacology || 20) + 10);
+      api.note(S, '你花了六天把孙药师那本写满批注的《炮炙札记》翻烂了边角。那些前人用一炉炉废丹换来的火候口诀，让你少走三年弯路（药理至多 +10，炼丹成丹率永久 +8%，已吃透不可重复研读刷取）。');
+      return { ok: true, msg: '研读孙药师手批《炮炙札记》完毕：药理至多 +10，炼丹成丹率永久 +8%。你把每一页边角的小字都记在了心里。' };
     }
     if (itemId === 'book_mo_notes') {
-      p.hasMoBook = true; p.pharmacology = (p.pharmacology || 20) + 8;
-      api.note(S, '墨居仁留下的《青囊医方残卷》里夹杂着一些不属于凡间医术的丹道字眼——这老匹夫果然一直在偷偷试炼修仙者的丹药！（药理 +8，炼丹附加成）');
-      return { ok: true, msg: '读罢《青囊医方残卷》，你对药理丹性理解更深了（药理 +8，炼丹附加成 +4%）。' };
+      p.hasMoBook = true; p.pharmacology = Math.min(95, (p.pharmacology || 20) + 8);
+      api.note(S, '墨居仁留下的《青囊医方残卷》里夹杂着一些不属于凡间医术的丹道字眼——这老匹夫果然一直在偷偷试炼修仙者的丹药！（药理至多 +8，炼丹附加成）');
+      return { ok: true, msg: '读罢《青囊医方残卷》，你对药理丹性理解更深了（药理至多 +8，炼丹附加成 +4%，不可重复研读刷取）。' };
     }
     return { ok: false, msg: '这本书现在读不出更多东西。' };
   };
@@ -10758,6 +10763,10 @@ hanli: [
 
     const st = { type: 'dialogue', title: title + ' · 登门照面', art: opts.art || sceneArtForNode(p.location), npcUid: target ? target.uid : null, folkId: target ? null : uid, portraitKey: portrait, sub, log: Array.isArray(opening) ? opening.slice() : [opening], extra: {}, costNote: '' };
     S.stage = st;
+    if (target && uid === 'npc_mo' && p.uid === 'npc_hanli') {
+      const w = tryMoWarmTrigger(S, 'open');
+      if (w) st.log.push(w.text);
+    }
     return st;
   }
 
@@ -10834,6 +10843,81 @@ hanli: [
     return true;
   }
 
+  // ===== 第二波「故人来往与墨大夫温情」统一底座（全部旗标存 S.flags.w2，随存档序列化与读档整体回滚） =====
+  function w2f(S) { S.flags = S.flags || {}; return S.flags.w2 || (S.flags.w2 = {}); }
+  function daysUntil15(S, me) { return Math.ceil((me.birthDay + 15 * 365) - S.day); }
+  // 茶局前正史窗：韩立未服虫丸、墨大夫在世且未入夺舍/死亡等后续正史状态；死线与正史事件绝不受互动冷却影响
+  function preTeaWindow(S, me) {
+    if (!me || me.dead || me.chongwan) return false;
+    const mo = S.people.npc_mo;
+    if (!mo || mo.dead) return false;
+    const ms = S.world.moStage || 'observing';
+    if (ms !== 'observing' && ms !== 'free') return false;
+    return daysUntil15(S, me) > 0;
+  }
+  function w2LifeLogOnlyOnce(S, flagKey, text) {
+    const w2 = w2f(S);
+    if (!w2[flagKey]) { w2[flagKey] = true; Sref().addLifeLog(S, S.playerUid, text); }
+  }
+
+  // 墨大夫温情事件池：5 个一次性场景事件（纯情感手记，0 属性/0 好感/0 银钱/0 疑心变化），共享 15 日池冷却；
+  // 只在合理场景条件与正史窗口内调度，错过自身窗口阈值即永久标记错过，不补发、不排队、不每 15 日定时领糖。
+  const MO_WARM_DEFS = [
+    {
+      id: 'soup', minD15: 40, modes: ['open', 'sit'],
+      check: (S, me) => ((S.flags.moLastTeachDay != null && S.flags.moLastTeachDay >= 0 && S.day - S.flags.moLastTeachDay <= 6) || (S.flags.lifeiLastPainDay != null && S.day - S.flags.lifeiLastPainDay <= 6)),
+      text: '见你刚在功课和药材上耗了心神，墨大夫朝灶间努了努嘴：“小炉上给你温着碗甜汤，自己盛了趁热喝，去去胃里的凉气。”你捧着粗陶碗慢慢喝完，暖意顺着脾胃散开。末了正当你要收碗，他像是嫌你手脚磨蹭，顺手接过空碗拿去水缸边洗了——随后只拿布擦了擦手，便回头淡淡吩咐：“歇口气，回头把《药性赋》再默一遍，字别写得跟鸡爪刨过似的。”'
+    },
+    {
+      id: 'collar', minD15: 20, modes: ['open', 'sit'],
+      check: (S, me) => S.weather !== 'rain' && !!(me._lastTravelFrom && me._lastTravelFrom !== 'shenshou' && S.day - (me._lastTravelArriveDay || -99) > 4 && S.day - (me._lastTravelArriveDay || -99) <= 12),
+      text: '你进门请了安，坐下没说几句，墨大夫放下手里的药斗，忽然朝你招了招手：“衣裳领子都翻进去半边了，自己也不知道。”他起身过来伸手把你领口扯平，又拍了拍你肩头沾着的一点干草屑：“下回出门办事前，对着水盆照照。外头风硬，办不完的事别赶在一两天里，早去早回，晚上回来吃饭。”他说得极自然，像叮嘱过许多年一样。'
+    },
+    {
+      id: 'snack', minD15: 30, modes: ['open', 'sit'],
+      check: (S, me) => !!(me._lastTravelFrom && me._lastTravelFrom !== 'shenshou' && S.day - (me._lastTravelArriveDay || -99) <= 4),
+      text: '看你刚从外头赶路回来，鞋面上还沾着山道的黄泥，墨大夫慢悠悠从桌下竹篮里揭起一块蓝布，露出两包油纸裹着的芝麻糖糕：“顺路买的，还是你小时候贪嘴的那家老铺子。吃一块压压山风，省得吹得胃里泛酸水。……油纸收干净些，别招蚂蚁。”'
+    },
+    {
+      id: 'umbrella', minD15: 10, modes: ['open', 'sit'],
+      check: (S) => S.weather === 'rain',
+      text: '外头天色沉得厉害，冷雨敲得屋檐连成一片水帘。见你站在门口抖了抖袖上的水汽，墨大夫从门背后抽出一把桐油纸伞递过来，伞柄被摩挲得油亮：“拿着。回头出门办事也好、回屋歇着也好，别淋透了——淋透了回来，又得在我这儿喝三天苦药。”他自己反正日夜守着后屋炉子半步不外跑，只朝你摆了摆手：“到了屋就把湿衣裳换下来，别仗着年轻气血旺硬扛。”'
+    },
+    {
+      id: 'ink', minD15: 25, modes: ['open', 'sit'],
+      check: (S, me) => (me._lastReadBookDay != null && S.day - me._lastReadBookDay <= 6),
+      text: '看见你随手放在桌上的几页誊抄笔记，墨大夫拿起来对着窗光眯眼看了看，嘴里哼了一声：“笔画是记住了，字还是太飘，日后开药方分量写不清是要误事的。”说着他从木匣底层摸出一块裹着棉纸的旧松烟墨，连着一沓裁得整整齐齐的毛边纸推到你手边：“我年轻时练字用的老墨，胶性沉，磨出来黑亮。拿回去慢慢磨着写，省着点，好墨也经不住毛手毛脚糟蹋。”'
+    }
+  ];
+  function moWarmPoolLeft(S) { const w2 = w2f(S); return Math.max(0, 15 - (S.day - (w2.moWarmPoolDay != null ? w2.moWarmPoolDay : -99))); }
+  function sweepMoWarmMissed(S, me) {
+    const w2 = w2f(S);
+    w2.moWarmMissed = w2.moWarmMissed || {};
+    const d15 = daysUntil15(S, me);
+    MO_WARM_DEFS.forEach(d => {
+      if (!w2.moWarmDone || w2.moWarmDone[d.id] == null) {
+        if (!w2.moWarmMissed[d.id] && d15 < d.minD15) w2.moWarmMissed[d.id] = S.day;
+      }
+    });
+  }
+  function tryMoWarmTrigger(S, mode) {
+    const me = S.people[S.playerUid];
+    if (!me || me.uid !== 'npc_hanli' || S.people.npc_mo.dead) return null;
+    if (!preTeaWindow(S, me) || me.location !== 'shenshou' || daysUntil15(S, me) < 10) return null;
+    sweepMoWarmMissed(S, me);
+    if (moWarmPoolLeft(S) > 0) return null; // 共享 15 日池冷却中：不触发，不强行补发
+    const w2 = w2f(S);
+    w2.moWarmDone = w2.moWarmDone || {}; w2.moWarmMissed = w2.moWarmMissed || {};
+    const def = MO_WARM_DEFS.find(d => d.modes.indexOf(mode) >= 0 && w2.moWarmDone[d.id] == null && !w2.moWarmMissed[d.id] && d.check(S, me));
+    if (!def) return null;
+    w2.moWarmDone[def.id] = S.day;
+    w2.moWarmLast = { id: def.id, day: S.day };
+    w2.moWarmPoolDay = S.day;
+    w2.moWarmHistory = (w2.moWarmHistory || []).concat([{ id: def.id, day: S.day }]);
+    Sref().addLifeLog(S, me.uid, def.text);
+    return { id: def.id, text: def.text };
+  }
+
   function dialogueView(S) {
     const st = S.stage, me = S.people[S.playerUid];
     const n = st.npcUid ? S.people[st.npcUid] : null;
@@ -10853,7 +10937,7 @@ hanli: [
         const hpSoftCap = 120 + (me.layer || 0) * 20;
         acts.push({ key: 'spar', disabled: spLeft > 0, label: spLeft > 0 ? `刚与厉飞雨切磋完，正在养伤（还需静候 ${spLeft} 日）` : '跟他讨教几招近身搏击与刀法（每 4 日可切磋一回）', sub: spLeft > 0 ? `切磋留下的筋骨伤还没养利索，剩 ${spLeft} 日再切磋——可先打坐修炼或打理药田` : ('彼此切磋锤炼实战身手：4 日一回（当前气血上限 ' + me.maxHp + '，切磋锤炼软顶 ' + hpSoftCap + '，超顶后只涨实战心得；好感每 10 日首次切磋 +3）') });
         if (S.people.npc_lifeiyu.chongwan || n.hp < n.maxHp * 0.75) acts.push({ key: 'heal_lifei', label: '主动替他搭脉推拿调理气血', sub: '缓其猛药暗伤之症而非立断病根：恢复部分气血，不回满、不清除药毒根源（抽髓暗伤需长久温养）' });
-        // 原著第 33~35 章：止痛散换七绝堂武艺与《眨眼剑法》偷谱
+        // 原著第 15~22 章（四年后/抽髓丸/止痛药/心魔生，E-004~E-005）：止痛药散换七绝堂武艺与《眨眼剑法》偷谱；门内大冲突在第 65~73 章 E-012 区间另按正史推进
         const lt = S.flags.lifeiTrade || { pillStock: 0 };
         const mLv = (k) => (FRX.Engine.Martial ? FRX.Engine.Martial.skillLv(me, k) : 0);
         const painLeft = Math.max(0, 5 - (S.day - (S.flags.lifeiLastPainDay != null ? S.flags.lifeiLastPainDay : -99)));
@@ -10882,12 +10966,65 @@ hanli: [
           const canScroll = elig.ok && (lt.pillStock || 0) >= 2;
           acts.push({ key: 'lifei_get_scroll', disabled: !canScroll, label: '郑重托付他从七绝堂悄悄把《眨眼剑法》剑谱带出来（需 2 份止痛散药份作谢）', sub: !elig.ok ? ('你的条件受限：' + elig.reason) : (canScroll ? ('现存药份 ' + (lt.pillStock || 0) + '/2 份 · 借你默记数日后他再放回原地，冒些门规风险') : ('药份还不够（现存 ' + (lt.pillStock || 0) + '/2 份）——再替他配 ' + (2 - (lt.pillStock || 0)) + ' 次止痛药散凑齐药份')) });
         }
+        // 第二波 · 厉飞雨专属：确定性诊断抽髓丸（非随机知识奖励）+ 王大胖助拳一次性互斥参与 + 正史时机限定兄弟托付
+        if (me.uid === 'npc_hanli') {
+          const w2 = w2f(S);
+          const d15 = daysUntil15(S, me);
+          if (!w2.lifeiDiag) {
+            const canDiag = (me.pharmacology || 20) >= 22 || (lt.painCount || 0) >= 1;
+            acts.push({ key: 'lifei_diagnose', disabled: !canDiag, label: canDiag ? '替他细搭一回脉：“师兄，你这病不像是单纯练武累的，让我好好瞧瞧。”' : '想替他细搭脉查查气血亏空的根底（还差些药理火候）', sub: canDiag ? '凭望闻问切与脉象细辨药石之症：需药理 ≥22 或已替他配过至少一回止痛散（当前药理 ' + (me.pharmacology || 20) + '，配药 ' + (lt.painCount || 0) + ' 次）' : '他现在只当你是好意推拿，不肯细说——需药理 ≥22（现有 ' + (me.pharmacology || 20) + '）或先替他配过一回止痛散再细诊' });
+          } else {
+            acts.push({ key: 'lifei_diag_done', disabled: true, label: '已替他确诊过药石之症（止痛散只可缓痛，断不了烈药伤根的亏空）', sub: '抽髓丸透支精血的病根需长久温养——继续替他配止痛药散或推拿可缓一时，不可重复刷诊断情分' });
+          }
+          // 王大胖助拳：一次性正史风波，3 种主要参与方式严格互斥，只选一种
+          if (!w2.lfConflictChoice && !w2.lfConflictMissed && preTeaWindow(S, me) && d15 >= 60) {
+            const cfMoneyOk = (me.silver || 0) >= 5;
+            const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+            acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种参与方式一次性互斥，选定一种后其余不再开启：实扣 5 两银、耗 1 日；不改变正史冲突结果，但他受伤后有现成伤药' });
+            acts.push({ key: 'lf_prep_attend', disabled: false, label: '【助拳·陪同】亲自到场陪他走一趟、在旁边替他压阵帮腔', sub: '耗 2 日，难免沾上些推搡皮外伤；情分增长更明显，但你只能在乱局里护他几分周全，改不了门内正史风波走向' });
+            acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '一次性互斥三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；正史冲突照常发生' });
+          } else if (w2.lfConflictChoice) {
+            const names = { money: '出钱备伤药', attend: '到场陪同压阵', warn: '提前提醒送药' };
+            acts.push({ key: 'lf_conflict_done', disabled: true, label: '门内那场风波已过去：你已以「' + (names[w2.lfConflictChoice] || '') + '」相助厉飞雨', sub: '一次性正史事件只选一种主要参与方式，其他方式不会再开启，也不可回头叠加奖励；正史冲突结果照旧推进' });
+          } else if (!w2.lfConflictMissed) {
+            w2.lfConflictMissed = S.day;
+          }
+          // 兄弟托付与厉氏香火旧约：需共历患难+情分够深+正史心神动荡窗口，不自动发生
+          if (!w2.lifeiOathDone && !w2.lifeiOathDeclined) {
+            const entrustReady = !!(w2.lifeiDiag && w2.lfConflictChoice && (n.rel.affinity || 0) >= 40 && d15 >= 12 && d15 <= 85 && preTeaWindow(S, me));
+            if (!st.extra.lifeiEntrustPending) {
+              acts.push({ key: 'lifei_entrust', disabled: !entrustReady, label: entrustReady ? '厉飞雨屏退左右，像是有一句压在心底很久的话要托付给你（郑重听他说）' : '问他近来心里可有什么放不下的事', sub: entrustReady ? '到了他愿意把身后牵挂说出口的关头——听不听、应不应，全在你自己' : '他挠头一笑说男子汉大丈夫哪有那么多愁绪，还不到掏心掏肺说重话的关口（需已确诊他的药症、共历过门内风波、好感 ≥40，且靠近他心神最动荡的那段年岁）' });
+            } else {
+              acts.push({ key: 'lifei_oath_yes', label: '郑重应下这桩香火旧约：“若有那一日，你家里的香火挂念，我替你担一份。”', sub: '将「厉氏香火旧约」郑重写进【信物与承诺】心誓（此生未了之约，由你自己往后择机了却，不自动完成）' });
+              acts.push({ key: 'lifei_oath_no', label: '摇头坦言：“咱们如今都命途难测，我不能拿一句空誓哄你。”', sub: '不落口头空誓，把兄弟情分坦然说开——此后再问起也不会更改这个答复（与应下旧约互斥）' });
+            }
+          }
+        }
       } else if (n.uid === 'npc_sun') {
         const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
         const agCapNote = (me.agriSkill || 20) >= 70 ? '他的理论心得你已尽数吃透（农事已达请教上限 70），再往深里精须靠自己在药田亲手收获磨炼' : '隔 30 日请教一回得长者真传（求学问道前期精进快，农事最高可请教至 70，之后靠下田收获至 100）';
         acts.push({ key: 'ask_agri', disabled: agLeft > 0, label: agLeft > 0 ? `孙药师本月该讲的农事已倾囊相授（还需静候 ${agLeft} 日）` : '向他请教常见药草的栽种习性，请他指点配肥', sub: agLeft > 0 ? `本月心得已学完，需再过 ${agLeft} 日整理消化——可先回药田亲手栽种收获练手` : agCapNote });
         acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: (me.silver || 0) >= 2.5 ? '花 2.5 两银子，治凡病与练手炼丹都够用' : '需 2.5 两银钱，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，还差一点才够买种' });
-        if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '把手里的一把药材折价卖给回春堂', sub: '按品相与药龄结算，省去跑去药铺柜台的时间' });
+        if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '挑出一株药材折价卖给回春堂（每次实结 1 株）', sub: '按品相与药龄结算，省去跑去药铺柜台的时间（仅按真实成交株数累计，送书还须过炮炙试手与观察门槛）' });
+        // 第二波 · 孙药师：严格限定认药辨药 / 炮炙火候 / 药铺闲谈；唯一赠书须有郑重学有所成的过程，非好感或刷销量自动弹出
+        {
+          const w2 = w2f(S);
+          const sold = w2.sunSoldCount || 0;
+          const pharm = me.pharmacology || 20;
+          const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+          if (!w2.sunPaozhiDone) {
+            const canPz = sold >= 5 && pharm >= 25 && tenderC >= 2;
+            let pzWhy = '已在你当面炮制时考校过火候：需累计向回春堂真实售出药材满 5 株（现有 ' + sold + ' 株）、药理 ≥25（现有 ' + pharm + '）并备 2 株 10 年以下嫩草药试手（现有 ' + tenderC + ' 株）';
+            if (sold >= 5 && pharm >= 25 && tenderC < 2) pzWhy = '药理与卖药资历都够了，但试手需耗 2 株 10 年以下嫩草药，你目前只有 ' + tenderC + ' 株——先回谷种几株嫩草再来';
+            acts.push({ key: 'sun_paozhi', disabled: !canPz, label: canPz ? '讨一副碾槽与药铫，请孙药师当面考校你的炮炙火候（耗 2 株嫩草药）' : '想请孙药师当面指点炮炙火候（资历或药材尚不足）', sub: '真正看你是否学有所成的一关（不加好感数值）：' + (canPz ? '消耗 2 株嫩草药、耗 1 日，孙药师会细看你切晒与文武火收膏的手上功夫' : pzWhy) });
+          } else if (!(S.flags.bookSunNotesGranted || w2.sunNotesDone || Sref().countItem(me, 'book_sun_notes') > 0 || (me.alchNotesBonus || 0) >= 0.08)) {
+            const sincePz = S.day - (w2.sunPaozhiDone || 0);
+            const canNotes = sincePz >= 3 && pharm >= 30;
+            acts.push({ key: 'sun_give_notes', disabled: !canNotes, label: canNotes ? '与孙药师说说话：他这几日见你抓药切晒的手稳了许多，似有要紧物事要交托' : '陪孙药师理一理药柜，聊聊往后精研医道的打算（火候尚欠些沉淀）', sub: canNotes ? '这是他对你手艺的郑重认可——接过老人手批心血的分量，不在于好感条，而在于日子功夫' : ('需炮炙试手已合格、药理达 30（现有 ' + pharm + '），且试手后再经他冷眼观察满 3 日（当前已满 ' + sincePz + '/3 日）——不急于求成，也不靠好感刷取') });
+          } else {
+            acts.push({ key: 'sun_notes_done', disabled: true, label: '孙药师手批《炮炙札记》已承他相赠（仅此一册，心意已领）', sub: '老人把手艺交给真心治学的人——册子可在修炼面板的药典研读处静心研读' });
+          }
+        }
       } else if (n.uid === 'npc_hanli') {
         if (invHas('pill_bigu')) acts.push({ key: 'give_bigu', label: '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒）' });
         acts.push({ key: 'probe_han', label: '话里话外试探他《长春功》练到了第几层', sub: '韩立嘴极严，想套出他的真实底牌几乎不可能，还可能惹他起疑' });
@@ -10899,6 +11036,12 @@ hanli: [
         if (me.uid === 'npc_hanli') {
           acts.push({ key: 'mo_deliver', disabled: dLeft > 0 || herbCount === 0, label: `把近日收好的药材挑出一株，呈给师父交百草园公账（药篓存药 ${herbCount} 株）`, sub: dLeft > 0 ? `每 3 日收下一批 · 还需静候 ${dLeft} 日再呈` : (herbCount === 0 ? '药篓空空无药可交 · 可先点下方「顺路去百草园」收一茬药草' : '交寻常药材换 6 两赏钱与师父放心（优先挑年份低的交，好药留着自己用）') });
           acts.push({ key: 'mo_check', disabled: pLeft > 0, label: pLeft > 0 ? `恭请师父搭脉考校功课（还需静候 ${pLeft} 日）` : '恭请师父搭脉考校功课，求他老人家指点行气诀窍', sub: '师父授徒不要钱：指点口诀得内息精进（隔 12 日可再请），遇他心情好还赏丹药零花' });
+          // 第二波 · 墨大夫温情：纯情感手记，不挂在考校/好感数值链上；世界日 3 日静坐冷却防刷，共享 15 日温情池随缘调度
+          if (preTeaWindow(S, me) && daysUntil15(S, me) >= 10) {
+            const w2 = w2f(S);
+            const sitLeft = Math.max(0, 3 - (S.day - (w2.moWarmSitDay != null ? w2.moWarmSitDay : -99)));
+            acts.push({ key: 'mo_warm_sit', disabled: sitLeft > 0, label: sitLeft > 0 ? `前日刚在廊下陪师父坐过，让他歇一歇（还需静候 ${sitLeft} 日）` : '不谈功法功课，留下来陪师父在廊下坐坐（只叙家常，不图好处）', sub: sitLeft > 0 ? `师徒日日黏在一处反倒生腻，隔 3 日再陪他闲坐（还差 ${sitLeft} 日）` : '不增好感、银钱、修为或疑心：师父忙时你便坐着看他碾药看医书，平平常常过一下午；撞上恰好时节与心意，才偶有一段值得记进手记的温情' });
+          }
           if (herbCount === 0 || dLeft > 0) {
             acts.push({ key: 'goto_farm', label: '顺路去百草园打理药田、收几株药材 ›', sub: '结束本次拜会（不耗时日），直接打开百草园面板浇水或收获' });
           }
@@ -10931,12 +11074,30 @@ hanli: [
       } else if (fid === 'folk_qian') {
         acts.push({ key: 'smith_tips', label: '请教防身兵刃与暗器的门道（铁莲子 vs 透骨针）', sub: '老匠人一眼能看出你手上的功夫底子' });
       } else if (fid === 'folk_sang' || fid === 'folk_tong') {
-        acts.push({ key: 'sang_rumor', label: '塞给阿桑一颗糖，问他最近墨大夫或后山有什么动静', sub: '小孩嘴快，知道的密事未必少（韩立线听后可留意蹊跷处）' });
+        const w2 = w2f(S);
+        const teachLeft = Math.max(0, 20 - (S.day - (w2.sangTeachDay != null ? w2.sangTeachDay : -99)));
+        const rumorLeft = Math.max(0, 5 - (S.day - (w2.sangRumorDay != null ? w2.sangRumorDay : -99)));
+        acts.push({ key: 'sang_teach_char', disabled: teachLeft > 0, label: teachLeft > 0 ? `刚教过阿桑写字，他正拿树枝在地上反复描（还需静候 ${teachLeft} 日）` : (w2.sangTeachCount ? `捡根树枝在地上，再教阿桑认两个字（已教过 ${w2.sangTeachCount} 回，20 日一回）` : '捡根树枝在地上，教阿桑认两个字——先教他写自己的名字（20 日一回）'), sub: teachLeft > 0 ? `教孩子认字要慢慢来，等他把前两个字画熟了再教（还差 ${teachLeft} 日）` : '20 日一回的纯日常陪伴：只给他一点识字的快乐，不加属性、银钱或疑心' });
+        acts.push({ key: 'sang_rumor', disabled: rumorLeft > 0, label: rumorLeft > 0 ? `这几日刚跟阿桑聊过，他见你又吃起糖来（还需静候 ${rumorLeft} 日）` : '塞给阿桑一颗糖，问他今天在谷里玩得可还开心', sub: rumorLeft > 0 ? `小孩子的嘴藏不住话，可同一件事说多了就那些——隔 5 日再逗他说笑（还差 ${rumorLeft} 日）` : '听 11 岁孩子说说扫院子的鸡毛蒜事；他若撞见过什么害怕的东西，头一回说给你听时才会放在心上' });
+        if (w2.sangPaperGiven && !w2.sangAskDone) {
+          acts.push({ key: 'sang_ask_deep', label: '蹲下来看着他的眼睛，轻声追问：“那天夜里，你还听见或看见别的什么了吗？”', sub: '追根问底（一次性抉择）：或许能让你心头疑影更深一分，但他毕竟只是个孩子，逼问太紧会吓坏他、躲你几日——与温和收场二选一' });
+          acts.push({ key: 'sang_ask_gently', label: '摸摸他的头把草纸折好还他：“写得很好，以后想写的时候再写给哥哥看。”', sub: '温和收场（与追根问底二选一，选定不可改）：不拿 11 岁孩子当探路的耳目，护住他这点安稳童年，不加疑心' });
+        }
       } else {
         acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '买两包普通草种备着（花 2.5 两）', sub: (me.silver || 0) >= 2.5 ? '种田养家总是用得上的' : '需 2.5 两银钱，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两不够买种' });
       }
     }
     acts.push({ key: 'bye', label: '拱手告辞：“改日再来看你。”', sub: '转身离开回到日常（告辞离开不推进时日）' });
+    // 阿桑一次性害怕回避期：只保留远处看一眼与告辞，不给情报/好感/物品/安慰奖励，也绝不刷新回避结束日
+    if (fid === 'folk_sang' || fid === 'folk_tong') {
+      const sLeft = Math.max(0, (w2f(S).sangScaredUntil || 0) - S.day);
+      if (sLeft > 0) {
+        acts.length = 0;
+        acts.push({ key: 'sang_peek_afraid', label: '远远看一眼阿桑，不靠近也不叫他', sub: '那日追问把他吓坏了。只在远处看一眼就走（不推进时日、不加好感、不添疑心、不给线索）' });
+        acts.push({ key: 'sang_scared_hint', disabled: true, label: `阿桑见着你就绕着走（回避中，还需 ${sLeft} 日才肯再跟你亲近）`, sub: '孩子受了惊得慢慢缓——回避只随游戏世界时间消退；这 5 日里他不会说新话、不会出隐藏选项，也不会给你任何物品' });
+        acts.push({ key: 'bye', label: '别去惊扰他，转身离开（不推进时日）', sub: '让他自己缓一缓，过几日再来看他' });
+      }
+    }
 
     return {
       title: st.title, art: st.art, npcUid: n ? n.uid : null, portraitKey: st.portraitKey,
@@ -10964,8 +11125,10 @@ hanli: [
     const noTime = (key === 'mo_deliver' && isHanMo && (herbBefore === 0 || dLeftBefore > 0))
       || (key === 'mo_check' && isHanMo && pLeftBefore > 0);
     const r = dialogueChooseInner(S, key);
-    if (noTime || (r && r.noTime)) {
-      st.costNote = '此番情形未办成实事，没有耗去时日';
+    if ((r && r.noExtraTime) || noTime || (r && r.noTime)) {
+      if (r && r.noExtraTime) st.costNote = r.costNote || '一席话说得投契，不再另计耗去的时日';
+      else if (key === 'sang_peek_afraid') st.costNote = '只在远处看了一眼便收回目光，没有上前惊扰他，也没有耗去时日';
+      else st.costNote = '此番情形未办成实事，没有耗去时日';
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
     } else {
       const days = (r && r.daysCost) ? r.daysCost : 1;
@@ -10987,6 +11150,13 @@ hanli: [
 
     switch (key) {
       case 'chat': {
+        if (fid === 'folk_sang' || fid === 'folk_tong') {
+          const sl = Math.max(0, (w2f(S).sangScaredUntil || 0) - S.day);
+          if (sl > 0) {
+            st.log.push('阿桑远远看见你走近，抱着扫帚悄悄躲到了墙垛后头，不肯过来搭话。（他还没从那天的惊吓里缓过来，还需 ' + sl + ' 日；未耗去时日。）');
+            return { ok: false, noTime: true };
+          }
+        }
         S.flags.chatLastDay = S.flags.chatLastDay || {};
         const chatKey = n ? n.uid : fid;
         const deepChat = (S.day - (S.flags.chatLastDay[chatKey] != null ? S.flags.chatLastDay[chatKey] : -99)) >= 5;
@@ -11020,7 +11190,7 @@ hanli: [
           const folkLines = {
             folk_liu: '茶博士老柳甩着毛巾笑道：“现在这世道，山下的凡人不安生，山上的仙爷们也蠢蠢欲动。昨儿个还有过路的客官说，越国东边的修士跟魔道那边剑拔弩张，吓得凡人商队都不敢往北边走了！”',
             folk_qian: '钱铁匠拿钳子敲着铁砧：“暗器这东西，一寸短一寸险。透骨针破衣甲好使，铁莲子胜在撒出去一大片；不过遇上真正刀枪不入的仙家法器，凡铁暗器也就是听个响。”',
-            folk_tong: '药童阿桑嚼着草根含含糊糊地说：“墨爷爷最近可凶啦！老是在后屋关着门不出来，还叫我们半夜去山神庙取黑乎乎的草根……韩立哥哥好像也很怕他。”'
+            folk_tong: '药童阿桑嚼着草根含含糊糊地说：“墨爷爷最近老在后屋关门熬药，那药味苦得呛鼻子……韩立哥哥，你认得的字多，啥时候再教教我才好？”'
           };
           st.log.push(folkLines[fid] || '你跟他有一搭没一搭聊了半晌庄稼和年景。');
         }
@@ -11157,14 +11327,31 @@ hanli: [
         me.silver = +(me.silver - 2.5).toFixed(2);
         Sref().addItem(me, 'seed_sanwu', 2); Sref().addItem(me, 'seed_huanglong', 1);
         st.log.push('你花 2.5 两买了三包普通药材种子（三乌草种×2、黄龙草种×1），封在油纸包里塞进怀里。'); return { ok: true };
-      case 'sell_herb_sun':
+      case 'sell_herb_sun': {
+        const cntHerbs = () => me.inv.filter(it => it && it.id && it.id.startsWith('herb_')).reduce((s, it) => s + (it.count || 1), 0);
+        const bCnt = cntHerbs();
+        if (bCnt <= 0) { st.log.push('你药篓里没有可卖的药材，孙药师笑着给你倒了杯茶：“去山下转转，别空着手在柜上磨蹭。”（未耗去时日。）'); return { ok: false, noTime: true }; }
         for (let i = me.inv.length - 1; i >= 0; i--) {
           if (me.inv[i].id.startsWith('herb_')) {
-            const res = FRX.Engine.Actions.sellInvItem(S, i);
-            st.log.push(res.msg); break;
+            // 防「次数与株数混淆」及整格误端：每次只拆出并售出 1 株，银钱与株数严格 1:1 成交后才计数
+            const slot = me.inv[i];
+            if ((slot.count || 1) > 1) {
+              slot.count = (slot.count || 1) - 1;
+              const single = Object.assign({}, slot, { count: 1 });
+              me.inv.push(single);
+            }
+            const sellIdx = me.inv.length - 1;
+            const res = FRX.Engine.Actions.sellInvItem(S, sellIdx);
+            st.log.push(res.msg);
+            if (res && res.ok) {
+              const realSold = Math.max(0, bCnt - cntHerbs());
+              if (realSold > 0) { const w2 = w2f(S); w2.sunSoldCount = (w2.sunSoldCount || 0) + realSold; w2.sunLastSellDay = S.day; }
+            }
+            break;
           }
         }
         return { ok: true };
+      }
       case 'give_bigu':
         if (Sref().removeItem(me, 'pill_bigu', 1)) {
           n.rel.trust = Math.min(100, n.rel.trust + 8); n.rel.affinity = Math.min(100, n.rel.affinity + 8);
@@ -11289,14 +11476,232 @@ hanli: [
         me.agriSkill = me.agriSkill || 0;
         st.log.push('钱铁匠拿起一把铁莲子示范：手腕抖力要脆，不能抡臂。又指了指你随身带的毒粉：“好家伙，你还懂这个？咱们走江湖的记住一句话——先下手为强，能不拼命就不拼命。”');
         return { ok: true };
-      case 'sang_rumor':
-        st.log.push('阿桑接过糖飞快塞进嘴里，压低声音凑到你耳边：“我跟你说个秘密，你可别说是我说的——前天半夜我起夜，看见墨爷爷屋里坐了个白头发的老头，可等我揉揉眼再看，那屋里又只有墨爷爷一个人影！吓得我尿裤子了快！还有啊，墨爷爷最近总在屋里烧黄纸，还拿小刀刮那种黑乎乎的草根……韩立哥哥，你在后屋练功的时候可小心些。”');
-        if (me.uid === 'npc_hanli' && !S.flags.clueSang) {
+      case 'sang_rumor': {
+        const w2 = w2f(S);
+        const sLeft = Math.max(0, (w2.sangScaredUntil || 0) - S.day);
+        if (sLeft > 0) { st.log.push('阿桑躲得远远的不肯接你的糖，看你走近就摇着头往后退。（回避中，还需 ' + sLeft + ' 日，未耗去时日。）'); return { ok: false, noTime: true }; }
+        const rLeft = Math.max(0, 5 - (S.day - (w2.sangRumorDay != null ? w2.sangRumorDay : -99)));
+        if (rLeft > 0) { st.log.push('阿桑舔着嘴唇上还沾着的糖渣笑道：“前儿才跟你说了半宿话呢，今儿谷里除了扫落叶啥新鲜事也没有！”（隔 5 日再聊，还需 ' + rLeft + ' 日，未耗去时日。）'); return { ok: false, noTime: true }; }
+        w2.sangRumorDay = S.day;
+        if (!S.flags.clueSang && me.uid === 'npc_hanli') {
+          st.log.push('阿桑接过糖飞快塞进嘴里，嚼了两下忽然停了，压低声音凑到你耳边：“韩立哥哥，我跟你说个吓人的事，你可别跟别人讲……前半夜我起来撒尿，路过墨爷爷窗根底下，瞅见里头坐了个白头发老头！可我揉揉眼再看一眼，屋里就只剩墨爷爷一个人了……吓得我一连三晚没敢起夜。墨爷爷最近后屋门老关着，还不许我靠近扫走廊……”');
           S.flags.clueSang = true;
           me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 16);
-          st.log.push('（白头发的老头？后屋除了铁奴和阿桑，从没有外客留宿……墨大夫烧黄纸做什么？你把这件事悄悄压进心底，一个激灵回过神来：师父身上，似乎藏着许多你不知道的事。「起疑」+16，可自行去手册查看细步指引的变化。）');
+          st.log.push('（白头发的老头？后屋除了铁奴和阿桑，从没有外客留宿……一个 11 岁孩子吓破了胆的原话，不像是编的。你把这件事悄悄压进心底——师父身上，似乎藏着许多你不知道的事。「起疑」+16。）');
+          Sref().addLifeLog(S, me.uid, '阿桑吃糖时说漏嘴：前半夜起夜瞧见墨大夫屋里坐着个白头发老头，揉眼再看又没了人影。孩子吓得够呛，不像随口编排。');
+        } else {
+          st.log.push('阿桑含着糖含含糊糊地笑：“还能有啥新鲜事！就是昨儿扫地扫出只大蜈蚣，被我一鞋底拍死了！还有山下的货郎说集上糖葫芦涨价啦……韩立哥哥，你下回下山也给我带一串呗！”');
         }
         return { ok: true };
+      }
+      // ===== 第二波「故人来往与墨大夫温情」专属原子事件（先条件核验 -> 扣物扣银/耗时 -> 发奖励写手记 -> 写旗标） =====
+      case 'lifei_diagnose': {
+        const w2 = w2f(S), lt = w2.lifeiTrade || S.flags.lifeiTrade || { painCount: 0 };
+        const ltCnt = (S.flags.lifeiTrade && S.flags.lifeiTrade.painCount) || 0;
+        const canDiag = (me.pharmacology || 20) >= 22 || ltCnt >= 1;
+        if (w2.lifeiDiag || me.uid !== 'npc_hanli' || !canDiag || !n) {
+          st.log.push('厉飞雨笑着把袖子往下拉了拉遮住手腕：“我好得很，别总把我当病人。”（需药理 ≥22 或先替他配过至少一回止痛散，且诊断一生只细做一次，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        w2.lifeiDiag = true; w2.lifeiDiagDay = S.day;
+        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 2);
+        st.log.push('你不由分说拉过他手腕搭了三指，又翻看他的眼睑与指甲，问了半晌服药后几时发热、几时心口发空。厉飞雨起先还想打哈哈，听到你说出他半夜练功后脊骨如蚁噬、血气一冲头顶便眼前发黑，脸上的笑一点点收了。你沉吟片刻，缓缓吐出三个字：“……抽髓丸？”厉飞雨猛地抬头盯着你，半晌才苦笑着点头：“好家伙，连这名字都被你摸出来了……是从前托人从外面弄来的霸道药，吃下去内力涨得快，就是烧自己的底子。你配的止痛药散能压住那股刀绞的疼，这点就救了我的命。”（由搭脉辨症确定推断出「抽髓丸」，非随机解锁；一次性诊断完成，好感 +2，可继续为他配止痛药散温养缓症）');
+        Sref().addLifeLog(S, me.uid, '搭脉辨症确诊厉飞雨所服霸道烈药为「抽髓丸」：以透支精血换取一时功力，止痛散只能缓痛不能断根，须慢慢温养。');
+        return { ok: true, daysCost: 1 };
+      }
+      case 'lf_prep_money':
+      case 'lf_prep_attend':
+      case 'lf_prep_warn': {
+        const w2 = w2f(S);
+        if (me.uid !== 'npc_hanli' || !n || n.dead) { st.log.push('此刻你不便以这种方式插手厉飞雨的同门恩怨。（未耗去时日）'); return { ok: false, noTime: true }; }
+        if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（一次性互斥锁拦截，未耗去时日）'); return { ok: false, noTime: true }; }
+        if (!preTeaWindow(S, me) || daysUntil15(S, me) < 60) { st.log.push('如今时辰与局势已过，那场风波的时机不等人，你再想插手也插不进去了。（正史时间窗已过，未耗去时日）'); return { ok: false, noTime: true }; }
+        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        if (key === 'lf_prep_money' && (me.silver || 0) < 5) { st.log.push('你数了数钱袋里的碎银还不够 5 两，买药的事一时办不下来，只得讪讪作罢。（成本不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }
+        if (key === 'lf_prep_warn' && tenderC < 1) { st.log.push('药篓里连一株 10 年以下的嫩草药都凑不出来，空口让他防身总显得单薄，只得作罢。（材料不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }
+
+        // 条件与成本全部核验通过：扣物扣银 -> 写效果 -> 写互斥旗标（时间交外层按 daysCost 推进）
+        if (key === 'lf_prep_money') {
+          me.silver = +(me.silver - 5).toFixed(2);
+          w2.lfConflictChoice = 'money'; w2.lfPrepared = true; w2.lfConflictDay = S.day;
+          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 5); n.rel.trust = Math.min(100, (n.rel.trust || 0) + 3);
+          st.log.push('你托下山采买的熟人在镇上最好的药铺买了两包上好的金疮药和一瓶跌打酒，悄悄塞给厉飞雨。他掂了掂分量笑骂你破费：“又不是什么刀山火海，门里几个刺头拌几句嘴罢了！”——可当外院那场积怨已久的冲突当真爆发、他胳膊上挨了一刀划开的口子时，那两瓶伤药正好派上了用场。他没跟你见外，涂完药只说了句：“还得是你心细。”（银钱 -5 两，好感 +5，一次性完成备药分支；正史冲突照常发生）');
+          Sref().addLifeLog(S, me.uid, '门内风波前，花 5 两银替厉飞雨备了金疮药与跌打酒。冲突照旧爆发，伤药及时派上了用场。');
+        } else if (key === 'lf_prep_attend') {
+          const hurt = 12;
+          me.hp = Math.max(10, me.hp - hurt);
+          me.combatExp = (me.combatExp || 0) + 6;
+          w2.lfConflictChoice = 'attend'; w2.lfAttended = true; w2.lfConflictDay = S.day;
+          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 8); n.rel.trust = Math.min(100, (n.rel.trust || 0) + 4);
+          st.log.push('那两日你没回谷，直接跟在厉飞雨身边在外院与山道间走动。对方仗着人多嘴杂想给他下套时，你往他身边一站，冷眼把话头接了过去；真动起手来，你也替他挡开了一记从背后抡来的木棍，自己肋下青紫了一大块。风波到底还是按门里的规矩闹了开来，你没能让正史改道，却在他人心里落下了沉甸甸四个字——「过命交情」。厉飞雨揉着淤青咧嘴直乐：“行！往后谁再说你是个只会种地的书呆子，我第一个跟他急！”（气血 -' + hurt + '、实战心得 +6、好感 +8；耗 2 日完成陪同分支，正史冲突结果不变）');
+          Sref().addLifeLog(S, me.uid, '王大胖那桩门内冲突里，亲自到场替厉飞雨压阵帮腔，替他挡了一记闷棍，落下了过命交情。');
+          return { ok: true, daysCost: 2 };
+        } else {
+          consumeTenderHerbs(me, 1);
+          w2.lfConflictChoice = 'warn'; w2.lfWarned = true; w2.lfConflictDay = S.day;
+          n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 4); n.rel.trust = Math.min(100, (n.rel.trust || 0) + 2);
+          st.log.push('你寻了个僻静处把话挑明，递给他一株处理干净的嫩草药，叮嘱他近来少跟人吃酒赌狠、身上备点止血散粉。厉飞雨起初笑你婆婆妈妈，后来冲突一来虽然还是照他火爆脾气闹了起来，但因提早听了你半句劝，关键时候护住了要害没吃暗亏。回头他特意拎了一壶劣酒来找你：“多亏你那一句提醒，不然非得躺着让人抬回去不可。”（消耗 10 年以下嫩草药 ×1，好感 +4，一次性完成提醒分支；正史冲突照常发生）');
+          Sref().addLifeLog(S, me.uid, '提前提醒厉飞雨门内风波多留个心眼，并赠了 1 株嫩草药防身，他承这份细心。');
+        }
+        return { ok: true, daysCost: 1 };
+      }
+      case 'lifei_entrust': {
+        const w2 = w2f(S);
+        const d15 = daysUntil15(S, me);
+        const ready = w2.lifeiDiag && w2.lfConflictChoice && (n.rel.affinity || 0) >= 40 && d15 >= 12 && d15 <= 85 && preTeaWindow(S, me);
+        if (!w2.lifeiOathDone && !w2.lifeiOathDeclined && ready && n) {
+          st.extra.lifeiEntrustPending = true;
+          st.log.push('厉飞雨没带你去酒馆，而是拐到后山一处没人经过的干草坡上坐下，摸了半晌怀里的一枚旧铜扣。夕阳把他侧脸照得有些发暗：“韩兄弟，咱们认识这些日子，你没嫌我粗鄙，我也没拿你当外人。有件事我憋了好几年了……我这身子，这几年猛药吃得太凶，外头看着生龙活虎，里头其实像烧得太旺的炭——能烧到几时，我自己心里没底。”他顿了顿，难得没好意思看你眼睛：“我老家屋里，还有几张等着我寄钱回去吃饭、盼着我出息的嘴。我不求别的，也不敢指望谁能替我养老送终……只求你一句准话：万一哪天真有我起不来的那一日，你能不能逢年过节，替我往老家捎一句问候，让他们知道我还惦记着他们？”');
+          st.log.push('（厉飞雨把一枚磨得发亮的旧铜扣轻轻放在你们中间的石头上——这是他身上唯一的念想。他没有把话说成买卖，也没有拿兄弟情分逼你立誓。应下还是坦言相告，你慢慢想清楚再开口。）');
+          return { ok: true, daysCost: 1 };
+        }
+        st.log.push('厉飞雨哈哈一笑拍了拍你的肩：“男子汉大丈夫，哪来那么多放不下的愁事？快别说这些软话！”（眼下还不到他肯把最重的话说出口的时分，或这一页已经翻过；未耗去时日。）');
+        return { ok: false, noTime: true };
+      }
+      case 'lifei_oath_yes':
+      case 'lifei_oath_no': {
+        const w2 = w2f(S);
+        if (!w2 || w2.lifeiOathDone || w2.lifeiOathDeclined) { st.log.push('香火旧约之事你们已经当面把话说定，心意已明，不必再反反复复。（一次性抉择已锁定，未耗去时日）'); return { ok: false, noTime: true }; }
+        if (!st.extra || !st.extra.lifeiEntrustPending) { st.log.push('他还没有把那句托付说出口，你自然也不必先接什么重诺。（未进入托付对话，未耗去时日）'); return { ok: false, noTime: true }; }
+        st.extra.lifeiEntrustPending = false;
+        if (key === 'lifei_oath_yes') {
+          w2.lifeiOathDone = S.day;
+          me.promises = me.promises || [];
+          const oathText = '厉氏香火旧约：应厉飞雨之托，若他有不测，逢年过节替他家中留一份香火挂念、捎一句他没忘了家里的问候（随身信物：他留给你的那枚磨亮的旧铜扣）';
+          if (!me.promises.some(x => x.text === oathText)) me.promises.push({ text: oathText, day: S.day, kind: 'promise', done: false });
+          n.rel.trust = Math.min(100, (n.rel.trust || 0) + 15);
+          st.log.push('你把那枚磨亮的旧铜扣收进掌心握紧，认真看着他点了点头：“你这句话，我应下了。只要我人还在，逢年过节，绝不短了你家里的挂念。”厉飞雨怔怔看了你两秒，忽然别过头去抹了一把脸，再转回来时又是那个咧嘴笑骂的糙汉子，只有眼圈是红的：“……好！有你这句话，我厉飞雨这辈子值了！”（已写入「信物与承诺」心誓：厉氏香火旧约，待他日世界时钟与正史走到相应关头由你亲手了却，不自动完成；信任 +15）');
+          Sref().addLifeLog(S, me.uid, '郑重应下厉飞雨的「厉氏香火旧约」，收好他磨亮的旧铜扣。他在意的不只是家里几口人吃饭，是这世上还有人记得他活过一场。');
+          return { ok: true, noExtraTime: true, costNote: '旧铜扣已贴身收好，香火旧约记入信物与承诺（当夜长谈不再另扣时日）' };
+        } else {
+          w2.lifeiOathDeclined = S.day;
+          st.log.push('你沉默片刻，还是把那枚铜扣推回了他手心里，摇了摇头：“飞雨兄，不是我不念情分。咱们如今都是把脑袋拴在裤腰带上过活的人，我不知自己明天能不能睁眼，不能拿一句好听的空誓哄你安心。”厉飞雨捏着铜扣愣了半晌，忽然仰头大笑起来，笑声里先是苦涩，后来倒真有几分痛快：“哈哈……说得对！是我魔怔了，净想些没出息的！你说得对，先把眼下的日子过明白才是真的！”他把铜扣重新揣回胸口，拍着你的肩，眼神比先前更坦荡了。（坦诚相告未立空誓，不落心誓条目、不改信任好感数值；此页已由你亲手翻过，不会反复重问）');
+          Sref().addLifeLog(S, me.uid, '厉飞雨酒后提起身后香火牵挂，我没有拿空誓哄他，直言各自命途难测。他愣过笑过，反而更坦然了。');
+          return { ok: true, noExtraTime: true, costNote: '兄弟间把话说开了，未立空誓也不另耗时日' };
+        }
+      }
+      case 'sun_paozhi': {
+        const w2 = w2f(S);
+        const sold = w2.sunSoldCount || 0, pharm = me.pharmacology || 20;
+        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        if (w2.sunPaozhiDone || sold < 5 || pharm < 25 || tenderC < 2) {
+          st.log.push('孙药师摆摆手笑道：“炮炙功夫得一步一个脚印，先把药材的来路看明白、药性认扎实了，再动我这杆老秤。”（需尚未通过试手、真实售出药材累计 ≥5 株、药理 ≥25，且备足 2 株 10 年以下嫩草药，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        if (!consumeTenderHerbs(me, 2)) { st.log.push('你药篓里的嫩草药不够两株，试手只能改日再约。（未耗去时日）'); return { ok: false, noTime: true }; }
+        w2.sunPaozhiDone = S.day;
+        me.pharmacology = Math.min(70, (me.pharmacology || 20) + 2);
+        st.log.push('回春堂后院里，你按当日所学的火候亲手切晒捣筛：文火去燥、武火收性，每一步都不敢抢急。孙药师背着手在旁边看了整整一个时辰，中途只皱过两次眉，末了伸手捻起你烘好的药末看了看断面色泽，才缓缓点头：“火头还偏急了一线，但知道收得住——比镇上那些只知道按方子抓药的掌柜强。你这些日子送来的药，药性我每一批都试过，是真用了心思伺候出来的。”（炮炙试手合格：药理 +2（现 ' + me.pharmacology + '），无好感数值奖励；老人还要再看你几日手底功夫，才肯谈更郑重的事）');
+        Sref().addLifeLog(S, me.uid, '在回春堂当面过了孙药师的炮炙火候试手，老人说我懂得收火，是块踏实学医的料子。');
+        return { ok: true, daysCost: 1 };
+      }
+      case 'sun_give_notes': {
+        const w2 = w2f(S);
+        const pharm = me.pharmacology || 20;
+        const sincePz = w2.sunPaozhiDone ? (S.day - w2.sunPaozhiDone) : -1;
+        const bookInNpcIdx = n && Array.isArray(n.inv) ? n.inv.findIndex(it => it.id === 'book_sun_notes' && (it.count || 1) > 0) : -1;
+        // 全局唯一性四重校验：全局发放旗标 / 玩家背包已有 / 玩家已研读记录 / 孙药师库存确有实物，任一不符绝不发放
+        const alreadyAnywhere = !!S.flags.bookSunNotesGranted || w2.sunNotesDone != null || Sref().countItem(me, 'book_sun_notes') > 0 || (me.alchNotesBonus || 0) >= 0.08 || bookInNpcIdx < 0;
+        if (alreadyAnywhere || !w2.sunPaozhiDone || sincePz < 3 || pharm < 30 || me.uid !== S.playerUid) {
+          st.log.push('孙药师扶了扶老花镜：“书是死物，手上的功夫才是活的。你先把炮炙的路子走正了、再踏踏实实做几天给我看。”（赠书条件未齐或《炮炙札记》已发出过，绝不重复发放；未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        // 原子发放：扣孙药师库存实物 1 本 -> 入玩家包 -> 落全局唯一旗标 -> 写手记与对话（绝不半完成）
+        n.inv[bookInNpcIdx].count = (n.inv[bookInNpcIdx].count || 1) - 1;
+        if (n.inv[bookInNpcIdx].count <= 0) n.inv.splice(bookInNpcIdx, 1);
+        Sref().addItem(me, 'book_sun_notes', 1);
+        S.flags.bookSunNotesGranted = true;
+        w2.sunNotesDone = S.day;
+        st.log.push('你正帮他码着药斗里的陈皮，孙药师忽然停了手，从柜台底下锁着的樟木箱里捧出一个蓝布包。布包一层层打开，里面是一本边角都起了毛、写满密密麻麻小楷批注的旧册子。“《炮炙札记》……”他用指腹摩挲着封面，眼神很静，“这不是铺子里卖的成书，是我这三十年，看废了多少炉药、治错过多少回病症，一笔一笔给自己记下的糊涂账和改过的心得。原先我本想让它跟着我进棺材的。”他把蓝布包郑重放进你两手心里，抬头看着你：“可你这些日子的药，我一批批验过；试手那天我也看了，你是真拿草木当命看的人。这本册子给你，不为讨好谁，只因为我信你往后会用得着它救人——拿回去好好读，别糟蹋了。”（获赠唯一手批册：孙药师手批《炮炙札记》×1，可在「修炼/药典研读」处花 6 日静心研读一次）');
+        Sref().addLifeLog(S, me.uid, '孙药师在柜台后郑重把蓝布包着的《炮炙札记》交到我手上——那是他三十年废炉与试药攒下的心血，不是货架上买来的东西。');
+        return { ok: true, daysCost: 1 };
+      }
+      case 'mo_warm_sit': {
+        const w2 = w2f(S);
+        const sitLeft = Math.max(0, 3 - (S.day - (w2.moWarmSitDay != null ? w2.moWarmSitDay : -99)));
+        if (me.uid !== 'npc_hanli' || !n || n.dead || !preTeaWindow(S, me) || sitLeft > 0) {
+          st.log.push('墨大夫这会儿正低头看着医案，头也没抬地嗯了一声：“坐罢。”可你总觉得他心思不在屋里，坐了片刻无话便起身告辞了。（或距上次陪伴未满 3 日，未耗去时日）');
+          return { ok: false, noTime: true };
+        }
+        w2.moWarmSitDay = S.day;
+        const warm = tryMoWarmTrigger(S, 'sit') || tryMoWarmTrigger(S, 'leave');
+        if (warm) {
+          st.log.push(warm.text);
+          st.log.push('（这一段师徒相处的温情已记进你的此生手记——没有任何赏赐银钱或功法数值，只是往后的年月里想起来，心里还会暖一下。）');
+          return { ok: true, daysCost: 1 };
+        }
+        const plains = [
+          '墨大夫戴着老花镜坐在窗下翻一本发黄的医书，半晌翻一页。你没找话题，他也没开口，只有药罐子在炭炉上咕嘟咕嘟响。坐了一个多时辰，你看天色不早，起身替他添了两块炭便悄悄带门出去了。',
+          '他蹲在药柜前一把一把地整理药材标签，嫌字写得看不清的便拿笔重写。你替他扶着高处的梯凳，两人有一搭没一搭说了句今年的雨水，其余时候都是柜子抽屉开合的木轴声。走的时候，他顺口说了句“慢点下台阶”。',
+          '墨大夫靠在竹椅里闭目养神，手里转着两颗磨得光滑的核桃，咔哒咔哒地响。你在旁边石凳上坐下陪他歇了会儿，直到日影斜过窗棂才起身离开。他像是睡着了，又像是醒着，只在你推门时眼睫动了一下。',
+          '后屋的晒药场上新收了几匾陈皮，他让你帮忙抬了一张桌子到廊下，自己坐下慢慢挑拣里面的碎梗。你们各忙各的，谁也没提功法，也没提山门外的事。平平常常一个下午就这么过去了。'
+        ];
+        w2.moWarmPlainCount = (w2.moWarmPlainCount || 0) + 1;
+        st.log.push(plains[(w2.moWarmPlainCount - 1) % plains.length]);
+        st.log.push('（师父只是忙他自己的事，你也只是安静陪着——本次平凡日常未改变好感、银钱、修为、属性或「起疑」，也未写入手记凑数。）');
+        return { ok: true, daysCost: 1 };
+      }
+      case 'sang_teach_char': {
+        const w2 = w2f(S);
+        const sLeft = Math.max(0, (w2.sangScaredUntil || 0) - S.day);
+        const tLeft = Math.max(0, 20 - (S.day - (w2.sangTeachDay != null ? w2.sangTeachDay : -99)));
+        if (sLeft > 0 || tLeft > 0) {
+          st.log.push(sLeft > 0 ? '阿桑还躲着你，见你要叫他便转身跑了，根本不敢过来认字。（回避中，未耗去时日。）' : '阿桑正蹲在地上描你上回教的那两个字，描得满脸都是土。你让他先把这个写利索了再来学新的。（还需 ' + tLeft + ' 日，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        w2.sangTeachDay = S.day;
+        w2.sangTeachCount = (w2.sangTeachCount || 0) + 1;
+        const c = w2.sangTeachCount;
+        const gotPaperThisTime = (c === 5 && !w2.sangPaperGiven);
+        if (gotPaperThisTime) {
+          w2.sangPaperGiven = true; w2.sangPaperDay = S.day;
+          st.log.push('你在地上教他写完「回家」两个字，阿桑忽然想起什么，从怀里掏了半天掏出一张折了四折、皱巴巴的草纸，献宝似的递给你：“韩立哥哥，这是我自己昨晚在灶膛借火光描的！你看我写得好不好？”');
+          st.log.push('草纸上一半是歪歪扭扭反复练坏了的「韩立哥哥」，另一半是他自己用炭条描的小字，笔画东倒西歪：\n「昨夜后屋的灯一直亮着，我起床时鸡都叫了。」\n「井台边有些黑灰，早上扫了好久也没扫干净。」\n「墨爷爷今日咳嗽，叫我别进晒药的后廊。」');
+          st.log.push('（他指着上面说那个「灯」字右边太黑是因为灶膛火光晃了一下，又笑嘻嘻问你哪个字写得最漂亮——他只是在记自己的事，根本不知道这些字凑在一起意味着什么。你把这张草纸还给了他，纸上的几句话却留在了你心里。）');
+          Sref().addLifeLog(S, me.uid, '阿桑掏出他描字用的草纸给我看，上面孩子气地写着：昨夜后屋灯一直亮到鸡叫、井台边有早上扫了好久没扫干净的黑灰、墨爷爷咳嗽让他别进后廊。他只是记事，我却看得心里发沉。');
+        } else {
+          const teachTexts = [
+            '你捡了根顺手的细树枝，在晒药场边的软泥地上写下「桑」字。阿桑睁圆了眼睛蹲在你旁边：“这个是‘桑’？树上结桑果的那个桑？”他抢过树枝在旁边学着画了一个，横竖歪歪斜斜像三根劈柴，你自己忍不住笑，他也跟着嘿嘿傻乐，非让你拉着他的手把第一笔又描了一遍。',
+            '这回你教他写「草」和「药」。阿桑一拍大腿：“原来苦参、紫菀前面那个草字头就是这么写的！我还当它们没有字呢！”他拿树枝在地上把这两个字写了十几遍，最后跑回屋抓了把干草回来摆在字旁边，对照着看了半天才满意。',
+            '你蘸着水在青石板上教他写你的名字——「韩立哥哥」四个字。前三个他还写得有模有样，轮到「哥」字笔画太多，他画了三个圈气得直挠头：“这个字怎么跟个锅似的！”你手把手带他拆开笔画写，写完他把水渍上的手在裤子上蹭干净，咧嘴笑出一口小米牙。',
+            '你教了他「平安」两个字。阿桑把这两个字抄在自己袖口里衬的布上，小声说：“我娘送我上山的时候就说，不求当大官发横财，平平安安就好。”他写完拿袖口蹭了蹭鼻子，抬起头冲你笑，眼睛亮得像溪水。'
+          ];
+          let txt = c <= 4 ? teachTexts[c - 1] : (['今儿教他写「吃饭」和「睡觉」两个词，他说这两个他最喜欢，不用人教也想天天做到。', '你又教他写「长大」两个字。阿桑歪着头问：“韩立哥哥，长大是不是就不用扫地了？”你说长大了也有长大的活计，他似懂非懂地点点头。', '阿桑拿炭条在废纸上默写你教过的字，写错一个就吐一下舌头自己划掉，写完一张仰着小脸等你夸他。'][(c - 5) % 3]);
+          if (w2.sangAskDone === 'deep' && !w2.sangRecoveredOnce) {
+            w2.sangRecoveredOnce = true;
+            txt += '（他凑过来拉你的袖子，好像那天的惊吓从没发生过——小孩子的心像雨后的山泥，日头一晒表面就干了大半。他没有解释那几日为什么怕你，只是又肯挨着你认字了。）';
+          }
+          st.log.push(txt);
+          Sref().addLifeLog(S, me.uid, '又在泥地上教阿桑认了几回字（第 ' + c + ' 回），小孩儿认得认真，笑得也干净。');
+        }
+        return { ok: true, daysCost: 1 };
+      }
+      case 'sang_peek_afraid': {
+        st.log.push('你绕开几步，在廊柱后远远看了一眼：阿桑正拿着比他身量还高的扫帚，慢吞吞扫着晒药场边的落叶。他像是感觉到了什么，回头望了一眼——瞧见你的衣角，手微微一抖，抱起扫帚低着头从另一边小跑着躲开了。你没有追上去。');
+        return { ok: true, noTime: true };
+      }
+      case 'sang_ask_deep':
+      case 'sang_ask_gently': {
+        const w2 = w2f(S);
+        const sLeft = Math.max(0, (w2.sangScaredUntil || 0) - S.day);
+        if (w2.sangAskDone || !w2.sangPaperGiven || sLeft > 0) {
+          st.log.push(sLeft > 0 ? '阿桑还在躲着你，根本不肯过来听你说这些。（回避中，未耗去时日）' : '关于草纸那几句话该怎么接，你早已在那天做了选择。孩子已经放下了或已经怕过一回，不能再拿同一页纸翻来覆去地试探。（一次性抉择，未耗去时日）');
+          return { ok: false, noTime: true };
+        }
+        if (key === 'sang_ask_deep') {
+          w2.sangAskDone = 'deep';
+          w2.sangScaredUntil = S.day + 6; // 含本次追问耗去的 1 日在内共 5 日：外层推进 1 日后，玩家视角剩余回避恰好为满 5 个世界日
+          w2.asangScaredAfterQuestion = true;
+          if (me.uid === 'npc_hanli') me.moDoubt = Math.min(100, (me.moDoubt == null ? 12 : me.moDoubt) + 8);
+          st.log.push('你没接他嬉笑的话茬，蹲下身平视着他，声音压得很低：“阿桑，跟哥哥说实话。那天夜里鸡叫之前，你在后屋窗下除了灯还听见什么了？井台边的黑灰，是烧纸剩下的，还是倒出来的药渣？”阿桑脸上的笑一点点僵住了。你目光太紧，他下意识往后缩了两步，手指头死死绞着衣角，小脸白得没一点血色：“我、我不知道……就是起风，把门吹得响……我真没看见什么，韩立哥哥，你别问了，我怕……”他说着眼圈就红了，把草纸往怀里一塞，推了你一下便头也不回地跑出了院子。（「起疑」+' + (me.uid === 'npc_hanli' ? 8 : 0) + '，一次性触发；阿桑被吓着了，未来 5 个世界日会躲着你——这 5 日里反复找他也不会得到新线索、物品或额外疑心，也绝不会延长或缩短这段回避）');
+          Sref().addLifeLog(S, me.uid, '拿着阿桑的草纸追问他那晚还听见看见了什么，把孩子吓坏了一头扎进院子跑了。我的「起疑」重了一分（+8），可看着他发抖的背影，心里并不痛快。');
+        } else {
+          w2.sangAskDone = 'gentle';
+          st.log.push('你看着那几行歪歪扭扭的小字，伸手揉了揉阿桑的脑袋，把草纸细心折好放回他掌心：“写得很好，‘韩立哥哥’四个字比上回端正多了。往后再有什么想写下来的，慢慢写给哥哥看就行。”阿桑长长松了口气，嘿嘿笑着把草纸宝贝似的揣回怀里，拉着你的衣角非要你再看他写一遍「平安」。（你选择护住孩子的分寸：不加「起疑」、不索取额外情报；与追根问底互斥，此生锁定为温和收场）');
+          Sref().addLifeLog(S, me.uid, '阿桑给我看他的草纸，我只夸了他字写得端正，没拿那几句童言去吓他追问。他只是个 11 岁的娃儿，该有个安稳的童年。');
+        }
+        return { ok: true, daysCost: 1 };
+      }
       case 'ask_work': {
         S.flags.npcWorkLast = S.flags.npcWorkLast || {};
         const wKey = n ? n.uid : ('folk:' + fid);
@@ -12808,7 +13213,7 @@ FRX.UIArt.STORY_ILLUS = {
         const tb = (FRX.Data.Items[b.id] || {}).pillType === 'exp' ? 0 : 1;
         return ta - tb;
       }).map(it => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[it.id].name)} ×${it.count}${FRX.Data.Items[it.id].pillType === 'heal' ? ' <span class="pill-tag-lack">疗伤用 · 只补气血不涨真元</span>' : (FRX.Data.Items[it.id].pillType === 'exp' ? ' <span class="pill-tag-ok">增元丹 · 提升真元</span>' : '')}</div><div class="ir-desc">${E(FRX.Data.Items[it.id].desc)}</div></div><div class="ir-btns"><button class="btn-sm" data-fact="takePill" data-pid="${it.id}">服一粒</button></div></div>`).join('') : '<div style="font-size:13px;color:#6e6253;margin-bottom:10px;">囊中目前没有丹药。</div>'}
-      ${['book_sun_notes', 'book_mo_notes'].filter(id => Sref().countItem(p, id) > 0).map(id => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[id].name)}</div><div class="ir-desc">花六天静心研读，永久提升药理与成丹心得</div></div><div class="ir-btns"><button class="btn-sm" data-fact="readBook" data-bid="${id}">静心研读</button></div></div>`).join('')}
+      ${['book_sun_notes', 'book_mo_notes'].filter(id => Sref().countItem(p, id) > 0).map(id => { const readDone = (id === 'book_sun_notes' && (p.alchNotesBonus || 0) >= 0.08) || (id === 'book_mo_notes' && p.hasMoBook); return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[id].name)}</div><div class="ir-desc">${readDone ? '已逐页吃透记牢，再读只是温习，不会重复增添药理属性' : '花六天静心研读，永久提升药理与成丹心得（仅初次研读生效）'}</div></div><div class="ir-btns"><button class="btn-sm" data-fact="readBook" data-bid="${id}" ${readDone ? 'disabled' : ''}>${readDone ? '已研读通透' : '静心研读'}</button></div></div>`; }).join('')}
       `;
     }
 
@@ -14772,7 +15177,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.4 神手谷生死局 · 底座稳固与防刷守护">v0.7.4</span>
+        <span class="tb-ver" id="versionTag" title="v0.8.0 神手谷生死局 · 故人来往与师徒温情">v0.8.0</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

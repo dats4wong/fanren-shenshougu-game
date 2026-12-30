@@ -670,7 +670,7 @@
         const tb = (FRX.Data.Items[b.id] || {}).pillType === 'exp' ? 0 : 1;
         return ta - tb;
       }).map(it => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[it.id].name)} ×${it.count}${FRX.Data.Items[it.id].pillType === 'heal' ? ' <span class="pill-tag-lack">疗伤用 · 只补气血不涨真元</span>' : (FRX.Data.Items[it.id].pillType === 'exp' ? ' <span class="pill-tag-ok">增元丹 · 提升真元</span>' : '')}</div><div class="ir-desc">${E(FRX.Data.Items[it.id].desc)}</div></div><div class="ir-btns"><button class="btn-sm" data-fact="takePill" data-pid="${it.id}">服一粒</button></div></div>`).join('') : '<div style="font-size:13px;color:#6e6253;margin-bottom:10px;">囊中目前没有丹药。</div>'}
-      ${['book_sun_notes', 'book_mo_notes'].filter(id => Sref().countItem(p, id) > 0).map(id => `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[id].name)}</div><div class="ir-desc">花六天静心研读，永久提升药理与成丹心得</div></div><div class="ir-btns"><button class="btn-sm" data-fact="readBook" data-bid="${id}">静心研读</button></div></div>`).join('')}
+      ${['book_sun_notes', 'book_mo_notes'].filter(id => Sref().countItem(p, id) > 0).map(id => { const readDone = (id === 'book_sun_notes' && (p.alchNotesBonus || 0) >= 0.08) || (id === 'book_mo_notes' && p.hasMoBook); return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.Items[id].name)}</div><div class="ir-desc">${readDone ? '已逐页吃透记牢，再读只是温习，不会重复增添药理属性' : '花六天静心研读，永久提升药理与成丹心得（仅初次研读生效）'}</div></div><div class="ir-btns"><button class="btn-sm" data-fact="readBook" data-bid="${id}" ${readDone ? 'disabled' : ''}>${readDone ? '已研读通透' : '静心研读'}</button></div></div>`; }).join('')}
       `;
     }
 

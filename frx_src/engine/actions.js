@@ -170,6 +170,7 @@
       if (rep.stoppedBy && toId === 'shenshou') p.location = 'caimen';
       else if (rep.stoppedBy && toId === 'caimen' && rep.daysPassed < calc.days) p.location = oldLoc === 'qingniu' ? 'qingniu' : p.location;
       else p.location = toId;
+      if (p.location !== oldLoc) { p._lastTravelFrom = oldLoc; p._lastTravelArriveDay = S.day; }
       // 若玩家主动要去七玄门或神手谷且已到大门口附近，且大战正在激烈期（剩 30 天内），弹出是否进场的舞台由 UI 提示（这里不自动开）
     }
     const msg = '你以「' + calc.label + '」离开了' + fromName + '，在官道和山路上走了 ' + rep.daysPassed + ' 天（食宿盘缠花去 ' + calc.coin.toFixed(1) + ' 两），' + (p.location === toId ? '顺利抵达' + Nodes()[toId].name + '。' : (rep.stoppedBy || '停在半道。'));
@@ -413,16 +414,20 @@
   api.readBook = function (S, itemId) {
     const p = api.player(S);
     if (Sref().countItem(p, itemId) <= 0) return { ok: false, msg: '你手上没有这本书。' };
+    // 防刷铁则：已研读通透的手批册子再次翻阅只作温习，不重复耗 6 日、不重复叠加药理属性
+    if (itemId === 'book_sun_notes' && (p.alchNotesBonus || 0) >= 0.08) return { ok: false, msg: '这本《炮炙札记》你已逐页吃透，再翻也难添新得（成丹心得已记牢，无须再耗六日）。' };
+    if (itemId === 'book_mo_notes' && p.hasMoBook) return { ok: false, msg: '《青囊医方残卷》里的字句你早已烂熟于心，再读只是温习，不必再耗六日。' };
     Clock().advanceDays(S, 6, {});
+    p._lastReadBookDay = S.day;
     if (itemId === 'book_sun_notes') {
-      p.alchNotesBonus = 0.08; p.pharmacology = (p.pharmacology || 20) + 10;
-      api.note(S, '你花了六天把孙药师那本写满批注的《炮炙札记》翻烂了边角。那些前人用一炉炉废丹换来的火候口诀，让你少走三年弯路（药理 +10，炼丹成丹率永久 +8%）。');
-      return { ok: true, msg: '研读孙药师手批《炮炙札记》完毕：药理 +10，炼丹成丹率永久 +8%。你把每一页边角的小字都记在了心里。' };
+      p.alchNotesBonus = 0.08; p.pharmacology = Math.min(95, (p.pharmacology || 20) + 10);
+      api.note(S, '你花了六天把孙药师那本写满批注的《炮炙札记》翻烂了边角。那些前人用一炉炉废丹换来的火候口诀，让你少走三年弯路（药理至多 +10，炼丹成丹率永久 +8%，已吃透不可重复研读刷取）。');
+      return { ok: true, msg: '研读孙药师手批《炮炙札记》完毕：药理至多 +10，炼丹成丹率永久 +8%。你把每一页边角的小字都记在了心里。' };
     }
     if (itemId === 'book_mo_notes') {
-      p.hasMoBook = true; p.pharmacology = (p.pharmacology || 20) + 8;
-      api.note(S, '墨居仁留下的《青囊医方残卷》里夹杂着一些不属于凡间医术的丹道字眼——这老匹夫果然一直在偷偷试炼修仙者的丹药！（药理 +8，炼丹附加成）');
-      return { ok: true, msg: '读罢《青囊医方残卷》，你对药理丹性理解更深了（药理 +8，炼丹附加成 +4%）。' };
+      p.hasMoBook = true; p.pharmacology = Math.min(95, (p.pharmacology || 20) + 8);
+      api.note(S, '墨居仁留下的《青囊医方残卷》里夹杂着一些不属于凡间医术的丹道字眼——这老匹夫果然一直在偷偷试炼修仙者的丹药！（药理至多 +8，炼丹附加成）');
+      return { ok: true, msg: '读罢《青囊医方残卷》，你对药理丹性理解更深了（药理至多 +8，炼丹附加成 +4%，不可重复研读刷取）。' };
     }
     return { ok: false, msg: '这本书现在读不出更多东西。' };
   };

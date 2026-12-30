@@ -121,7 +121,7 @@
       { id: 'folk_qian', name: '钱铁匠', role: '铁匠铺掌锤', age: 44, desire: '攒钱送小儿子去七玄门学武', secret: '前夜偷偷替一个蒙面人打了一批透骨袖箭', relationText: '胳膊比常人大腿粗，话少，手艺极扎实' }
     ],
     shenshou: [
-      { id: 'folk_tong', name: '药童阿桑', role: '神手谷扫地杂役', age: 11, desire: '盼着韩神医教他识两个字', secret: '无意撞见过墨大夫半夜在后屋烧黄纸', relationText: '山里猎户家送来的娃儿，胆小，干活极勤快' }
+      { id: 'folk_tong', name: '药童阿桑', role: '神手谷扫地杂役', age: 11, desire: '盼着韩立哥哥教他识两个字', secret: '半夜起夜时瞧见后屋窗户亮过一回古怪的光', relationText: '山里猎户家送来的娃儿，胆小，干活极勤快' }
     ],
     caimen: [
       { id: 'folk_chen', name: '陈师兄', role: '七玄门巡山武师', age: 29, desire: '在年终大比里排进前二十', secret: '欠了镇南赌坊十几两银子', relationText: '为人豪爽，巡山时最爱拉人说野狼帮最近的动静' }

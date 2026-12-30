@@ -566,7 +566,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.4 神手谷生死局 · 底座稳固与防刷守护">v0.7.4</span>
+        <span class="tb-ver" id="versionTag" title="v0.8.0 神手谷生死局 · 故人来往与师徒温情">v0.8.0</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

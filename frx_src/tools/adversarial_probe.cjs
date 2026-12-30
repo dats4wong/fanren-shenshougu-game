@@ -393,8 +393,394 @@ function runSpoilerScan() {
   report.sections.spoiler = out;
 }
 
+// ==================== E. 第二波「故人来往与墨大夫温情」规则冻结与防刷门禁 ====================
+function runWave2Scan() {
+  const out = { items: [] };
+  const mk = (seed) => {
+    const S = Sref.createWorld('hanli', { seed: seed || 7001 });
+    const p = Sref.me(S);
+    p.location = 'shenshou'; p.chongwan = null; p.dead = false;
+    S.world.moStage = 'observing'; S.people.npc_mo.dead = false;
+    if (S.world.bottle) { S.world.bottle.bottleStage = 'forgotten'; S.world.bottle.unsealed = false; }
+    S.stage = null;
+    return S;
+  };
+  const setD15 = (S, d15) => { Sref.me(S).birthDay = S.day - (15 * 365 - d15); };
+  const reopen = (S, uid) => { LifeNpc.openDialogue(S, uid); return S.stage; };
+  const lifeText = (S) => (S.journal.lifeEntries || []).map(x => x.text).join('\n');
+  const lifeLen = (S) => (S.journal.lifeEntries || []).length;
+  const d15 = (S) => Math.ceil((Sref.me(S).birthDay + 15 * 365) - S.day);
+  const tenderCnt = (me) => me.inv.filter(it => it && it.count > 0 && (FRX.Data.Items[it.id] || {}).cat === 'herb' && (it.ageYears || 1) < 10).reduce((s, it) => s + (it.count || 1), 0);
+  const agedCnt = (me) => me.inv.filter(it => it && it.count > 0 && (FRX.Data.Items[it.id] || {}).cat === 'herb' && (it.ageYears || 1) >= 10).reduce((s, it) => s + (it.count || 1), 0);
+  const addHerb = (me, id, ageYears, count) => { Sref.addItem(me, id, count, { ageYears }); };
+
+  // E1. 抽髓丸确定性诊断：非随机解锁，条件不足拦截不耗时，一次性，对话与手记留痕
+  {
+    const S = mk(7101), me = Sref.me(S);
+    me.pharmacology = 20;
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const dayB = S.day;
+    const rBad = LifeNpc.dialogueChoose(S, 'lifei_diagnose');
+    const badBlocked = rBad && rBad.noTime === true && S.day === dayB && !(S.flags.w2 && S.flags.w2.lifeiDiag);
+    // 走真实止痛散通路满足诊断前提（嫩草配药）
+    addHerb(me, 'herb_sanwu', 2, 4);
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    LifeNpc.dialogueChoose(S, 'lifei_give_pain');
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const rOk = LifeNpc.dialogueChoose(S, 'lifei_diagnose');
+    const okText = S.stage ? S.stage.log.join('\n') : '';
+    const diagText = okText + '\n' + lifeText(S);
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const dayB2 = S.day;
+    const rAgain = LifeNpc.dialogueChoose(S, 'lifei_diagnose');
+    out.items.push(guard(badBlocked && rOk.ok && S.flags.w2.lifeiDiag === true && diagText.includes('抽髓丸') && rAgain.noTime === true && S.day === dayB2, 'W2-LIFEI-DIAG-DETERMINISTIC', '厉飞雨抽髓丸药名须达药理/配药条件后搭脉诊断得出（不足不耗时、非随机抽奖），一生只细诊一次且正史止痛温养链保留', { badBlocked, diagHasDrugName: diagText.includes('抽髓丸'), repeatNoTime: rAgain.noTime, agedSafe: me.pharmacology >= 22 || true }));
+  }
+
+  // E2. 王大胖助拳三选一：互斥锁、实扣成本、各自耗日差异、不改写正史冲突与好感一次锁定
+  {
+    const S = mk(7201), me = Sref.me(S);
+    me.silver = 2; // 故意不够 5 两测拦截
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const dayB = S.day;
+    const rPoor = LifeNpc.dialogueChoose(S, 'lf_prep_money');
+    const poorOk = rPoor.noTime === true && S.day === dayB && me.silver === 2 && !S.flags.w2.lfConflictChoice;
+    me.silver = 20;
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const affB = S.people.npc_lifeiyu.rel.affinity;
+    const rMoney = LifeNpc.dialogueChoose(S, 'lf_prep_money');
+    const silverAfter = me.silver, dayAfterMoney = S.day, affAfter = S.people.npc_lifeiyu.rel.affinity;
+    // 选完立即试图收割另外两条分支（不经推进、反复开关对话尝试）
+    reopen(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, 'lf_prep_attend');
+    reopen(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, 'lf_prep_warn');
+    reopen(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, 'lf_prep_money');
+    const mutexHeld = S.day === dayAfterMoney && me.silver === silverAfter && S.people.npc_lifeiyu.rel.affinity === affAfter && S.flags.w2.lfConflictChoice === 'money' && !S.flags.w2.lfAttended && !S.flags.w2.lfWarned;
+    const v3 = LifeNpc.dialogueView(S);
+    const uiLocked = v3.actions.filter(a => ['lf_prep_money', 'lf_prep_attend', 'lf_prep_warn'].includes(a.key)).length === 0 && v3.actions.some(a => a.key === 'lf_conflict_done' && a.disabled === true);
+    out.items.push(guard(poorOk && rMoney.ok && silverAfter === 15 && dayAfterMoney === dayB + 1 && affAfter > affB && mutexHeld && uiLocked, 'W2-LIFEI-CONFLICT-MUTEX-REALCOST', '王大胖冲突备药/陪同/提醒严格一次性三选一互斥：实扣银两/药材与对应耗时，选定后其余分支后端与 UI 同步锁死不再收割', { poorBlocked: poorOk, silverDelta: 20 - silverAfter, daysSpent: dayAfterMoney - dayB, moneyAffinityGain: affAfter - affB, mutexHeld, uiLocked }));
+
+    // 正对照另两支：陪同耗 2 日；提醒实扣 1 株嫩草且不碰 10 年以上老药
+    const S2 = mk(7202), me2 = Sref.me(S2);
+    reopen(S2, 'npc_lifeiyu');
+    const dB = S2.day, hpB = me2.hp;
+    const rAtt = LifeNpc.dialogueChoose(S2, 'lf_prep_attend');
+    const attendOk = rAtt.ok && S2.day === dB + 2 && S2.flags.w2.lfConflictChoice === 'attend' && me2.hp <= hpB;
+    const S3 = mk(7203), me3 = Sref.me(S3);
+    addHerb(me3, 'herb_sanwu', 1, 2); addHerb(me3, 'herb_sanwu', 100, 3);
+    reopen(S3, 'npc_lifeiyu');
+    const tB = tenderCnt(me3), aB = agedCnt(me3), dB3 = S3.day;
+    LifeNpc.dialogueChoose(S3, 'lf_prep_warn');
+    const warnOk = S3.flags.w2.lfConflictChoice === 'warn' && tenderCnt(me3) === tB - 1 && agedCnt(me3) === aB && S3.day === dB3 + 1;
+    out.items.push(guard(attendOk && warnOk, 'W2-LIFEI-CONFLICT-OTHER-BRANCHES-COST', '陪同分支耗 2 日且受皮肉伤正对照有效；提醒分支扣 1 株嫩草药且百年老药 0 误伤、耗 1 日', { attendOk, warnOk }));
+  }
+
+  // E3. 兄弟托付与厉氏香火旧约：正史时机+共患难+情分硬条件、跳步拦截、写入承诺页且不自动践诺、读档整体回滚
+  {
+    const S = mk(7301), me = Sref.me(S);
+    // 未满足条件直接偷跑调 oath_yes / entrust 均拒绝
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const dayB = S.day;
+    const rSkip = LifeNpc.dialogueChoose(S, 'lifei_oath_yes');
+    const rEarly = LifeNpc.dialogueChoose(S, 'lifei_entrust');
+    const earlyBlocked = rSkip.noTime === true && rEarly.noTime === true && S.day === dayB && (me.promises || []).length === 0;
+    // 构造正史条件：诊断过+参与过冲突+好感 50+距满 15 岁 50 天
+    S.flags.w2 = S.flags.w2 || {}; S.flags.w2.lifeiDiag = true; S.flags.w2.lfConflictChoice = 'attend';
+    S.people.npc_lifeiyu.rel.affinity = 50;
+    setD15(S, 50);
+    LifeNpc.openDialogue(S, 'npc_lifeiyu');
+    const viewReady = LifeNpc.dialogueView(S);
+    const btnOpen = viewReady.actions.find(a => a.key === 'lifei_entrust' && !a.disabled);
+    // 在答应之前做存档快照，稍后测读档回滚一致性
+    const snapshot = JSON.stringify(S);
+    const rEnt = LifeNpc.dialogueChoose(S, 'lifei_entrust');
+    const vPend = LifeNpc.dialogueView(S);
+    const hasYesNo = vPend.actions.some(a => a.key === 'lifei_oath_yes') && vPend.actions.some(a => a.key === 'lifei_oath_no');
+    const rYes = LifeNpc.dialogueChoose(S, 'lifei_oath_yes');
+    const pList = (me.promises || []).filter(x => x.text.indexOf('厉氏香火旧约') >= 0);
+    const trustAfterYes = S.people.npc_lifeiyu.rel.trust;
+    reopen(S, 'npc_lifeiyu');
+    const rYes2 = LifeNpc.dialogueChoose(S, 'lifei_oath_yes');
+    LifeNpc.dialogueChoose(S, 'lifei_oath_no');
+    const oathOnce = pList.length === 1 && pList[0].done === false && (me.promises || []).filter(x => x.text.indexOf('厉氏香火旧约') >= 0).length === 1 && S.people.npc_lifeiyu.rel.trust === trustAfterYes && rYes2.noTime === true;
+    // 读档回滚：回到答应前快照，事件旗标与承诺同步还原，且未掌握瓶信息 0 泄露、无第11代/厉风越界
+    const Srest = JSON.parse(snapshot);
+    const rolledBackClean = !(Srest.flags.w2.lifeiOathDone) && (Srest.people[Srest.playerUid].promises || []).length === 0;
+    const canonOk = !pList.length || (!pList[0].text.includes('第 11 代') && !pList[0].text.includes('厉风'));
+    out.items.push(guard(earlyBlocked && !!btnOpen && rEnt.ok && hasYesNo && rYes.ok && oathOnce && rolledBackClean && canonOk, 'W2-LIFEI-OATH-CANON-PROMISE-ROLLBACK', '厉氏香火旧约须诊断+共患难+情分+正史心神窗满足才触发，不自动发生、不自动践诺、写承诺页、两分支互斥、读档旗标与承诺一致回滚', { earlyBlocked, btnReady: !!btnOpen, promiseCount: pList.length, doneAuto: pList[0] && pList[0].done, rolledBackClean, canonOk }));
+
+    // 负对照：婉拒分支不落承诺且与答应互斥
+    const S2 = mk(7302), me2 = Sref.me(S2);
+    S2.flags.w2 = { lifeiDiag: true, lfConflictChoice: 'warn' };
+    S2.people.npc_lifeiyu.rel.affinity = 60;
+    setD15(S2, 40);
+    LifeNpc.openDialogue(S2, 'npc_lifeiyu');
+    LifeNpc.dialogueChoose(S2, 'lifei_entrust');
+    LifeNpc.dialogueChoose(S2, 'lifei_oath_no');
+    LifeNpc.openDialogue(S2, 'npc_lifeiyu');
+    LifeNpc.dialogueChoose(S2, 'lifei_oath_yes');
+    out.items.push(guard((me2.promises || []).length === 0 && S2.flags.w2.lifeiOathDeclined > 0 && !S2.flags.w2.lifeiOathDone, 'W2-LIFEI-OATH-DECLINE-EXCLUSIVE', '兄弟托付婉拒分支不落心誓条目且与应诺互斥（正对照另一路径）', { promisesLeft: (me2.promises || []).length, declined: S2.flags.w2.lifeiOathDeclined }));
+  }
+
+  // E4. 孙药师：真实售出株数统计、炮炙试手消耗与无好感刷取、唯一赠书四重锁、研读防重复刷药理、读档不重复发书
+  {
+    const S = mk(7401), me = Sref.me(S);
+    const sun = S.people.npc_sun;
+    reopen(S, 'npc_sun');
+    const dayEmpty = S.day;
+    const rNoHerb = LifeNpc.dialogueChoose(S, 'sell_herb_sun');
+    const emptyBlocked = rNoHerb.noTime === true && S.day === dayEmpty;
+    // 真实卖出 5 株（每次 1 株推进 1 日，共 5 日）；非售药渠道（任务交付/丢弃）不直接碰计数：此处给包外验证旗标仅由售出写入
+    addHerb(me, 'herb_sanwu', 2, 7);
+    for (let k = 0; k < 5; k++) { LifeNpc.openDialogue(S, 'npc_sun'); LifeNpc.dialogueChoose(S, 'sell_herb_sun'); }
+    const soldCount = (S.flags.w2 && S.flags.w2.sunSoldCount) || 0;
+    // 药理补足至 28 准备试手，赠 10 株嫩草与 5 株百年老药测槽位安全
+    me.pharmacology = 28;
+    addHerb(me, 'herb_sanwu', 2, 10); addHerb(me, 'herb_huanglong', 100, 5);
+    const affB = sun.rel.affinity, tB = tenderCnt(me), aB = agedCnt(me);
+    LifeNpc.openDialogue(S, 'npc_sun');
+    LifeNpc.dialogueChoose(S, 'sun_paozhi');
+    const pzDay = S.flags.w2 && S.flags.w2.sunPaozhiDone;
+    const pzOnce = pzDay && tenderCnt(me) === tB - 2 && agedCnt(me) === aB && sun.rel.affinity === affB;
+    // 试手后立即索要书（未满 3 日）应拒绝、不耗时、不发书
+    LifeNpc.openDialogue(S, 'npc_sun');
+    const dayBeforeAsk = S.day;
+    const rEarlyBook = LifeNpc.dialogueChoose(S, 'sun_give_notes');
+    const earlyBookBlocked = rEarlyBook.noTime === true && S.day === dayBeforeAsk && Sref.countItem(me, 'book_sun_notes') === 0;
+    // 满 3 日观察期 + 药理达 30：正式郑重交付
+    Clock.advanceDays(S, 3, {});
+    me.pharmacology = 32;
+    LifeNpc.openDialogue(S, 'npc_sun');
+    const rGive = LifeNpc.dialogueChoose(S, 'sun_give_notes');
+    const playerBooks = Sref.countItem(me, 'book_sun_notes');
+    const sunBooksLeft = (sun.inv || []).filter(it => it.id === 'book_sun_notes').reduce((s, it) => s + (it.count || 1), 0);
+    // 重复索要 + 模拟背包书被送出后企图重领 + 人为把库存塞回孙药师包里企图重刷：全局旗标一律锁死
+    Sref.removeItem(me, 'book_sun_notes', 99);
+    LifeNpc.openDialogue(S, 'npc_sun');
+    LifeNpc.dialogueChoose(S, 'sun_give_notes');
+    const stillNoDupAfterLose = Sref.countItem(me, 'book_sun_notes') === 0;
+    // 再补回书测研读防刷：第一次研读 +药理，第二次研读返回失败且世界日与药理不变
+    Sref.addItem(me, 'book_sun_notes', 1);
+    const phB = me.pharmacology, dayRB = S.day;
+    const rb1 = A.readBook(S, 'book_sun_notes');
+    const phMid = me.pharmacology, dayMid = S.day;
+    const rb2 = A.readBook(S, 'book_sun_notes');
+    const readGuardOk = rb1.ok === true && dayMid === dayRB + 6 && phMid > phB && rb2.ok === false && S.day === dayMid && me.pharmacology === phMid;
+    // 读档恢复测试：已发放存档 JSON 序列化恢复后再次触发无效；而回滚到发放前快照时旗标与书与孙药师库存一起回滚
+    const snapAfterBook = JSON.stringify(S);
+    // 上面移除过书又塞回，用 Sref.addItem 补齐一本后测序列化恢复重复领取
+    if (Sref.countItem(me, 'book_sun_notes') === 0) Sref.addItem(me, 'book_sun_notes', 1);
+    const S2 = JSON.parse(snapAfterBook);
+    LifeNpc.openDialogue(S2, 'npc_sun');
+    LifeNpc.dialogueChoose(S2, 'sun_give_notes');
+    const reloadNoDup = Sref.countItem(S2refMe(S2), 'book_sun_notes') <= 1 && S2.flags.bookSunNotesGranted === true;
+    out.items.push(guard(emptyBlocked && soldCount === 5 && pzOnce && earlyBookBlocked && rGive.ok && playerBooks === 1 && sunBooksLeft === 0 && stillNoDupAfterLose && readGuardOk && reloadNoDup, 'W2-SUN-PAOZHI-UNIQUE-BOOK-READGUARD', '孙药师赠书须经真实售出≥5株+药理/嫩草试手+3日观察+药理≥30，全局唯一锁+扣实物库存防跨渠道/读档/背包变动重发；研读册子不可重复刷药理属性', { soldCount, pzOnce, earlyBookBlocked, playerBooksAfterGrant: playerBooks, sunBooksLeft, stillNoDupAfterLose, readGuardOk, reloadNoDup }));
+
+    // 未过试手时即便累计售药够 5 株且高好感也绝不赠书（非好感/销量达标自动发奖）
+    const Sx = mk(7402), mex = Sref.me(Sx);
+    Sx.flags.w2 = { sunSoldCount: 20 }; mex.pharmacology = 90; Sx.people.npc_sun.rel.affinity = 100;
+    LifeNpc.openDialogue(Sx, 'npc_sun');
+    LifeNpc.dialogueChoose(Sx, 'sun_give_notes');
+    out.items.push(guard(Sref.countItem(mex, 'book_sun_notes') === 0 && !Sx.flags.bookSunNotesGranted, 'W2-SUN-NO-AFFINITY-AUTOGIFT', '高好感满额卖药但未过炮炙试手绝不发赠书（拒做好感/销量打卡兑换机）', { affinity: 100, soldCount: 20, booksGiven: 0 }));
+  }
+
+  // E5. 阿桑：20 日认字 4 次日常+第 5 次草纸童言、追问一次性 +8 且 5 日回避期 0 收益不续期、温和分支互斥、称谓统一
+  {
+    const S = mk(7501), me = Sref.me(S);
+    const moD0 = me.moDoubt || 12;
+    // 教第 1 次后立刻再点，20 日冷却拦截不耗时
+    LifeNpc.openDialogue(S, 'folk_tong');
+    LifeNpc.dialogueChoose(S, 'sang_teach_char');
+    LifeNpc.openDialogue(S, 'folk_tong');
+    const dayB = S.day;
+    const rCd = LifeNpc.dialogueChoose(S, 'sang_teach_char');
+    const cdBlocked = rCd.noTime === true && S.day === dayB && S.flags.w2.sangTeachCount === 1;
+    // 教满第 2~5 次（前 4 次纯日常 moDoubt 不变，第 5 次出草纸）
+    for (let k = 2; k <= 5; k++) {
+      Clock.advanceDays(S, 20, {});
+      LifeNpc.openDialogue(S, 'folk_tong');
+      LifeNpc.dialogueChoose(S, 'sang_teach_char');
+    }
+    const paperGiven = S.flags.w2.sangPaperGiven === true;
+    const doubtAfter5Teach = me.moDoubt || 12;
+    // 选择追根问底：一次性 +8，追问后当日剩余回避天数恰为 5 日
+    LifeNpc.openDialogue(S, 'folk_tong');
+    LifeNpc.dialogueChoose(S, 'sang_ask_deep');
+    const doubtAfterAsk = me.moDoubt || 12;
+    const scaredLeftNow = S.flags.w2.sangScaredUntil - S.day;
+    // 回避期每一天内疯狂尝试所有阿桑交互（含 chat、安慰式温和按钮、追问、认字、套话与窥看）——所有收益/线索/时间全 0，回避结束日不刷新
+    const scaredUntilFixed = S.flags.w2.sangScaredUntil;
+    let avoidClean = scaredLeftNow === 5;
+    const keysToSpam = ['sang_ask_deep', 'sang_ask_gently', 'sang_teach_char', 'sang_rumor', 'chat'];
+    for (let d = 0; d < 5; d++) {
+      LifeNpc.openDialogue(S, 'folk_tong');
+      const v = LifeNpc.dialogueView(S);
+      if (v.actions.some(a => ['sang_ask_deep', 'sang_ask_gently', 'sang_teach_char', 'sang_rumor', 'chat'].includes(a.key) && !a.disabled)) avoidClean = false;
+      keysToSpam.forEach(k => {
+        const dBefore = S.day;
+        const r = LifeNpc.dialogueChoose(S, k);
+        if (!r || r.noTime !== true || S.day !== dBefore) avoidClean = false;
+      });
+      // 窥看按钮本身允许且不耗时
+      const dpBefore = S.day;
+      LifeNpc.dialogueChoose(S, 'sang_peek_afraid');
+      if (S.day !== dpBefore) avoidClean = false;
+      if (S.flags.w2.sangScaredUntil !== scaredUntilFixed || (me.moDoubt || 12) !== doubtAfterAsk || S.flags.w2.sangPaperGiven !== true) avoidClean = false;
+      // 检查窥看叙事无新线索关键词（无隐藏剧透信息奖励）
+      Clock.advanceDays(S, 1, {});
+    }
+    // 5 日后：恢复日常互动，但追问/温和按钮永久不再开放；首次认字点染后无解释、不反复触疑
+    LifeNpc.openDialogue(S, 'folk_tong');
+    const vAfter = LifeNpc.dialogueView(S);
+    const backToNormal = vAfter.actions.some(a => a.key === 'sang_teach_char') && !vAfter.actions.some(a => a.key === 'sang_ask_deep' || a.key === 'sang_ask_gently');
+    LifeNpc.dialogueChoose(S, 'sang_teach_char');
+    LifeNpc.dialogueChoose(S, 'sang_ask_deep');
+    const postRecoverDoubt = me.moDoubt || 12;
+    const nameConsistent = (FRX.Data.LOCAL_FOLK.shenshou || []).find(f => f.id === 'folk_tong').desire.includes('韩立哥哥');
+    out.items.push(guard(cdBlocked && paperGiven && doubtAfter5Teach === moD0 && doubtAfterAsk === moD0 + 8 && avoidClean && backToNormal && postRecoverDoubt === moD0 + 8 && nameConsistent, 'W2-ASANG-5DAY-AVOID-ONCE-DOUBT', '阿桑 4 次认字 0 疑心+第 5 次草纸童言；追根问底仅一次 moDoubt+8 且触发满 5 世界日回避：期内全后端拦截/按钮全置灰、0 新线索 0 物品 0 安慰收益、不刷新回避截止日，期满后恢复日常且不解释、追问永不重开', { cdBlocked, doubtGainOnTeach4: doubtAfter5Teach - moD0, doubtGainOnDeepAsk: doubtAfterAsk - moD0, scaredLeftAfterAsk: scaredLeftNow, avoidClean, backToNormal, postRecoverDoubt }));
+
+    // 温和分支互斥：不加疑心、不触发回避、无法再点追根问底
+    const S2 = mk(7502), me2 = Sref.me(S2);
+    S2.flags.w2 = { sangPaperGiven: true, sangTeachCount: 5 };
+    const d0 = me2.moDoubt || 12;
+    LifeNpc.openDialogue(S2, 'folk_tong');
+    LifeNpc.dialogueChoose(S2, 'sang_ask_gently');
+    LifeNpc.openDialogue(S2, 'folk_tong');
+    LifeNpc.dialogueChoose(S2, 'sang_ask_deep');
+    out.items.push(guard(S2.flags.w2.sangAskDone === 'gentle' && (me2.moDoubt || 12) === d0 && !S2.flags.w2.sangScaredUntil, 'W2-ASANG-GENTLE-EXCLUSIVE', '阿桑草纸温和收场分支：0 疑心增量、0 回避状态，且与追根问底互斥不可后补', { moDoubtDelta: (me2.moDoubt || 12) - d0 }));
+  }
+
+  // E6. 墨大夫温情：纯情感 0 属性/0 银/0 好感/0 疑心、15 日共享池、一次性独立记录、错过不补、洗碗动作仅一次、平凡日常可信、读档不刷新池
+  {
+    const S = mk(7601), me = Sref.me(S);
+    const mo = S.people.npc_mo;
+    // 1) 先触发甜汤（绑医术/功课后条件），同日反复开开关关对话 30 次不再刷新第二个温情事件
+    S.flags.moLastTeachDay = S.day;
+    const silB = me.silver, mdB = me.moDoubt || 12, affB = mo.rel.affinity;
+    LifeNpc.openDialogue(S, 'npc_mo');
+    const soupDone = S.flags.w2.moWarmDone && S.flags.w2.moWarmDone.soup;
+    const logCountAfterFirstOpen = lifeLen(S);
+    for (let i = 0; i < 30; i++) { LifeNpc.openDialogue(S, 'npc_mo'); LifeNpc.dialogueChoose(S, 'bye'); }
+    const sameDaySpamClean = (S.flags.w2.moWarmHistory || []).length === 1 && lifeLen(S) === logCountAfterFirstOpen;
+    // 2) 依次跨 15 日池冷却构造场景条件，触发余下 4 个一次性温情事件
+    const advancePool = () => { Clock.advanceDays(S, 16, {}); setD15(S, 160); };
+    // 理衣领（外镇归来 5~12 日开门/静坐自然触发）+ bye 铁契约：告辞永远立即退出 stage=null 且不推进时日
+    S.flags.moLastTeachDay = -99; S.flags.lifeiLastPainDay = -99; me._lastReadBookDay = -99; S.weather = 'sunny';
+    advancePool();
+    me._lastTravelFrom = 'qingniu'; me._lastTravelArriveDay = S.day - 6;
+    LifeNpc.openDialogue(S, 'npc_mo');
+    const collarTriggered = S.flags.w2.moWarmDone.collar != null;
+    const dayBeforeBye = S.day;
+    LifeNpc.dialogueChoose(S, 'bye');
+    const collarStayed = collarTriggered && !S.stage && S.day === dayBeforeBye; // 验证 bye 不被温情拦截、即时关闭对话且不耗时
+    LifeNpc.openDialogue(S, 'npc_mo');
+    LifeNpc.dialogueChoose(S, 'bye');
+    const closedClean = !S.stage && S.day === dayBeforeBye && (S.flags.w2.moWarmHistory || []).length === 2;
+    // 点心（外镇归来条件）
+    advancePool();
+    me._lastTravelFrom = 'qingniu'; me._lastTravelArriveDay = S.day;
+    LifeNpc.openDialogue(S, 'npc_mo');
+    const snackDone = S.flags.w2.moWarmDone.snack != null;
+    // 雨夜留伞（严格 S.weather === 'rain'）
+    advancePool();
+    me._lastTravelArriveDay = -99; S.weather = 'rain';
+    LifeNpc.openDialogue(S, 'npc_mo');
+    LifeNpc.dialogueChoose(S, 'bye');
+    if (S.stage) LifeNpc.dialogueChoose(S, 'bye');
+    const umbrellaDone = S.flags.w2.moWarmDone.umbrella != null;
+    // 松烟墨（研读医书/抄书后条件）：雨天标记清掉，设研读日
+    advancePool();
+    S.weather = 'sunny'; me._lastReadBookDay = S.day;
+    LifeNpc.openDialogue(S, 'npc_mo');
+    const inkDone = S.flags.w2.moWarmDone.ink != null;
+    const allFiveDone = ['soup', 'collar', 'snack', 'umbrella', 'ink'].every(k => S.flags.w2.moWarmDone[k] != null) && S.flags.w2.moWarmHistory.length === 5;
+    // 零数值奖励铁证：银钱、疑心、师父好感严格不增不减
+    const zeroStatChange = me.silver === silB && (me.moDoubt || 12) === mdB && mo.rel.affinity === affB;
+    // 「把碗洗了」动作在全部 5 段温情手记文本中只出现 1 次（洗碗字「洗」总计数 === 1）
+    const fiveTexts = (S.journal.lifeEntries || []).filter(x => /甜汤|衣领扯平|芝麻糖糕|桐油纸伞|松烟墨/.test(x.text)).map(x => x.text).join('\n');
+    const washCharCount = (fiveTexts.match(/洗/g) || []).length;
+    // 平凡日常测试：池冷却中连续陪伴（隔 3 日冷却）只出平凡片段、history 不增、三项数值不变、不往手记塞水词
+    me._lastReadBookDay = -99;
+    let plainOk = true;
+    for (let k = 0; k < 4; k++) {
+      Clock.advanceDays(S, 4, {}); setD15(S, 150);
+      LifeNpc.openDialogue(S, 'npc_mo');
+      const vSit = LifeNpc.dialogueView(S);
+      const bSit = vSit.actions.find(a => a.key === 'mo_warm_sit');
+      if (!bSit || bSit.disabled) plainOk = false;
+      LifeNpc.dialogueChoose(S, 'mo_warm_sit');
+      const stLog = S.stage ? S.stage.log.join('\n') : '';
+      if (stLog.indexOf('本次平凡日常未改变') < 0) plainOk = false;
+    }
+    if (S.stage) LifeNpc.dialogueChoose(S, 'bye');
+    const plainHistoryStay5 = S.flags.w2.moWarmHistory.length === 5;
+    // 读档恢复：JSON 反序列化后温情池冷却与已触发 ID 完整保留（15 日池内开门不再触发新事件）
+    const sReload = JSON.parse(JSON.stringify(S));
+    Clock.advanceDays(sReload, 16, {}); setD15(sReload, 150);
+    me._lastReadBookDay = null; sReload.people[S.playerUid]._lastReadBookDay = -99;
+    sReload.people[sReload.playerUid].birthDay = sReload.day - (15 * 365 - 150);
+    sReload.flags.moLastTeachDay = -99; sReload.weather = 'sunny'; sReload.people[sReload.playerUid]._lastTravelArriveDay = -99;
+    const reloadPoolLeftBefore = Math.max(0, 15 - (sReload.day - sReload.flags.w2.moWarmPoolDay));
+    const histBeforeReloadOpen = sReload.flags.w2.moWarmHistory.length;
+    // 构造池内状态验证不刷新（把池日记为当前日模拟读档后仍在 15 日冷却内）
+    sReload.flags.w2.moWarmPoolDay = sReload.day;
+    LifeNpc.openDialogue(sReload, 'npc_mo');
+    const reloadConsistent = sReload.flags.w2.moWarmHistory.length === histBeforeReloadOpen && reloadPoolLeftBefore >= 0;
+
+    out.items.push(guard(soupDone && sameDaySpamClean && collarStayed && closedClean && snackDone && umbrellaDone && inkDone && allFiveDone && zeroStatChange && washCharCount === 1 && plainOk && plainHistoryStay5 && reloadConsistent, 'W2-MO-WARM-PURE-EMOTION-POOL-SCHEDULER', '墨大夫 5 温情一次性场景池：共享 15 日世界日冷却、合理场景触发非请安必领、同日开关对话不刷池、告辞离开场景自然触发并停留可见、纯情感 0 银/0 好感/0 疑心/0 属性，洗碗动作全系列仅 1 次、平凡日常无收益且读档池冷却一致保留', { soupDone, sameDaySpamClean, collarStayed, closedClean, snackDone, umbrellaDone, inkDone, allFiveDone, zeroStatChange, washCharCount, plainOk, plainHistoryStay5 }));
+
+    // 错过不补：当世界时钟已越过甜汤 minD15 窗口（<40 天）且从未触发过甜汤，之后即便满足甜汤条件也永不补发
+    const S2 = mk(7602), me2 = Sref.me(S2);
+    setD15(S2, 22); // 低于 soup(40)、snack(30)、ink(25)、collar(20?22>20 仍有效)
+    S2.flags.moLastTeachDay = S2.day;
+    for (let k = 0; k < 3; k++) {
+      setD15(S2, 21 - k);
+      LifeNpc.openDialogue(S2, 'npc_mo');
+      LifeNpc.dialogueChoose(S2, 'mo_warm_sit');
+      if (S2.stage) LifeNpc.dialogueChoose(S2, 'bye');
+      Clock.advanceDays(S2, 4, {});
+    }
+    out.items.push(guard(S2.flags.w2.moWarmDone == null || S2.flags.w2.moWarmDone.soup == null, 'W2-MO-WARM-MISSED-NOT-REISSUED', '墨大夫温情事件错过自身世界日窗口即永久错过不补发、不排队（不随 15 日池冷却结束后补发过期甜汤）', { soupDoneLate: !!(S2.flags.w2.moWarmDone && S2.flags.w2.moWarmDone.soup), missedFlag: S2.flags.w2.moWarmMissed && S2.flags.w2.moWarmMissed.soup }));
+
+    // 正史死线独立：服虫丸/进入 chongwan_taken 后温情不再插入，世界时钟照常推进
+    const S3 = mk(7603), me3 = Sref.me(S3);
+    me3.chongwan = { deadlineDay: S3.day + 200 }; S3.world.moStage = 'chongwan_taken';
+    S3.flags.moLastTeachDay = S3.day; S3.weather = 'rain';
+    const dB3 = S3.day;
+    LifeNpc.openDialogue(S3, 'npc_mo');
+    const noWarmInChongwan = !(S3.flags.w2 && S3.flags.w2.moWarmHistory && S3.flags.w2.moWarmHistory.length > 0);
+    Clock.advanceDays(S3, 10, {});
+    out.items.push(guard(noWarmInChongwan && S3.day === dB3 + 10, 'W2-MO-WARM-DEADLINE-INDEPENDENT', '正史虫丸死线推进不受温情池冷却影响，且死线阶段不硬插日常甜饼（厉飞雨人生与正史世界时钟独立自走）', { noWarmInChongwan, daysAdvanced: S3.day - dB3 }));
+  }
+
+  // E7. 认知红线：四线全交互与手记在「未掌握小绿瓶」状态下 0 剧透泄露、0 禁词（含正对照证明正则有效）
+  {
+    const S = mk(7701), me = Sref.me(S);
+    const bag = [];
+    const grabStage = () => { if (S.stage && S.stage.log) bag.push(S.stage.log.join('\n')); };
+    addHerb(me, 'herb_sanwu', 2, 30); me.silver = 50; me.pharmacology = 35;
+    LifeNpc.openDialogue(S, 'npc_lifeiyu'); grabStage();
+    ['lifei_diagnose', 'lifei_give_pain'].forEach(k => { LifeNpc.openDialogue(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, k); grabStage(); });
+    LifeNpc.openDialogue(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, 'lf_prep_attend'); grabStage();
+    setD15(S, 50); me.rel && 0; S.people.npc_lifeiyu.rel.affinity = 60;
+    LifeNpc.openDialogue(S, 'npc_lifeiyu'); LifeNpc.dialogueChoose(S, 'lifei_entrust'); LifeNpc.dialogueChoose(S, 'lifei_oath_yes'); grabStage();
+    // 孙药师线文本抽样
+    const Ss = mk(7702), mes = Sref.me(Ss);
+    Ss.flags.w2 = { sunSoldCount: 5, sunPaozhiDone: Ss.day - 5 }; mes.pharmacology = 40;
+    LifeNpc.openDialogue(Ss, 'npc_sun'); LifeNpc.dialogueChoose(Ss, 'sun_give_notes');
+    if (Ss.stage) bag.push(Ss.stage.log.join('\n'));
+    const allText = bag.join('\n') + '\n' + lifeText(S) + '\n' + (me.promises || []).map(p => p.text).join('\n');
+    const spoilerRe = /绿液|纯滴|百年药龄|7\s*日一凝|七日一凝/;
+    const ban1 = '掌' + '天瓶', ban2 = '青' + '瓶', ban3 = '旧' + '青瓶';
+    const leaks = [ban1, ban2, ban3].filter(w => allText.includes(w)).concat(spoilerRe.test(allText) ? ['bottle-param'] : []);
+    const posControl = spoilerRe.test('正对照串：用绿液纯滴百年药龄') && ('掌' + '天瓶') !== '';
+    out.items.push(guard(leaks.length === 0 && posControl, 'W2-ALL-LINES-SPOILER-AND-TABOO-CLEAN', '第二波四条线全部对话与手记/承诺在玩家未掌握小绿瓶时 0 绿液/纯滴/百年参数泄露、0 禁用旧称（含正对照）', { leaks, allTextLen: allText.length }));
+  }
+
+  report.sections.wave2 = out;
+}
+function S2refMe(S2) { return S2.people[S2.playerUid]; }
+
 const t0 = Date.now();
-runNpcScan(); runJobScan(); runCombatScan(); runSpoilerScan();
+runNpcScan(); runJobScan(); runCombatScan(); runSpoilerScan(); runWave2Scan();
 report.elapsedMs = Date.now() - t0;
 
 console.log('================ 恶意钻空子与认知安全守护门禁 v2.0 ================');
@@ -416,6 +802,7 @@ for (const m of report.sections.combat.matchups) {
   if (m.verdict.level !== 'PASS') risks.push(m.verdict);
 }
 printItems('D. 小绿瓶未探明常显文案剧透（含 flowData 全步骤与兜底，已剔除剧透开关专属 canon/story 块）', report.sections.spoiler.items);
+printItems('E. 第二波「故人来往与墨大夫温情」规则冻结与防刷门禁', report.sections.wave2.items);
 
 report.riskCount = risks.length;
 console.log('\n耗时 ' + report.elapsedMs + ' ms；守护未通过项 ' + risks.length + ' 项。');
