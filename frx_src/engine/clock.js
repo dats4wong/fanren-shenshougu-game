@@ -25,17 +25,18 @@
   }
 
   function tickPlotsDaily(S) {
+    const ab = (FRX.Engine.Laws && FRX.Engine.Laws.agriEffects) ? FRX.Engine.Laws.agriEffects(S.people[S.playerUid]) : { growMult: 1, nutrientSave: 0 };
     S.plots.forEach(pl => {
       if (!pl.herbId) return;
       const hMo = FRX.Engine.Homestead ? FRX.Engine.Homestead.moistureLossMult(S, pl) : 1;
       pl.moisture = Math.max(0, pl.moisture - (pl.kind === 'spirit' ? 2.8 : 2.2) * hMo);
       const hNu = FRX.Engine.Homestead ? FRX.Engine.Homestead.nutrientLossMult(S, pl) : 1;
-      pl.nutrient = Math.max(0, pl.nutrient - 0.38 * hNu);
+      pl.nutrient = Math.max(0, pl.nutrient - 0.38 * hNu * (1 - ab.nutrientSave));
       if (pl.zhaBias > 0) pl.zhaBias = Math.max(0, pl.zhaBias - 0.18);
       let growMult = 1;
       if (pl.moisture < 22 || pl.nutrient < 18) growMult = 0.15;
       else if (pl.moisture > 45 && pl.nutrient > 40) growMult = 1.25;
-      pl.ageDays += growMult * (FRX.Engine.Homestead ? FRX.Engine.Homestead.plotGrowMult(S, pl) : 1);
+      pl.ageDays += growMult * (FRX.Engine.Homestead ? FRX.Engine.Homestead.plotGrowMult(S, pl) : 1) * ab.growMult;
       if (pl.moisture === 0 && rng().chance(S, 0.05)) pl.wilt = true;
     });
   }

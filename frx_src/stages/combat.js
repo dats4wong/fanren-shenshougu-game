@@ -96,7 +96,8 @@
       allyUid: opts.allyUid || null, // 并肩作战的盟友（如韩立）
       observeCount: 0, foeShaken: 0,
       log: opts.intro ? [opts.intro] : [('狭路相逢，' + foe.name + '的眼神在你腰间的物件上扫了一圈，缓缓亮出了兵器。')],
-      finished: false, outcomeText: ''
+      finished: false, outcomeText: '',
+      foeLayerShown: (() => { try { const pr = Laws().probeCultivation(S, me, foe); return pr.shown; } catch (e) { return foe.knownLayer != null ? foe.knownLayer : (foe.layer || 0); } })()
     };
     // 韩立作为非玩家对手时的求生本能：不轻易随身暴露小绿瓶（85% 提前深埋神手谷土中）
     if (foe.isHanLi && S.playerUid !== 'npc_hanli' && !S.world.bottle.foundByPlayer) {
@@ -117,6 +118,12 @@
     const foe = st.foeSnap;
     const ally = st.allyUid ? S.people[st.allyUid] : null;
     const cnt = (id) => Sref().countItem(me, id);
+    const shownLayerNum = st.foeLayerShown != null ? st.foeLayerShown : (foe.layer || 0);
+    const foeRealmLabel = foe.realm === '炼气'
+      ? ('炼气' + (Laws().LAYER_CN[shownLayerNum] || shownLayerNum) + '层' + (shownLayerNum < (foe.layer || 0) ? ' · 深浅未明' : ''))
+      : Laws().realmLabel(foe);
+    const mpRatio = foe.maxMp > 0 ? Math.max(0, foe.mp) / foe.maxMp : 0;
+    const mpLabel = foe.maxMp <= 0 ? (foe.realm === '炼气' ? '气机极微' : '无真元') : (mpRatio >= 0.72 ? '真元充盈' : (mpRatio >= 0.42 ? '真元尚足' : (mpRatio >= 0.18 ? '消耗过半' : '真元将竭')));
     const actions = [
       { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏' },
       { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
@@ -132,7 +139,7 @@
 
     const bars = [
       { label: me.name + ' · ' + Laws().realmLabel(me), hp: Math.round(me.hp), maxHp: me.maxHp, mp: Math.round(me.mp), maxMp: me.maxMp },
-      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : '炼气' + Laws().LAYER_CN[foe.layer] + '层') + '）', hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0 }
+      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : foeRealmLabel) + '）· ' + mpLabel, hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0 }
     ];
     if (ally && !ally.dead) bars.push({ label: ally.name + '（并肩）', hp: Math.round(ally.hp), maxHp: ally.maxHp, mp: Math.round(ally.mp || 0), maxMp: ally.maxMp || 0 });
 
@@ -174,7 +181,20 @@
       st.observeCount += 1;
       st.foeShaken = (st.foeShaken || 0) + 0.3;
       me.shenClarity = Math.max(20, me.shenClarity - 5);
-      logs.push('你没有急着出手，脚下踩着奇步绕着对方游走，眼睛死死盯着他手势和灵力波动——你看出了门道：' + foe.name + '每次催动那压箱底的狠招后，左肩都会微微一沉、旧力已尽新力未生！（接下来两击得手率与伤害提升）');
+      let probeExtra = '';
+      if (foe.realm === '炼气') {
+        const effMe = Object.assign({}, me, { spiritSense: (me.spiritSense || 10) + 8 });
+        const pr = Laws().probeCultivation(S, effMe, foe);
+        if (pr.shown !== st.foeLayerShown && pr.shown > 0) {
+          st.foeLayerShown = pr.shown;
+          probeExtra = '借着游走贴近细辨他的灵力波动，你终于看穿了这层收敛气机的伪装——他真实修为竟在炼气' + (Laws().LAYER_CN[pr.shown] || pr.shown) + '层！';
+        } else {
+          const mr = foe.maxMp > 0 ? foe.mp / foe.maxMp : 0;
+          const mTxt = foe.maxMp <= 0 ? '体内并无修仙真元流转' : (mr >= 0.72 ? '丹田真元仍很充盈' : (mr >= 0.42 ? '丹田真元尚有余力' : (mr >= 0.18 ? '丹田真元已耗过半' : '丹田真元已近枯竭')));
+          probeExtra = '你又留神掂量了一番他的气机深浅：' + mTxt + '。';
+        }
+      }
+      logs.push('你没有急着出手，脚下踩着奇步绕着对方游走，眼睛死死盯着他手势和灵力波动——你看出了门道：' + foe.name + '每次催动那压箱底的狠招后，左肩都会微微一沉、旧力已尽新力未生！（接下来两击得手率与伤害提升）' + probeExtra);
     } else if (key === 'heal') {
       const r = FRX.Engine.Laws.takePill(S, me, 'pill_yangjing');
       logs.push(r.msg);
@@ -274,6 +294,8 @@
       if (mr.mpUsed) me.mp = Math.max(0, me.mp); // me 蓝耗在 resolveStrike 作用于 proxy 时未扣真身，补扣逻辑下方统一走伤害即可（敌方耗蓝已扣 foeProxy，同步回 foe.mp）
       foe.mp = Math.max(0, foeProxy.mp || 0);
       foe._guardShield = foeProxy._guardShield || 0;
+      me._guardShield = meProxy._guardShield || 0;
+      me._jinShield = meProxy._jinShield || 0;
       logs.push(mr.text + '（你受到 ' + mr.dmg + ' 伤害）');
     }
 

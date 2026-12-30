@@ -366,6 +366,49 @@
     return r;
   };
 
+  // 批量连炼（每炉照旧真实走 2 天世界时钟、计技艺与丹渣肥；中途死亡、被换人、触发新戏台立即自停）
+  api.maxCraftCount = function (S, recipeId) {
+    const p = api.player(S);
+    const rc = FRX.Data.Recipes[recipeId];
+    if (!rc) return 0;
+    let m = Infinity;
+    rc.herbIds.forEach((hid, i) => {
+      const minY = rc.minYears[i];
+      const have = p.inv.filter(x => x.id === hid && (x.count || 0) > 0 && (x.ageYears || 0.1) >= minY).reduce((s, x) => s + (x.count || 1), 0);
+      m = Math.min(m, Math.floor(have / 2));
+    });
+    return isFinite(m) ? m : 0;
+  };
+
+  api.refineBatch = function (S, recipeId, times) {
+    const p = api.player(S);
+    const rc = FRX.Data.Recipes[recipeId];
+    if (!rc) return { ok: false, msg: '没有这张丹方。' };
+    const maxC = api.maxCraftCount(S, recipeId);
+    const want = Math.max(1, Math.min(10, Math.floor(Number(times) || 1)));
+    if (maxC < 1) return { ok: false, msg: '达标药料不足一炉（每味需 2 株足年份药草），请先备齐药材。' };
+    const target = Math.min(want, maxC);
+    const day0 = S.day, zha0 = (p.danzhaFertilizer || 0), alch0 = (p.alchSkill || 15), hp0 = Math.round(p.hp);
+    const stageBefore = S.stage, ownerBefore = S.playerUid;
+    let tried = 0, succ = 0, fail = 0, pills = 0, stopped = false;
+    for (let i = 0; i < target; i++) {
+      if (p.dead || S.playerUid !== ownerBefore) { stopped = true; break; }
+      const r = api.refine(S, recipeId);
+      if (!r || !r.ok) { stopped = true; break; }
+      tried++;
+      if (r.success) { succ++; pills += (rc.count || 1); } else fail++;
+      if (p.dead || S.playerUid !== ownerBefore || S.stage !== stageBefore) { stopped = true; break; }
+    }
+    const alch1 = (p.alchSkill || 15);
+    const stopNote = stopped ? '——开炼途中忽有变故打断，炉火的后续几炉只得作罢！' : '';
+    const msg = '连开 ' + tried + ' 炉「' + rc.name + '」（耗时 ' + (S.day - day0) + ' 日）：成丹 ' + succ + ' 炉共 ' + pills + ' 粒、废炉 ' + fail + ' 次；刮下丹渣肥 +' + ((p.danzhaFertilizer || 0) - zha0) + ' 份，炼丹技艺 ' + alch0 + ' → ' + alch1 + (Math.round(p.hp) < hp0 ? '，炉火溅伤令气血损了 ' + (hp0 - Math.round(p.hp)) + ' 点' : '') + '。' + stopNote;
+    return {
+      ok: true, target, tried, successCount: succ, failCount: fail, pillsGained: pills,
+      zhaGained: (p.danzhaFertilizer || 0) - zha0, daysSpent: S.day - day0,
+      alchBefore: alch0, alchAfter: alch1, stoppedEarly: stopped, msg
+    };
+  };
+
   // 读书精进
   api.readBook = function (S, itemId) {
     const p = api.player(S);

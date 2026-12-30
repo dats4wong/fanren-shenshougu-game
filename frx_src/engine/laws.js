@@ -408,19 +408,38 @@
     return { ok: true, msg: '引来山泉水漫灌洗田，冲走了积在土里的丹渣杂质，病恹恹的药苗缓过一口气。' };
   }
 
+  // 农事修为实际收益：长势加快（水土好时吃满）、养分日耗降低、满一年熟药整收加株（嫩苗不加株，防催苗刷产）
+  function agriEffects(p) {
+    const ag = Math.max(0, Math.min(100, p && p.agriSkill != null ? p.agriSkill : 20));
+    return {
+      ag: Math.round(ag),
+      growMult: Math.max(0.92, Math.min(1.2, 1 + (ag - 20) * 0.0025)),
+      nutrientSave: Math.max(0, Math.min(0.16, (ag - 20) * 0.002)),
+      yieldBonus: ag >= 80 ? 2 : (ag >= 40 ? 1 : 0)
+    };
+  }
+
+  function harvestCountFor(p, plot) {
+    if (!plot || !plot.herbId) return 0;
+    const base = plot.kind === 'spirit' ? 3 : 2;
+    const ageY = (plot.ageDays || 0) / 365;
+    return base + (ageY >= 1 ? agriEffects(p).yieldBonus : 0);
+  }
+
   function harvestPlot(S, p, plot) {
     if (!plot.herbId) return { ok: false, msg: '这块田还没有可收的药材。' };
     const herbId = plot.herbId;
     const ageYears = Math.max(0.1, Math.round((plot.ageDays / 365) * 10) / 10);
     const baseCount = plot.kind === 'spirit' ? 3 : 2;
-    const entries = [];
-    // 按三株计（平均年份），收整株带药龄记录
-    Sref().addItem(p, herbId, baseCount, { ageYears });
+    const totalCount = harvestCountFor(p, plot);
+    const agExtra = totalCount - baseCount;
+    // 收整株带药龄记录（满一年才享农艺加株）
+    Sref().addItem(p, herbId, totalCount, { ageYears });
     // 亲手侍弄并收获成熟药材才长真农事本领（嫩苗练手不长经验，杜绝小绿液连催嫩苗刷熟练）
     if (ageYears >= 1) p.agriSkill = Math.min(100, (p.agriSkill == null ? 20 : p.agriSkill) + (ageYears >= 3 ? 3 : 2));
     const name = FRX.Data.Items[herbId].name;
     plot.herbId = null; plot.ageDays = 0;
-    return { ok: true, msg: '你细心挖下 ' + baseCount + ' 株' + name + '（药龄约 ' + ageYears.toFixed(1) + ' 年），抖去浮土收入竹篓。' };
+    return { ok: true, msg: '你细心挖下 ' + totalCount + ' 株' + name + '（药龄约 ' + ageYears.toFixed(1) + ' 年），抖去浮土收入竹篓。' + (agExtra > 0 ? '（农事手艺纯熟，起收不伤根，比常法多保全了 ' + agExtra + ' 株完整根茎）' : '') };
   }
 
   // 炼丹台（2 日炼一炉，副产丹渣肥；研读手批札记降炸炉率）
@@ -436,22 +455,37 @@
       // 消耗 2 份（从高份数同档或低年份依次扣）
       picked.push(candidates);
     }
-    return { ok: true, recipe: rc, pools: picked };
+    return { ok: true, recipe: rc, pools: picked, avgY: computeNextBatchAvgY(p, recipeId) };
   }
 
-  function refineRateFor(p, pools, recipeId) {
-    let avgY = 0;
-    if (pools && pools.length) {
-      avgY = pools.reduce((acc, pool) => acc + Math.min(40, (pool[0] && pool[0].ageYears || 2) / 3), 0) / pools.length;
-    } else {
-      const rc = FRX.Data.Recipes[recipeId];
-      if (rc) {
-        avgY = rc.herbIds.reduce((acc, hid, i) => {
-          const cand = (p.inv || []).filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= rc.minYears[i]).sort((a, b) => (a.ageYears || 0) - (b.ageYears || 0));
-          const y = cand.length ? (cand[cand.length - 1].ageYears || rc.minYears[i]) : rc.minYears[i];
-          return acc + Math.min(40, y / 3);
-        }, 0) / rc.herbIds.length;
+  // 与实际扣料顺序完全一致：每种按药龄从低到高模拟取满 2 株，加权求平均药龄；不足 2 株的部分按最低门槛年补足
+  function computeNextBatchAvgY(p, recipeId) {
+    const rc = FRX.Data.Recipes[recipeId];
+    if (!rc) return 0;
+    let sumAvg = 0;
+    rc.herbIds.forEach((hid, i) => {
+      const minY = rc.minYears[i];
+      const cand = (p.inv || []).filter(x => x.id === hid && (x.count || 0) > 0 && (x.ageYears || 0.1) >= minY)
+        .sort((a, b) => (a.ageYears || 0) - (b.ageYears || 0));
+      let need = 2, gotY = 0;
+      for (const it of cand) {
+        if (need <= 0) break;
+        const take = Math.min(need, it.count || 1);
+        gotY += (it.ageYears || minY) * take;
+        need -= take;
       }
+      if (need > 0) gotY += minY * need;
+      sumAvg += Math.min(40, (gotY / 2) / 3);
+    });
+    return sumAvg / rc.herbIds.length;
+  }
+
+  function refineRateFor(p, pools, recipeId, avgYOverride) {
+    let avgY = 0;
+    if (typeof avgYOverride === 'number') {
+      avgY = avgYOverride;
+    } else {
+      avgY = computeNextBatchAvgY(p, recipeId);
     }
     const bonus = (p.alchNotesBonus || 0) + (p.hasMoBook ? 0.04 : 0);
     return Math.max(0.12, Math.min(0.93, 0.42 + (p.alchSkill || 15) * 0.0055 + bonus + avgY * 0.004));
@@ -469,7 +503,7 @@
       }
     });
     p.inv = p.inv.filter(x => (x.count || 1) > 0);
-    const rate = refineRateFor(p, ck.pools, recipeId);
+    const rate = refineRateFor(p, ck.pools, recipeId, ck.avgY);
     const firstWin = !(p._refineWins > 0);
     p.danzhaFertilizer = (p.danzhaFertilizer || 0) + 2; // 炼丹副产 2 份丹渣肥
     if (firstWin || rng().chance(S, rate)) {
@@ -492,7 +526,9 @@
     if (target.realm === '凡人') return { shown: 0, real: 0, text: viewer.spiritSense > 25 ? '此人气血浑厚，是个练家子，但体内无真元流转。' : '凡人一个，瞧不出别的门道。' };
     // 主动以神识试探：对方清朗度/神识压制
     const seeReal = viewer.spiritSense > (target.spiritSense + 14) || (viewer.isHanLi && target.spiritSense < viewer.spiritSense - 10);
-    return { shown: seeReal ? real : shown, real, text: seeReal ? '你凝神以神识一扫，竟看穿了他的敛气伪装——他真实修为在炼气' + LAYER_CN[real] + '层！' : '你悄然探去，只觉他周身真元流转止于炼气' + LAYER_CN[shown] + '层。' };
+    const shownTxt = shown > 0 && LAYER_CN[shown] ? '炼气' + LAYER_CN[shown] + '层' : '气机极浅（疑似未开灵台）';
+    const realTxt = real > 0 && LAYER_CN[real] ? '炼气' + LAYER_CN[real] + '层' : '凡人';
+    return { shown: seeReal ? real : shown, real, seeThrough: seeReal, text: seeReal ? '你凝神以神识一扫，竟看穿了他的敛气伪装——他真实修为在' + realTxt + '！' : '你悄然探去，只觉他周身真元流转止于' + shownTxt + '。' };
   }
 
   // F4 唯一交锋函数：玩家与 NPC、前台与后台全部走这里（零双标）
@@ -653,7 +689,7 @@
     ROOT_COEFF, TRUE_ROOT_LABEL, rootKnowledgeOf, rootStatusText, LAYER_EXP, LAYER_CN, realmLabel, lifespanForLayer, enterQi, dailyCultivateExp, refineRateFor,
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
-    sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, refinePill, probeCultivation,
+    sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
     combatPowerBase, resolveStrike, escapeChance, chooseNpcMove
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

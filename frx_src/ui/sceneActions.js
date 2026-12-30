@@ -369,10 +369,12 @@
           <div class="bbs-txt"><b>小绿瓶 · ${E(bStageLabels[Laws().bottleStageOf(bottle)] || '来历不明')}</b><span>捡来多年未启的小瓶，未摸清脾气前不拿公田和性命乱试。</span></div>
           <button class="btn-sm zhu" data-fact="openBottleMystery">拿出细究 ›</button>
         </div>` : '';
+    const ab = (FRX.Engine.Laws && FRX.Engine.Laws.agriEffects) ? FRX.Engine.Laws.agriEffects(p) : { ag: 20, growMult: 1, nutrientSave: 0, yieldBonus: 0 };
     const headInfo = `<div class="farm-soil-bar">
       <span class="fsb-main"><b>水土</b>：水分+养分</span>
+      <span class="fsb-agri" style="font-size:12px;color:#3d5a47;margin:0 6px;" title="农艺靠亲手种满一年并收获来增长（满 1 年 +2，满 3 年 +3）；嫩苗不加收也不长经验">农事手艺 <b>${ab.ag}</b>/100 · 长势 <b>${Math.round((ab.growMult - 1) * 100)}%</b>${(ab.growMult - 1) >= 0 ? '+' : ''} · 养分日耗省 ${Math.round(ab.nutrientSave * 100)}% · 满一年熟药每畦多收 +${ab.yieldBonus} 株</span>
       ${hasB && bMastered ? `<span class="fsb-drop">绿液 <b>${bottle.drops}</b>/3 滴</span>${brass ? ' · <b style="color:#9b7b3e;">黄铜瓶存1滴</b>' : ''}` : ''}
-      <details class="fsb-fold"><summary>水土与丹肥细则 ▾</summary><div class="fsb-detail">每畦看<b>水分</b>与<b>养分</b>，丹渣肥猛但积偏性易烧苗（冲水洗田可救）。灵草只宜灵田，凡田种灵草必枯。丹渣肥养分+15但偏性+12，连施三四次极易烧苗，用「冲水洗田」洗土救苗。</div></details>
+      <details class="fsb-fold"><summary>水土与丹肥细则 ▾</summary><div class="fsb-detail">每畦看<b>水分</b>与<b>养分</b>，丹渣肥猛但积偏性易烧苗（冲水洗田可救）。灵草只宜灵田，凡田种灵草必枯。丹渣肥养分+15但偏性+12，连施三四次极易烧苗，用「冲水洗田」洗土救苗。<b>农事手艺</b>靠种满 1 年以上并亲手收获磨炼（孙药师请教最多教到 70）：长势更快、肥力流失更省；满一年收药时农艺≥40 多保全 1 株完整根茎、≥80 多保全 2 株（凡田基础 2 株、灵田 3 株；嫩苗仍按基础株数收，不算手艺加成）。</div></details>
     </div>` + (() => {
       const curStepForFarm = (() => { try { return Guide().computeGuide(S).curStep || null; } catch (e) { return null; } })();
       if (curStepForFarm && curStepForFarm.id === 'd3') {
@@ -397,7 +399,7 @@
         advice = `<div style="margin-top:6px;color:#23533a;font-weight:700;">两味主料已备齐！直接开炉炼第一炉黄龙丹（首炉逢百年灵药必成丹，服后可冲四层）。</div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sm zhu-solid" data-fact="goCultivateNow">去药庐开炉炼丹 ›</button></div>`;
       } else if (dropsAv > 0 && needHid) {
-        advice = `<div style="margin-top:6px;color:#5c4a2e;line-height:1.75;">瓶中可用绿液 <b>${dropsAv}</b> 滴。现在最该补的是<b style="color:#a63a2b;">「${needName}」</b>：请在下方种着<b>${needName}</b>的药畦点红框【纯滴绿液】（浇一畦收 3 株百年药，就够这一味的量！），再点【收获炼丹药材】。别把绿液点在苦莲花上。</div>`;
+        advice = `<div style="margin-top:6px;color:#5c4a2e;line-height:1.75;">瓶中可用绿液 <b>${dropsAv}</b> 滴。现在最该补的是<b style="color:#a63a2b;">「${needName}」</b>：请在下方种着<b>${needName}</b>的药畦点红框【纯滴绿液】（添足百年药龄后，每畦收成足够配齐丹料），再点【收获炼丹药材】。别把绿液点在苦莲花上。</div>`;
       } else {
         advice = `<div style="margin-top:6px;color:#5c4a2e;line-height:1.75;">瓶中绿液暂时 0 滴（每 7 个晴夜才凝 1 滴）。可以先把水份浇足，或去药庐静修几日等绿液凝出来，再来点「${needName}」那一畦。</div>
         <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="goCultivateNow">先去药庐静修等凝露 ›</button></div>`;
@@ -629,13 +631,21 @@
       </div>`;
       })()}
 
-      <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（需先备齐达标年份药材；一炉耗时两日，附产丹渣肥）</h4>
+      <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（每炉耗时两日走真实时序 · 成丹技艺+4 / 废炉+2 · 附产丹渣肥 2 份）</h4>
+      <div style="font-size:12.5px;color:#5b544a;margin:-2px 0 10px;">当前炼丹技艺 <b style="color:#2f4f4f;">${Math.round(p.alchSkill || 15)}</b> / 95 · 药理 ${Math.round(p.pharmacology || 20)} · 药书加成 ${Math.round(((p.alchNotesBonus || 0) + (p.hasMoBook ? 0.04 : 0)) * 100)}%<span style="margin-left:6px;color:#7a6f60;">（成丹率预览已按本次实扣药龄计算，所见即所得；连炼每炉同样各耗两日，遇变故自停）</span></div>
+      ${S.flags && S.flags.refineReport ? `<div class="recipe-report-card" style="margin-bottom:12px;padding:11px 13px;border-radius:6px;background:rgba(47,79,79,0.07);border:1px solid rgba(47,79,79,0.25);font-size:13px;line-height:1.8;color:#2b2926;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;"><b style="color:#2f4f4f;">开炉简报</b><button class="btn-ghost" style="padding:2px 8px;font-size:12px;" data-fact="clearRefineReport">收起</button></div>
+        <div>${E(S.flags.refineReport)}</div>
+      </div>` : ''}
       <div class="recipe-grid">${Object.entries(FRX.Data.Recipes).map(([rid, r]) => {
         const lacks = r.herbIds.map((hid, i) => {
           const have = p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= r.minYears[i]).reduce((s, x) => s + (x.count || 1), 0);
           return have >= 2 ? null : { hid, name: FRX.Data.Items[hid].name, minY: r.minYears[i], have };
         }).filter(Boolean);
         const ready = lacks.length === 0;
+        const maxC = Actions().maxCraftCount ? Actions().maxCraftCount(S, rid) : 1;
+        const batchBtns = (maxC >= 2 ? `<button class="btn-sm" data-fact="refineBatch" data-rid="${rid}" data-times="${maxC >= 5 ? 5 : (maxC >= 3 ? 3 : 2)}" title="连续开炼，每炉各耗两日，遇变故自停">连炼 ${maxC >= 5 ? 5 : (maxC >= 3 ? 3 : 2)} 炉（${(maxC >= 5 ? 5 : (maxC >= 3 ? 3 : 2)) * 2} 日）</button>` : '') +
+          (maxC >= 5 ? `<button class="btn-sm zhu" data-fact="refineBatch" data-rid="${rid}" data-times="3" title="连续开炼 3 炉共 6 日">连炼 3 炉</button>` : '');
         const ratePct = Math.round((FRX.Engine.Laws.refineRateFor ? FRX.Engine.Laws.refineRateFor(p, null, rid) : 0.6) * 100);
         const matChips = r.herbIds.map((hid, i) => {
           const minY = r.minYears[i];
@@ -649,7 +659,7 @@
             <div class="mat-chip-row">${matChips}</div>
             ${r.desc ? `<div class="ir-desc recipe-desc-sub">${E(r.desc)}</div>` : ''}</div>
           <div class="ir-btns">
-            ${ready ? `<button class="btn-sm zhu" data-fact="refine" data-rid="${rid}">开炉炼一炉</button>` : `<button class="btn-sm" data-fact="goHerbSource" data-hid="${lacks[0].hid}">去备齐药草 ›</button>`}
+            ${ready ? `<button class="btn-sm zhu" data-fact="refine" data-rid="${rid}">开炉炼一炉</button>${batchBtns}` : `<button class="btn-sm" data-fact="goHerbSource" data-hid="${lacks[0].hid}">去备齐药草 ›</button>`}
           </div>
         </div>`;
       }).join('')}</div>
@@ -768,8 +778,14 @@
 
     if (type === 'nearbyPeople') {
       const list = Stages().LifeNpc.availableNpcsAt(S, p.location);
-      return `<div style="font-size:13.5px;color:#5b544a;margin-bottom:12px;">看看此刻谁就在这左近，登门去打个照面吧（每次登门照面花一天时间）。</div>
-        ${list.length ? list.map(n => `<button class="act-card full-w" style="margin-bottom:8px;width:100%;" data-fact="openNpcDialogue" data-uid="${n.folk ? n.folk.id : n.uid}"><span class="ac-title">${E(n.name)} <span style="font-size:12px;font-weight:normal;color:#7a6f60;">${E(n.sub)}</span></span><span class="ac-sub">${n.folk ? '市井营生乡邻，手里有各式各样的消息' : '与你说得上话，心里装着各自的人生账本'}</span></button>`).join('') : '<p style="color:#8c8273;">附近一时没碰上熟人，去茶棚坐坐罢。</p>'}`;
+      return `<div style="font-size:13.5px;color:#5b544a;margin-bottom:12px;">看看此刻谁就在这左近，登门去打个照面吧（每次登门照面花一天时间）。对修行中人可先不花时日、以神识远探其气机深浅（藏拙与否一观便知）。</div>
+        ${list.length ? list.map(n => {
+          const uid = n.folk ? n.folk.id : n.uid;
+          const note = (!n.folk && S.flags && S.flags.probeNotes && S.flags.probeNotes[uid]) ? S.flags.probeNotes[uid] : null;
+          const np = n.person || n;
+          const canProbe = !n.folk && (np.realm === '炼气' || (np.layer || 0) > 0);
+          return `<div style="margin-bottom:8px;"><button class="act-card full-w" style="margin-bottom:0;width:100%;" data-fact="openNpcDialogue" data-uid="${uid}"><span class="ac-title">${E(n.name)} <span style="font-size:12px;font-weight:normal;color:#7a6f60;">${E(n.sub)}</span></span><span class="ac-sub">${n.folk ? '市井营生乡邻，手里有各式各样的消息' : '与你说得上话，心里装着各自的人生账本'}</span></button>${canProbe ? `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:5px;padding-left:4px;"><button class="btn-ghost" style="padding:3px 10px;font-size:12px;" data-fact="probeNpc" data-uid="${uid}" title="以神识探查其修为虚实，不花天数，耗 4 点神清">凝神探查气机（耗4神清）</button>${note ? `<span style="font-size:12px;color:#3d5a47;">${E(note.text)} <em style="font-style:normal;color:#8c8273;">（第 ${note.day} 日探得）</em></span>` : ''}</div>` : ''}</div>`;
+        }).join('') : '<p style="color:#8c8273;">附近一时没碰上熟人，去茶棚坐坐罢。</p>'}`;
     }
 
     if (type === 'bottleMystery') return bottleMysteryHtml(S);
@@ -1868,7 +1884,31 @@
       ctx.toast(`炼丹缺的「${herbName}」可在百草园下种培育——掌握小瓶后用纯滴绿液点一下即可 +100 年药龄！还没种子就去青牛镇回春堂买种子或药材（点左栏「山河舆图」→ 青牛镇）。`);
       return;
     }
-    if (fact === 'refine') { const r = Actions().refine(S, el.dataset.rid); ctx.toast(r.msg); ctx.refresh(); if (r && r.ok !== false) auraFx('refine'); return; }
+    if (fact === 'refine') { const r = Actions().refine(S, el.dataset.rid); ctx.toast(r.msg); if (r && r.ok && ctx.afterAdvance) ctx.afterAdvance(); ctx.refresh(); if (r && r.ok !== false) auraFx('refine'); return; }
+    if (fact === 'refineBatch') {
+      const r = Actions().refineBatch(S, el.dataset.rid, Number(el.dataset.times || 3));
+      S.flags = S.flags || {};
+      if (r && r.ok && r.tried > 0) {
+        S.flags.refineReport = r.msg;
+        ctx.toast('连开 ' + r.tried + ' 炉完毕：成丹 ' + r.successCount + ' 炉、废炉 ' + r.failCount + ' 次，耗时 ' + r.daysSpent + ' 日。');
+        auraFx('refine');
+        if (ctx.afterAdvance) ctx.afterAdvance();
+      } else if (r && r.msg) {
+        ctx.toast(r.msg);
+      }
+      ctx.refresh(); return;
+    }
+    if (fact === 'clearRefineReport') { if (S.flags) delete S.flags.refineReport; ctx.refresh(); return; }
+    if (fact === 'probeNpc') {
+      const p = me(S), target = S.people[el.dataset.uid];
+      if (!target || target.dead) { ctx.toast('那人已不在眼前了。'); return; }
+      if ((p.shenClarity == null ? 100 : p.shenClarity) < 10) { ctx.toast('神思疲惫，凝神不起来——先静心调息或歇一日恢复些神清再探查吧。'); return; }
+      p.shenClarity = Math.max(0, (p.shenClarity || 0) - 4);
+      const r = FRX.Engine.Laws.probeCultivation(S, p, target);
+      S.flags = S.flags || {}; S.flags.probeNotes = S.flags.probeNotes || {};
+      S.flags.probeNotes[target.uid] = { day: S.day, text: r.text };
+      ctx.toast(r.text); ctx.refresh(); return;
+    }
     if (fact === 'takePill') { ctx.toast(Actions().takePill(S, el.dataset.pid).msg); ctx.refresh(); return; }
     if (fact === 'readBook') { ctx.toast(Actions().readBook(S, el.dataset.bid).msg); ctx.refresh(); return; }
 

@@ -621,17 +621,23 @@
     const gd = FRX.Engine.Guide ? FRX.Engine.Guide.computeGuide(S) : null;
     const fs = gd ? gd.featureState : { groups: { jobs: { open: true }, journal: { open: true }, wild: { open: true } } };
     const targetNav = gd && gd.flowData ? gd.flowData.targetNav : '';
+    const loreSt = (FRX.Engine.Lore && FRX.Engine.Lore.getLoreState) ? FRX.Engine.Lore.getLoreState(S) : { unlockedCount: 0, total: 12 };
     const navItems = [
       { ui: 'open_guide', icon: '卷', title: '求生指引 · 手册', sub: gd ? (gd.isHanMode ? gd.volLabel : '凡人起步指引') : '韩立前期求生全脉络', drawer: 'guide', group: 'core' },
+      { ui: 'open_lore_book', icon: '志', title: '行路图 · 原著风华', sub: '生涯六程行路 · 已收录名场面 ' + loreSt.unlockedCount + ' / ' + loreSt.total + ' 页', drawer: 'guide', group: 'core' },
       { ui: 'open_jobs', icon: '榜', title: '差事榜 · 委托', sub: (fs.groups.jobs && !fs.groups.jobs.open) ? '接活挣盘缠 · 收获首株灵药开启' : '宗门杂役与坊市订单 · 挣盘缠', drawer: 'jobs', group: 'jobs' },
       { ui: 'open_bag', icon: '囊', title: '行藏 · 袖里乾坤', sub: '丹药法器 · 灵植符箓 · 信件', drawer: 'bag', group: 'core' },
       { ui: 'open_journal', icon: '闻', title: '识海 · 听闻录', sub: (S.playerRumors || []).length ? '已收 ' + S.playerRumors.length + ' 条风声 · 信源与批注自辨' : '听风声辨真假 · 可标淡墨点不派单', drawer: 'journal', dot: hasUnreadRumors(S), group: 'core' },
       { ui: 'open_martial', icon: '武', title: '武艺 · 拳脚刀剑', sub: (p.martial && p.martial.skills && Object.keys(p.martial.skills).length) ? '已通 ' + Object.keys(p.martial.skills).length + ' 门武艺 · 厉飞雨七绝堂线' : '凡人武艺傍身 · 前期近战保命防身', drawer: 'cultivate', group: 'core' }
     ];
-    const renderNavBtn = (n) => `<button class="nav-menu-btn ${G.drawer === n.drawer ? 'active' : ''} ${targetNav === n.ui ? 'nav-guide-focus' : ''}" data-ui="${n.ui}">
+    const renderNavBtn = (n) => {
+      const isOn = n.ui === 'open_lore_book' ? (G.drawer === 'guide' && S.flags && S.flags.guideTab === 'lore')
+        : (n.ui === 'open_guide' ? (G.drawer === 'guide' && !(S.flags && S.flags.guideTab === 'lore')) : G.drawer === n.drawer);
+      return `<button class="nav-menu-btn ${isOn ? 'active' : ''} ${targetNav === n.ui ? 'nav-guide-focus' : ''}" data-ui="${n.ui}">
       <span class="nmb-seal">${n.icon}</span>
       <span class="nmb-txt"><b>${E(n.title)}${n.dot ? '<i class="nmb-dot"></i>' : ''}${targetNav === n.ui ? '<em class="nmb-now-tag">指引</em>' : ''}</b><small>${E(n.sub)}</small></span>
     </button>`;
+    };
     const coreNav = navItems.filter(n => n.group === 'core' || targetNav === n.ui || (n.group === 'jobs' && fs.groups.jobs.open) || (n.group === 'journal' && fs.groups.journal.open));
     const foldedNav = navItems.filter(n => coreNav.indexOf(n) < 0);
     const navHtml = coreNav.map(renderNavBtn).join('') + (foldedNav.length ? `<details class="fold-nav">
@@ -2009,6 +2015,12 @@
     }
     if (cmd === 'open_save') { openDrawer('save'); return; }
     if (cmd === 'open_guide') { openDrawer('guide'); return; }
+    if (cmd === 'open_lore_book') {
+      G.S.flags = G.S.flags || {};
+      G.S.flags.guideTab = 'lore';
+      if (FRX.Engine.Lore && FRX.Engine.Lore.markLoreViewed) FRX.Engine.Lore.markLoreViewed(G.S);
+      openDrawer('guide', { tab: 'lore' }); render(); return;
+    }
     if (cmd === 'open_jobs') { openDrawer('jobs'); return; }
     if (cmd === 'toggle_font') {
       G.fontMode = G.fontMode === 'serif' ? 'sans' : 'serif';
