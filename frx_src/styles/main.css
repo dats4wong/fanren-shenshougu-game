@@ -3254,3 +3254,69 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 #app.pv5-stage .prologue-wrap.pv5.pv6 .mp-chip small { font-size: 9.5px !important; letter-spacing: 0 !important; white-space: nowrap; }
 #app.pv5-stage .prologue-wrap.pv5.pv6 .mp-org-card b,
 #app.pv5-stage .prologue-wrap.pv5.pv6 .mp-org-card small { white-space: nowrap; }
+
+
+/* ==================== 主界面中间宽度顶栏防重叠与左栏灵根行全宽修正（纯布局收口，不改文案/节点契约） ==================== */
+/* 861～1235px 实测顶栏三段最小需求宽之和约1170px，单行硬挤致识海胶囊折行盖字、沙漏压 logo；仅本区间切两行流式排布，≥1236 保持原单行桌面顶栏 */
+@media (min-width: 861px) and (max-width: 1239px) {
+  .app-shell > .topbar {
+    height: auto !important; min-height: 0; padding: 6px 14px !important;
+    flex-wrap: wrap; column-gap: 12px; row-gap: 6px;
+  }
+  .app-shell > .topbar > .tb-left { order: 1; flex: 0 0 auto !important; }
+  .app-shell > .topbar > .tb-right { order: 2; margin-left: auto !important; flex: 0 0 auto !important; flex-wrap: nowrap !important; gap: 6px !important; }
+  .app-shell > .topbar > .tb-center {
+    order: 3; flex: 1 0 100% !important; width: 100% !important;
+    justify-content: flex-start !important; flex-wrap: wrap; gap: 6px !important; row-gap: 5px;
+  }
+  .app-shell > .topbar .tb-center .hourglass { flex-shrink: 0; }
+  .app-shell > .topbar .tb-center > .pill-ink {
+    flex-shrink: 0 !important; white-space: nowrap !important; writing-mode: horizontal-tb !important;
+    min-height: 32px !important; height: 32px !important; display: inline-flex !important; align-items: center !important;
+    padding: 3px 9px !important; font-size: 12px !important; box-sizing: border-box !important;
+  }
+  .app-shell > .topbar .hg-btn { white-space: nowrap !important; flex-shrink: 0 !important; }
+  .app-shell > .topbar .font-switch-btn, .app-shell > .topbar .nav-seal-btn, .app-shell > .topbar .coin-pill { white-space: nowrap !important; flex-shrink: 0 !important; }
+}
+
+/* 灵根状态行移至头像行下方全宽独占一行（仍与地点短签同行，满足 review_round2 P2-03 契约）；补齐深墨背景下的地点短签高对比配色 */
+.ui-v2 .role-card > .rc-root-line { margin: 1px 0 7px; }
+.in-world .ui-v2 .rc-loc-tag, .in-world.ui-v2 .rc-loc-tag, .app-shell.in-world .rc-loc-tag {
+  color: #d3e8de !important; background-color: #224249 !important; border-color: rgba(196, 169, 104, 0.36) !important;
+}
+.ui-v2 .rc-root-line .rc-root { flex: 1 1 auto; }
+
+/* 顶栏胶囊全局防碎保护（≥1240 单行桌面顶栏）：胶囊禁止压扁竖排，道具胶囊增多放不下时整胶囊优雅换行而非重叠盖字 */
+@media (min-width: 861px) {
+  .app-shell > .topbar { flex-wrap: wrap; height: auto; min-height: 62px; row-gap: 4px; }
+  .app-shell > .topbar .tb-center { flex-wrap: wrap; row-gap: 4px; }
+  .app-shell > .topbar .tb-center > .pill-ink { flex-shrink: 0 !important; white-space: nowrap !important; }
+}
+
+
+/* 顶栏「凡」字朱文印章补全：原 .seal-box 缺 display/底色/边框定义，在深色顶栏呈无框孤字 */
+.topbar .tb-left .seal-box {
+  display: inline-flex !important; align-items: center; justify-content: center; flex: 0 0 auto;
+  background-color: #a63326 !important; color: #fff6e8 !important;
+  border: 1px solid rgba(234, 208, 154, 0.62) !important; border-radius: 3px !important;
+  font-family: "STKaiti", "KaiTi", serif !important; font-weight: bold !important;
+  box-shadow: inset 0 0 0 1px rgba(166, 51, 38, 0.35); line-height: 1 !important;
+}
+
+/* 左栏「更多事务」折叠标题：三角标贴标题不单独掉行，窄左栏收起右侧装饰小提示 */
+.in-world .fold-nav summary { flex-wrap: nowrap !important; justify-content: space-between !important; gap: 4px !important; }
+.fold-nav summary .fn-title { font-size: 12px !important; font-weight: bold !important; color: inherit !important; white-space: nowrap !important; }
+.fold-nav summary .fn-caret { font-style: normal; margin-left: 3px; font-size: 11px; }
+@media (max-width: 1240px) {
+  .fold-nav summary > span { display: none !important; }
+}
+
+/* 八日程紧凑条在中栏较窄的桌面区间（861～1080px，中栏约 390~580px）允许上下两行流式排，防标题切词碎裂 */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .eight-day-card.is-compact .edc-compact-row { flex-wrap: wrap; gap: 6px 10px; }
+  .eight-day-card.is-compact .edc-c-main { flex: 1 1 calc(100% - 42px); min-width: 0; }
+  .eight-day-card .edc-c-title { flex-wrap: nowrap; gap: 8px; }
+  .eight-day-card .edc-c-title b { white-space: nowrap; }
+  .eight-day-card .edc-c-status { white-space: nowrap; flex: none; }
+  .eight-day-card .edc-c-btns { flex: 1 1 100%; justify-content: flex-end; }
+}

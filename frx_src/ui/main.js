@@ -683,7 +683,7 @@
     const coreNav = navItems.filter(n => n.group === 'core' || targetNav === n.ui || (n.group === 'jobs' && fs.groups.jobs.open) || (n.group === 'journal' && fs.groups.journal.open));
     const foldedNav = navItems.filter(n => coreNav.indexOf(n) < 0);
     const navHtml = coreNav.map(renderNavBtn).join('') + (foldedNav.length ? `<details class="fold-nav">
-      <summary>更多事务（已收起 ${foldedNav.length} 项）▾ <span>可提前点开用</span></summary>
+      <summary><b class="fn-title">更多事务（已收起 ${foldedNav.length} 项）<i class="fn-caret">▾</i></b><span>可提前点开用</span></summary>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">${foldedNav.map(renderNavBtn).join('')}</div>
     </details>` : '');
 
@@ -701,9 +701,9 @@
           <div class="rc-avatar">${FRX.UIArt.portraitSVG(p.isHanLi ? 'hanli' : 'custom', 'normal')}</div>
           <div class="rc-hero-txt">
             <div class="rc-top"><span class="rc-name">${E(p.name)}</span><span class="rc-realm">${E(Laws().realmLabel(p))}</span></div>
-            <div class="rc-root-line"><span class="rc-root">${E(Laws().rootStatusText(p))}</span><span class="rc-loc-tag">${E(FRX.Data.Nodes && FRX.Data.Nodes[p.location] ? FRX.Data.Nodes[p.location].name : (p.location || ''))}</span></div>
           </div>
         </div>
+        <div class="rc-root-line"><span class="rc-root">${E(Laws().rootStatusText(p))}</span><span class="rc-loc-tag">${E(FRX.Data.Nodes && FRX.Data.Nodes[p.location] ? FRX.Data.Nodes[p.location].name : (p.location || ''))}</span></div>
         ${badges.length ? '<div class="rc-badges">' + badges.join('') + '</div>' : ''}
         <div class="rc-bars">
           <div class="rc-bar-row"><span>气血</span><div class="rc-bar hp"><i style="width:${hpPct}%"></i></div><em>${Math.round(p.hp)}/${Math.round(p.maxHp)}</em></div>
