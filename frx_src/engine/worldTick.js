@@ -108,14 +108,14 @@
     if (hl.yindu && hl.yindu.revealed && !hl.dead && S.day - (hl.yindu.revealDay || S.day) >= 120 && S.day % 5 === 0) {
       if (S.people.npc_ouyang && !S.people.npc_ouyang.dead) {
         // 与欧阳飞天搏杀准备度账本推演
-        const prep = 20 + hl.layer * 8 + (Sref().countItem(hl, 'item_feijian') > 0 ? 15 : 0) + (Sref().countItem(hl, 'poison_wutou') > 0 ? 10 : 0) + 18;
+        const prep = 20 + hl.layer * 8 + (Sref().countItem(hl, 'item_feijian') > 0 ? 15 : 0) + (Sref().countItem(hl, 'fubao_sword_seal') > 0 ? 25 : 0) + (Sref().countItem(hl, 'poison_wutou') > 0 ? 10 : 0) + 18;
         if (rng().chance(S, Math.min(0.94, prep / 100))) {
-          killOuyang(S, '死在一位姓韩的年轻神医的毒针与火弹之下');
+          killOuyang(S, Sref().countItem(hl, 'fubao_sword_seal') > 0 ? '在独霸山庄赏月时被一位年轻神医以剑符灰芒枭首' : '在独霸山庄被一位姓韩的年轻神医刺死');
           S.world.ouyangDefeated = true;
           S.people.npc_yanshi.inv = S.people.npc_yanshi.inv.filter(x => x.id !== 'item_warm_jade');
           hl.yindu = null; // 彻底化解！
-          Sref().addLifeLog(S, hl.uid, '韩立远赴嘉元城，替墨府除去欧阳飞天之患，借得严氏陪嫁暖阳宝玉贴身温养三日，除尽骨髓阴毒。');
-          FRX.Engine.Clock.pushWorldRumor(S, 'jiayuan', '听说了么？黑风渡那个凶名昭著的欧阳飞天被人宰了！出手的是个看着斯斯文文的年轻神医，如今嘉元城墨府把他奉为上宾呢！', true);
+          Sref().addLifeLog(S, hl.uid, '韩立远赴嘉元城，入独霸山庄除去怒狮欧阳飞天之患，借得严氏陪嫁暖阳宝玉贴身温养三日，除尽骨髓阴毒。');
+          FRX.Engine.Clock.pushWorldRumor(S, 'jiayuan', '听说了么？独霸山庄那个练霸王甲、号称怒狮的欧阳飞天被人宰了！出手的是个看着斯斯文文的年轻神医，如今嘉元城墨府把他奉为上宾呢！', true);
         }
       } else {
         hl.yindu = null;
@@ -266,12 +266,12 @@
       // 飞剑与符宝流转给韩立（若存在其账本）
       const jg = S.people.npc_jinguang;
       jg.inv = jg.inv.filter(x => {
-        if (x.id === 'item_feijian' || x.id === 'fubao_jingguangzhuan' || x.id === 'talisman_huodan') {
-          Sref().addItem(hl, x.id, x.count || 1); return false;
+        if (x.id === 'item_feijian' || x.id === 'fubao_jingguangzhuan' || x.id === 'fubao_sword_seal' || x.id === 'talisman_huodan') {
+          Sref().addItem(hl, x.id, x.count || 1, x.energyPool != null ? { energyPool: x.energyPool } : undefined); return false;
         }
         return true;
       });
-      Sref().addLifeLog(S, hl.uid, '野狼帮攻山一役，你趁着乱局杀掉了那个叫金光上人的修士，从他贴身锦囊里摸出了一块刻着“升仙”二字的木牌。');
+      Sref().addLifeLog(S, hl.uid, '野狼帮攻山一役，你趁着乱局杀掉（并以驱物手段夺符）了那个叫金光上人的修士，从他处得了一块刻着“升仙”二字的木牌，还有那张画着灰色小剑的剑符。');
     } else if (!playerOwnsToken) {
       // 令牌不在玩家手里而韩立又拿不到：金光上人死于乱军，令牌遗落现场或流散江湖
       S.world.shenxianLing.ownerId = 'field:caimen';

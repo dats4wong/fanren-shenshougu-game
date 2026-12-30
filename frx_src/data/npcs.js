@@ -77,16 +77,16 @@
     {
       uid: 'npc_jinguang', name: '金光上人', role: '流落江湖的野修士', isJinguang: true,
       rootKey: 'triple', rootLabel: '三灵根（中人之资）', faction: '无门无派（受野狼帮重金礼聘）', location: 'qingniu',
-      startAgeYears: 64, lifespanYears: 121, realm: '炼气', layer: 3, subStage: '后期',
+      startAgeYears: 44, lifespanYears: 121, realm: '炼气', layer: 3, subStage: '后期',
       hp: 96, maxHp: 96, mp: 74, maxMp: 74, shenClarity: 100, spiritSense: 24, soulPower: 30,
       silver: 260, spiritStone: 18,
-      inv: [ { id: 'fubao_jingguangzhuan', count: 1 }, { id: 'item_feijian', count: 1 }, { id: 'talisman_huodan', count: 3 }, { id: 'talisman_jingang', count: 2 }, { id: 'pill_huanglong', count: 2 } ],
+      inv: [ { id: 'fubao_sword_seal', count: 1, energyPool: 100 }, { id: 'talisman_huodan', count: 3 }, { id: 'talisman_jingang', count: 2 }, { id: 'pill_huanglong', count: 2 } ],
       personality: { riskAversion: 42, greed: 90, pride: 85, loyalty: 20 },
-      desire: '仗着仙家手段在凡人地界受万人跪拜、捞足灵石灵药',
-      attachment: '他怀里那块能保命的金光砖符宝',
-      secret: '修炼多年止步炼气三层不得寸进，靠那块真宝符箓在凡间作威作福，实则操控三四次就要喘半天',
+      desire: '仗着仙家手段在凡人地界受万人跪拜、捞足黄金灵石',
+      attachment: '黑匣里那张画灰色小剑的剑符，和一拍护体的金光符罩',
+      secret: '三尺侏儒，好金子如命；修炼多年止步炼气三层，靠黑匣剑符化作灰芒飞剑与护体金光在凡间作威作福。若遇法力远胜己者以驱物术隔空抹去灵力，剑符便会当场易主',
       portrait: 'jinguang', robe: 'goldrobe', knowsXianxia: true, hasShenxianLing: true,
-      bioTrace: '早年在越国某仙缘世家外围打杂学得粗浅仙法，偷了主家一件小物出逃，从此在江湖帮会间游荡混饭吃。'
+      bioTrace: '对外自称秦叶岭叶家弟子，实为收重金替江湖帮派卖命的散修；受贾天龙三千至八千两黄金礼聘上彩霞山对付七玄门，性命关头又拿叶家名头求饶。'
     },
     {
       uid: 'npc_yanshi', name: '严氏', role: '嘉元城墨府主母', isYanshi: true,
@@ -101,15 +101,15 @@
       portrait: 'yanshi', robe: 'maroon', knowsXianxia: false
     },
     {
-      uid: 'npc_ouyang', name: '欧阳飞天', role: '黑风渡邪修头目', isOuyang: true,
-      rootKey: 'four', rootLabel: '邪派炼气士（精血邪功）', faction: '黑风渡邪帮', location: 'jiayuan',
-      startAgeYears: 41, lifespanYears: 94, realm: '炼气', layer: 4, subStage: '中期', hp: 172, maxHp: 172, mp: 84, maxMp: 84, shenClarity: 100, spiritSense: 38, soulPower: 34,
-      silver: 520, spiritStone: 12,
-      inv: [ { id: 'poison_wutou', count: 3 }, { id: 'talisman_huodan', count: 4 }, { id: 'wpn_dutie', count: 3 }, { id: 'pill_yangjing', count: 2 } ],
-      personality: { riskAversion: 35, greed: 88, pride: 78, loyalty: 15 },
-      desire: '逼墨府交出墨居仁当年留下的秘药方与暗账，吞下墨府家产',
-      attachment: '他在黑风渡纠集的一帮亡命徒',
-      secret: '早年曾跟墨居仁学过半年药，因下毒害师父被逐，如今正邪结合练成“阴风爪”',
+      uid: 'npc_ouyang', name: '欧阳飞天', role: '独霸山庄庄主', isOuyang: true,
+      rootKey: 'none', rootLabel: '凡人（横练霸王甲）', faction: '独霸山庄', location: 'jiayuan',
+      startAgeYears: 43, lifespanYears: 94, realm: '凡人', layer: 0, subStage: '', hp: 240, maxHp: 240, mp: 0, maxMp: 0, shenClarity: 100, spiritSense: 18, soulPower: 16,
+      silver: 860, spiritStone: 0,
+      inv: [ { id: 'pill_yangjing', count: 3 } ],
+      personality: { riskAversion: 25, greed: 72, pride: 88, loyalty: 20 },
+      desire: '以独霸山庄为根基称雄越国南方武林，逼迫墨府与惊蛟会就范，扩张地下霸业',
+      attachment: '独霸山庄基业与他那身刀枪不入的“霸王甲”横练硬功',
+      secret: '纯凡人、体内无半分真元，外号“怒狮”，霸王甲刀枪难伤，第七弟子吴剑鸣安插在墨府；他不知仙家符宝厉害，见符箓灰芒来袭只当寻常暗器不闪不避',
       portrait: 'ouyang', robe: 'purple', knowsXianxia: false
     }
   ];

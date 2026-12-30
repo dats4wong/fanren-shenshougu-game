@@ -597,7 +597,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.8.0 神手谷生死局 · 故人来往与师徒温情">v0.8.0</span>
+        <span class="tb-ver" id="versionTag" title="v0.8.1 正典首批对齐（剑符归属与怒狮欧阳飞天，基于 v0.8.0 冻结基线）">v0.8.1</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

@@ -127,6 +127,7 @@
     const mpRatio = foe.maxMp > 0 ? Math.max(0, foe.mp) / foe.maxMp : 0;
     const mpLabel = foe.maxMp <= 0 ? (foe.realm === '炼气' ? '气机极微' : '无真元') : (mpRatio >= 0.72 ? '真元充盈' : (mpRatio >= 0.42 ? '真元尚足' : (mpRatio >= 0.18 ? '消耗过半' : '真元将竭')));
     const isWindup = st.foeWindup === 1;
+    const fbItem = FRX.Engine.Laws.findFubao(me);
     const actions = [
       { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏') },
       { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: isWindup ? '【贴身破势】刀剑拳脚贴身抢攻，武艺路数利于打断对方蓄势' : '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
@@ -137,7 +138,7 @@
     ];
     if (cnt('item_feijian') > 0) actions.push({ key: 'artifact', label: '祭起飞剑法器斩敌', sub: '耗真元与神识，威力强横' });
     if (cnt('talisman_huodan') > 0) actions.push({ key: 'talisman', label: '掷出火弹符', sub: '消耗 1 张火弹符，符火瞬发（剩 ' + cnt('talisman_huodan') + ' 张）' });
-    if (cnt('fubao_jingguangzhuan') > 0) actions.push({ key: 'fubao', label: '祭出金光砖符宝！', sub: '耗约 36 真元与心神，激发符宝威能（炼气仅能用其十之一二）' });
+    if (fbItem) actions.push({ key: 'fubao', label: '祭出' + FRX.Data.Items[fbItem.id].name + '！', sub: '耗约 36 真元与心神激发符宝威能（炼气仅能发挥十之一二；当前符宝威能余 ' + Math.max(0, Math.round(fbItem.energyPool == null ? 100 : fbItem.energyPool)) + '%，耗尽即化作飞灰）' });
     if (cnt('pill_yangjing') > 0) actions.push({ key: 'heal', label: '吞服养精丹疗伤', sub: '恢复气血（剩 ' + cnt('pill_yangjing') + ' 粒）' });
     if (ally && !ally.dead) actions.push({ key: 'ally_combo', label: '与' + ally.name + '打声招呼夹击', sub: '吸引火力让他绕后下狠手（联手有默契也有风险）' });
     actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: isWindup ? '【游走破招】看准其气机运转空门欺身一扰，必定瓦解此番蓄势（另获破绽加成）' : '小亏换大胜：识破对方符宝与招式空档' });
@@ -237,7 +238,7 @@
     } else {
       let mv = key;
       if (key === 'artifact' && Sref().countItem(me, 'item_feijian') === 0) mv = 'strike';
-      if (key === 'fubao' && Sref().countItem(me, 'fubao_jingguangzhuan') === 0) mv = 'strike';
+      if (key === 'fubao' && !FRX.Engine.Laws.findFubao(me)) mv = 'strike';
       const r = Laws().resolveStrike(S, me, foe, mv);
       const rawDmg = r.dmg || 0;
       if (mv !== 'guard') { playerAttacked = true; playerHitDmg += rawDmg; }
@@ -489,7 +490,10 @@
       deadP.inv = [];
       copiedInv.forEach(it => {
         if ((it.count || 1) <= 0) return;
-        Sref().addItem(me, it.id, it.count || 1, it.ageYears ? { ageYears: it.ageYears } : undefined);
+        const extraMeta = {};
+        if (it.ageYears) extraMeta.ageYears = it.ageYears;
+        if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });
       // 升仙令实体唯一转移

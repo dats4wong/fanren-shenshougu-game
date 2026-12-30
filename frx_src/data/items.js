@@ -41,8 +41,8 @@
     talisman_yufeng: { name: '御风符', cat: 'talisman', priceLS: 1.2, escapeBonus: 35, desc: '贴于腿上身轻如燕，极利赶路遁逃。' },
     talisman_dingshen: { name: '定神符', cat: 'talisman', priceLS: 3, soulShield: 18, desc: '镇心定神的灵符，于识海迷乱时护住一点灵台清明。' },
     item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
-    fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 120, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '结丹修士封存法宝威能所制的符宝！威能恐怖，但炼气修士法力浅薄，只能发挥十分之一二，且极耗真元。' },
-    fubao_sword_seal: { name: '剑光符宝残意', cat: 'note', priceLS: 0, desc: '关于符宝来历的一页记载：结丹修士将法宝部分威能封入特制符纸，低阶修士得之亦只能发挥十之一二。' },
+    fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 800, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '万宝楼（田掌柜）镇楼符宝，符纸绘金色长砖，封存结丹修士法宝威能。原著韩立以两株千年灵草（千年黄精芝等）换得；炼气期无法神凝炼法仅能发挥十之一二威能，威能耗尽即作废，绝非寻常坊市贱卖之物。' },
+    fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 
     // 特殊载体与信物
     mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。可盛放小绿瓶中取出的液滴，延缓其自然挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },

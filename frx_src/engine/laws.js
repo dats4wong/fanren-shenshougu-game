@@ -531,6 +531,15 @@
     return { shown: seeReal ? real : shown, real, seeThrough: seeReal, text: seeReal ? '你凝神以神识一扫，竟看穿了他的敛气伪装——他真实修为在' + realTxt + '！' : '你悄然探去，只觉他周身真元流转止于' + shownTxt + '。' };
   }
 
+  // 符宝检索：取背包中第一件 cat==='fubao' 且威能未耗尽的符宝（剑符/金光砖通用）
+  function findFubao(p) {
+    if (!p || !p.inv) return null;
+    return p.inv.find(x => {
+      const d = FRX.Data.Items[x.id];
+      return d && d.cat === 'fubao' && (x.energyPool == null || x.energyPool > 0);
+    }) || null;
+  }
+
   // F4 唯一交锋函数：玩家与 NPC、前台与后台全部走这里（零双标）
   function combatPowerBase(p) {
     const layerPart = (p.realm === '炼气' ? p.layer * 23 + (p.mp || 0) * 0.22 : 0);
@@ -572,17 +581,28 @@
         att._guardShield = (att._guardShield || 0) + 14;
         out.text += ' 招尾你手腕一翻使出缠丝手，一带一卸将对方反扑的劲道卸去三分（护体 +14）！';
       }
-    } else if (move === 'fubao' && Sref().countItem(att, 'fubao_jingguangzhuan') > 0) {
+    } else if (move === 'fubao' && findFubao(att)) {
+      const fb = findFubao(att);
+      const fbDef = FRX.Data.Items[fb.id] || { name: '符宝', power: 152 };
+      const isGoldBrick = fb.id === 'fubao_jingguangzhuan';
       const costMp = Math.min(att.mp || 0, 36);
       att.mp = Math.max(0, (att.mp || 0) - costMp);
       att.shenClarity = Math.max(5, (att.shenClarity || 100) - 18);
-      // 炼气修士只能激发符宝十分之一二威能，若真元不足威力再打折
+      // 炼气修士只能激发符宝十分之一二威能，若真元不足威力再打折（金光砖公式数值保持不变）
       const mpScale = costMp >= 30 ? 1 : 0.6;
-      out.dmg = Math.round(158 * 0.16 * mpScale * jitter + attLayer * 6);
+      const fBase = isGoldBrick ? 158 : (fbDef.power || 152);
+      out.dmg = Math.round(fBase * 0.16 * mpScale * jitter + attLayer * 6);
       out.special = 'fubao';
-      const fb = att.inv.find(x => x.id === 'fubao_jingguangzhuan');
       fb.energyPool = (fb.energyPool == null ? 100 : fb.energyPool) - 14;
-      out.text = att.name + '咬破指尖往金光砖符宝上一抹，半空里骤然爆开一团刺目金霞！一块丈许金砖虚影轰然砸落（消耗大量真元，符宝威能又耗一分）！';
+      out.text = isGoldBrick
+        ? att.name + '咬破指尖往金光砖符宝上一抹，半空里骤然爆开一团刺目金霞！一块丈许金砖虚影轰然砸落（消耗大量真元，符宝威能又耗一分）！'
+        : att.name + '并指一点、将灵力渡入剑符——符纸灰光大盛，一柄尺许灰色小剑破空而出，如灵蛇折转寒光流射直取要害（外人看去宛如飞剑，威能耗损一分）！';
+      if (fb.energyPool <= 0) {
+        const idx = att.inv.indexOf(fb);
+        if (idx >= 0) att.inv.splice(idx, 1);
+        out.destroyed = fbDef.name;
+        out.text += ' 符纸上最后一点流光散去，整张符箓寸寸碎裂化作飞灰——这件符宝的威能已彻底耗尽作废！';
+      }
     } else if (move === 'talisman' && Sref().countItem(att, 'talisman_huodan') > 0) {
       if ((att.mp || 0) >= 8) { att.mp -= 8; out.mpUsed = 8; } else { out.mpUsed = 0; }
       Sref().removeItem(att, 'talisman_huodan', 1);
@@ -678,7 +698,7 @@
     if ((hpRatio < fleeThreshold || (mpRatio < 0.16 && npc.maxMp > 0)) && rng().chance(S, (npc.personality.riskAversion / 100) * 0.9)) {
       return { kind: 'flee' };
     }
-    if (Sref().countItem(npc, 'fubao_jingguangzhuan') > 0 && (npc.mp || 0) >= 36 && rng().chance(S, 0.55)) return { kind: 'fubao' };
+    if (findFubao(npc) && (npc.mp || 0) >= 36 && rng().chance(S, 0.55)) return { kind: 'fubao' };
     if ((npc.personality.riskAversion < 50 || rng().chance(S, 0.35)) && (Sref().countItem(npc, 'poison_wutou') > 0 || Sref().countItem(npc, 'wpn_dutie') > 0)) return { kind: 'poison' };
     if (Sref().countItem(npc, 'talisman_huodan') > 0 && rng().chance(S, 0.3)) return { kind: 'talisman' };
     if (Sref().countItem(npc, 'item_feijian') > 0 && (npc.mp || 0) >= 14) return { kind: 'artifact' };
@@ -690,6 +710,6 @@
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
     sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
-    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove
+    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

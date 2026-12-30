@@ -212,7 +212,7 @@
       <p style="font-size:14.5px;line-height:1.85;">店小二热情招呼：“客官，上房一日一两二钱银子，包热水与早晚粗茶淡饭。您要歇几天？”</p>
       <div style="display:grid;gap:10px;margin-top:12px;">
         <button class="act-card" data-inn="3"><span class="ac-title">歇脚三日 · 花 1.5 两</span><span class="ac-sub">调养气血与真元回满，听大堂南来北往客商聊嘉元城消息</span></button>
-        <button class="act-card" data-inn="15"><span class="ac-title">长住半月 · 花 6 两</span><span class="ac-sub">安心打坐潜修半月并打听欧阳飞天动向</span></button>
+        <button class="act-card" data-inn="15"><span class="ac-title">长住半月 · 花 6 两</span><span class="ac-sub">安心打坐潜修半月并打听独霸山庄与欧阳飞天动向</span></button>
       </div>`, (rootEl, close) => {
       rootEl.querySelectorAll('[data-inn]').forEach(b => b.onclick = () => {
         const d = Number(b.getAttribute('data-inn'));
@@ -222,7 +222,7 @@
         p.silver = +(p.silver - cost).toFixed(1);
         Actions().advanceTime(S, d, 'cultivate', { autoPill: false });
         p.hp = p.maxHp; p.mp = p.maxMp;
-        FRX.Engine.Actions.pushRumorToPlayer(S, '悦来客栈客商议论：“墨府那位严夫人这两天又请了好几拨江湖好汉，听说是为了对付一个叫欧阳飞天的邪道高手！谁要是能帮墨府除掉这人，保准一辈子荣华富贵。”', true, '嘉元城');
+        FRX.Engine.Actions.pushRumorToPlayer(S, '悦来客栈客商议论：“墨府那位严夫人这两天又请了好几拨江湖好汉，听说是为了对付独霸山庄那个号称怒狮的庄主欧阳飞天！那可是横练霸王甲的武道宗师，寻常刀剑根本砍不动，谁要是能帮墨府除掉这人，保准一辈子荣华富贵。”', true, '嘉元城');
         close();
         ctx.toast('你在客栈舒舒服服歇了几日，气血精力尽复，还从邻桌商队嘴里听来了墨府的新动静。');
         ctx.refresh();
@@ -258,13 +258,13 @@
 
     if (loc === 'caimen') {
       add('wolfWar', '彩霞山局势 · 演武场与山门', S.world.wolfWar.state === 'erupted' ? '野狼帮正在攻山！厮杀声震天，前方已是血海一片——' : '拜访厉飞雨切磋武艺，或去议事正殿看看门内有什么风声', { danger: S.world.wolfWar.state === 'erupted' });
-      add('hall', '去议事正殿见马副门主', S.world.shenxianLing.ownerId === p.uid ? '【升仙令在你手里！】持此古令可请七玄门呈报仙门求仙缘' : '领门内杂役赏钱，查探野狼帮与仙门传闻');
+      add('hall', '去议事正殿见七玄门马副门主', S.world.shenxianLing.ownerId === p.uid ? '【升仙令在你手里！】持此古令可请七玄门呈报仙门求仙缘' : '领门内杂役赏钱，查探野狼帮与仙门传闻');
       add('cultivate', '寻一间清静客房静修', '借七玄门后山地脉灵气打坐吐纳、炼制丹药');
     }
 
     if (loc === 'jiayuan') {
       add('yanHall', '【墨府正门】求见严氏夫人', me(S).yindu ? '你身负至阴寒毒，暖阳宝玉是唯一的救命稻草！' : '墨府近日被欧阳飞天逼迫，传闻府中有一块极珍贵的暖阳宝玉', { danger: !!me(S).yindu, special: true });
-      add('ambush_ouyang', '去黑风巷蹲守欧阳飞天', S.people.npc_ouyang.dead ? '欧阳飞天已经伏诛（墨府之围已解）' : '这位炼气四层邪修夜里常在黑风巷出没——你可以埋伏杀他换取墨府重谢（凶险）', { danger: !S.people.npc_ouyang.dead });
+      add('ambush_ouyang', '潜赴独霸山庄寻欧阳飞天', S.people.npc_ouyang.dead ? '怒狮欧阳飞天已经伏诛（墨府之围已解）' : '独霸山庄庄主、横练霸王甲的凡人武道宗师——杀他可换墨府重谢（霸王甲极耐刀剑，备好符箓法器或先与严氏谋定再来，凶险）', { danger: !S.people.npc_ouyang.dead });
       add('inn', '城外悦来客栈歇脚打听', '花些银钱住店养伤回气，从商队口中套嘉元城与墨府的情报');
     }
 
@@ -325,10 +325,10 @@
       case 'hall': ctx.openDrawer('hall', {}); return;
       case 'yanHall': Stages().WorldStages.enterYanTalk(S); ctx.refresh(); return;
       case 'ambush_ouyang':
-        if (S.people.npc_ouyang.dead) { ctx.toast('欧阳飞天已经死了，这条邪路不会再有人来找你麻烦。'); return; }
+        if (S.people.npc_ouyang.dead) { ctx.toast('欧阳飞天已经死了，独霸山庄那边再没人能逼迫墨府。'); return; }
         FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
-          title: '黑风巷埋伏 · 硬撼欧阳飞天', art: 'manor_night', intent: 'kill', chaos: !!p.hasQuHun, safeNode: 'jiayuan',
-          intro: '黑风巷尾，夜雾像湿布一样裹住街道。你刚伏下身，一道阴恻恻的笑声便从头顶传来：“早闻有小耗子在附近打我的主意，原来是你这小娃！”欧阳飞天踏着瓦檐轻飘飘落下，手里弹出一溜蓝汪汪的毒针！'
+          title: '独霸山庄潜入 · 硬撼怒狮欧阳飞天', art: 'manor_night', intent: 'kill', chaos: !!p.hasQuHun, safeNode: 'jiayuan',
+          intro: '独霸山庄后园的月光被高墙筛成碎影。你刚翻过屋脊伏下身，院中便炸开一声洪钟般的暴喝：“何方鼠辈，敢闯老夫的独霸山庄！”魁梧如铁塔的欧阳飞天大步踏碎庭前青砖，双掌青筋暴起——霸王甲横练已运至极致，寻常刀剑砍上去只怕也要卷刃！'
         });
         ctx.refresh();
         return;
@@ -767,9 +767,9 @@
 
     if (type === 'hall') {
       const hasLing = S.world.shenxianLing.ownerId === p.uid;
-      return `<div style="font-size:14px;line-height:1.9;margin-bottom:12px;">议事正殿内香烟袅袅，马副门主高坐太师椅上。两边肃立着几名带刀长老，神色凝重——山下的野狼帮最近动作越来越大。</div>
+      return `<div style="font-size:14px;line-height:1.9;margin-bottom:12px;">议事正殿内香烟袅袅，七玄门马副门主高坐太师椅上。两边肃立着几名带刀长老，神色凝重——山下的野狼帮最近动作越来越大。</div>
         ${hasLing ? `<div class="act-card special" style="margin-bottom:10px;"><div class="ac-title">你怀里的升仙令正在发烫</div><div class="ac-sub">此令是越国七大仙门共同认下的引荐古令！若将此令呈给七玄门上层核实上报，仙门使者自会派人来接引你脱离凡尘武门、踏上真正的修仙大道。</div></div>
-        <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
+        <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请七玄门马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
         <div style="display:grid;gap:10px;">
           ${(() => { const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99))); return `<button class="act-card" data-fact="hallChore" ${hLeft > 0 ? 'disabled' : ''}><span class="ac-title">${hLeft > 0 ? '门内这批杂役已做完（还需 ' + hLeft + ' 日派新活）' : '应一门内跑腿杂役，挣些门内钱粮（耗三日）'}</span><span class="ac-sub">${hLeft > 0 ? '门内杂活有定数，不可连日包揽——可先照看药田或去差事榜接委托' : '扛粮扫院三日换 9 两辛苦钱（每 12 日一轮大活，不耽误正经修行）'}</span></button>`; })()}
           <button class="act-card" data-fact="hallAskWar"><span class="ac-title">向门中执事打听野狼帮与江湖仙门传闻</span><span class="ac-sub">收取风声进《听闻录》</span></button>

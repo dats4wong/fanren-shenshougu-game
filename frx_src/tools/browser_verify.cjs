@@ -401,7 +401,7 @@ async function main() {
       FRX.Engine.State.addItem(me, 'item_feijian', 1);
       FRX.Engine.State.addItem(me, 'talisman_huodan', 8);
       FRX.Engine.State.addItem(me, 'pill_yangjing', 5);
-      FRX.Stages.Combat.startCombat(S, 'npc_ouyang', { title: '墨府夜巷 · 截杀欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, safeNode: 'jiayuan', intro: '子时更鼓敲过三下，黑风巷口灯笼齐齐一暗，戴青铜鬼面的瘦长身影飘然落地，指尖腾起一缕幽幽碧火。' });
+      FRX.Stages.Combat.startCombat(S, 'npc_ouyang', { title: '独霸山庄 · 截杀怒狮欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, safeNode: 'jiayuan', intro: '月华如水洒在独霸山庄后园空地上，负手赏月的魁梧汉子转过身来，通体横练筋骨绷得咯咯作响——正是怒狮欧阳飞天。' });
       window.__FRX_TEST__.refresh();
     })()`);
     await cdp.shot('13_combat_ouyang.png');

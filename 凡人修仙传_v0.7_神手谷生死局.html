@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.8.0 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.8.1 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -3381,8 +3381,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     talisman_yufeng: { name: '御风符', cat: 'talisman', priceLS: 1.2, escapeBonus: 35, desc: '贴于腿上身轻如燕，极利赶路遁逃。' },
     talisman_dingshen: { name: '定神符', cat: 'talisman', priceLS: 3, soulShield: 18, desc: '镇心定神的灵符，于识海迷乱时护住一点灵台清明。' },
     item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
-    fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 120, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '结丹修士封存法宝威能所制的符宝！威能恐怖，但炼气修士法力浅薄，只能发挥十分之一二，且极耗真元。' },
-    fubao_sword_seal: { name: '剑光符宝残意', cat: 'note', priceLS: 0, desc: '关于符宝来历的一页记载：结丹修士将法宝部分威能封入特制符纸，低阶修士得之亦只能发挥十之一二。' },
+    fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 800, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '万宝楼（田掌柜）镇楼符宝，符纸绘金色长砖，封存结丹修士法宝威能。原著韩立以两株千年灵草（千年黄精芝等）换得；炼气期无法神凝炼法仅能发挥十之一二威能，威能耗尽即作废，绝非寻常坊市贱卖之物。' },
+    fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 
     // 特殊载体与信物
     mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。可盛放小绿瓶中取出的液滴，延缓其自然挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
@@ -3646,16 +3646,16 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     {
       uid: 'npc_jinguang', name: '金光上人', role: '流落江湖的野修士', isJinguang: true,
       rootKey: 'triple', rootLabel: '三灵根（中人之资）', faction: '无门无派（受野狼帮重金礼聘）', location: 'qingniu',
-      startAgeYears: 64, lifespanYears: 121, realm: '炼气', layer: 3, subStage: '后期',
+      startAgeYears: 44, lifespanYears: 121, realm: '炼气', layer: 3, subStage: '后期',
       hp: 96, maxHp: 96, mp: 74, maxMp: 74, shenClarity: 100, spiritSense: 24, soulPower: 30,
       silver: 260, spiritStone: 18,
-      inv: [ { id: 'fubao_jingguangzhuan', count: 1 }, { id: 'item_feijian', count: 1 }, { id: 'talisman_huodan', count: 3 }, { id: 'talisman_jingang', count: 2 }, { id: 'pill_huanglong', count: 2 } ],
+      inv: [ { id: 'fubao_sword_seal', count: 1, energyPool: 100 }, { id: 'talisman_huodan', count: 3 }, { id: 'talisman_jingang', count: 2 }, { id: 'pill_huanglong', count: 2 } ],
       personality: { riskAversion: 42, greed: 90, pride: 85, loyalty: 20 },
-      desire: '仗着仙家手段在凡人地界受万人跪拜、捞足灵石灵药',
-      attachment: '他怀里那块能保命的金光砖符宝',
-      secret: '修炼多年止步炼气三层不得寸进，靠那块真宝符箓在凡间作威作福，实则操控三四次就要喘半天',
+      desire: '仗着仙家手段在凡人地界受万人跪拜、捞足黄金灵石',
+      attachment: '黑匣里那张画灰色小剑的剑符，和一拍护体的金光符罩',
+      secret: '三尺侏儒，好金子如命；修炼多年止步炼气三层，靠黑匣剑符化作灰芒飞剑与护体金光在凡间作威作福。若遇法力远胜己者以驱物术隔空抹去灵力，剑符便会当场易主',
       portrait: 'jinguang', robe: 'goldrobe', knowsXianxia: true, hasShenxianLing: true,
-      bioTrace: '早年在越国某仙缘世家外围打杂学得粗浅仙法，偷了主家一件小物出逃，从此在江湖帮会间游荡混饭吃。'
+      bioTrace: '对外自称秦叶岭叶家弟子，实为收重金替江湖帮派卖命的散修；受贾天龙三千至八千两黄金礼聘上彩霞山对付七玄门，性命关头又拿叶家名头求饶。'
     },
     {
       uid: 'npc_yanshi', name: '严氏', role: '嘉元城墨府主母', isYanshi: true,
@@ -3670,15 +3670,15 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       portrait: 'yanshi', robe: 'maroon', knowsXianxia: false
     },
     {
-      uid: 'npc_ouyang', name: '欧阳飞天', role: '黑风渡邪修头目', isOuyang: true,
-      rootKey: 'four', rootLabel: '邪派炼气士（精血邪功）', faction: '黑风渡邪帮', location: 'jiayuan',
-      startAgeYears: 41, lifespanYears: 94, realm: '炼气', layer: 4, subStage: '中期', hp: 172, maxHp: 172, mp: 84, maxMp: 84, shenClarity: 100, spiritSense: 38, soulPower: 34,
-      silver: 520, spiritStone: 12,
-      inv: [ { id: 'poison_wutou', count: 3 }, { id: 'talisman_huodan', count: 4 }, { id: 'wpn_dutie', count: 3 }, { id: 'pill_yangjing', count: 2 } ],
-      personality: { riskAversion: 35, greed: 88, pride: 78, loyalty: 15 },
-      desire: '逼墨府交出墨居仁当年留下的秘药方与暗账，吞下墨府家产',
-      attachment: '他在黑风渡纠集的一帮亡命徒',
-      secret: '早年曾跟墨居仁学过半年药，因下毒害师父被逐，如今正邪结合练成“阴风爪”',
+      uid: 'npc_ouyang', name: '欧阳飞天', role: '独霸山庄庄主', isOuyang: true,
+      rootKey: 'none', rootLabel: '凡人（横练霸王甲）', faction: '独霸山庄', location: 'jiayuan',
+      startAgeYears: 43, lifespanYears: 94, realm: '凡人', layer: 0, subStage: '', hp: 240, maxHp: 240, mp: 0, maxMp: 0, shenClarity: 100, spiritSense: 18, soulPower: 16,
+      silver: 860, spiritStone: 0,
+      inv: [ { id: 'pill_yangjing', count: 3 } ],
+      personality: { riskAversion: 25, greed: 72, pride: 88, loyalty: 20 },
+      desire: '以独霸山庄为根基称雄越国南方武林，逼迫墨府与惊蛟会就范，扩张地下霸业',
+      attachment: '独霸山庄基业与他那身刀枪不入的“霸王甲”横练硬功',
+      secret: '纯凡人、体内无半分真元，外号“怒狮”，霸王甲刀枪难伤，第七弟子吴剑鸣安插在墨府；他不知仙家符宝厉害，见符箓灰芒来袭只当寻常暗器不闪不避',
       portrait: 'ouyang', robe: 'purple', knowsXianxia: false
     }
   ];
@@ -4594,6 +4594,15 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     return { shown: seeReal ? real : shown, real, seeThrough: seeReal, text: seeReal ? '你凝神以神识一扫，竟看穿了他的敛气伪装——他真实修为在' + realTxt + '！' : '你悄然探去，只觉他周身真元流转止于' + shownTxt + '。' };
   }
 
+  // 符宝检索：取背包中第一件 cat==='fubao' 且威能未耗尽的符宝（剑符/金光砖通用）
+  function findFubao(p) {
+    if (!p || !p.inv) return null;
+    return p.inv.find(x => {
+      const d = FRX.Data.Items[x.id];
+      return d && d.cat === 'fubao' && (x.energyPool == null || x.energyPool > 0);
+    }) || null;
+  }
+
   // F4 唯一交锋函数：玩家与 NPC、前台与后台全部走这里（零双标）
   function combatPowerBase(p) {
     const layerPart = (p.realm === '炼气' ? p.layer * 23 + (p.mp || 0) * 0.22 : 0);
@@ -4635,17 +4644,28 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         att._guardShield = (att._guardShield || 0) + 14;
         out.text += ' 招尾你手腕一翻使出缠丝手，一带一卸将对方反扑的劲道卸去三分（护体 +14）！';
       }
-    } else if (move === 'fubao' && Sref().countItem(att, 'fubao_jingguangzhuan') > 0) {
+    } else if (move === 'fubao' && findFubao(att)) {
+      const fb = findFubao(att);
+      const fbDef = FRX.Data.Items[fb.id] || { name: '符宝', power: 152 };
+      const isGoldBrick = fb.id === 'fubao_jingguangzhuan';
       const costMp = Math.min(att.mp || 0, 36);
       att.mp = Math.max(0, (att.mp || 0) - costMp);
       att.shenClarity = Math.max(5, (att.shenClarity || 100) - 18);
-      // 炼气修士只能激发符宝十分之一二威能，若真元不足威力再打折
+      // 炼气修士只能激发符宝十分之一二威能，若真元不足威力再打折（金光砖公式数值保持不变）
       const mpScale = costMp >= 30 ? 1 : 0.6;
-      out.dmg = Math.round(158 * 0.16 * mpScale * jitter + attLayer * 6);
+      const fBase = isGoldBrick ? 158 : (fbDef.power || 152);
+      out.dmg = Math.round(fBase * 0.16 * mpScale * jitter + attLayer * 6);
       out.special = 'fubao';
-      const fb = att.inv.find(x => x.id === 'fubao_jingguangzhuan');
       fb.energyPool = (fb.energyPool == null ? 100 : fb.energyPool) - 14;
-      out.text = att.name + '咬破指尖往金光砖符宝上一抹，半空里骤然爆开一团刺目金霞！一块丈许金砖虚影轰然砸落（消耗大量真元，符宝威能又耗一分）！';
+      out.text = isGoldBrick
+        ? att.name + '咬破指尖往金光砖符宝上一抹，半空里骤然爆开一团刺目金霞！一块丈许金砖虚影轰然砸落（消耗大量真元，符宝威能又耗一分）！'
+        : att.name + '并指一点、将灵力渡入剑符——符纸灰光大盛，一柄尺许灰色小剑破空而出，如灵蛇折转寒光流射直取要害（外人看去宛如飞剑，威能耗损一分）！';
+      if (fb.energyPool <= 0) {
+        const idx = att.inv.indexOf(fb);
+        if (idx >= 0) att.inv.splice(idx, 1);
+        out.destroyed = fbDef.name;
+        out.text += ' 符纸上最后一点流光散去，整张符箓寸寸碎裂化作飞灰——这件符宝的威能已彻底耗尽作废！';
+      }
     } else if (move === 'talisman' && Sref().countItem(att, 'talisman_huodan') > 0) {
       if ((att.mp || 0) >= 8) { att.mp -= 8; out.mpUsed = 8; } else { out.mpUsed = 0; }
       Sref().removeItem(att, 'talisman_huodan', 1);
@@ -4741,7 +4761,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if ((hpRatio < fleeThreshold || (mpRatio < 0.16 && npc.maxMp > 0)) && rng().chance(S, (npc.personality.riskAversion / 100) * 0.9)) {
       return { kind: 'flee' };
     }
-    if (Sref().countItem(npc, 'fubao_jingguangzhuan') > 0 && (npc.mp || 0) >= 36 && rng().chance(S, 0.55)) return { kind: 'fubao' };
+    if (findFubao(npc) && (npc.mp || 0) >= 36 && rng().chance(S, 0.55)) return { kind: 'fubao' };
     if ((npc.personality.riskAversion < 50 || rng().chance(S, 0.35)) && (Sref().countItem(npc, 'poison_wutou') > 0 || Sref().countItem(npc, 'wpn_dutie') > 0)) return { kind: 'poison' };
     if (Sref().countItem(npc, 'talisman_huodan') > 0 && rng().chance(S, 0.3)) return { kind: 'talisman' };
     if (Sref().countItem(npc, 'item_feijian') > 0 && (npc.mp || 0) >= 14) return { kind: 'artifact' };
@@ -4753,7 +4773,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
     sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
-    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove
+    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -5528,14 +5548,14 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (hl.yindu && hl.yindu.revealed && !hl.dead && S.day - (hl.yindu.revealDay || S.day) >= 120 && S.day % 5 === 0) {
       if (S.people.npc_ouyang && !S.people.npc_ouyang.dead) {
         // 与欧阳飞天搏杀准备度账本推演
-        const prep = 20 + hl.layer * 8 + (Sref().countItem(hl, 'item_feijian') > 0 ? 15 : 0) + (Sref().countItem(hl, 'poison_wutou') > 0 ? 10 : 0) + 18;
+        const prep = 20 + hl.layer * 8 + (Sref().countItem(hl, 'item_feijian') > 0 ? 15 : 0) + (Sref().countItem(hl, 'fubao_sword_seal') > 0 ? 25 : 0) + (Sref().countItem(hl, 'poison_wutou') > 0 ? 10 : 0) + 18;
         if (rng().chance(S, Math.min(0.94, prep / 100))) {
-          killOuyang(S, '死在一位姓韩的年轻神医的毒针与火弹之下');
+          killOuyang(S, Sref().countItem(hl, 'fubao_sword_seal') > 0 ? '在独霸山庄赏月时被一位年轻神医以剑符灰芒枭首' : '在独霸山庄被一位姓韩的年轻神医刺死');
           S.world.ouyangDefeated = true;
           S.people.npc_yanshi.inv = S.people.npc_yanshi.inv.filter(x => x.id !== 'item_warm_jade');
           hl.yindu = null; // 彻底化解！
-          Sref().addLifeLog(S, hl.uid, '韩立远赴嘉元城，替墨府除去欧阳飞天之患，借得严氏陪嫁暖阳宝玉贴身温养三日，除尽骨髓阴毒。');
-          FRX.Engine.Clock.pushWorldRumor(S, 'jiayuan', '听说了么？黑风渡那个凶名昭著的欧阳飞天被人宰了！出手的是个看着斯斯文文的年轻神医，如今嘉元城墨府把他奉为上宾呢！', true);
+          Sref().addLifeLog(S, hl.uid, '韩立远赴嘉元城，入独霸山庄除去怒狮欧阳飞天之患，借得严氏陪嫁暖阳宝玉贴身温养三日，除尽骨髓阴毒。');
+          FRX.Engine.Clock.pushWorldRumor(S, 'jiayuan', '听说了么？独霸山庄那个练霸王甲、号称怒狮的欧阳飞天被人宰了！出手的是个看着斯斯文文的年轻神医，如今嘉元城墨府把他奉为上宾呢！', true);
         }
       } else {
         hl.yindu = null;
@@ -5686,12 +5706,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       // 飞剑与符宝流转给韩立（若存在其账本）
       const jg = S.people.npc_jinguang;
       jg.inv = jg.inv.filter(x => {
-        if (x.id === 'item_feijian' || x.id === 'fubao_jingguangzhuan' || x.id === 'talisman_huodan') {
-          Sref().addItem(hl, x.id, x.count || 1); return false;
+        if (x.id === 'item_feijian' || x.id === 'fubao_jingguangzhuan' || x.id === 'fubao_sword_seal' || x.id === 'talisman_huodan') {
+          Sref().addItem(hl, x.id, x.count || 1, x.energyPool != null ? { energyPool: x.energyPool } : undefined); return false;
         }
         return true;
       });
-      Sref().addLifeLog(S, hl.uid, '野狼帮攻山一役，你趁着乱局杀掉了那个叫金光上人的修士，从他贴身锦囊里摸出了一块刻着“升仙”二字的木牌。');
+      Sref().addLifeLog(S, hl.uid, '野狼帮攻山一役，你趁着乱局杀掉（并以驱物手段夺符）了那个叫金光上人的修士，从他处得了一块刻着“升仙”二字的木牌，还有那张画着灰色小剑的剑符。');
     } else if (!playerOwnsToken) {
       // 令牌不在玩家手里而韩立又拿不到：金光上人死于乱军，令牌遗落现场或流散江湖
       S.world.shenxianLing.ownerId = 'field:caimen';
@@ -6442,13 +6462,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     },
     {
       age: '南下嘉元城', title: '墨府借暖阳宝玉',
-      canon: '韩立带着墨居仁的信物南下嘉元城求见严夫人。恰逢炼气四层邪修欧阳飞天觊觎墨府财产药方、逼迫严氏。韩立或以助墨府除贼的人情借玉，或付押金立借据，最终在偏房借暖阳宝玉温养拔除阴毒。',
-      why: '两条稳路任选：①不想赌命就掏 150 两押金租玉（三日温养后还玉退 100 两，净花 50 两，搜墨的遗物后银钱绰绰有余）；②想走快意侠义路就替严氏杀欧阳飞天，但他有炼气四层实力（172 血、带毒针），动手前务必多备毒粉袖箭、借曲魂协同或先提修为，否则押押金更稳。',
+      canon: '韩立带着墨居仁的信物南下嘉元城求见严夫人。独霸山庄庄主「怒狮」欧阳飞天（纯凡人武道宗师、横练霸王甲，派第七弟子吴剑鸣渗透墨府）逼迫墨府。原著韩立潜入独霸山庄数日，趁其独自赏月祭剑符枭首，提首级换暖阳宝玉温养拔毒。游戏内亦保留人情除贼借玉或付押金租玉双路。',
+      why: '两条稳路任选：①不想赌命就掏 150 两押金租玉（三日温养后还玉退 100 两，净花 50 两，搜墨的遗物后银钱绰绰有余）；②想走快意侠义路就替严氏除掉怒狮欧阳飞天——他是凡人武道宗师（240 血、霸王甲极耐拳脚刀剑），若有剑符（原著韩立即凭此剑）可在严氏面板直接选「剑符暗袭」一剑破之，否则备足符箓法器或借曲魂协同再动手，否则付押金更稳。',
       scope: '本片可玩 · 指引第四卷后半'
     },
     {
       age: '约 18 岁 · 越历六十八年前后', title: '野狼帮大战夺升仙令',
-      canon: '野狼帮举兵攻打七玄门总坛彩霞山，掀起血雨腥风。江湖散修金光上人（炼气三层，怀揣符宝金光砖与一枚古令「升仙令」）亦卷入局中。韩立在乱局中渔翁得利，夺得升仙令。',
+      canon: '野狼帮举兵攻打七玄门总坛彩霞山，掀起血雨腥风。散修金光上人（炼气三层，金丝红袍三尺侏儒，黑匣中祭画灰小剑的「剑符」化作灰芒飞剑，另持一枚古令「升仙令」）受贾天龙重金礼聘卷入局中。原著韩立以驱物术隔空夺其剑符、火弹术焚杀金光上人，并夺得升仙令。',
       why: '原著韩立从来不是逢硬茬就莽上去：他等的是局势大乱时的空隙与后手。升仙令可请七玄门直接呈报越国七大仙门（掩月宗、黄枫谷、灵兽山、清虚门、化刀坞、天阙堡、巨剑门）验令引荐，免去升仙大会搏杀。',
       scope: '本片可玩 · 指引第五卷（世界时钟自走，不等任何人）'
     },
@@ -6708,7 +6728,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           ? '墨居仁这老狐狸临死还在解药里藏了后手：阴寒慢毒发作之日便是死期。如今唯一能救你的是远在嘉元城墨府严氏手中的嫁妆——暖阳宝玉。'
           : '反杀墨居仁只是第一关！这老狐狸一辈子用毒算计人，他最后递给你的那颗解药真有那么干净？原著里的韩立，是在拆开他留下的绝笔家书后才发现真相的……',
         steps,
-        tip: '见到严氏后两条稳路任选：① 最省心不赌命——付 150 两押金立借据用玉（三日温养后还玉退你 100 两，实际只花 50 两）。搜墨居仁后屋遗物可拿他约 380 两私房银，若还没拿就回神手谷后屋翻检床底暗格，或接差事凑钱；② 快意原著路——立诺替她杀欧阳飞天免费借玉，但他是炼气四层邪修（172 血），请先备毒粉袖箭、善用曲魂助战，或先提修为再动手。',
+        tip: '见到严氏后两条稳路任选：① 最省心不赌命——付 150 两押金立借据用玉（三日温养后还玉退你 100 两，实际只花 50 两）。搜墨居仁后屋遗物可拿他约 380 两私房银，若还没拿就回神手谷后屋翻检床底暗格，或接差事凑钱；② 快意原著路——替她除掉独霸山庄的怒狮欧阳飞天换免费借玉。他是横练霸王甲的凡人武道宗师（240 血），若有剑符可在严氏面板用「剑符暗袭」直接暗袭，否则请备足符箓、善用曲魂助战或先提修为。',
         warn: revealed ? '阴毒发作倒计时：' + left + ' 天' : '信件与阴毒未明（越早查明白越安全）',
         buttons: btns.slice(0, 3)
       };
@@ -6734,7 +6754,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         lore: '最凶险的三道鬼门关你已经迈过去了！往后原著韩立将第一次真正走进仙门视野——契机就在彩霞山那场大战，与那块能让越国七大仙门为你破例引荐的古木升仙令。',
         steps,
         tip: spoiler
-          ? '升仙令在散修金光上人（炼气三层，带着极凶的「金光砖符宝」）手里。别正面硬吃符宝，留意世界时钟推进到越历 68 年前后的野狼帮大战，在大混战里寻机或战后捡漏。拿到令后去彩霞山「议事正殿」献给马副门主即可请仙使验令，也可以留在人间继续种田闯江湖！'
+          ? '升仙令在散修金光上人（炼气三层，揣着一张能化作灰芒飞剑的「剑符」符宝）手里。别轻视那张灰色小剑符箓（剑符远比凡铁凌厉），留意世界时钟推进到越历 68 年前后的野狼帮大战，在大混战里寻机或战后捡漏。拿到令后去彩霞山「议事正殿」献给马副门主即可请仙使验令，也可以留在人间继续种田闯江湖！'
           : '提示：时代事件按自己的日历到来。想搏仙缘就留意彩霞山的风云与古令归属；想自由种田也无人强迫你。',
         warn: ww.state === 'erupted' ? '彩霞山大战正在进行！' : null,
         buttons: btns
@@ -7245,7 +7265,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           id: 'y2p', title: '【周全备战】南下前备齐护身符箓、毒粉与盘缠押金',
           where: '青牛镇铁匠暗器铺（铁莲子/乌头毒粉/火弹符）+ 药庐',
           desc: '从墨屋里搜出的银两先别乱花，留足 150 两「租玉押金」保命；多余的钱去铁匠暗器铺买精钢短刃、透骨铁莲子、乌头毒粉，路上与嘉元城斗法都能救命。',
-          cost: '留足 150 两押金后，余钱置办行头', canon: '原著韩立南下时身上虽有几件墨居仁遗物，但面对炼气四层邪修欧阳飞天依然步步惊心，多备暗器毒粉就是多条命。',
+          cost: '留足 150 两押金后，余钱置办行头', canon: '原著韩立南下时身上虽有几件墨居仁遗物，但他未正面硬撼，而是潜入独霸山庄摸清欧阳飞天习性，以剑符趁其赏月不备一举枭首——仙家符宝对凡人武道宗师正是降维打击。',
           done: p.silver >= 150 && (cnt(p, 'wpn_dutie') + cnt(p, 'poison_wutou') + cnt(p, 'wpn_feizhen') >= 2 || talisman >= 2),
           act: 'open_shop_smith', btn: '去置办防身行头', card: '', nav: ''
         }));
@@ -7262,9 +7282,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           id: 'y4', title: '进墨府正厅见严氏：走「稳妥借玉」或「除贼人情」',
           where: '嘉元城中栏「【墨府正门】求见严氏夫人」',
           desc: prep
-            ? '周全备战建议：优先走「付 150 两押金租玉」这条免战路线（三日温养后还玉退 100 两，净花 50 两），不伤筋动骨。若你执意杀欧阳飞天，请先确认自己有四层修为与符箓毒粉！'
+            ? '周全备战建议：优先走「付 150 两押金租玉」这条免战路线（三日温养后还玉退 100 两，净花 50 两），不伤筋动骨。若你执意正面杀欧阳飞天，请先备好符箓法器或剑符！'
             : '两条活路任选：①手上有 150 两银就直接「付押金借暖阳宝玉」最稳（净花 50 两）；②想省押金又有实力，可帮严氏杀欧阳飞天换免费借玉。',
-          cost: '借玉押金 150 两（可退 100 两）/ 杀欧阳风险极高', canon: '欧阳飞天是炼气四层的魔道邪修，原著韩立也是谋划之后才下手的，并非莽撞硬拼。',
+          cost: '借玉押金 150 两（可退 100 两）/ 剑符暗袭或持符截杀最稳', canon: '欧阳飞天是无真元的凡人武道宗师（怒狮、霸王甲），原著韩立正是靠剑符趁其赏月将其一剑斩杀，并非靠邪修对轰。',
           done: p.yindu === null || !p.yindu, act: 'yan_hall', btn: '前往墨府见严氏', card: 'yanHall', nav: '', isGate: true
         })
       );
@@ -7289,7 +7309,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         steps.push(mkStep({
           id: 'f1p', title: '【周全备战】备足火弹符与防身法器再接近大战',
           where: '坊市 / 铁匠铺 / 墨居仁遗物清点',
-          desc: '金光上人手里有符宝「金光砖」，硬吃一下不死也残。进乱局前务必带足火弹符（建议 6 张以上）与符箓盾/短刃，能用符箓解决绝不近身肉搏。',
+          desc: '金光上人黑匣里那张剑符祭出后是灰芒小剑（能空中折转、削断手臂），硬吃一记极疼。进乱局前务必带足火弹符（建议 6 张以上）与符箓盾/短刃，能用符箓解决绝不近身肉搏。',
           cost: '符箓与暗器银钱开销数十两', canon: '原著韩立能胜金光上人，靠的是算计、隐忍与抓住破绽，而不是跟符宝硬碰硬。',
           done: talisman >= 6, act: 'open_bag', btn: '盘点行藏符箓', card: '', nav: 'open_bag'
         }));
@@ -7305,7 +7325,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         mkStep({
           id: 'f3', title: '野狼帮大战爆发时：浑水摸鱼夺「升仙令」',
           where: '大战爆发后彩霞山/神手谷顶部「踏入大战战场」卡 → 战场抉择',
-          desc: '大战进入混战阶段后，留意战场里关于「金光上人」和「古令」的际遇选项。别一上来去跟大股兵马硬拼，盯着持令的散修下手；若与金光上人交手，优先点「掷出火弹符」等符箓压制，切勿连回合只观察不出手。' + (hasLing ? '（你已夺得升仙令！）' : ''),
+          desc: '大战进入混战阶段后，留意战场里关于「金光上人」和「古令」的际遇选项。剑符若入你手（击杀金光上人后耐下性子搜暗袋），后续嘉元城线大有神威。别一上来去跟大股兵马硬拼，盯着持令的散修下手；若与金光上人交手，优先点「掷出火弹符」等符箓压制，切勿连回合只观察不出手。' + (hasLing ? '（你已夺得升仙令！）' : ''),
           cost: '战场抉择凶险，战前丹药符箓越足越稳', canon: '原著韩立正是在七玄门与野狼帮大战的乱局中，斩杀了怀璧其罪的金光上人，意外得升仙令。',
           done: hasLing, act: 'go_caimen', btn: '去彩霞山一带查看', card: '', nav: ''
         }),
@@ -7440,7 +7460,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         ? mkStep({ id: 'q3', title: '升仙令仙缘已到手：备好盘缠赴正殿引荐', where: '彩霞山「议事正殿」方向', desc: '升仙令已与你结缘（或已走献令门路），下一步可赴彩霞山议事正殿献令引荐，争取仙门测灵资格。', cost: '随时可去正殿查看', canon: '原著韩立以升仙令得入黄枫谷，省去升仙大会血拼。', done: true, act: 'open_hall', btn: '去议事正殿看引荐门路', card: 'hall', nav: '' })
         : (p.location !== 'caimen'
           ? mkStep({ id: 'q3', title: '筹谋升仙令门路：先去彩霞山方向落脚', where: '山河舆图 → 彩霞山方向探查落脚', desc: '约越历 68 年前后彩霞山野狼帮大战前后会牵出升仙令争夺。先赶到彩霞山一带落脚打探，摸清当地差事与七玄门外围门路——正史世界时钟自走，机会未到前先把落脚点站稳。', cost: '长途赶路花天数与盘缠', canon: '原著韩立夺升仙令后入黄枫谷，自创角色亦可走这条捷径，或等大战自走找机缘。', done: false, act: 'go_caimen', btn: '去彩霞山方向探查', card: '', nav: '' })
-          : mkStep({ id: 'q3', title: '立足彩霞山攒盘缠，盯住野狼帮与升仙令风声', where: '彩霞山「差事榜」接活攒本钱（边过日边等正史变局）', desc: '你已身在彩霞山。野狼帮攻山大战随世界时钟自走（约在越历 67 年腊月前后，正史倒计时可在本卷顶部查看），反复赶路刷不出升仙令。趁变局未至，先在差事榜接活赚银囤丹，或点顶栏「静修一月 / 闭关三月」过日蓄势；一旦山下爆发大战，在 30 天内点主界面「看一眼战局」参战夺令（拖过 30 天大战自行落幕，升仙令多半落入他人之手）。夺令切记保命：金光上人有飞剑符宝，硬拼极易遭绝杀！战前宜备几张火弹符；开战后先观察金光底细，交手优先点「掷出火弹符」或把底细透给韩立借势夹击，气血过半立刻点「沿后山小道撤出战场」——命在才有仙缘。', cost: '差事需按期交付；盘缠与修为都是日后献令的本钱', canon: '原著韩立夺升仙令后入黄枫谷；散修无门无派，拼的是耐心、家底与时机。', done: false, act: 'open_jobs', btn: '去差事榜接活攒本钱', card: '', nav: '' })),
+          : mkStep({ id: 'q3', title: '立足彩霞山攒盘缠，盯住野狼帮与升仙令风声', where: '彩霞山「差事榜」接活攒本钱（边过日边等正史变局）', desc: '你已身在彩霞山。野狼帮攻山大战随世界时钟自走（约在越历 67 年腊月前后，正史倒计时可在本卷顶部查看），反复赶路刷不出升仙令。趁变局未至，先在差事榜接活赚银囤丹，或点顶栏「静修一月 / 闭关三月」过日蓄势；一旦山下爆发大战，在 30 天内点主界面「看一眼战局」参战夺令（拖过 30 天大战自行落幕，升仙令多半落入他人之手）。夺令切记保命：金光上人的剑符灰芒（形似飞剑）凌厉异常，硬拼极易遭绝杀！战前宜备几张火弹符；开战后先观察金光底细，交手优先点「掷出火弹符」或把底细透给韩立借势夹击，气血过半立刻点「沿后山小道撤出战场」——命在才有仙缘。', cost: '差事需按期交付；盘缠与修为都是日后献令的本钱', canon: '原著韩立夺升仙令后入黄枫谷；散修无门无派，拼的是耐心、家底与时机。', done: false, act: 'open_jobs', btn: '去差事榜接活攒本钱', card: '', nav: '' })),
       mkStep({ id: 'q4', title: '仙缘到手后：赴七玄门议事正殿引荐测灵', where: '彩霞山「议事正殿见马副门主」', desc: '持升仙令或门内引荐在正殿献令，约 75 天后仙门使者前来测灵接引——届时你才会正式知道自己的灵根品相！', cost: '剧情关口（推进 75 天迎来使者）', canon: '仙门测灵碑前，灵根有几色、成色如何才会真正水落石出。', done: !!S.flags.shenxianOffered, act: 'open_hall', btn: '去议事正殿看引荐门路', card: 'hall', nav: '', isGate: true })
     ];
     return wrapReturn(label, '散修入仙门两条路：拼升仙令引荐，或靠实打实修为等升仙大会。');
@@ -7538,8 +7558,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (kind === 'card') {
       if (key === 'ambush_ouyang') {
         return wrap({
-          title: '黑风巷截杀 · 硬撼炼气四层邪修欧阳飞天',
-          will: '点击后将直接进入与欧阳飞天（炼气四层、172 气血、使毒针）的生死斗法！斗法不是切磋，输了真的会死。',
+          title: '独霸山庄截杀 · 硬撼怒狮欧阳飞天',
+          will: '点击后将直接进入与欧阳飞天（凡人武道宗师、横练霸王甲，240 气血）的生死斗法！他没有修仙真元，但横练气血浑厚极耐打，符箓法器远胜拳脚刀剑。斗法不是切磋，输了真的会死。',
           recommends: [
             { text: '修为已达炼气四层（当前 ' + p.layer + ' 层）', ok: p.layer >= 4 },
             { text: '随身丹药（养精丹/黄龙丹/金髓丸）≥ 4 粒', ok: (yang + cnt(p, 'pill_huanglong')) >= 4 },
@@ -9044,12 +9064,12 @@ hanli: [
     },
     {
       id: 'ouyang_dead', order: 9, icon: '符',
-      title: '炼气四层，已是凡人眼里的天',
-      sub: '符箓与法器：仙家手段初显',
-      lockHint: '黑风渡逼上门来的那位邪修，正等着你的真元、武艺和符箓给个说法……',
-      canonRef: '原著第一卷末至第二卷初 · 韩立初用仙家符箓与低阶斗法相关章回（注：本切片欧阳飞天战为游戏化重构）',
-      animeRef: '动画《凡人风起天南》低阶斗法段落（火弹符、法器飞剑实战表现）',
-      story: '在镜州这种凡人地界，炼气四层的邪修加几张火弹符，已经能压得一个豪门大族抬不起头。你打赢这一仗，靠的已经不是单纯拳脚——你包里那点灵石、丹药、符箓和法器，在江湖人眼里跟神仙法宝没区别。这就是修仙世界很残酷的一条分级常识：炼气四层放在越国仙门里只是刚入门的外门弟子，连一口像样的法器都未必买得起；但放到凡人城市，他就是能决定几百条人生死的存在。而韩立比别的炼气三层修士多出来的东西，正是你在神手谷一天天攒下的丹药、小瓶家底和保命心思。',
+      title: '怒狮霸王甲，难挡一剑灰芒',
+      sub: '独霸山庄与剑符：凡人武道之巅撞上仙家符宝',
+      lockHint: '城外独霸山庄那个号称怒狮、练霸王甲的武道宗师，正等着你的符箓与剑光给个说法……',
+      canonRef: '原著第二卷《初踏修仙路》第 123～126 章 · 嘉元城墨府交易、独霸山庄怒狮欧阳飞天与剑符初用',
+      animeRef: '动画《凡人风起天南》墨府嘉元城篇与剑符斩敌段落',
+      story: '独霸山庄庄主欧阳飞天，江湖人称“怒狮”，一身霸王甲横练硬功练到了凡人武道的顶峰——寻常刀枪砍上去连白印都难留，麾下第七弟子吴剑鸣还安插在墨府眼皮底下。这样一尊江湖杀神，在凡人眼里几乎就是不可战胜的魔神。可韩立怎么杀他的？潜入山庄摸清他夜夜独自赏月的习性，祭出那张画着灰色小剑的剑符。欧阳飞天自恃横练无敌，只把灰芒当作普通暗器连躲都没躲，下一瞬便身首异处。这就是「仙凡之别」最冷酷的真相：你苦修十年拳掌熬不过的一身横练筋骨，在修仙者一张符宝面前，比纸薄不了多少。',
       hook: '原著里韩立第一次拿法器跟真正的修仙者斗法，远比这场更险。想知道法器、符宝、法宝之间怎么分级？去看汇编里的道具设定或直接读太南谷篇章。'
     },
     {
@@ -9059,7 +9079,7 @@ hanli: [
       lockHint: '彩霞山的平静不会一直持续。山下的野狼帮正在招兵买马，还重金请了个不一般的靠山……',
       canonRef: '原著第一卷《七玄门风云》终局 · 野狼帮攻山与金光上人斗法章回',
       animeRef: '动画《凡人风起天南》第一季收官大战：七玄门保卫战后山决战（动作与法术大场面）',
-      story: '野狼帮倾巢攻打七玄门，背后站着一位受重金礼聘的「仙师」——金光上人。在七玄门弟子眼里，这位矮胖道士会放护体金光、祭出飞剑，简直是神仙下凡，再勇武的堂主在他面前也像纸糊的一样。可你要是跳出凡人视角看：金光上人不过是个炼气三层的散修混混，连正经仙门都没资格进，靠的是一块用几次就法力枯竭的「金光砖符宝」和一把粗劣飞剑在江湖上招摇撞骗！原著这一卷的大高潮，讲的就是「仙凡之别」四个字第一次血淋淋地砸在凡人江湖头上。韩立能不能破开那层金光，成了决定七玄门上下几千人生死的关键。',
+      story: '野狼帮倾巢攻打七玄门，背后站着一位受八千两黄金礼聘的「仙师」——金光上人。在七玄门弟子眼里，这位金丝红袍的三尺侏儒一拍黄符就有护体金光护体、黑匣一开便放出一道如臂使指、会拐弯断臂的灰芒「飞剑」，简直是神仙下凡，再勇武的堂主在他面前也像纸糊的一样。可你要是跳出凡人视角看：金光上人不过是个炼气三层的散修，靠一张画着灰色小剑的「剑符」符宝与金光符在江湖上装神弄鬼！原著韩立看穿了灰芒由驱物诀驱动，直接以驱物术隔空抹掉侏儒的灵力把剑符收进自己怀里——侏儒顿时失了最大底气，最后被他以火弹术烧成飞灰。而这张剑符，后来一路随韩立南下，在嘉元城独霸山庄立下了首功。',
       hook: '这是原著第一卷的收官大高潮，动画第一季的大决战也集中在这里。看完小说第一卷直接连看动画最后几集，体验极佳。'
     },
     {
@@ -9099,20 +9119,20 @@ hanli: [
       done: (S) => S.world.moStage === 'duoshe_done' || S.world.moStage === 'mo_dead_early' || !!(S.people.npc_mo && S.people.npc_mo.dead)
     },
     {
-      id: 'ms_city', num: '三', seal: '府', title: '嘉元城墨府 · 豪门与邪修', sub: '带着一封沉重的书信，进越国南部大城',
-      desc: '了结神手谷之事后（尤其若身上被暗下寒毒），打开「山河舆图」南下嘉元城（若身中寒毒，路上别乱耽搁，提前备足回程余量）。去墨府见严氏，面对黑风渡欧阳飞天的逼迫，你可以选择除敌换宝玉、或攒够银钱押金租借宝玉，化解身上的催命寒毒，也看清墨家后宅的另一段人情。',
+      id: 'ms_city', num: '三', seal: '府', title: '嘉元城墨府 · 豪门与独霸山庄', sub: '带着一封沉重的书信，进越国南部大城',
+      desc: '了结神手谷之事后（尤其若身上被暗下寒毒），打开「山河舆图」南下嘉元城（若身中寒毒，路上别乱耽搁，提前备足回程余量）。去墨府见严氏，面对城外独霸山庄怒狮欧阳飞天的逼迫，你可以选择除敌换宝玉、或攒够银钱押金租借宝玉，化解身上的催命寒毒，也看清墨家后宅的另一段人情。',
       howTo: '入口：中栏顶部「山河舆图」→ 嘉元城·墨府；进城后去「嘉元城墨府」登门。',
       done: (S) => !!(S.flags.yinduCured || (S.world.yan && S.world.yan.ouyangDead && S.people[S.playerUid].yindu == null && S.flags.yinduCured))
     },
     {
       id: 'ms_war', num: '四', seal: '战', title: '山门风云 · 初见仙师手段', sub: '野狼帮攻山，凡人武夫第一次直面符箓飞剑',
-      desc: '江湖从不因你忙于修炼而停摆。山下的野狼帮正在壮大，重金请来一位黄袍野修士「金光上人」。回彩霞山或神手谷看看风声，准备好火弹符、金髓丸、养精丹与兵刃毒物。在这场大战里，你会第一次真切体会什么叫「仙凡之别」，也有机会从野修士手里争得一块改变仙缘的牌子。',
+      desc: '江湖从不因你忙于修炼而停摆。山下的野狼帮正在壮大，重金请来一位金丝红袍的侏儒修士「金光上人」。回彩霞山或神手谷看看风声，准备好火弹符、金髓丸、养精丹与兵刃毒物。在这场大战里，你会第一次真切体会什么叫「仙凡之别」，也有机会从野修士手里争得一块改变仙缘的牌子。',
       howTo: '入口：左栏去处「彩霞山 · 七玄门」、山河舆图观察山口红光（大战由世界时钟自走触发）。',
       done: (S) => S.world.wolfWar.state === 'erupted' || S.world.shenxianLing.ownerId === S.playerUid || !!(S.people.npc_jinguang && S.people.npc_jinguang.dead)
     },
     {
       id: 'ms_ling', num: '五', seal: '令', title: '升仙令 · 通往仙门的古信物', sub: '取得越国七大仙门认可的古令，呈递仙门',
-      desc: '升仙令（一块篆刻古文的木牌）起初流转在野修士金光上人手中，它在越国修仙界分量极重，能免去散修拿命抢名额的厮杀。拿到它之后，去彩霞山「七玄门议事正殿」将其呈递宗门上报仙门——从呈递那一刻起算，约 75 天后黄枫谷执事仙师会踏剑来到七玄门。注意这 75 天里世界不暂停，仇家与危险照样找你，先备好盘缠丹药与防身手段。',
+      desc: '升仙令（一块篆刻古文的木牌）起初流转在散修金光上人手中，它在越国修仙界分量极重，能免去散修拿命抢名额的厮杀。拿到它之后，去彩霞山「七玄门议事正殿」将其呈递宗门上报仙门——从呈递那一刻起算，约 75 天后黄枫谷执事仙师会踏剑来到七玄门。注意这 75 天里世界不暂停，仇家与危险照样找你，先备好盘缠丹药与防身手段。',
       howTo: '入口：山河舆图去「彩霞山 · 七玄门」→ 左栏去处或场景卡「七玄门议事正殿」→ 呈递升仙令。',
       done: (S, p) => !!(S.flags.shenxianClearedForAscend || Laws().rootKnowledgeOf(p) === 'measured')
     },
@@ -9474,6 +9494,7 @@ hanli: [
     const mpRatio = foe.maxMp > 0 ? Math.max(0, foe.mp) / foe.maxMp : 0;
     const mpLabel = foe.maxMp <= 0 ? (foe.realm === '炼气' ? '气机极微' : '无真元') : (mpRatio >= 0.72 ? '真元充盈' : (mpRatio >= 0.42 ? '真元尚足' : (mpRatio >= 0.18 ? '消耗过半' : '真元将竭')));
     const isWindup = st.foeWindup === 1;
+    const fbItem = FRX.Engine.Laws.findFubao(me);
     const actions = [
       { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏') },
       { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: isWindup ? '【贴身破势】刀剑拳脚贴身抢攻，武艺路数利于打断对方蓄势' : '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
@@ -9484,7 +9505,7 @@ hanli: [
     ];
     if (cnt('item_feijian') > 0) actions.push({ key: 'artifact', label: '祭起飞剑法器斩敌', sub: '耗真元与神识，威力强横' });
     if (cnt('talisman_huodan') > 0) actions.push({ key: 'talisman', label: '掷出火弹符', sub: '消耗 1 张火弹符，符火瞬发（剩 ' + cnt('talisman_huodan') + ' 张）' });
-    if (cnt('fubao_jingguangzhuan') > 0) actions.push({ key: 'fubao', label: '祭出金光砖符宝！', sub: '耗约 36 真元与心神，激发符宝威能（炼气仅能用其十之一二）' });
+    if (fbItem) actions.push({ key: 'fubao', label: '祭出' + FRX.Data.Items[fbItem.id].name + '！', sub: '耗约 36 真元与心神激发符宝威能（炼气仅能发挥十之一二；当前符宝威能余 ' + Math.max(0, Math.round(fbItem.energyPool == null ? 100 : fbItem.energyPool)) + '%，耗尽即化作飞灰）' });
     if (cnt('pill_yangjing') > 0) actions.push({ key: 'heal', label: '吞服养精丹疗伤', sub: '恢复气血（剩 ' + cnt('pill_yangjing') + ' 粒）' });
     if (ally && !ally.dead) actions.push({ key: 'ally_combo', label: '与' + ally.name + '打声招呼夹击', sub: '吸引火力让他绕后下狠手（联手有默契也有风险）' });
     actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: isWindup ? '【游走破招】看准其气机运转空门欺身一扰，必定瓦解此番蓄势（另获破绽加成）' : '小亏换大胜：识破对方符宝与招式空档' });
@@ -9584,7 +9605,7 @@ hanli: [
     } else {
       let mv = key;
       if (key === 'artifact' && Sref().countItem(me, 'item_feijian') === 0) mv = 'strike';
-      if (key === 'fubao' && Sref().countItem(me, 'fubao_jingguangzhuan') === 0) mv = 'strike';
+      if (key === 'fubao' && !FRX.Engine.Laws.findFubao(me)) mv = 'strike';
       const r = Laws().resolveStrike(S, me, foe, mv);
       const rawDmg = r.dmg || 0;
       if (mv !== 'guard') { playerAttacked = true; playerHitDmg += rawDmg; }
@@ -9836,7 +9857,10 @@ hanli: [
       deadP.inv = [];
       copiedInv.forEach(it => {
         if ((it.count || 1) <= 0) return;
-        Sref().addItem(me, it.id, it.count || 1, it.ageYears ? { ageYears: it.ageYears } : undefined);
+        const extraMeta = {};
+        if (it.ageYears) extraMeta.ageYears = it.ageYears;
+        if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });
       // 升仙令实体唯一转移
@@ -10390,7 +10414,7 @@ hanli: [
         '【墨居仁绝笔家书（节选）】“……吾妻严氏：若见此信，吾恐已不在人世。当年余子童授吾夺舍续命之法，吾为活命不得不试。那具躯壳若是灵根幼苗更佳，为防夺舍失手后对方追索，吾在那解药中暗掺了一丝至阴寒毒——此毒非药石可解，发作之时，唯吾当年自极北寒地偶得、后留作汝嫁妆之「暖阳宝玉」可化解。宝玉至阳温和，贴身温养三日，阴毒自散。……吾自知罪孽深重，只是凡人不甘死耳。若有一日那少年真拿着此信去墨府，望汝念他饶过墨府上下，莫要结怨……”',
         yinduMsg,
         (S.people.npc_ouyang && !S.people.npc_ouyang.dead
-          ? '信的末尾还提了一句让你心头微动的地名：越国南部嘉元城墨府，如今正被一个名叫欧阳飞天的邪道仇人纠缠逼迫。你想拿到严氏视若命根的那块嫁妆宝玉，怕绝不会像伸手讨一碗水那样容易。'
+          ? '信的末尾还提了一句让你心头微动的地名：越国南部嘉元城墨府，如今正被独霸山庄的庄主、外号怒狮的欧阳飞天逼迫纠缠。你想拿到严氏视若命根的那块嫁妆宝玉，怕绝不会像伸手讨一碗水那样容易。'
           : '信的末尾还提了一句让你心头微动的地名：越国南部嘉元城墨府——严氏把那块暖阳宝玉视作命根嫁妆，即便没了欧阳飞天的威胁，想借来贴身温养三日，也得拿出足够的诚意。')
       );
       return { ok: true, revealedYindu: !!(me.yindu && me.yindu.revealed) };
@@ -10422,7 +10446,7 @@ hanli: [
       letterText: '【墨居仁绝笔家书（致嘉元城严氏）】\n“……吾妻严氏：若见此信，吾恐已不在人世。当年余子童授吾夺舍续命之法，吾为活命不得不试。那具躯壳若是灵根幼苗更佳。为防夺舍失手后对方追索，吾在那解药中暗掺了一丝至阴寒毒——此毒非药石可解，发作之时，唯吾当年自极北寒地偶得、后留作汝嫁妆之「暖阳宝玉」可化解。宝玉至阳温和，贴身温养三日，阴毒自散。……吾自知罪孽深重，只是凡人不甘死耳。若有一日那少年真拿着此信去墨府，望汝念他饶过墨府上下，莫要结怨……”',
       note: yinduMsg,
       extraInfo: oyAlive
-        ? '信末另提：越国南部嘉元城墨府如今正被邪道仇人欧阳飞天纠缠逼迫。严氏持家有道、极重信义，但暖阳宝玉是她的命根嫁妆。'
+        ? '信末另提：越国南部嘉元城墨府如今正被独霸山庄的怒狮欧阳飞天逼迫。严氏持家有道、极重信义，但暖阳宝玉是她的命根嫁妆。'
         : '信末另提：越国南部嘉元城墨府地处越国南部繁华商埠，严氏持家有道、极重信义，但暖阳宝玉是她的命根嫁妆。（如今欧阳飞天已不在人世，墨府少了一桩大祸。）'
     };
   }
@@ -10477,8 +10501,8 @@ hanli: [
       acts.push({ key: 'watch_gold', label: '避开正面人堆，悄悄靠近去观察那抹“金光”的来路', sub: '保住性命看门道：那个金光闪闪的人到底是何方神圣？' });
     } else if (!gold.dead) {
       const hanIn = st.hanInvolved ? '韩立也会在暗处同时出手，与你形成前后夹击' : '正面硬撼需掂量自己的斤两，他的符宝极耗法力';
-      acts.push({ key: 'duel_gold', label: '【夺宝杀机】对金光上人下手！（夺他的飞剑、符宝与令牌）', sub: '他知道你看到了他的底细！' + hanIn });
-      acts.push({ key: 'tell_han', label: '把金光上人的底细悄悄透给后山暗处的韩立', sub: '结一份善缘：告诉他对方法力耗得快，提示他防备飞剑与金光砖' });
+      acts.push({ key: 'duel_gold', label: '【夺宝杀机】对金光上人下手！（夺他的黑匣剑符、古令与符箓）', sub: '他知道你看到了他的底细！' + hanIn });
+      acts.push({ key: 'tell_han', label: '把金光上人的底细悄悄透给后山暗处的韩立', sub: '结一份善缘：告诉他对方法力耗得快，提示他防备黑匣剑符与金光符罩' });
     } else {
       acts.push({ key: 'after_war', label: '大战已然分出胜负，去断魂坡看最后的收局', sub: '看看战后七玄门与熟悉之人的下落' });
     }
@@ -10561,7 +10585,7 @@ hanli: [
         gold.mp = Math.max(0, gold.mp - 30);
       }
       S.stage = null;
-      const extraIntro = (ally ? '你动手的同时，后山暗影里猛地飞出一蓬寒光针芒与火球——韩立果然守诺出手牵制！金光上人大惊失色，手忙脚乱召回符宝护住面门，一身法力瞬间乱了三成！' : '你不再掩饰身形，提着兵刃从暗处直扑那团金光！金光上人又惊又怒：“七玄门竟有筑基前辈在附近？不对……是你这个小娃娃？！”');
+      const extraIntro = (ally ? '你动手的同时，后山暗影里猛地飞出一蓬寒光针芒与火球——韩立果然守诺出手牵制！金光上人大惊失色，手忙脚乱召回那道灰芒剑符护住面门，一身法力瞬间乱了三成！' : '你不再掩饰身形，提着兵刃从暗处直扑那团金光！金光上人又惊又怒：“七玄门竟有筑基前辈在附近？不对……是你这个小娃娃？！”');
       FRX.Stages.Combat.startCombat(S, 'npc_jinguang', {
         title: '金光陨落 · 夺宝生死战', art: 'war', intent: 'kill', chaos: true, safeNode: 'qingniu',
         intro: extraIntro
@@ -10633,7 +10657,11 @@ hanli: [
     if (!st.toldTruth) {
       if (hasLetter) acts.push({ key: 'show_letter', label: '取出墨居仁的绝笔信双手呈上：“严夫人，这是墨大夫留给您的家书。”', sub: '亮明遗物来历（注意：信里关于阴毒的段落你可能会觉得烫手）' });
       acts.push({ key: 'ask_jade_plain', label: '开门见山：我需要贵府的“暖阳宝玉”解我体内的阴寒奇毒', sub: '不看情面直接谈交易（对方未必肯信你或轻易借出命根嫁妆）' });
-      if (!y.ouyangDead) acts.push({ key: 'offer_kill', label: '表明来意并主动请缨：我听闻欧阳飞天逼府，我替你除掉他，换宝玉借我三日', sub: '你有把握与那炼气四层邪修搏命吗？立下承诺后不可轻弃' });
+      if (!y.ouyangDead) {
+        const fbSeal = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+        acts.push({ key: 'offer_kill', label: '表明来意并主动请缨：我听闻独霸山庄的怒狮欧阳飞天逼府，我替你除掉他，换宝玉借我三日', sub: '他是凡人武道宗师、横练霸王甲刀枪难伤——你要正面破他的横练硬功吗？立下承诺后不可轻弃' });
+        if (fbSeal && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】亮出那张灰色小剑符箓：我潜入山庄，趁他赏月祭剑符一剑破之！', sub: '原著破法：武道宗师不识符宝，误当暗器不避（耗 28 真元与剑符部分威能，符能若不足 20 则不显示）' });
+      }
       if (!y.ouyangDead) acts.push({ key: 'offer_money', label: '不谈交情不谈命，直接谈钱：我愿意出重金押金租借宝玉三日', sub: '严氏开价 150 两白银押金（归还宝玉时退 100 两，收 50 两损耗供奉）——也可用神识试谈折抵' });
       acts.push({ key: 'try_steal', label: '谈不拢便拉下脸来：深夜摸进内宅库房强取暖阳宝玉', sub: '风险极高：惊动护院与墨府阴招，一旦失败就是生死大仇' });
       acts.push({ key: 'leave', label: '今日先不谈了，拱手告辞', sub: '离开墨府正厅，再去街上或青牛镇想别的法子' });
@@ -10645,7 +10673,9 @@ hanli: [
         acts.push({ key: 'use_paid_jade', label: '【如约借玉】已付押金，随严氏去偏房用暖阳宝玉温养三日解厄', sub: '三日之后宝玉完好归还，严氏退你 100 两押金' });
       } else {
         if (!hasLetter || st.letterGiven) {
-          acts.push({ key: 'offer_kill', label: '替墨府杀掉欧阳飞天，换严氏借玉解毒的人情', sub: '欧阳飞天是炼气四层邪修，可去府外后巷设伏截杀（有曲魂相助更佳）' });
+          acts.push({ key: 'offer_kill', label: '替墨府杀掉独霸山庄的怒狮欧阳飞天，换严氏借玉解毒的人情', sub: '欧阳飞天是凡人武道宗师（霸王甲护体、气血浑厚），可潜赴城外独霸山庄截杀（有曲魂相助更佳）' });
+          const fbSeal2 = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+          if (fbSeal2 && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】用怀里的剑符潜入山庄暗袭欧阳飞天', sub: '趁他园中独自赏月祭出灰芒剑符——他自恃霸王甲误当暗器不避（耗 28 真元与剑符部分威能）' });
           acts.push({ key: 'offer_money', label: '掏 150 两白银押金，直接付钱借玉三日（退 100 两）', sub: '不伤和气也不赌命的解决方式，前提是荷包够鼓' });
         }
         acts.push({ key: 'try_steal', label: '谈崩了便趁夜强闯内库夺玉！', sub: '与整个墨府为敌，后果自负' });
@@ -10671,13 +10701,13 @@ hanli: [
     const startYanCombat = () => {
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
-        title: '墨府夜巷 · 截杀欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, chaos: !!me.hasQuHun, safeNode: 'jiayuan',
-        intro: '子时更鼓敲过三下，黑风巷口的灯笼忽然齐齐一暗。一个戴着青铜鬼面的瘦长身影像一片枯叶般飘落在巷心，看见你非但不惧，反而嘿嘿冷笑起来：“墨府请来的小帮手？毛都没长齐也敢管闲事！”',
+        title: '独霸山庄 · 截杀怒狮欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, chaos: !!me.hasQuHun, safeNode: 'jiayuan',
+        intro: '月华如水洒在城外独霸山庄的后园空地上。一个身形魁梧如铁塔、浓眉环眼的壮年汉子正独自负手赏月，见你从暗影中现身，非但不惊，反而仰面发出一声狮吼般的狂笑：“好！墨府那些娘儿们终于舍得请个有点胆色的来了！老夫练的是霸王甲，刀枪不入，今日就拿你的骨头试试老夫的拳！”（他通体无半分真元流转，纯是凡人武道宗师——硬碰横练极耗气血，符箓法器方能破其横练。）',
       });
       if (me.hasQuHun && S.stage && S.stage.type === 'combat') {
         // 曲魂是铁奴武仆傀儡：折算为每场战斗替玩家挡伤 +18 护体
         S.stage.hasQuHunGuard = true;
-        S.stage.log.push('你摇动引魂铃，魁梧如铁塔的曲魂默不作声地横亘在你身前，一双铁臂像城墙一样挡住了欧阳飞天的第一波暗器！');
+        S.stage.log.push('你摇动引魂铃，魁梧如铁塔的曲魂默不作声地横亘在你身前，一双铁臂像城墙一样硬生生架住了欧阳飞天的开山铁拳！');
       }
     };
 
@@ -10698,15 +10728,36 @@ hanli: [
         st.toldTruth = true; y.dealKill = true;
         me.promises = me.promises || [];
         if (!me.promises.some(x => x.text.includes('欧阳飞天'))) {
-          me.promises.push({ text: '受严氏所托，于嘉元城黑风巷截杀邪修欧阳飞天，换取暖阳宝玉三日的救命恩情。', day: S.day, kind: 'promise', done: false });
+          me.promises.push({ text: '受严氏所托，于嘉元城独霸山庄截杀怒狮欧阳飞天（横练武道宗师），换取暖阳宝玉三日的救命恩情。', day: S.day, kind: 'promise', done: false });
         }
-        st.log.push('严氏凝视你半晌，从袖中取出一张画着黑风巷地形的纸推过来：“欧阳飞天每晚子时都要从黑风巷侧巷摸回他藏身的破观。他身边藏着阴火毒针，自己多加小心。只要你能宰了他，暖阳宝玉我立刻借你三日——我严氏说话，从不赖账。”',
-          '（你的江湖承诺已记入行囊手札：替严氏截杀欧阳飞天。你可回到嘉元城场景点「后巷设伏欧阳飞天」随时动手！）');
+        st.log.push('严氏凝视你半晌，从袖中取出一张画着城外独霸山庄格局的纸推过来：“那欧阳飞天是独霸山庄庄主，一身霸王甲横练刀枪不入，江湖人称怒狮。他派第七弟子吴剑鸣混到我墨府外头盯梢，自己倒夜夜爱在园子里独自赏月——反倒给了刺客可趁之机。只要你能宰了他，暖阳宝玉我立刻借你三日，我严氏说话从不赖账！”',
+          '（你的江湖承诺已记入行囊手札：替严氏截杀欧阳飞天。你可回嘉元城场景点「潜赴独霸山庄寻欧阳飞天」动手；若身怀剑符与炼气真元，也可直接在此处选「剑符暗袭」！）');
         return { ok: true };
+      case 'sword_assassin': {
+        const meNow = me;
+        const fbIt = meNow.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+        if (y.ouyangDead || S.people.npc_ouyang.dead) return { ok: false, msg: '欧阳飞天已死，无需再动手。' };
+        if (!fbIt || (meNow.layer || 0) < 2) return { ok: false, msg: '你手中没有可用剑符，或炼气修为尚浅（需炼气二层以上方能驱动符宝灵力）。' };
+        fbIt.energyPool = (fbIt.energyPool == null ? 100 : fbIt.energyPool) - 20;
+        meNow.mp = Math.max(0, (meNow.mp || 0) - 28);
+        st.toldTruth = true; y.dealKill = true;
+        Clock().advanceDays(S, 2, {});
+        FRX.Engine.Clock.killPerson(S, S.people.npc_ouyang, '于独霸山庄后园赏月时自负霸王甲未避灰芒，被剑符一剑枭首', meNow.uid);
+        y.ouyangDead = true; S.world.ouyangDefeated = true;
+        (meNow.promises || []).forEach(pr => { if (pr.text.indexOf('欧阳飞天') >= 0) pr.done = true; });
+        st.log.push(
+          '你在独霸山庄附近伏了整整两日（时序耗两日），摸清了庄内换防。第三夜月华正盛，欧阳飞天果然独自一人负手立在后园荷塘边赏月，袍角微张、气定神闲。',
+          '你屏息贴在屋脊暗处，指尖灵力悄然注入那张画着灰色小剑的符箓。灰光一闪，一道细如丝线的灰芒无声无息地滑过月光——欧阳飞天眼角余光瞥见那点灰光，嘴角甚至浮起一丝不屑：不过是江湖刺客的袖箭暗器，凭他霸王甲护体，偏头避去便罢！',
+          '可他这一世横行江湖的经验，在修仙者的符宝面前害死了他。灰芒不是暗器——它快得连残影都未留下，只轻轻一绕，那颗硕大的头颅便与颈项分了家。横练数十年的霸王甲，连一丝阻滞都未能造成。',
+          '（欧阳飞天已伏诛！独霸山庄群龙无首，严氏得知消息后对墨府外的威胁大为松解——你现在即可点下方「【善缘履约】」按钮免押金借出暖阳宝玉温养拔毒。' + (fbIt.energyPool <= 0 ? '你的剑符符箓最后一点光华散去，化作一捧符灰消散。' : '剑符威能消耗两成，当前剩余约 ' + Math.round(fbIt.energyPool) + '%。') + '）'
+        );
+        Sref().addLifeLog(S, meNow.uid, '受严氏之托潜入独霸山庄，以剑符暗袭斩杀号称怒狮的凡人武道宗师欧阳飞天，换得借暖阳宝玉温养拔毒之人情。');
+        return { ok: true };
+      }
       case 'offer_money':
         if (y.ouyangDead) {
           st.toldTruth = true;
-          st.log.push('严氏摆了摆手：“欧阳飞天那魔头既已死在你手里，便是替我墨府上下报了血海深仇，哪还能收你的押金？宝玉只管拿去温养，只盼你往后念着今日这点善缘。”');
+          st.log.push('严氏摆了摆手：“独霸山庄那个恶客既已死在你手里，便是替我墨府上下报了血海深仇，哪还能收你的押金？宝玉只管拿去温养，只盼你往后念着今日这点善缘。”');
           return { ok: true };
         }
         if (me.silver < 150) {
@@ -11327,7 +11378,7 @@ hanli: [
             npc_hanli: '韩立的话很少，大多是你在说，他在听。末了，他看了一眼药田，随口说了一句：“这儿的土，比山下的肥，但雨水太勤也容易烂根。……你身子骨弱，练功别贪快。”（他的提醒平淡，却恰好说到点子上）',
             npc_sun: '孙药师摇头感慨：“前阵子邻镇瘟病，不知哪个缺德的游医用虎狼之药治人，害死了七八口。这药啊，差一年药龄、差一钱配伍，就是救人与杀人的分别。你记住，草木有偏性，不可乱尝！”' + (me.uid === 'npc_hanli' ? '（他说到「养人还是伤根，全看下药的人图什么」一句时，你心里莫名浮起师父案头那张从不让你细看的丹方——「起疑」似乎在心底又冒了个尖。）' : ''),
             npc_mo: (me.moDoubt || 0) >= 35 ? '墨大夫半阖着眼讲他年轻时走南闯北采药的旧事，紫砂茶盖在指间拨得极慢。讲到深山里一味终究没采到的奇药时，茶盖忽然停了一停——他抬起眼皮看了你一眼，又很快垂下，只淡淡一笑：“若当年那味药早些到手，为师如今这副身子，兴许又是一种光景了。”' : '墨大夫半阖着眼跟你讲他年轻时走南闯北采药的事，讲得极细，连哪道山梁背阴、哪条溪涧有草药都记得清楚。讲到深山里一味终究没采到的奇药时，他抚了抚茶盏边缘，语气里多了几分怅然：“好药材跟好徒弟一样，都得讲个缘分。”说罢拍了拍你的肩，让你安心在谷里做事。',
-            npc_jinguang: '金光上人一提起七派就口沫横飞：“哼，当年要不是小爷不肯给那些仙门长老当狗，早就进了黄枫谷修仙了！我这金光砖符宝，可是……咳咳，总之，一般凡铁近不了我的身！”'
+            npc_jinguang: '金光上人一提起七派就口沫横飞：“哼，当年要不是小爷不肯给那些仙门长老当狗，早就进了黄枫谷修仙了！我这黑匣里的剑符灰芒一出，可是……咳咳，总之，一般凡铁近不了我的金光罩！”'
           };
           st.log.push(lines[n.uid] || (n.name + '跟你说起了他最近的烦心事：米价涨了、东家脸色不好、或是山头上下不知道憋着什么风。听完你对他多了几分了解。'));
           if (n.uid === 'npc_mo' && me.uid === 'npc_hanli') {
@@ -12915,7 +12966,7 @@ FRX.UIArt.STORY_ILLUS = {
       <p style="font-size:14.5px;line-height:1.85;">店小二热情招呼：“客官，上房一日一两二钱银子，包热水与早晚粗茶淡饭。您要歇几天？”</p>
       <div style="display:grid;gap:10px;margin-top:12px;">
         <button class="act-card" data-inn="3"><span class="ac-title">歇脚三日 · 花 1.5 两</span><span class="ac-sub">调养气血与真元回满，听大堂南来北往客商聊嘉元城消息</span></button>
-        <button class="act-card" data-inn="15"><span class="ac-title">长住半月 · 花 6 两</span><span class="ac-sub">安心打坐潜修半月并打听欧阳飞天动向</span></button>
+        <button class="act-card" data-inn="15"><span class="ac-title">长住半月 · 花 6 两</span><span class="ac-sub">安心打坐潜修半月并打听独霸山庄与欧阳飞天动向</span></button>
       </div>`, (rootEl, close) => {
       rootEl.querySelectorAll('[data-inn]').forEach(b => b.onclick = () => {
         const d = Number(b.getAttribute('data-inn'));
@@ -12925,7 +12976,7 @@ FRX.UIArt.STORY_ILLUS = {
         p.silver = +(p.silver - cost).toFixed(1);
         Actions().advanceTime(S, d, 'cultivate', { autoPill: false });
         p.hp = p.maxHp; p.mp = p.maxMp;
-        FRX.Engine.Actions.pushRumorToPlayer(S, '悦来客栈客商议论：“墨府那位严夫人这两天又请了好几拨江湖好汉，听说是为了对付一个叫欧阳飞天的邪道高手！谁要是能帮墨府除掉这人，保准一辈子荣华富贵。”', true, '嘉元城');
+        FRX.Engine.Actions.pushRumorToPlayer(S, '悦来客栈客商议论：“墨府那位严夫人这两天又请了好几拨江湖好汉，听说是为了对付独霸山庄那个号称怒狮的庄主欧阳飞天！那可是横练霸王甲的武道宗师，寻常刀剑根本砍不动，谁要是能帮墨府除掉这人，保准一辈子荣华富贵。”', true, '嘉元城');
         close();
         ctx.toast('你在客栈舒舒服服歇了几日，气血精力尽复，还从邻桌商队嘴里听来了墨府的新动静。');
         ctx.refresh();
@@ -12961,13 +13012,13 @@ FRX.UIArt.STORY_ILLUS = {
 
     if (loc === 'caimen') {
       add('wolfWar', '彩霞山局势 · 演武场与山门', S.world.wolfWar.state === 'erupted' ? '野狼帮正在攻山！厮杀声震天，前方已是血海一片——' : '拜访厉飞雨切磋武艺，或去议事正殿看看门内有什么风声', { danger: S.world.wolfWar.state === 'erupted' });
-      add('hall', '去议事正殿见马副门主', S.world.shenxianLing.ownerId === p.uid ? '【升仙令在你手里！】持此古令可请七玄门呈报仙门求仙缘' : '领门内杂役赏钱，查探野狼帮与仙门传闻');
+      add('hall', '去议事正殿见七玄门马副门主', S.world.shenxianLing.ownerId === p.uid ? '【升仙令在你手里！】持此古令可请七玄门呈报仙门求仙缘' : '领门内杂役赏钱，查探野狼帮与仙门传闻');
       add('cultivate', '寻一间清静客房静修', '借七玄门后山地脉灵气打坐吐纳、炼制丹药');
     }
 
     if (loc === 'jiayuan') {
       add('yanHall', '【墨府正门】求见严氏夫人', me(S).yindu ? '你身负至阴寒毒，暖阳宝玉是唯一的救命稻草！' : '墨府近日被欧阳飞天逼迫，传闻府中有一块极珍贵的暖阳宝玉', { danger: !!me(S).yindu, special: true });
-      add('ambush_ouyang', '去黑风巷蹲守欧阳飞天', S.people.npc_ouyang.dead ? '欧阳飞天已经伏诛（墨府之围已解）' : '这位炼气四层邪修夜里常在黑风巷出没——你可以埋伏杀他换取墨府重谢（凶险）', { danger: !S.people.npc_ouyang.dead });
+      add('ambush_ouyang', '潜赴独霸山庄寻欧阳飞天', S.people.npc_ouyang.dead ? '怒狮欧阳飞天已经伏诛（墨府之围已解）' : '独霸山庄庄主、横练霸王甲的凡人武道宗师——杀他可换墨府重谢（霸王甲极耐刀剑，备好符箓法器或先与严氏谋定再来，凶险）', { danger: !S.people.npc_ouyang.dead });
       add('inn', '城外悦来客栈歇脚打听', '花些银钱住店养伤回气，从商队口中套嘉元城与墨府的情报');
     }
 
@@ -13028,10 +13079,10 @@ FRX.UIArt.STORY_ILLUS = {
       case 'hall': ctx.openDrawer('hall', {}); return;
       case 'yanHall': Stages().WorldStages.enterYanTalk(S); ctx.refresh(); return;
       case 'ambush_ouyang':
-        if (S.people.npc_ouyang.dead) { ctx.toast('欧阳飞天已经死了，这条邪路不会再有人来找你麻烦。'); return; }
+        if (S.people.npc_ouyang.dead) { ctx.toast('欧阳飞天已经死了，独霸山庄那边再没人能逼迫墨府。'); return; }
         FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
-          title: '黑风巷埋伏 · 硬撼欧阳飞天', art: 'manor_night', intent: 'kill', chaos: !!p.hasQuHun, safeNode: 'jiayuan',
-          intro: '黑风巷尾，夜雾像湿布一样裹住街道。你刚伏下身，一道阴恻恻的笑声便从头顶传来：“早闻有小耗子在附近打我的主意，原来是你这小娃！”欧阳飞天踏着瓦檐轻飘飘落下，手里弹出一溜蓝汪汪的毒针！'
+          title: '独霸山庄潜入 · 硬撼怒狮欧阳飞天', art: 'manor_night', intent: 'kill', chaos: !!p.hasQuHun, safeNode: 'jiayuan',
+          intro: '独霸山庄后园的月光被高墙筛成碎影。你刚翻过屋脊伏下身，院中便炸开一声洪钟般的暴喝：“何方鼠辈，敢闯老夫的独霸山庄！”魁梧如铁塔的欧阳飞天大步踏碎庭前青砖，双掌青筋暴起——霸王甲横练已运至极致，寻常刀剑砍上去只怕也要卷刃！'
         });
         ctx.refresh();
         return;
@@ -13470,9 +13521,9 @@ FRX.UIArt.STORY_ILLUS = {
 
     if (type === 'hall') {
       const hasLing = S.world.shenxianLing.ownerId === p.uid;
-      return `<div style="font-size:14px;line-height:1.9;margin-bottom:12px;">议事正殿内香烟袅袅，马副门主高坐太师椅上。两边肃立着几名带刀长老，神色凝重——山下的野狼帮最近动作越来越大。</div>
+      return `<div style="font-size:14px;line-height:1.9;margin-bottom:12px;">议事正殿内香烟袅袅，七玄门马副门主高坐太师椅上。两边肃立着几名带刀长老，神色凝重——山下的野狼帮最近动作越来越大。</div>
         ${hasLing ? `<div class="act-card special" style="margin-bottom:10px;"><div class="ac-title">你怀里的升仙令正在发烫</div><div class="ac-sub">此令是越国七大仙门共同认下的引荐古令！若将此令呈给七玄门上层核实上报，仙门使者自会派人来接引你脱离凡尘武门、踏上真正的修仙大道。</div></div>
-        <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
+        <button class="act-card special" data-fact="offerShenxianLing"><span class="ac-title"><i class="gate-tag">剧情关口</i>【献上/出示升仙令】请七玄门马副门主紧急通传仙门使者验令</span><span class="ac-sub">一旦验明正身，七派仙缘之门将为你打开（第一圈圆满结局之一，也可继续留下游历）</span></button>` : ''}
         <div style="display:grid;gap:10px;">
           ${(() => { const hLeft = Math.max(0, 12 - (S.day - (S.flags.hallChoreLast != null ? S.flags.hallChoreLast : -99))); return `<button class="act-card" data-fact="hallChore" ${hLeft > 0 ? 'disabled' : ''}><span class="ac-title">${hLeft > 0 ? '门内这批杂役已做完（还需 ' + hLeft + ' 日派新活）' : '应一门内跑腿杂役，挣些门内钱粮（耗三日）'}</span><span class="ac-sub">${hLeft > 0 ? '门内杂活有定数，不可连日包揽——可先照看药田或去差事榜接委托' : '扛粮扫院三日换 9 两辛苦钱（每 12 日一轮大活，不耽误正经修行）'}</span></button>`; })()}
           <button class="act-card" data-fact="hallAskWar"><span class="ac-title">向门中执事打听野狼帮与江湖仙门传闻</span><span class="ac-sub">收取风声进《听闻录》</span></button>
@@ -15368,7 +15419,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.8.0 神手谷生死局 · 故人来往与师徒温情">v0.8.0</span>
+        <span class="tb-ver" id="versionTag" title="v0.8.1 正典首批对齐（剑符归属与怒狮欧阳飞天，基于 v0.8.0 冻结基线）">v0.8.1</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

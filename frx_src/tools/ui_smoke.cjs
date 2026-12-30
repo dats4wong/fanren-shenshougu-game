@@ -190,7 +190,7 @@ function testStageFactory(label, makeStageFn) {
     mo_aftermath: ['listen_yuzi', 'kill_yuzi_now', 'loot', 'read_letter', 'leave'],
     combat: ['strike', 'poison', 'artifact', 'talisman', 'fubao', 'heal', 'ally_combo', 'observe', 'flee'],
     loot: ['loot_quick', 'loot_deep', 'loot_done'],
-    yan_talk: ['show_letter', 'ask_jade_plain', 'offer_kill', 'offer_money', 'try_steal', 'borrow_free', 'use_paid_jade', 'leave', 'warm_jade'],
+    yan_talk: ['show_letter', 'ask_jade_plain', 'offer_kill', 'sword_assassin', 'offer_money', 'try_steal', 'borrow_free', 'use_paid_jade', 'leave', 'warm_jade'],
     jade_heal: ['heal_next', 'finish_heal', 'leave'],
     mo_worm: ['accept', 'refuse', 'bargain', 'leave', 'drink', 'push', 'run'],
     mo_antidote: ['show4', 'show3', 'steal', 'hard', 'beg', 'refuse', 'leave_defer', 'leave']

@@ -203,11 +203,11 @@ function runHanLiSims(n) {
           else if (keys.includes('offer_kill')) {
             St.choose(S, 'offer_kill');
             St.choose(S, 'leave');
-            // 去黑风巷杀欧阳飞天（走正式 combat 与 combatChoose，等价场景按钮）
+            // 去独霸山庄杀欧阳飞天（走正式 combat 与 combatChoose，等价场景按钮）
             p.location = 'jiayuan';
             FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
-              title: '黑风巷杀欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, safeNode: 'jiayuan',
-              intro: '黑风巷深处腥风扑鼻，自称欧阳仙师的邪修从暗影里缓缓转过身来——你既然收了严氏的许诺，今日便分个生死！'
+              title: '独霸山庄杀欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, safeNode: 'jiayuan',
+              intro: '独霸山庄后园月影西斜，横练霸王甲的怒狮欧阳飞天从亭台边缓缓转过身来——你既然收了严氏的许诺，今日便分个生死！'
             });
             continue;
           }

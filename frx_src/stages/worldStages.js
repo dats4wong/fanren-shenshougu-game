@@ -39,8 +39,8 @@
       acts.push({ key: 'watch_gold', label: '避开正面人堆，悄悄靠近去观察那抹“金光”的来路', sub: '保住性命看门道：那个金光闪闪的人到底是何方神圣？' });
     } else if (!gold.dead) {
       const hanIn = st.hanInvolved ? '韩立也会在暗处同时出手，与你形成前后夹击' : '正面硬撼需掂量自己的斤两，他的符宝极耗法力';
-      acts.push({ key: 'duel_gold', label: '【夺宝杀机】对金光上人下手！（夺他的飞剑、符宝与令牌）', sub: '他知道你看到了他的底细！' + hanIn });
-      acts.push({ key: 'tell_han', label: '把金光上人的底细悄悄透给后山暗处的韩立', sub: '结一份善缘：告诉他对方法力耗得快，提示他防备飞剑与金光砖' });
+      acts.push({ key: 'duel_gold', label: '【夺宝杀机】对金光上人下手！（夺他的黑匣剑符、古令与符箓）', sub: '他知道你看到了他的底细！' + hanIn });
+      acts.push({ key: 'tell_han', label: '把金光上人的底细悄悄透给后山暗处的韩立', sub: '结一份善缘：告诉他对方法力耗得快，提示他防备黑匣剑符与金光符罩' });
     } else {
       acts.push({ key: 'after_war', label: '大战已然分出胜负，去断魂坡看最后的收局', sub: '看看战后七玄门与熟悉之人的下落' });
     }
@@ -123,7 +123,7 @@
         gold.mp = Math.max(0, gold.mp - 30);
       }
       S.stage = null;
-      const extraIntro = (ally ? '你动手的同时，后山暗影里猛地飞出一蓬寒光针芒与火球——韩立果然守诺出手牵制！金光上人大惊失色，手忙脚乱召回符宝护住面门，一身法力瞬间乱了三成！' : '你不再掩饰身形，提着兵刃从暗处直扑那团金光！金光上人又惊又怒：“七玄门竟有筑基前辈在附近？不对……是你这个小娃娃？！”');
+      const extraIntro = (ally ? '你动手的同时，后山暗影里猛地飞出一蓬寒光针芒与火球——韩立果然守诺出手牵制！金光上人大惊失色，手忙脚乱召回那道灰芒剑符护住面门，一身法力瞬间乱了三成！' : '你不再掩饰身形，提着兵刃从暗处直扑那团金光！金光上人又惊又怒：“七玄门竟有筑基前辈在附近？不对……是你这个小娃娃？！”');
       FRX.Stages.Combat.startCombat(S, 'npc_jinguang', {
         title: '金光陨落 · 夺宝生死战', art: 'war', intent: 'kill', chaos: true, safeNode: 'qingniu',
         intro: extraIntro
@@ -195,7 +195,11 @@
     if (!st.toldTruth) {
       if (hasLetter) acts.push({ key: 'show_letter', label: '取出墨居仁的绝笔信双手呈上：“严夫人，这是墨大夫留给您的家书。”', sub: '亮明遗物来历（注意：信里关于阴毒的段落你可能会觉得烫手）' });
       acts.push({ key: 'ask_jade_plain', label: '开门见山：我需要贵府的“暖阳宝玉”解我体内的阴寒奇毒', sub: '不看情面直接谈交易（对方未必肯信你或轻易借出命根嫁妆）' });
-      if (!y.ouyangDead) acts.push({ key: 'offer_kill', label: '表明来意并主动请缨：我听闻欧阳飞天逼府，我替你除掉他，换宝玉借我三日', sub: '你有把握与那炼气四层邪修搏命吗？立下承诺后不可轻弃' });
+      if (!y.ouyangDead) {
+        const fbSeal = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+        acts.push({ key: 'offer_kill', label: '表明来意并主动请缨：我听闻独霸山庄的怒狮欧阳飞天逼府，我替你除掉他，换宝玉借我三日', sub: '他是凡人武道宗师、横练霸王甲刀枪难伤——你要正面破他的横练硬功吗？立下承诺后不可轻弃' });
+        if (fbSeal && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】亮出那张灰色小剑符箓：我潜入山庄，趁他赏月祭剑符一剑破之！', sub: '原著破法：武道宗师不识符宝，误当暗器不避（耗 28 真元与剑符部分威能，符能若不足 20 则不显示）' });
+      }
       if (!y.ouyangDead) acts.push({ key: 'offer_money', label: '不谈交情不谈命，直接谈钱：我愿意出重金押金租借宝玉三日', sub: '严氏开价 150 两白银押金（归还宝玉时退 100 两，收 50 两损耗供奉）——也可用神识试谈折抵' });
       acts.push({ key: 'try_steal', label: '谈不拢便拉下脸来：深夜摸进内宅库房强取暖阳宝玉', sub: '风险极高：惊动护院与墨府阴招，一旦失败就是生死大仇' });
       acts.push({ key: 'leave', label: '今日先不谈了，拱手告辞', sub: '离开墨府正厅，再去街上或青牛镇想别的法子' });
@@ -207,7 +211,9 @@
         acts.push({ key: 'use_paid_jade', label: '【如约借玉】已付押金，随严氏去偏房用暖阳宝玉温养三日解厄', sub: '三日之后宝玉完好归还，严氏退你 100 两押金' });
       } else {
         if (!hasLetter || st.letterGiven) {
-          acts.push({ key: 'offer_kill', label: '替墨府杀掉欧阳飞天，换严氏借玉解毒的人情', sub: '欧阳飞天是炼气四层邪修，可去府外后巷设伏截杀（有曲魂相助更佳）' });
+          acts.push({ key: 'offer_kill', label: '替墨府杀掉独霸山庄的怒狮欧阳飞天，换严氏借玉解毒的人情', sub: '欧阳飞天是凡人武道宗师（霸王甲护体、气血浑厚），可潜赴城外独霸山庄截杀（有曲魂相助更佳）' });
+          const fbSeal2 = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+          if (fbSeal2 && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】用怀里的剑符潜入山庄暗袭欧阳飞天', sub: '趁他园中独自赏月祭出灰芒剑符——他自恃霸王甲误当暗器不避（耗 28 真元与剑符部分威能）' });
           acts.push({ key: 'offer_money', label: '掏 150 两白银押金，直接付钱借玉三日（退 100 两）', sub: '不伤和气也不赌命的解决方式，前提是荷包够鼓' });
         }
         acts.push({ key: 'try_steal', label: '谈崩了便趁夜强闯内库夺玉！', sub: '与整个墨府为敌，后果自负' });
@@ -233,13 +239,13 @@
     const startYanCombat = () => {
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, 'npc_ouyang', {
-        title: '墨府夜巷 · 截杀欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, chaos: !!me.hasQuHun, safeNode: 'jiayuan',
-        intro: '子时更鼓敲过三下，黑风巷口的灯笼忽然齐齐一暗。一个戴着青铜鬼面的瘦长身影像一片枯叶般飘落在巷心，看见你非但不惧，反而嘿嘿冷笑起来：“墨府请来的小帮手？毛都没长齐也敢管闲事！”',
+        title: '独霸山庄 · 截杀怒狮欧阳飞天', art: 'manor_night', intent: 'kill', blocked: false, chaos: !!me.hasQuHun, safeNode: 'jiayuan',
+        intro: '月华如水洒在城外独霸山庄的后园空地上。一个身形魁梧如铁塔、浓眉环眼的壮年汉子正独自负手赏月，见你从暗影中现身，非但不惊，反而仰面发出一声狮吼般的狂笑：“好！墨府那些娘儿们终于舍得请个有点胆色的来了！老夫练的是霸王甲，刀枪不入，今日就拿你的骨头试试老夫的拳！”（他通体无半分真元流转，纯是凡人武道宗师——硬碰横练极耗气血，符箓法器方能破其横练。）',
       });
       if (me.hasQuHun && S.stage && S.stage.type === 'combat') {
         // 曲魂是铁奴武仆傀儡：折算为每场战斗替玩家挡伤 +18 护体
         S.stage.hasQuHunGuard = true;
-        S.stage.log.push('你摇动引魂铃，魁梧如铁塔的曲魂默不作声地横亘在你身前，一双铁臂像城墙一样挡住了欧阳飞天的第一波暗器！');
+        S.stage.log.push('你摇动引魂铃，魁梧如铁塔的曲魂默不作声地横亘在你身前，一双铁臂像城墙一样硬生生架住了欧阳飞天的开山铁拳！');
       }
     };
 
@@ -260,15 +266,36 @@
         st.toldTruth = true; y.dealKill = true;
         me.promises = me.promises || [];
         if (!me.promises.some(x => x.text.includes('欧阳飞天'))) {
-          me.promises.push({ text: '受严氏所托，于嘉元城黑风巷截杀邪修欧阳飞天，换取暖阳宝玉三日的救命恩情。', day: S.day, kind: 'promise', done: false });
+          me.promises.push({ text: '受严氏所托，于嘉元城独霸山庄截杀怒狮欧阳飞天（横练武道宗师），换取暖阳宝玉三日的救命恩情。', day: S.day, kind: 'promise', done: false });
         }
-        st.log.push('严氏凝视你半晌，从袖中取出一张画着黑风巷地形的纸推过来：“欧阳飞天每晚子时都要从黑风巷侧巷摸回他藏身的破观。他身边藏着阴火毒针，自己多加小心。只要你能宰了他，暖阳宝玉我立刻借你三日——我严氏说话，从不赖账。”',
-          '（你的江湖承诺已记入行囊手札：替严氏截杀欧阳飞天。你可回到嘉元城场景点「后巷设伏欧阳飞天」随时动手！）');
+        st.log.push('严氏凝视你半晌，从袖中取出一张画着城外独霸山庄格局的纸推过来：“那欧阳飞天是独霸山庄庄主，一身霸王甲横练刀枪不入，江湖人称怒狮。他派第七弟子吴剑鸣混到我墨府外头盯梢，自己倒夜夜爱在园子里独自赏月——反倒给了刺客可趁之机。只要你能宰了他，暖阳宝玉我立刻借你三日，我严氏说话从不赖账！”',
+          '（你的江湖承诺已记入行囊手札：替严氏截杀欧阳飞天。你可回嘉元城场景点「潜赴独霸山庄寻欧阳飞天」动手；若身怀剑符与炼气真元，也可直接在此处选「剑符暗袭」！）');
         return { ok: true };
+      case 'sword_assassin': {
+        const meNow = me;
+        const fbIt = meNow.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
+        if (y.ouyangDead || S.people.npc_ouyang.dead) return { ok: false, msg: '欧阳飞天已死，无需再动手。' };
+        if (!fbIt || (meNow.layer || 0) < 2) return { ok: false, msg: '你手中没有可用剑符，或炼气修为尚浅（需炼气二层以上方能驱动符宝灵力）。' };
+        fbIt.energyPool = (fbIt.energyPool == null ? 100 : fbIt.energyPool) - 20;
+        meNow.mp = Math.max(0, (meNow.mp || 0) - 28);
+        st.toldTruth = true; y.dealKill = true;
+        Clock().advanceDays(S, 2, {});
+        FRX.Engine.Clock.killPerson(S, S.people.npc_ouyang, '于独霸山庄后园赏月时自负霸王甲未避灰芒，被剑符一剑枭首', meNow.uid);
+        y.ouyangDead = true; S.world.ouyangDefeated = true;
+        (meNow.promises || []).forEach(pr => { if (pr.text.indexOf('欧阳飞天') >= 0) pr.done = true; });
+        st.log.push(
+          '你在独霸山庄附近伏了整整两日（时序耗两日），摸清了庄内换防。第三夜月华正盛，欧阳飞天果然独自一人负手立在后园荷塘边赏月，袍角微张、气定神闲。',
+          '你屏息贴在屋脊暗处，指尖灵力悄然注入那张画着灰色小剑的符箓。灰光一闪，一道细如丝线的灰芒无声无息地滑过月光——欧阳飞天眼角余光瞥见那点灰光，嘴角甚至浮起一丝不屑：不过是江湖刺客的袖箭暗器，凭他霸王甲护体，偏头避去便罢！',
+          '可他这一世横行江湖的经验，在修仙者的符宝面前害死了他。灰芒不是暗器——它快得连残影都未留下，只轻轻一绕，那颗硕大的头颅便与颈项分了家。横练数十年的霸王甲，连一丝阻滞都未能造成。',
+          '（欧阳飞天已伏诛！独霸山庄群龙无首，严氏得知消息后对墨府外的威胁大为松解——你现在即可点下方「【善缘履约】」按钮免押金借出暖阳宝玉温养拔毒。' + (fbIt.energyPool <= 0 ? '你的剑符符箓最后一点光华散去，化作一捧符灰消散。' : '剑符威能消耗两成，当前剩余约 ' + Math.round(fbIt.energyPool) + '%。') + '）'
+        );
+        Sref().addLifeLog(S, meNow.uid, '受严氏之托潜入独霸山庄，以剑符暗袭斩杀号称怒狮的凡人武道宗师欧阳飞天，换得借暖阳宝玉温养拔毒之人情。');
+        return { ok: true };
+      }
       case 'offer_money':
         if (y.ouyangDead) {
           st.toldTruth = true;
-          st.log.push('严氏摆了摆手：“欧阳飞天那魔头既已死在你手里，便是替我墨府上下报了血海深仇，哪还能收你的押金？宝玉只管拿去温养，只盼你往后念着今日这点善缘。”');
+          st.log.push('严氏摆了摆手：“独霸山庄那个恶客既已死在你手里，便是替我墨府上下报了血海深仇，哪还能收你的押金？宝玉只管拿去温养，只盼你往后念着今日这点善缘。”');
           return { ok: true };
         }
         if (me.silver < 150) {
