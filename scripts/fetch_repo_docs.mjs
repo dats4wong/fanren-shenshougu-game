@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-/* 在线读取 Private 仓库正典文档（免本地长期囤多份副本、绕过 Private 裸 raw 404）
+/* 在线读取本仓库正典文档（免本地长期囤多份副本）
  * 用法：
  *   node scripts/fetch_repo_docs.mjs --list                 列出 docs/ 下全部正典与归档文件
  *   node scripts/fetch_repo_docs.mjs --cat <仓库相对路径>    直接把某份文档正文打印到终端（不落盘）
  *   node scripts/fetch_repo_docs.mjs --pull-docs            把 docs/ 拉到系统临时目录供批量检索
  *   node scripts/fetch_repo_docs.mjs --clean                删除 --pull-docs 拉取的临时目录
- * 凭据来源：本机 git credential fill（自动读取已登录的 GitHub 凭据，绝不打印 token）；亦支持环境变量 GITHUB_TOKEN。
+ * 凭据来源：优先环境变量 GITHUB_TOKEN，其次本机 git credential fill（绝不打印 token）；无凭据时自动回退公开仓库匿名 API / raw 读取。
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,8 +22,7 @@ function findGit() {
   const candidates = [
     process.env.FANREN_GIT_BIN,
     'git',
-    'C:\\Program Files\\Git\\cmd\\git.exe',
-    'C:\\Users\\NINGMEI\\Doubao\\tools\\mingit\\cmd\\git.exe'
+    'C:\\Program Files\\Git\\cmd\\git.exe'
   ].filter(Boolean);
   for (const c of candidates) {
     const r = spawnSync(c, ['--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -34,13 +33,14 @@ function findGit() {
 
 function getToken(gitBin) {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
+  if (!gitBin) return '';
   const r = spawnSync(gitBin, ['credential', 'fill'], {
     input: 'protocol=https\nhost=github.com\n\n',
     encoding: 'utf8',
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' }
   });
   const line = (r.stdout || '').split(/\r?\n/).find(l => l.startsWith('password='));
-  if (!line) throw new Error('git credential fill 未取到 GitHub 凭据，请先在本机 git 登录一次或设置 GITHUB_TOKEN');
+  if (!line) return ''; // 公开仓库无凭据时回退匿名访问
   return line.slice('password='.length).trim();
 }
 
@@ -51,17 +51,17 @@ function findCurl() {
 
 function httpGetRaw(curlBin, token, url, accept, proxy) {
   const args = ['-sS', '--fail-with-body', '--max-time', '35',
-    '-H', 'Authorization: Bearer ' + token,
     '-H', 'Accept: ' + accept,
     '-H', 'X-GitHub-Api-Version: 2022-11-28',
     '-H', 'User-Agent: fanren-canon-fetcher'];
+  if (token) args.push('-H', 'Authorization: Bearer ' + token);
   if (proxy) args.push('-x', proxy);
   args.push(url);
   return spawnSync(curlBin, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
 function makeGetter() {
-  const gitBin = findGit();
+  let gitBin = null; try { gitBin = findGit(); } catch (_) {}
   const curlBin = findCurl();
   const token = getToken(gitBin);
   let knownProxy = process.env.HTTPS_PROXY || process.env.https_proxy || null;

@@ -29,7 +29,23 @@
 - **韩立正传（神手谷线）**：五里沟二愣子入七玄门，跟墨大夫学《长春功》、种百草园、慢慢察觉小绿瓶之妙与后屋茶局杀机。未看破前绝不剧透虫丸与夺舍。
 - **自创角色 / 随机投胎**：随机灵根与家境（含无灵根凡胎分支），独立闯凡人江湖、学武艺、求仙缘；角色死亡后可随机投胎进入已推进的世界时钟继续人生。
 
-## 二、源码结构与重新打包（开发者看这里）
+## 二、给外部 AI（如 GPT）在线对照源码与正典的导读索引
+
+> 本仓库已公开，方便外部评审模型直接读取对照。当前正式封版为 **v0.8.0（第一次复盘收口正式冻结）**，复核时请以下列真实文件与正典为准：
+
+- **直接可玩的单文件成品**：仓库根目录 [`凡人修仙传_v0.7_神手谷生死局.html`](./凡人修仙传_v0.7_神手谷生死局.html)。**注意文件名沿用历史 `v0.7` 仅为兼容固定试玩路径与测试脚本**，文件内部顶栏标签与浏览器 `<title>` 均为 `v0.8.0`。
+- **v0.8.0 四线规则与对话源码**：[`frx_src/stages/lifeNpc.js`](./frx_src/stages/lifeNpc.js)（含 `preTeaWindow` 茶局前正史窗判定、`S.flags.w2` 状态池、厉飞雨/孙药师/阿桑/墨大夫四线对话条件与后端拦截，以及 `dialogueChoose` / `dialogueChooseInner` 中 `bye` 原生 0 耗时直通退出逻辑）。
+- **旅行、研读与道具结算**：[`frx_src/engine/actions.js`](./frx_src/engine/actions.js)（`travelTo` 记录 `_lastTravelFrom/_lastTravelArriveDay`、`readBook` 已研读唯一加成拦截与堆叠药材拆单逻辑）。
+- **正史自走与世界时钟**：[`frx_src/engine/worldTick.js`](./frx_src/engine/worldTick.js)；**UI 置灰与按钮文案**：[`frx_src/ui/sceneActions.js`](./frx_src/ui/sceneActions.js)；**NPC 基础欲望与秘密底稿**：`frx_src/data/npcs.js`。
+- **铁则正典唯一权威源**：
+  1. `docs/laws/凡人修仙传_人界生涯沙盒_游戏总纲_v1.0.md` **第 23 章**（v0.7.4 底座防刷与小绿瓶认知铁则）与 **第 24 章**（24.1~24.6 v0.8.0 四线拍板规则与全局防刷表；**24.7 第一次复盘收口正式冻结决议**及三项永久通用铁则）；
+  2. `docs/laws/凡人修仙传人界沙盒_法则驱动设计汇编_v1.0.md`（底层世界法则 SSOT）与 `docs/laws/掌天瓶夺取逻辑与编年史自走世界规则定稿_v1.0.md`。
+- **可独立复跑验证的测试门禁**（Node 原生脚本，无需第三方 npm 依赖即可跑前两项）：
+  - `node frx_src/tools/adversarial_probe.cjs`：反钻空子与第二波四线专项门禁（模块 E `W2-*` 断言），退出码 0 且末尾输出「守护未通过项 0 项」为通过；
+  - `node frx_src/tools/economy_guard_verify.cjs`：经济防刷与生计冷却回归（含 `bye` 后 8 日冷却正常推进断言）；
+  - `node frx_src/tools/sim_test.cjs`：全量引擎模拟回归。
+
+## 三、源码结构与重新打包（开发者看这里）
 
 本仓库保持「干净源码 + 打包产物」结构，总大小约 3.9 MB（本地 `shots/` 测试截图与浏览器临时缓存目录均已通过 `.gitignore` 排除）。
 
@@ -61,7 +77,7 @@ node tools/sim_test.cjs
 node tools/browser_verify.cjs
 ```
 
-## 三、世界构建设定正典库（`docs/`）
+## 四、世界构建设定正典库（`docs/`）
 
 - [`docs/README.md`](./docs/README.md)：全部设定文档的总索引与维护规则。
 - 目录划分：
@@ -71,9 +87,9 @@ node tools/browser_verify.cjs
   - `docs/archive/`：被取代的历史原稿与阶段性施工复盘，**冻结备查不更新**，冲突以 `docs/laws/` 为准。
 - **同步更新规则**：后续只把「铁则、故事线与核心底层定稿」这类正典更新推上仓库；UI 报告、Skill 机检验收报告、截图与测试临时目录一律不入库。改动游戏铁则或故事线时，**设定文档与代码同步修改、同一 commit 推送**。
 
-## 四、版权与保密提醒
+## 五、版权与使用边界说明
 
-本项目为**非商业同人内部测试作品**，详见 [`NOTICE.md`](./NOTICE.md)。请保持仓库为 **Private（私有）**，不要公开上传至公网仓库。
+本项目为**非商业同人作品**，详见 [`NOTICE.md`](./NOTICE.md)。本仓库已按作者决定公开（Public）供源码研究、玩法交流与外部 AI 在线对照；公开不代表放弃版权或开放商业授权，禁止商用或换皮售卖内嵌美术与文本素材。
 
 ## 手机端自适应（≤860px 自动切换，同一链接双端通用）
 
@@ -104,6 +120,6 @@ node tools/browser_verify.cjs
 
 ## 统一维护与跨电脑同步（2026-12-29 收口）
 
-- **唯一权威源**：本 Private 仓库（`dats4wong/fanren-shenshougu-game`）。两台电脑均在本仓库内修改源码与正典，不再在会话目录外层保留重复的 `frx_src/`。
+- **唯一权威源**：本仓库（`dats4wong/fanren-shenshougu-game`）。所有电脑均在本仓库内修改源码与正典，不再在会话目录外层保留重复的 `frx_src/`。
 - 仓库维护纪律、在线读取正典方法（无需本地囤副本）与测试卫生规则统一见 [`AGENTS.md`](./AGENTS.md)。
 - 立绘与道具原始高清素材不入库，归档在主机 `D:\fanren_archive\assets\`；早期 v0.1 引擎、v0.2~v0.6.1 旧 HTML 样板已压缩至 `docs/archive/prototypes/` 冻结备查。

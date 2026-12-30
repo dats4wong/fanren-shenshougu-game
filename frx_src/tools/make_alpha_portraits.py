@@ -2,7 +2,7 @@ import os
 from collections import deque
 from PIL import Image, ImageFilter
 
-base = r'C:\Users\Administrator\Doubao\chats\2026-12-28\new-chat-1\frx_src'
+base = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 pdir = os.path.join(base, 'assets', 'portraits')
 keys = ['hanli', 'lifei', 'mo', 'custom', 'yanshi', 'ouyang', 'zhangtie', 'mafu', 'sun', 'jinguang', 'folk_kid', 'folk_adult']
 

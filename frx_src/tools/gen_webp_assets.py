@@ -1,7 +1,7 @@
 import os, io, base64, urllib.request
 from PIL import Image
 
-base = r'C:\Users\Administrator\Doubao\chats\2026-12-28\new-chat-1'
+base = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 out_dir = os.path.join(base, 'props')
 webp_dir = os.path.join(base, 'frx_src', 'assets', 'props')
 

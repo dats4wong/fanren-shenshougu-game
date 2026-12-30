@@ -1,18 +1,18 @@
 # AGENTS.md · 仓库维护铁则（供 AI 与维护者统一遵守）
 
 ## 1. 仓库定位与唯一权威源
-- 远端仓库：**`dats4wong/fanren-shenshougu-game`**（**Private 私有仓库**，非商业同人内部测试作品，见 `NOTICE.md`，**严禁改为 Public**）。
+- 远端仓库：**`dats4wong/fanren-shenshougu-game`**（**Public 公开仓库**；2026-12-30 经仓库所有者拍板由 Private 转为 Public，便于外部 AI 直接在线对照源码与正典，非商业同人作品，见 `NOTICE.md`）。
 - **唯一源码与正典来源**：所有游戏代码修改、打包与设定文档更新都在本仓库内进行。**禁止**在 `Doubao/chats/...` 会话目录外层再另建一套散落的 `frx_src/` 重复源码长期并行修改。
 - 本地维护时，每台电脑最多保留**一个干净的 git clone**（本仓库），以及根目录/仓库内一份最新打包产物 `凡人修仙传_v0.7_神手谷生死局.html`。
 - **当前正式冻结基线（2026-12-30 第一次复盘收口）**：版本 **v0.8.0**，Git tag **`v0.8.0`**（该 tag 为四线规则代码冻结锚点，打定后不再移动；tag 后的收口提交仅同步正典决议记录、仓库说明与打包网页 `<title>` 版本号，不改动四线规则逻辑）；正式可玩成品以最新 `main` 打包 HTML 与线上固定试玩页 `app_17mxgtp6kgr`（`https://xcn8z1a6ritc.doubao.link/app/app_17mxgtp6kgr`）为准。v0.8.0 四线规则已冻结，后续新功能/新剧情须按 `docs/laws/项目长期协作总控与变更治理原则_v1.0.md` 先方案拍板再开发，从最新 `main` 分支继续演进且不得回退第 23、24 章铁则与 `adversarial_probe.cjs` 门禁。
 - **文件名与版本号约定**：单文件成品文件名固定为 `凡人修仙传_v0.7_神手谷生死局.html`（不改名以兼容测试脚本与发布幂等路径），真实版本以游戏内顶栏标签、`build.mjs` 的 `<title>` 与 Git tag 为准。
 
 ## 2. 在线读取正典（减少跨电脑本地堆积）
-仓库提供零第三方依赖脚本 `scripts/fetch_repo_docs.mjs`（自动用本机 `git credential fill` 凭据调 GitHub API，兼容 Private 仓库；支持自动回退代理）：
+仓库提供零第三方依赖脚本 `scripts/fetch_repo_docs.mjs`（自动用本机 `git credential fill` 凭据调 GitHub API；支持自动回退代理）：
 - 列全部文档：`node scripts/fetch_repo_docs.mjs --list`
 - 在线查看正文（不落盘、不留副本）：`node scripts/fetch_repo_docs.mjs --cat docs/README.md`
 - 临时拉到本地批量搜索：`node scripts/fetch_repo_docs.mjs --pull-docs` → 用完执行 `--clean` 删除临时副本。
-> 注意：本仓库为 Private，匿名 raw.githubusercontent.com 链接会 404；跨机同步不要靠拷目录，直接走 `git pull` / `git push`。
+> 说明：仓库公开后外部 AI 也可直接通过公开网页或 `raw.githubusercontent.com` 匿名读取源码与文档；本地跨机维护仍统一走 `git pull` / `git push`，不要靠拷目录散落源码。
 
 ## 3. 设定正典同步规则（铁则 / 故事线）
 详见 `docs/README.md`，核心三条：
