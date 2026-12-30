@@ -316,6 +316,7 @@
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
     if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];
     if (!Array.isArray(S.graves)) S.graves = [];
+    if (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.ensureCanonWorld) FRX.Engine.CanonTrack.ensureCanonWorld(S);
     return S;
   }
 

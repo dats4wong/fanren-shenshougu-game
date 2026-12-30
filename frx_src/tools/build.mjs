@@ -17,7 +17,7 @@ const OUT_DIR = path.resolve(SRC, '..');
 const JS_ORDER = [
   'data/items.js', 'data/scenes.js', 'data/npcs.js', 'data/era.js',
   'engine/rng.js', 'engine/state.js', 'engine/laws.js', 'engine/martial.js', 'engine/duoshe.js',
-  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
+  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/canonTrack.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
   'stages/combat.js', 'stages/moClash.js', 'stages/worldStages.js', 'stages/lifeNpc.js', 'stages/index.js',
   'ui/art.js', 'ui/portraitData.js', 'ui/propData.js', 'ui/coverData.js', 'ui/sceneArtData.js', 'ui/storyArtData.js', 'ui/panelArtData.js', 'ui/sfx.js', 'ui/sceneActions.js', 'ui/main.js'
   // 模块顺序铁律：art.js（含 fastSrc/propIconHtml）→ portraitData.js / propData.js（纯数据）→ sceneActions.js → main.js

@@ -53,7 +53,7 @@
       hl.exp += Laws().dailyCultivateExp(S, hl, envQi, !!canEat) * 1.15; // 韩立天生神识与心志坚毅微调
       // 韩立自己知道藏拙：升了层 knownLayer 保持在玩家/墨大夫探查时的层数
       const need = Laws().LAYER_EXP[hl.layer] || 500;
-      if (hl.exp >= need && !hl.inSeclusionForced) {
+      if (hl.exp >= need && !hl.inSeclusionForced && !(hl.canonDropGuardUntil > S.day)) {
         // 用与玩家相同的冲关判定但成功率高一点（准备充分），冲关后真实层数涨，knownLayer 藏拙
         const before = hl.layer;
         Laws().tryBreakthrough(S, hl, envQi);
@@ -298,6 +298,7 @@
     tickEraBeats(S);
     tickWolfWarTrigger(S, report);
     tickHanLiLife(S, false); // 与玩家在世时完全一致的后台推进，跨世快进绝不缩水
+    if (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.tickDaily) FRX.Engine.CanonTrack.tickDaily(S); // v0.9.2 正典来源链后台守恒推进
     // 其它重要 NPC 寿终处理（孙药师等自然老死留下遗产与墓碑）
     if (S.day % 10 === 0) {
       ['npc_sun'].forEach(id => {

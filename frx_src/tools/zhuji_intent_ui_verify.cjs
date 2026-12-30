@@ -201,7 +201,7 @@ function assert(cond, msg) {
       const body = document.getElementById('drawerBody');
       const rows = Array.from(body.querySelectorAll('.item-row'));
       const fRow = rows.find(r => r.innerText.indexOf('绿煌剑') >= 0);
-      const zRow = rows.find(r => r.innerText.indexOf('筑基丹') >= 0);
+      const zRow = rows.find(r => { const nm = r.querySelector('.ir-name'); return nm && nm.textContent.indexOf('筑基丹') >= 0; });
       let sealedBtn = null, tip = '';
       if (fRow) {
         sealedBtn = Array.from(fRow.querySelectorAll('button')).find(b => b.textContent.trim() === '封存待结丹');

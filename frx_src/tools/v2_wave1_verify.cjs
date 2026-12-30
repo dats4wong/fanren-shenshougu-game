@@ -17,7 +17,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 [
   'data/items.js', 'data/scenes.js', 'data/npcs.js', 'data/era.js',
   'engine/rng.js', 'engine/state.js', 'engine/laws.js', 'engine/martial.js', 'engine/duoshe.js',
-  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
+  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/canonTrack.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
   'stages/combat.js', 'stages/moClash.js', 'stages/worldStages.js', 'stages/lifeNpc.js', 'stages/index.js'
 ].forEach(f => require(path.join(SRC, f)));
 
@@ -42,7 +42,7 @@ console.log('--- A1. 全源码禁用旧瓶名扫描 ---');
   }
   walk(SRC);
   ok(badFiles.length === 0, 'frx_src 全部源码与样式中「' + FORBIDDEN + '」0 残留（异常文件：' + badFiles.join(',') + '）');
-  ok(fs.readFileSync(HTML, 'utf8').includes('v0.9.1'), '打包 HTML 版本标签已为 v0.9.1（中层意图与筑基权限外部复审修复版）');
+  ok(fs.readFileSync(HTML, 'utf8').includes('v0.9.2'), '打包 HTML 版本标签已为 v0.9.2（原著剧情来源链与实物守恒版）');
 }
 
 console.log('--- A2. 夺舍三铁则与 15/16 岁时间链边界 ---');

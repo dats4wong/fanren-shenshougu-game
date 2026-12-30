@@ -10,7 +10,7 @@ const SRC = path.resolve(__dirname, '..');
 const ORDER = [
   'data/items.js', 'data/scenes.js', 'data/npcs.js', 'data/era.js',
   'engine/rng.js', 'engine/state.js', 'engine/laws.js', 'engine/martial.js', 'engine/duoshe.js',
-  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
+  'engine/clock.js', 'engine/worldTick.js', 'engine/intent.js', 'engine/canonTrack.js', 'engine/actions.js', 'engine/guide.js', 'engine/homestead.js', 'engine/lore.js', 'engine/save.js',
   'stages/combat.js', 'stages/moClash.js', 'stages/worldStages.js', 'stages/lifeNpc.js', 'stages/index.js'
 ];
 ORDER.forEach(f => require(path.join(SRC, f)));
