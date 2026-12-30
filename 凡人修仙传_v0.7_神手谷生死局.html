@@ -3132,6 +3132,74 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .ui-v2 .stage-theatre .narration-box { min-height: 64px !important; max-height: 110px !important; flex: 0 1 auto !important; }
 }
 
+
+/* ==================== v0.7.3 第二轮外部评审 P1/P2 精修 ==================== */
+.ui-v2 .action-grid .act-card.guide-focus,
+.ui-v2 .fold-grid .act-card.guide-focus {
+  border-color: rgba(155, 123, 62, 0.65) !important;
+  border-left: 4px solid #9b7b3e !important;
+  background: linear-gradient(90deg, rgba(155, 123, 62, 0.10) 0 38px, #fbf5e6 38px) !important;
+  box-shadow: 0 2px 8px rgba(155, 123, 62, 0.12) !important;
+}
+.ui-v2 .action-grid .act-card.guide-focus.danger,
+.ui-v2 .fold-grid .act-card.guide-focus.danger,
+.ui-v2 .action-grid .act-card.guide-focus.is-gate,
+.ui-v2 .fold-grid .act-card.guide-focus.is-gate {
+  border-color: rgba(166, 58, 43, 0.62) !important;
+  border-left: 4px solid #a63a2b !important;
+  background: linear-gradient(90deg, rgba(166, 58, 43, 0.09) 0 38px, #fffaf0 38px) !important;
+  box-shadow: 0 2px 8px rgba(166, 58, 43, 0.10) !important;
+}
+.ui-v2 .act-card .guide-badge {
+  background: #efe3c2 !important; color: #6d531f !important;
+  border: 1px solid rgba(155, 123, 62, 0.55) !important;
+}
+.ui-v2 .action-grid .act-card.danger .ac-sub,
+.ui-v2 .action-grid .act-card.special .ac-sub,
+.ui-v2 .action-grid .act-card.is-gate .ac-sub,
+.ui-v2 .fold-grid .act-card.danger .ac-sub,
+.ui-v2 .fold-grid .act-card.special .ac-sub,
+.ui-v2 .fold-grid .act-card.is-gate .ac-sub {
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  -webkit-box-orient: initial !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+@media (min-width: 861px) and (max-height: 920px) {
+  .app-shell.ui-v2 .scroll-painting.has-scene-kv {
+    height: clamp(248px, 31.5vh, 318px) !important;
+    min-height: 0 !important;
+    max-height: 318px !important;
+  }
+}
+.ui-v2 .rc-root-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.ui-v2 .rc-root-line .rc-root { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-v2 .rc-loc-tag {
+  flex-shrink: 0; font-size: 11px; line-height: 1.5; color: #3d5a50;
+  background: rgba(45, 93, 84, 0.09); border: 1px solid rgba(45, 93, 84, 0.24);
+  border-radius: 2px; padding: 0 5px; white-space: nowrap;
+}
+.ui-v2 .side-col .rail-lore-btn { font-size: 12px !important; }
+.ui-v2 .life-more-wrap { padding: 4px 10px 8px; text-align: center; border-bottom: 1px dashed rgba(120, 95, 50, 0.18); }
+.ui-v2 .life-more-btn {
+  width: 100%; min-height: 36px; cursor: pointer; font-size: 12px; color: #7c3c28;
+  background: rgba(166, 58, 43, 0.06); border: 1px solid rgba(166, 58, 43, 0.25); border-radius: 3px;
+}
+@media (max-width: 860px) {
+  .in-world.ui-v2 .has-scene-kv .hotspot {
+    min-height: 40px !important; height: 40px !important;
+    padding: 4px 8px !important; font-size: 11.5px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    line-height: 1.2 !important; white-space: nowrap !important;
+  }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openFarm"] { left: 42% !important; top: 82% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openRoom"] { left: 46% !important; top: 62% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openMoHouse"] { left: 76% !important; top: 25% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openBackHill"] { left: 81% !important; top: 62% !important; }
+  .in-world.ui-v2 .life-stream .life-more-btn { min-height: 40px; font-size: 12.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -3189,7 +3257,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     fubao_sword_seal: { name: '剑光符宝残意', cat: 'note', priceLS: 0, desc: '关于符宝来历的一页记载：结丹修士将法宝部分威能封入特制符纸，低阶修士得之亦只能发挥十之一二。' },
 
     // 特殊载体与信物
-    mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。若将掌天瓶绿液倒入其中可延缓挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
+    mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。可盛放小绿瓶中取出的液滴，延缓其自然挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
     box_baiyu: { name: '白玉盒', cat: 'container', priceS: 16, desc: '温润紧密的白玉匣子，内衬防潮绒布。将物品收入其中埋入土下，可隔世封存（丹药随岁月流失药性，铁器或锈，纸质或朽）。' },
     book_mo_notes: { name: '墨门《青囊医方残卷》', cat: 'book', priceS: 8, desc: '墨大夫收录的医方心得，内有二十余种凡药配伍。闲暇研读可精进药理。' },
     book_sun_notes: { name: '孙药师手批《炮炙札记》', cat: 'book', priceS: 0, unsellable: true, traceItem: true, desc: '边角写满小楷批注的旧册子：“丙申秋试此法，火急三分废两炉，改温火慢煨方成，徒儿切记……”研读后成丹率提升 8%，亦可传予后人。' },
@@ -3774,7 +3842,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     count = count == null ? 1 : count;
     const itemsDef = FRX.Data.Items;
     if (id === 'item_shenxian_ling') throw new Error('升仙令必须通过 setShenxianOwner 唯一账本流转');
-    if (id === 'item_bottle') throw new Error('掌天瓶必须通过 world.bottle.ownerUid 唯一实体流转');
+    if (id === 'item_bottle') throw new Error('小绿瓶必须通过 world.bottle.ownerUid 唯一实体流转');
     const stackable = itemsDef[id] && itemsDef[id].cat !== 'book';
     if (stackable && !extra) {
       const found = p.inv.find(x => x.id === id && !x.ageYears);
@@ -4035,7 +4103,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     }
   }
 
-  // F2 掌天瓶绿液物理律
+  // F2 小绿瓶绿液物理律
   function hasBottle(S, p) { return S.world.bottle.exists && S.world.bottle.ownerUid === p.uid; }
 
   function condenseTick(S, bottle, days) {
@@ -4173,7 +4241,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
   function usePureDrop(S, p, plot) {
     if (!hasBottle(S, p)) return { ok: false, msg: '小绿瓶不在你手里。' };
-    if (!isBottleMastered(S)) return { ok: false, msg: '你连这瓶里绿水是毒是药都还没摸清，怎么敢往师父的药畦里乱倒？先在「叶纹青瓶」里做试验把它的用途探明白。' };
+    if (!isBottleMastered(S)) return { ok: false, msg: '你连这瓶里绿水是毒是药都还没摸清，怎么敢往师父的药畦里乱倒？先在「小绿瓶 · 瓶中玄机」里做试验把它的用途探明白。' };
     if (!plot || !plot.herbId) return { ok: false, msg: '这片药畦还空着，先下种才能浇绿液。' };
     if (S.world.brassLiquid && S.world.brassLiquid.count > 0 && S.day < S.world.brassLiquid.expiryDay && S.world.brassLiquid.ownerUid === p.uid) {
       // 优先用黄铜瓶里存着的液
@@ -4411,7 +4479,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
   function resolveStrike(S, att, def, move) {
     move = move || 'strike';
-    const out = { move, dmg: 0, mpUsed: 0, text: '', special: null, destroyed: null };
+    const out = { move, dmg: 0, absorbed: 0, mpUsed: 0, text: '', special: null, destroyed: null };
     const jitter = 0.88 + rng().rand(S) * 0.24;
     const attLayer = att.realm === '炼气' ? att.layer : 0;
     const defLayer = def.realm === '炼气' ? def.layer : 0;
@@ -4502,13 +4570,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     }
 
     // 防御减免：护体法力、守御盾、金刚符、境界差压制
-    if (def._guardShield) {
+    if (def._guardShield && out.dmg > 0) {
       const absorb = Math.min(out.dmg, def._guardShield);
-      out.dmg -= absorb; def._guardShield -= absorb;
+      out.dmg -= absorb; def._guardShield -= absorb; out.absorbed += absorb;
     }
     if (def._jinShield && out.dmg > 0) {
       const absorb = Math.min(out.dmg, def._jinShield * 0.6);
-      out.dmg -= absorb; def._jinShield -= absorb;
+      out.dmg -= absorb; def._jinShield -= absorb; out.absorbed += absorb;
     }
     const realmGap = defLayer - attLayer;
     if (realmGap >= 1 && out.special !== 'fubao' && move !== 'talisman') out.dmg = Math.round(out.dmg * Math.max(0.55, 1 - realmGap * 0.14));
@@ -4516,7 +4584,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       const mDr = FRX.Engine.Martial.combatBonuses(def).meleeDr;
       if (mDr > 0) out.dmg = Math.max(1, out.dmg - Math.round(out.dmg * mDr));
     }
-    out.dmg = Math.max(1, out.dmg);
+    if (out.dmg > 0) out.dmg = Math.max(1, out.dmg);
     def.hp = Math.max(0, def.hp - out.dmg);
     return out;
   }
@@ -6121,9 +6189,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   api.digBottle = function (S) {
     const p = api.player(S), b = S.world.bottle;
     if (p.location !== 'shenshou') return { ok: false, msg: '你不在神手谷，掘这里的土有什么用？得回神手谷后山药田一带找。' };
-    if (b.ownerUid === p.uid) return { ok: false, msg: '掌天瓶就在你身上揣着呢。' };
+    if (b.ownerUid === p.uid) return { ok: false, msg: '小绿瓶就在你身上揣着呢。' };
     if (b.ownerUid && b.ownerUid !== 'npc_hanli' && S.people[b.ownerUid] && !S.people[b.ownerUid].dead) {
-      return { ok: false, msg: '掌天瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
+      return { ok: false, msg: '那只小绿瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
     }
     const rep = api.advanceTime(S, 4, 'normal');
     if (p.dead) return { ok: false, msg: '搜寻途中你遭遇不测。' };
@@ -6131,10 +6199,10 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const pFind = 0.34 + clueBonus;
     if (FRX.Engine.rng.chance(S, pFind) || b.spot === 'buried_soil' && FRX.Engine.rng.chance(S, 0.2)) {
       b.spot = 'outer_pack';
-      Sref().transferBottle(S, p.uid, '在神手谷后山翻掘新土与乱石坡掘出韩立深埋的掌天瓶');
+      Sref().transferBottle(S, p.uid, '在神手谷后山翻掘新土与乱石坡掘出韩立深埋的小绿瓶');
       S.flags.dugBottle = true;
       api.note(S, '你在后山药田外围一处草根异常的背阴土坡下挖了半尺深，铁锹“当”地磕在了一块硬物上——拨开湿泥，一只温润的青色小瓶静静躺在油布包里！韩立把它藏得极深，可还是被你寻到了！');
-      return { ok: true, found: true, msg: '掘地三尺，你终于在土坑里寻回了那只传说中的小绿瓶（掌天瓶）！' };
+      return { ok: true, found: true, msg: '掘地三尺，你终于在土坑里寻回了那只青绿叶片纹的小绿瓶！' };
     }
     b.spot = b.spot || 'buried_soil';
     api.note(S, '你在神手谷后山猫着腰挖了四天，翻出的全是碎石头和蚯蚓，连只完整的瓦罐都没见着——藏瓶的土坑埋得比你想象的还刁钻。');
@@ -6204,7 +6272,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       scope: '开局背景（越历六十年前后已发生）'
     },
     {
-      age: '14 岁 · 试出小绿瓶之秘', title: '掌天瓶催药之始',
+      age: '14 岁 · 试出小绿瓶之秘', title: '小绿瓶催药之始',
       canon: '韩立十岁入神手谷去寻张铁的路上踢落叶拾得小绿瓶，吸星月光点第八日开盖得一滴绿液后被琐事搁置四年；十四岁心魔后重翻皮袋寻出小瓶，经灰毛兔试毒、药田泼液一夜催长与兔肉验毒，终于证实绿液催熟草木之能（纯滴可增百年药龄，离瓶一刻钟即散，不可直饮活物）。',
       why: '这是韩立翻身的根本底牌！他是四灵根（伪灵根），吸纳灵气驳杂缓慢，若无灵药丹药辅助，光靠打坐一辈子也难摸到炼气四层。小绿瓶等于给了他一座随身的百年药园。',
       scope: '开局已持有（绿液只能浇草木，对活人是剧毒）'
@@ -6340,7 +6408,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         desc: '你暗袋里还压着一只十岁刚入谷那年从落叶堆里踢出来的青幽幽小瓶——瓶盖拧不开、石头砸不烂，后来就忘了。这两天心头安稳，不如趁晴夜把它放到屋外空旷无遮的地方摆一摆，看它到底是个什么物件。',
         where: '背包「小绿瓶」专属卡、或药田顶部小瓶栏 → 点「拿出小瓶细究」→ 选「今夜放到屋外空地摆着试试」',
         cost: '花 1 日夜里观察（期间照常种田修炼两不耽误）',
-        canon: '原著韩立十岁去寻张铁路踢落叶捡到掌天瓶，开篇四年间并未参透其奥秘。',
+        canon: '原著韩立十岁去寻张铁路踢落叶捡到小绿瓶，开篇四年间并未参透其奥秘。',
         safeCanon: '原著中韩立十岁捡到小瓶，四年后十四岁才重新翻出来琢磨用途。器物有灵，得讲究法门而不是蛮力。'
       });
     }
@@ -6542,16 +6610,19 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
     // 第 1 卷（默认）：墨活着、无虫丸、未服解药 —— 种田炼丹冲四层
     const hasCrop = S.plots.some(pl => pl.herbId && pl.where === 'shenshou');
+    const bMastered = !!(FRX.Engine.Laws && FRX.Engine.Laws.isBottleMastered && FRX.Engine.Laws.isBottleMastered(S));
     const steps = [
       { text: '在百草园药畦下种（三乌草或黄龙草）', done: hasCrop || (f.harvests || 0) > 0 },
-      { text: '等掌天瓶凝绿液，点一次「纯滴绿液(+100年)」催熟灵药', done: (f.pureDrops || 0) > 0 },
+      bMastered
+        ? { text: '用小绿瓶凝出的绿液「纯滴」催熟灵药', done: (f.pureDrops || 0) > 0 }
+        : { text: '细究小绿瓶的奥秘，亲手试出瓶中绿水有何用处（点顶栏小绿瓶印记）', done: bMastered },
       { text: '收获催熟后的高药龄药材（收过 ' + (f.harvests || 0) + ' 次）', done: (f.harvests || 0) > 0 },
       { text: '回药庐开炉炼一炉丹药（黄龙丹/金髓丸/养精丹）', done: (f.refines || 0) > 0 || cnt(p, 'pill_huanglong') > 0 },
       { text: '服下丹药静修并冲关，达到炼气四层（当前 ' + p.layer + ' 层）', done: p.layer >= 4 }
     ];
     const age = S.day / 365 + 10;
     const btns = [
-      { label: '去百草园种药催熟', act: 'open_farm', primary: true },
+      { label: bMastered ? '去百草园种药催熟' : '去百草园种药照看', act: 'open_farm', primary: true },
       { label: '回药庐炼丹修炼', act: 'open_cultivate' }
     ];
     if (p.layer >= 4 && age >= 14.3) {
@@ -6560,13 +6631,15 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       btns.push({ label: '打开差事榜挣盘缠', act: 'open_jobs' });
     }
     return {
-      key: 'till', volLabel: '第一卷', title: '潜龙在田 · 催药炼丹冲四层',
-      lore: '师父最近总给你送丹药、问你修为，眼神却冷得吓人。你练这《长春功》四五年才摸到三层门槛，越往后进境越慢，若只靠苦熬，很难在师父动手前再冲上第四层——幸好你袖中暗袋里那只不起眼的小绿瓶，藏着能把岁月催出来的秘密。',
+      key: 'till', volLabel: '第一卷', title: bMastered ? '潜龙在田 · 催药炼丹冲四层' : '潜龙在田 · 稳田探瓶蓄根基',
+      lore: bMastered ? '师父最近总给你送丹药、问你修为，眼神却冷得吓人。你练这《长春功》四五年才摸到三层门槛，越往后进境越慢，若只靠苦熬，很难在师父动手前再冲上第四层——幸好你袖中暗袋里那只小绿瓶已经摸出催药之能，是你暗中积攒灵药的底牌。' : '师父最近总给你送丹药、问你修为，眼神却冷得吓人。你练这《长春功》四五年才摸到三层门槛，越往后进境越慢——袖中暗袋里四年前捡到的那只小绿瓶总有些说不出的古怪，或许该抽时间拿出来亲手试一试它的门道。',
       steps,
-      tip: spoiler
-        ? '手把手教你开局第一步：① 点右下「去百草园种药催熟」→ 空畦点「下种」种三乌草/黄龙草；② 绿液约 7 天一滴，瓶里有绿液时点「纯滴绿液(+100年)」，药材药龄立刻暴涨一百年！③ 点「收获药材」拿到百年老药；④ 点「回药庐炼丹修炼」→「开炉炼一炉」黄龙丹/金髓丸；⑤ 在下方点「服一粒」吃下丹药，再点「静修一月」或「冲击下一层」突破。到四层后，15 岁茶局或主动进后屋都会触发虫丸摊牌。 【玩家注·非角色认知】原著韩立此时其实是四灵根（伪灵根），吸灵慢是天生资质所致，不是你操作错了；灵根具体名目要等日后入仙门测灵时才会揭晓。'
-        : '提示：留意掌天瓶的绿液，它能加快草木生长；用它催出来的药材炼丹，是弥补功法进境迟缓的关键。目标：在墨出手前冲上第四层。',
-      warn: (f.pureDrops || 0) === 0 ? '掌天瓶当前存液 ' + (S.world.bottle ? S.world.bottle.drops : 0) + '/3 滴（每 7 天凝 1 滴）' : null,
+      tip: !bMastered
+        ? (spoiler ? '手把手先稳根基、再探瓶秘：① 点右下「去百草园种药照看」→ 空畦点「下种」种三乌草/黄龙草，把种田交差稳住；② 点顶栏小绿瓶印记，在晴夜把小瓶摆到屋外空地观察吸光异象，再亲手试验瓶里出现的东西对草木有何作用（没摸清前切勿往嘴里送）；③ 待亲手探明小绿瓶用途后，这里才会给出绿液催药与炼丹冲四层的具体配比指引。注意控制师父起疑度，别在攒够实力前掀桌。 【玩家注·非角色认知】原著韩立此时其实是四灵根（伪灵根），吸灵慢是天生资质所致；小绿瓶的妙处须由你亲手试验得出。' : '提示：种田炼丹是把修为扎实往上推的基本功；那只四年没打开的小绿瓶到底有什么用，点顶栏小绿瓶印记亲手做几个试验便见分晓。目标：摸清小绿瓶，稳步提升修为。')
+        : (spoiler
+          ? '手把手教你开局第一步：① 点右下「去百草园种药催熟」→ 空畦点「下种」种三乌草/黄龙草；② 小绿瓶绿液约 7 天一滴，瓶里有绿液时点「纯滴绿液(+100年)」，药材药龄立刻暴涨一百年！③ 点「收获药材」拿到百年老药；④ 点「回药庐炼丹修炼」→「开炉炼一炉」黄龙丹/金髓丸；⑤ 在下方点「服一粒」吃下丹药，再点「静修一月」或「冲击下一层」突破。到四层后，15 岁茶局或主动进后屋都会触发虫丸摊牌。 【玩家注·非角色认知】原著韩立此时其实是四灵根（伪灵根），吸灵慢是天生资质所致，不是你操作错了；灵根具体名目要等日后入仙门测灵时才会揭晓。'
+          : '提示：小绿瓶凝出的绿液能加快草木生长，用它催出的药材炼丹是冲关的关键。目标：在墨出手前冲上第四层。'),
+      warn: bMastered && (f.pureDrops || 0) === 0 ? '小绿瓶当前存液 ' + (S.world.bottle ? S.world.bottle.drops : 0) + '/3 滴（每 7 天凝 1 滴）' : (!bMastered ? '小绿瓶用途尚未亲手探明（切勿把不明绿液随意入口）' : null),
       buttons: btns
     };
   }
@@ -6841,7 +6914,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           act: 'open_farm', btn: '打开百草园药田', card: 'farm', nav: ''
         }),
         mkStep({
-          id: 't2', title: '用掌天瓶凝出的绿液「纯滴」一株药草',
+          id: 't2', title: '用小绿瓶凝出的绿液「纯滴」一株药草',
           where: '百草园药田面板 → 有药草的田畦 → 「纯滴催熟」',
           desc: '选一瓶绿液浇在单株灵药上（只滴 1 滴起步）。一滴纯绿液约能凭空加上百年药龄，这是别人求都求不来的逆天造化。',
           cost: '绿液每 7 天凝 1 滴；纯滴 1 株耗时很短', canon: '小绿瓶七日一凝绿液，稀释浇草木效果温和，纯滴百年灵药效率极高；切记绿液对活人是剧毒，绝不能入口！',
@@ -7641,7 +7714,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     bottle: {
       key: 'bottle', title: '随身小绿瓶 · 瓶中玄机探索', icon: '瓶',
       sub: '那只四年前捡来、一直打不开的小绿瓶，到底藏着什么秘密？',
-      what: '这是你十岁入谷时捡到的神秘青瓶。它的秘密不会写在脸上，需要你在「小绿瓶」抽屉里一步步亲手观察与试验。',
+      what: '这是你十岁入谷时捡到的神秘小绿瓶。它的秘密不会写在脸上，需要你在「小绿瓶」抽屉里一步步亲手观察与试验。',
       steps: ['在背包或药田顶部点「拿出小瓶细究」，先试试把它在晴夜放到屋外空地观察。', '按提示一步步验证瓶子里出现的东西是什么、能不能用。', '探明用途后，这里会记录完整的用法心得与铁律。'],
       ledger: '探索阶段投入的只有几两碎银、几天工夫与好奇心；一旦探明天地造物的秘密，它对你往后的修行与活命价值无可估量。',
       pitfall: '未知之物别贸然往自己嘴里送，也别随便跟外人（包括师父）提起你有一只奇怪的瓶子。',
@@ -7680,7 +7753,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 hanli: [
       {
         era: '越历六十年前后 · 十岁离家（原著第 1~2 章）',
-        title: '十岁离乡，皮袋底的青瓶',
+        title: '十岁离乡，皮袋底的小绿瓶',
         paras: [
           '你小名「二愣子」，生在越国建州青牛镇郊外五里沟最穷的一户农家，上面有两个哥哥、一个姐姐。十岁这年，在七玄门产业酒楼当差、刚成为外门弟子的三叔回乡——七玄门五年一次招内门弟子，三叔刚有了推举七至十二岁孩童的资格，下个月便开试炼。爹娘舍不得，你却铁了心要去：家里实在太穷了，你想进大山里的门派站稳脚跟，多挣些银子捎回来，让爹娘兄妹不再挨饿。',
           '临上路那天，娘往你怀里塞了干粮和几枚铜钱，把一个亲手缝的青布平安符系在你颈上，反复叮嘱「跟着三叔，别逞强」。三叔拍着你瘦窄的肩膀说，七玄门在镜州、建州一带是响当当的武林大派，寻常人想进还进不来。你把平安符贴身收好——那是此后许多年里，你身上最暖的一件东西。'
@@ -8730,7 +8803,7 @@ hanli: [
     {
       id: 'bottle_law', order: 2, icon: '瓶',
       title: '把百年灵药种成白菜的本事',
-      sub: '掌天瓶：修仙界最大的底牌之一',
+      sub: '瓶中绿液：修仙界最大的底牌之一',
       lockHint: '一只打不开的瓶子，值不值得你用几只灰毛兔去慢慢试出答案？',
       canonRef: '原著第 11~14 章《瓶难开》《神秘液》、第 23 章《试药兔》、第 26 章《催药生》',
       animeRef: '动画《凡人风起天南》神手谷篇（绿液催药段落）',
@@ -8842,7 +8915,7 @@ hanli: [
   // ---------- 生涯行路图：6 程篇章里程碑（全部当前世界内可达，不虚构地图节点） ----------
   const MILESTONES = [
     {
-      id: 'ms_root', num: '一', seal: '根', title: '神手谷立足 · 药田与青瓶', sub: '种田吃饭、摸索旧瓶、学一门傍身武艺',
+      id: 'ms_root', num: '一', seal: '根', title: '神手谷立足 · 药田与小绿瓶', sub: '种田吃饭、摸索旧瓶、学一门傍身武艺',
       desc: '你眼下最要紧的三件事：① 把四畦药田伺候好，交寻常药给师父换赏银，好药留着自己炼丹；② 闲下来把皮袋底的小绿瓶翻出来研究；③ 去修炼面板「武艺外功」花几两银子学门拳脚，或找厉飞雨换药练武。',
       howTo: '入口：中栏「打理百草园药畦」「闭关修炼与炼丹」、背包「小绿瓶」。',
       done: (S, p) => (FRX.Engine.Laws.isBottleMastered(S) || p.layer >= 4 || (p.moDoubt || 0) >= 35)
@@ -9438,7 +9511,7 @@ hanli: [
       const hpBeforeProxy = meProxy.hp;
       const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind);
       const baseHpLoss = Math.max(0, hpBeforeProxy - meProxy.hp);
-      let totalHpLoss = baseHpLoss, totalAbsorbed = Math.max(0, mr.dmg - baseHpLoss);
+      let totalHpLoss = baseHpLoss, totalAbsorbed = mr.absorbed || 0;
       if (isHeavyRelease && baseHpLoss > 0) {
         const rawBonus = Math.round(baseHpLoss * (st._bracedHeavy ? 0.1 : 0.65));
         let extra = rawBonus;
@@ -9457,7 +9530,7 @@ hanli: [
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
-      logs.push(mr.text + '（你受到 ' + totalHpLoss + ' 伤害' + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
+      logs.push(mr.text + '（' + (totalHpLoss > 0 ? '你受到 ' + totalHpLoss + ' 伤害' : '你毫发无伤') + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
       if (isHeavyRelease) st.foeWindup = 0;
     }
 
@@ -9604,8 +9677,8 @@ hanli: [
       }
       // 小瓶若因主人死亡掉落在原地，彻底搜身连带搜走其暗囊
       if (S.world.deadDropBottle && S.world.deadDropBottle.uid === deadP.uid && S.world.bottle.ownerUid == null) {
-        Sref().transferBottle(S, me.uid, '杀人后搜得掌天瓶');
-        names.push('那只不起眼的小绿瓶（掌天瓶）！');
+        Sref().transferBottle(S, me.uid, '杀人后搜得小绿瓶');
+        names.push('那只不起眼的小绿瓶！');
         S.world.deadDropBottle = null;
       }
       if (deadP.isHanLi && S.world.bottle.spot === 'buried_soil' && S.world.bottle.ownerUid !== me.uid) {
@@ -12670,7 +12743,7 @@ FRX.UIArt.STORY_ILLUS = {
             <button class="act-card danger" data-fact="robHan"><span class="ac-title">【谋财害命】趁夜色对韩立下杀手，图谋他的身家宝物</span><span class="ac-sub">若传闻为真，他身上那件逆天之物足以让任何修士疯狂——但他极难杀，反杀风险极高！</span></button>
           ` : ''}
           ${!isHan && S.world.bottle.ownerUid !== p.uid && (S.world.bottle.spot === 'buried_soil' || S.people.npc_hanli.dead || !S.people.npc_hanli) ? `<button class="act-card special" data-fact="digBottle"><span class="ac-title">【掘土寻瓶】在后山药田与乱石坡翻土寻找埋藏的瓶子（耗四日）</span><span class="ac-sub">韩立为人极苟，从不把最要紧的东西随身带。若他死了或跑了，小瓶多半还在土里！</span></button>` : ''}
-          ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">掌天瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
+          ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">小绿瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
         </div>`;
     }
 
@@ -12819,7 +12892,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tl-body">
         <div class="tl-age">${E(t.age)} ${isCur ? '<span class="tl-cur-badge">你当前在这里</span>' : ''} <span class="tl-scope">${E(t.scope)}</span></div>
         <div class="tl-title">${E(t.title)}</div>
-        <div class="tl-canon">${E(showCanon ? t.canon : (t.canon.split('。')[0] + '。（原著剧透细节已折叠——点上方开关可展开）'))}</div>
+        <div class="tl-canon">${E(showCanon ? t.canon : '原著细节与后续走向已按角色当下认知折叠（点上方「剧透直说」开关可展开考据原文）。')}</div>
         <div class="tl-why"><b>活下来/破局的关键：</b>${E(t.why)}</div>
       </div>
     </div>`;
@@ -12888,7 +12961,7 @@ FRX.UIArt.STORY_ILLUS = {
         <p>那几天你稀奇得不得了。拿麻绳勒、拿石杵砸，瓶子连个白印子都没留下；有一夜你把它忘在屋外窗根下，半夜起夜时远远瞧见它周身围满了细小的白丝丝亮光，正当你想凑近看清楚，它又把瓶盖咬得死紧。没过几天，墨师父把你叫进药庐，说你口诀快入门了，从今往后要专心冲第一层，冲上去一层，每月赏你的银子就翻一倍。你一门心思扑在修炼上，早把这只「砸不开的空瓶子」塞进了脖子上娘缝的平安符皮袋最深处，一压就是四年。</p>
         <p style="color:#7a2d22;font-weight:bold;">今日重翻出来，瓶盖依旧纹丝不动。但现在的你已不是四年前那个懵懂村童了——你读过师父藏书的那些杂闻野志，心里头隐隐觉得：天底下不该有只好看又打不破的空瓶子。</p>`;
       actionHtml = `<div class="bottle-choice-row">
-          <button class="act-card special full-w" data-fact="bottleObserve"><span class="ac-title">今夜天色清朗 · 把青瓶摆到屋外空旷无遮的院子里试试（耗 1 日）</span><span class="ac-sub">你四年前好像见过它在屋外发光。门窗紧闭可能挡住什么，干脆把它摆在院子里，你自己也搬个凳子远远守着看</span></button>
+          <button class="act-card special full-w" data-fact="bottleObserve"><span class="ac-title">今夜天色清朗 · 把小绿瓶摆到屋外空旷无遮的院子里试试（耗 1 日）</span><span class="ac-sub">你四年前好像见过它在屋外发光。门窗紧闭可能挡住什么，干脆把它摆在院子里，你自己也搬个凳子远远守着看</span></button>
           <button class="act-card full-w" data-fact="bottleSmash"><span class="ac-title">再使一回蛮力 · 回屋拿捣药石杵狠狠砸两下试试</span><span class="ac-sub">不花时间，过过手瘾——不过直觉告诉你，砸过一次不开的东西，再砸多半也悬</span></button>
         </div>`;
     } else if (st === 'absorbing') {
@@ -13393,7 +13466,7 @@ FRX.UIArt.STORY_ILLUS = {
     }
     const m = String(gd.warn).match(/小绿瓶现存绿液\s*(\d+)\/3\s*滴/);
     if (m) {
-      return `<div class="gd-drop-chip" title="绿液满3滴即不再凝结，催熟时按需取用">青瓶绿液 <b>${m[1]}</b>/3 滴</div>` +
+      return `<div class="gd-drop-chip" title="绿液满3滴即不再凝结，催熟时按需取用">小绿瓶绿液 <b>${m[1]}</b>/3 滴</div>` +
         `<details class="gd-ledger-fold"><summary>种药留丹与藏拙规矩 ▾</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
     }
     return `<details class="gd-ledger-fold"><summary>ⓘ 师父的月钱规矩与种药账</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
@@ -13459,7 +13532,7 @@ FRX.UIArt.STORY_ILLUS = {
       if (gd.protectSpoiler) {
         const cleanPast = [
           { age: '10 岁 · 入七玄门', title: '落选后遇墨大夫进神手谷', canon: '三叔引荐你入七玄门参选，炼骨崖登山你未在正午前登顶却苦撑到底，被岳堂主破例收为记名弟子；下山路上遇缺药童的墨大夫，你与同是记名的张铁被他一同要回神手谷做炼药童子与采药弟子，学采药炼药医术与《长春功》口诀。', why: '安分守己、勤勉做事，把药田种好、把功课练扎实，就是师父眼里最争气的徒弟。', scope: '开局前已发生', _isCur: false },
-          { age: '10 岁 · 拾得叶纹青瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
+          { age: '10 岁 · 拾得小绿瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
           { age: '14.5 岁 · 本局开局', title: '种田炼药 · 把日子过稳当', canon: '越历六十四年秋，你在神手谷修习《长春功》到第三层。师父待你温和，近日来常问你功课，百草园的收成也要你多多上心。', why: '先把手头的三件事做顺：浇水收药、打坐练功、交账请安领师父授业。', scope: '你当下所在', _isCur: true }
         ];
         const shown = cleanPast.map((t, i) => timelineNodeHtml(t, i, true, E, i === 2)).join('');
@@ -13721,7 +13794,7 @@ FRX.UIArt.STORY_ILLUS = {
       return;
     }
     if (fact === 'bottleWait1' || fact === 'bottleCheckSpill') {
-      const r = Actions().advanceTime(S, 1, '静候青瓶异变');
+      const r = Actions().advanceTime(S, 1, '静候小绿瓶异变');
       pushBottleNote(S, r.msg || '时间又过去了一天。');
       ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
       return;
@@ -13921,7 +13994,7 @@ FRX.UIArt.STORY_ILLUS = {
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, han.uid, {
         title: '暗夜截杀韩立 · 夺瓶杀机', art: 'night', intent: 'kill', chaos: false, safeNode: 'shenshou',
-        intro: '你算准了他独自去后山浇药的时辰，在岔路口暴起发难！韩立瞳孔一缩，脚下却半步不乱，反手已经扣住了袖中暗囊——这少年早就在脑子里推演过无数次被人劫财灭口的局面了！（提示：韩立随身揣着保命的底牌与极强求生欲，想杀他搜走掌天瓶，先掂量自己的斤两！）'
+        intro: '你算准了他独自去后山浇药的时辰，在岔路口暴起发难！韩立瞳孔一缩，脚下却半步不乱，反手已经扣住了袖中暗囊——这少年早就在脑子里推演过无数次被人劫财灭口的局面了！（提示：韩立随身揣着保命的底牌与极强求生欲，想杀他搜走那只神秘小瓶，先掂量自己的斤两！）'
       });
       ctx.closeDrawer(); ctx.refresh(); return;
     }
@@ -13930,8 +14003,8 @@ FRX.UIArt.STORY_ILLUS = {
       if (S.world.bottle.ownerUid === p.uid) { ctx.toast('小绿瓶就在你身上呢。'); refreshDrawer(); return; }
       Actions().advanceTime(S, 2, 'normal');
       if (S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') {
-        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回掌天瓶');
-        ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——掌天瓶又回到了你的手里！');
+        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回小绿瓶');
+        ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——小绿瓶又回到了你的手里！');
       } else {
         ctx.toast('你把乱石坡翻了个底朝天也没找到——小绿瓶已经有主人了（在' + (S.people[S.world.bottle.ownerUid] ? S.people[S.world.bottle.ownerUid].name : '他人') + '身上），想拿到它，就得找那活着的主人讨要了。');
       }
@@ -14399,7 +14472,7 @@ FRX.UIArt.STORY_ILLUS = {
           '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
         '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    // 卷首 v6：保留动画骨相韩立+定稿带盖青瓶大图，左栏去“资料卡”结构，改电影海报双墨签菜单
+    // 卷首 v6：保留动画骨相韩立+定稿带盖小绿瓶大图，左栏去“资料卡”结构，改电影海报双墨签菜单
     const kvImg = (FRX.UIArt && FRX.UIArt.COVER_KV_IMG) ? FRX.UIArt.COVER_KV_IMG : '';
 
     return '<div class="prologue-wrap pv5 pv6">' +
@@ -14589,7 +14662,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.2 神手谷生死局 · UI V2 信息层级与斗法前摇">v0.7.2</span>
+        <span class="tb-ver" id="versionTag" title="v0.7.3 神手谷生死局 · 评审精修与小绿瓶认知保护">v0.7.3</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -14693,7 +14766,7 @@ FRX.UIArt.STORY_ILLUS = {
           <div class="rc-avatar">${FRX.UIArt.portraitSVG(p.isHanLi ? 'hanli' : 'custom', 'normal')}</div>
           <div class="rc-hero-txt">
             <div class="rc-top"><span class="rc-name">${E(p.name)}</span><span class="rc-realm">${E(Laws().realmLabel(p))}</span></div>
-            <div class="rc-root">${E(Laws().rootStatusText(p))}</div>
+            <div class="rc-root-line"><span class="rc-root">${E(Laws().rootStatusText(p))}</span><span class="rc-loc-tag">${E(FRX.Data.Nodes && FRX.Data.Nodes[p.location] ? FRX.Data.Nodes[p.location].name : (p.location || ''))}</span></div>
           </div>
         </div>
         ${badges.length ? '<div class="rc-badges">' + badges.join('') + '</div>' : ''}
@@ -14789,11 +14862,19 @@ FRX.UIArt.STORY_ILLUS = {
         acts.forEach(a => { if (mainActs.length < 4 && mainActs.indexOf(a) < 0) mainActs.push(a); });
         const foldActs = acts.filter(a => mainActs.indexOf(a) < 0);
         const gateKeys = { ambush_ouyang: 1, enter_war: 1, yanHall: 1 };
-        const renderAct = (a) => `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
-          <div class="ac-title"><span>${gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : ''}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
-          <div class="ac-sub">${E(a.sub)}</div>
-          ${(a.meta && a.meta.length) ? '<div class="ac-meta">' + a.meta.slice(0, 2).map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
+        const renderAct = (a) => {
+          const isGate = !!gateKeys[a.key] || /剧情关口/.test(a.title || '');
+          const metaArr = (a.meta || []).slice(0, 2);
+          if (a.danger && !metaArr.some(m => m.indexOf('凶险') >= 0)) metaArr.unshift('凶险');
+          if (isGate && !metaArr.some(m => m.indexOf('关口') >= 0)) metaArr.push('剧情关口');
+          const shownMeta = metaArr.slice(0, 3);
+          const gateTagHtml = gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : '';
+          return `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${isGate ? 'is-gate' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
+          <div class="ac-title"><span>${gateTagHtml}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
+          <div class="ac-sub" title="${E(a.sub || '')}">${E(a.sub)}</div>
+          ${shownMeta.length ? '<div class="ac-meta">' + shownMeta.map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
         </button>`;
+        };
         return `<div class="action-grid">${mainActs.map(renderAct).join('')}</div>
         ${foldActs.length ? `<details class="fold-cards"><summary>更多去处（${foldActs.map(a => E(a.title.split(' · ')[0])).join('、')}）▾ <span>达成炼丹/种田小目标后开启，也可现在提前去</span></summary><div class="fold-grid" style="margin-top:8px;">${foldActs.map(renderAct).join('')}</div></details>` : ''}`;
       })()}
@@ -15020,10 +15101,11 @@ FRX.UIArt.STORY_ILLUS = {
     if (S.world.shenxianLing.ownerId === p.uid) hearts.push({ text: '升仙令在你身上。持有这块牌子，你不必去升仙大会拿命换名额——但也会招来杀身之祸。', btn: { label: '去七玄门正殿', ui: 'heart_gocaimen' } });
     if (!hearts.length) hearts.push({ text: '眼下没有火烧眉毛的催命符。种田、习武、练丹或是下山去听听风声，日子由你自己打发。', btn: null });
 
-    const lifeItems = S.journal.lifeEntries.slice(0, 36).map(it => {
+    const lifeCap = (typeof window !== 'undefined' && window.innerWidth <= 860) ? 8 : 36;
+    const lifeItems = S.journal.lifeEntries.slice(0, lifeCap).map(it => {
       const danger = /死|毒|杀|虫|阴|败|险/.test(it.text);
       return `<div class="life-item ${danger ? 'danger' : ''}"><div class="life-date">${E(Sref().formatDay(it.day))}</div><div class="life-text">${E(it.text)}</div></div>`;
-    }).join('');
+    }).join('') + (lifeCap === 8 && S.journal.lifeEntries.length > 8 ? '<div class="life-more-wrap"><button type="button" class="life-more-btn" data-ui="open_life_log">查看全部岁月记录（共 ' + S.journal.lifeEntries.length + ' 条）→</button></div>' : '');
 
     const heartUrgent = hearts.length > 1 || /虫丸|阴毒|攻打|升仙令/.test(hearts[0].text);
     const heartsAllHtml = hearts.map((h, i) => `<div class="heart-card" style="margin:8px 10px 6px;">
@@ -15832,6 +15914,15 @@ FRX.UIArt.STORY_ILLUS = {
   }
 
   function SfSetMartialTab() { if (G.S) { G.S.flags = G.S.flags || {}; G.S.flags.cultivateTab = 'martial'; } }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__frxLifeResizeBound) {
+    window.__frxLifeResizeBound = true;
+    let _wasMob = window.innerWidth <= 860;
+    let _rzTimer = null;
+    window.addEventListener('resize', () => {
+      const isMob = window.innerWidth <= 860;
+      if (isMob !== _wasMob) { _wasMob = isMob; clearTimeout(_rzTimer); _rzTimer = setTimeout(() => { try { render(); } catch (_) {} }, 100); }
+    });
+  }
   function handleUICommand(cmd, ub) {
     if (cmd === 'close_modal') { closeModal(); return; }
     if (cmd === 'bt_moment_close') { closeModal(); return; }
@@ -16036,6 +16127,7 @@ FRX.UIArt.STORY_ILLUS = {
     // 行藏 / 手札 / 存档
     if (cmd === 'open_bag') { openDrawer('bag'); return; }
     if (cmd === 'open_journal') { openDrawer('journal'); render(); return; }
+    if (cmd === 'open_life_log') { openDrawer('journal', { tab: 'log' }); render(); return; }
     if (cmd === 'open_journal_family') { openDrawer('journal', { tab: 'family' }); render(); return; }
     if (cmd === 'open_journal_rumor') { openDrawer('journal', { tab: 'rumor' }); render(); return; }
     if (cmd === 'open_martial') { SfSetMartialTab(); FRX.UIScene.guideAction(G.S, 'open_martial', '', ctx); render(); return; }

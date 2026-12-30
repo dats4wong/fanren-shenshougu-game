@@ -45,7 +45,7 @@
     fubao_sword_seal: { name: '剑光符宝残意', cat: 'note', priceLS: 0, desc: '关于符宝来历的一页记载：结丹修士将法宝部分威能封入特制符纸，低阶修士得之亦只能发挥十之一二。' },
 
     // 特殊载体与信物
-    mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。若将掌天瓶绿液倒入其中可延缓挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
+    mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。可盛放小绿瓶中取出的液滴，延缓其自然挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
     box_baiyu: { name: '白玉盒', cat: 'container', priceS: 16, desc: '温润紧密的白玉匣子，内衬防潮绒布。将物品收入其中埋入土下，可隔世封存（丹药随岁月流失药性，铁器或锈，纸质或朽）。' },
     book_mo_notes: { name: '墨门《青囊医方残卷》', cat: 'book', priceS: 8, desc: '墨大夫收录的医方心得，内有二十余种凡药配伍。闲暇研读可精进药理。' },
     book_sun_notes: { name: '孙药师手批《炮炙札记》', cat: 'book', priceS: 0, unsellable: true, traceItem: true, desc: '边角写满小楷批注的旧册子：“丙申秋试此法，火急三分废两炉，改温火慢煨方成，徒儿切记……”研读后成丹率提升 8%，亦可传予后人。' },

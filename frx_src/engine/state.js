@@ -163,7 +163,7 @@
     count = count == null ? 1 : count;
     const itemsDef = FRX.Data.Items;
     if (id === 'item_shenxian_ling') throw new Error('升仙令必须通过 setShenxianOwner 唯一账本流转');
-    if (id === 'item_bottle') throw new Error('掌天瓶必须通过 world.bottle.ownerUid 唯一实体流转');
+    if (id === 'item_bottle') throw new Error('小绿瓶必须通过 world.bottle.ownerUid 唯一实体流转');
     const stackable = itemsDef[id] && itemsDef[id].cat !== 'book';
     if (stackable && !extra) {
       const found = p.inv.find(x => x.id === id && !x.ageYears);

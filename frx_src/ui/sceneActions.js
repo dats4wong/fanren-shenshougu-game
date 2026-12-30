@@ -714,7 +714,7 @@
             <button class="act-card danger" data-fact="robHan"><span class="ac-title">【谋财害命】趁夜色对韩立下杀手，图谋他的身家宝物</span><span class="ac-sub">若传闻为真，他身上那件逆天之物足以让任何修士疯狂——但他极难杀，反杀风险极高！</span></button>
           ` : ''}
           ${!isHan && S.world.bottle.ownerUid !== p.uid && (S.world.bottle.spot === 'buried_soil' || S.people.npc_hanli.dead || !S.people.npc_hanli) ? `<button class="act-card special" data-fact="digBottle"><span class="ac-title">【掘土寻瓶】在后山药田与乱石坡翻土寻找埋藏的瓶子（耗四日）</span><span class="ac-sub">韩立为人极苟，从不把最要紧的东西随身带。若他死了或跑了，小瓶多半还在土里！</span></button>` : ''}
-          ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">掌天瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
+          ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">小绿瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
         </div>`;
     }
 
@@ -863,7 +863,7 @@
       <div class="tl-body">
         <div class="tl-age">${E(t.age)} ${isCur ? '<span class="tl-cur-badge">你当前在这里</span>' : ''} <span class="tl-scope">${E(t.scope)}</span></div>
         <div class="tl-title">${E(t.title)}</div>
-        <div class="tl-canon">${E(showCanon ? t.canon : (t.canon.split('。')[0] + '。（原著剧透细节已折叠——点上方开关可展开）'))}</div>
+        <div class="tl-canon">${E(showCanon ? t.canon : '原著细节与后续走向已按角色当下认知折叠（点上方「剧透直说」开关可展开考据原文）。')}</div>
         <div class="tl-why"><b>活下来/破局的关键：</b>${E(t.why)}</div>
       </div>
     </div>`;
@@ -932,7 +932,7 @@
         <p>那几天你稀奇得不得了。拿麻绳勒、拿石杵砸，瓶子连个白印子都没留下；有一夜你把它忘在屋外窗根下，半夜起夜时远远瞧见它周身围满了细小的白丝丝亮光，正当你想凑近看清楚，它又把瓶盖咬得死紧。没过几天，墨师父把你叫进药庐，说你口诀快入门了，从今往后要专心冲第一层，冲上去一层，每月赏你的银子就翻一倍。你一门心思扑在修炼上，早把这只「砸不开的空瓶子」塞进了脖子上娘缝的平安符皮袋最深处，一压就是四年。</p>
         <p style="color:#7a2d22;font-weight:bold;">今日重翻出来，瓶盖依旧纹丝不动。但现在的你已不是四年前那个懵懂村童了——你读过师父藏书的那些杂闻野志，心里头隐隐觉得：天底下不该有只好看又打不破的空瓶子。</p>`;
       actionHtml = `<div class="bottle-choice-row">
-          <button class="act-card special full-w" data-fact="bottleObserve"><span class="ac-title">今夜天色清朗 · 把青瓶摆到屋外空旷无遮的院子里试试（耗 1 日）</span><span class="ac-sub">你四年前好像见过它在屋外发光。门窗紧闭可能挡住什么，干脆把它摆在院子里，你自己也搬个凳子远远守着看</span></button>
+          <button class="act-card special full-w" data-fact="bottleObserve"><span class="ac-title">今夜天色清朗 · 把小绿瓶摆到屋外空旷无遮的院子里试试（耗 1 日）</span><span class="ac-sub">你四年前好像见过它在屋外发光。门窗紧闭可能挡住什么，干脆把它摆在院子里，你自己也搬个凳子远远守着看</span></button>
           <button class="act-card full-w" data-fact="bottleSmash"><span class="ac-title">再使一回蛮力 · 回屋拿捣药石杵狠狠砸两下试试</span><span class="ac-sub">不花时间，过过手瘾——不过直觉告诉你，砸过一次不开的东西，再砸多半也悬</span></button>
         </div>`;
     } else if (st === 'absorbing') {
@@ -1437,7 +1437,7 @@
     }
     const m = String(gd.warn).match(/小绿瓶现存绿液\s*(\d+)\/3\s*滴/);
     if (m) {
-      return `<div class="gd-drop-chip" title="绿液满3滴即不再凝结，催熟时按需取用">青瓶绿液 <b>${m[1]}</b>/3 滴</div>` +
+      return `<div class="gd-drop-chip" title="绿液满3滴即不再凝结，催熟时按需取用">小绿瓶绿液 <b>${m[1]}</b>/3 滴</div>` +
         `<details class="gd-ledger-fold"><summary>种药留丹与藏拙规矩 ▾</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
     }
     return `<details class="gd-ledger-fold"><summary>ⓘ 师父的月钱规矩与种药账</summary><div class="glf-body">${E(gd.warn)}</div></details>`;
@@ -1503,7 +1503,7 @@
       if (gd.protectSpoiler) {
         const cleanPast = [
           { age: '10 岁 · 入七玄门', title: '落选后遇墨大夫进神手谷', canon: '三叔引荐你入七玄门参选，炼骨崖登山你未在正午前登顶却苦撑到底，被岳堂主破例收为记名弟子；下山路上遇缺药童的墨大夫，你与同是记名的张铁被他一同要回神手谷做炼药童子与采药弟子，学采药炼药医术与《长春功》口诀。', why: '安分守己、勤勉做事，把药田种好、把功课练扎实，就是师父眼里最争气的徒弟。', scope: '开局前已发生', _isCur: false },
-          { age: '10 岁 · 拾得叶纹青瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
+          { age: '10 岁 · 拾得小绿瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局前已发生', _isCur: false },
           { age: '14.5 岁 · 本局开局', title: '种田炼药 · 把日子过稳当', canon: '越历六十四年秋，你在神手谷修习《长春功》到第三层。师父待你温和，近日来常问你功课，百草园的收成也要你多多上心。', why: '先把手头的三件事做顺：浇水收药、打坐练功、交账请安领师父授业。', scope: '你当下所在', _isCur: true }
         ];
         const shown = cleanPast.map((t, i) => timelineNodeHtml(t, i, true, E, i === 2)).join('');
@@ -1765,7 +1765,7 @@
       return;
     }
     if (fact === 'bottleWait1' || fact === 'bottleCheckSpill') {
-      const r = Actions().advanceTime(S, 1, '静候青瓶异变');
+      const r = Actions().advanceTime(S, 1, '静候小绿瓶异变');
       pushBottleNote(S, r.msg || '时间又过去了一天。');
       ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh();
       return;
@@ -1965,7 +1965,7 @@
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, han.uid, {
         title: '暗夜截杀韩立 · 夺瓶杀机', art: 'night', intent: 'kill', chaos: false, safeNode: 'shenshou',
-        intro: '你算准了他独自去后山浇药的时辰，在岔路口暴起发难！韩立瞳孔一缩，脚下却半步不乱，反手已经扣住了袖中暗囊——这少年早就在脑子里推演过无数次被人劫财灭口的局面了！（提示：韩立随身揣着保命的底牌与极强求生欲，想杀他搜走掌天瓶，先掂量自己的斤两！）'
+        intro: '你算准了他独自去后山浇药的时辰，在岔路口暴起发难！韩立瞳孔一缩，脚下却半步不乱，反手已经扣住了袖中暗囊——这少年早就在脑子里推演过无数次被人劫财灭口的局面了！（提示：韩立随身揣着保命的底牌与极强求生欲，想杀他搜走那只神秘小瓶，先掂量自己的斤两！）'
       });
       ctx.closeDrawer(); ctx.refresh(); return;
     }
@@ -1974,8 +1974,8 @@
       if (S.world.bottle.ownerUid === p.uid) { ctx.toast('小绿瓶就在你身上呢。'); refreshDrawer(); return; }
       Actions().advanceTime(S, 2, 'normal');
       if (S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') {
-        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回掌天瓶');
-        ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——掌天瓶又回到了你的手里！');
+        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回小绿瓶');
+        ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——小绿瓶又回到了你的手里！');
       } else {
         ctx.toast('你把乱石坡翻了个底朝天也没找到——小绿瓶已经有主人了（在' + (S.people[S.world.bottle.ownerUid] ? S.people[S.world.bottle.ownerUid].name : '他人') + '身上），想拿到它，就得找那活着的主人讨要了。');
       }

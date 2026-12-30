@@ -581,9 +581,9 @@
   api.digBottle = function (S) {
     const p = api.player(S), b = S.world.bottle;
     if (p.location !== 'shenshou') return { ok: false, msg: '你不在神手谷，掘这里的土有什么用？得回神手谷后山药田一带找。' };
-    if (b.ownerUid === p.uid) return { ok: false, msg: '掌天瓶就在你身上揣着呢。' };
+    if (b.ownerUid === p.uid) return { ok: false, msg: '小绿瓶就在你身上揣着呢。' };
     if (b.ownerUid && b.ownerUid !== 'npc_hanli' && S.people[b.ownerUid] && !S.people[b.ownerUid].dead) {
-      return { ok: false, msg: '掌天瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
+      return { ok: false, msg: '那只小绿瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
     }
     const rep = api.advanceTime(S, 4, 'normal');
     if (p.dead) return { ok: false, msg: '搜寻途中你遭遇不测。' };
@@ -591,10 +591,10 @@
     const pFind = 0.34 + clueBonus;
     if (FRX.Engine.rng.chance(S, pFind) || b.spot === 'buried_soil' && FRX.Engine.rng.chance(S, 0.2)) {
       b.spot = 'outer_pack';
-      Sref().transferBottle(S, p.uid, '在神手谷后山翻掘新土与乱石坡掘出韩立深埋的掌天瓶');
+      Sref().transferBottle(S, p.uid, '在神手谷后山翻掘新土与乱石坡掘出韩立深埋的小绿瓶');
       S.flags.dugBottle = true;
       api.note(S, '你在后山药田外围一处草根异常的背阴土坡下挖了半尺深，铁锹“当”地磕在了一块硬物上——拨开湿泥，一只温润的青色小瓶静静躺在油布包里！韩立把它藏得极深，可还是被你寻到了！');
-      return { ok: true, found: true, msg: '掘地三尺，你终于在土坑里寻回了那只传说中的小绿瓶（掌天瓶）！' };
+      return { ok: true, found: true, msg: '掘地三尺，你终于在土坑里寻回了那只青绿叶片纹的小绿瓶！' };
     }
     b.spot = b.spot || 'buried_soil';
     api.note(S, '你在神手谷后山猫着腰挖了四天，翻出的全是碎石头和蚯蚓，连只完整的瓦罐都没见着——藏瓶的土坑埋得比你想象的还刁钻。');

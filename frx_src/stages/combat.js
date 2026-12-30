@@ -336,7 +336,7 @@
       const hpBeforeProxy = meProxy.hp;
       const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind);
       const baseHpLoss = Math.max(0, hpBeforeProxy - meProxy.hp);
-      let totalHpLoss = baseHpLoss, totalAbsorbed = Math.max(0, mr.dmg - baseHpLoss);
+      let totalHpLoss = baseHpLoss, totalAbsorbed = mr.absorbed || 0;
       if (isHeavyRelease && baseHpLoss > 0) {
         const rawBonus = Math.round(baseHpLoss * (st._bracedHeavy ? 0.1 : 0.65));
         let extra = rawBonus;
@@ -355,7 +355,7 @@
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
-      logs.push(mr.text + '（你受到 ' + totalHpLoss + ' 伤害' + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
+      logs.push(mr.text + '（' + (totalHpLoss > 0 ? '你受到 ' + totalHpLoss + ' 伤害' : '你毫发无伤') + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
       if (isHeavyRelease) st.foeWindup = 0;
     }
 
@@ -502,8 +502,8 @@
       }
       // 小瓶若因主人死亡掉落在原地，彻底搜身连带搜走其暗囊
       if (S.world.deadDropBottle && S.world.deadDropBottle.uid === deadP.uid && S.world.bottle.ownerUid == null) {
-        Sref().transferBottle(S, me.uid, '杀人后搜得掌天瓶');
-        names.push('那只不起眼的小绿瓶（掌天瓶）！');
+        Sref().transferBottle(S, me.uid, '杀人后搜得小绿瓶');
+        names.push('那只不起眼的小绿瓶！');
         S.world.deadDropBottle = null;
       }
       if (deadP.isHanLi && S.world.bottle.spot === 'buried_soil' && S.world.bottle.ownerUid !== me.uid) {

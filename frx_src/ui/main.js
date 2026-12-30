@@ -376,7 +376,7 @@
           '<button class="btn-ghost sfc-del" data-ui="del_slot" data-slot="' + s.slot + '" title="删除此卷匣存档">删</button></div>' +
         '</div>').join('') + '<div class="saves-import-row"><button class="btn-ghost" data-ui="import_save_menu">导入外部存档（文件 / 文本）</button></div>';
 
-    // 卷首 v6：保留动画骨相韩立+定稿带盖青瓶大图，左栏去“资料卡”结构，改电影海报双墨签菜单
+    // 卷首 v6：保留动画骨相韩立+定稿带盖小绿瓶大图，左栏去“资料卡”结构，改电影海报双墨签菜单
     const kvImg = (FRX.UIArt && FRX.UIArt.COVER_KV_IMG) ? FRX.UIArt.COVER_KV_IMG : '';
 
     return '<div class="prologue-wrap pv5 pv6">' +
@@ -566,7 +566,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.2 神手谷生死局 · UI V2 信息层级与斗法前摇">v0.7.2</span>
+        <span class="tb-ver" id="versionTag" title="v0.7.3 神手谷生死局 · 评审精修与小绿瓶认知保护">v0.7.3</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -670,7 +670,7 @@
           <div class="rc-avatar">${FRX.UIArt.portraitSVG(p.isHanLi ? 'hanli' : 'custom', 'normal')}</div>
           <div class="rc-hero-txt">
             <div class="rc-top"><span class="rc-name">${E(p.name)}</span><span class="rc-realm">${E(Laws().realmLabel(p))}</span></div>
-            <div class="rc-root">${E(Laws().rootStatusText(p))}</div>
+            <div class="rc-root-line"><span class="rc-root">${E(Laws().rootStatusText(p))}</span><span class="rc-loc-tag">${E(FRX.Data.Nodes && FRX.Data.Nodes[p.location] ? FRX.Data.Nodes[p.location].name : (p.location || ''))}</span></div>
           </div>
         </div>
         ${badges.length ? '<div class="rc-badges">' + badges.join('') + '</div>' : ''}
@@ -766,11 +766,19 @@
         acts.forEach(a => { if (mainActs.length < 4 && mainActs.indexOf(a) < 0) mainActs.push(a); });
         const foldActs = acts.filter(a => mainActs.indexOf(a) < 0);
         const gateKeys = { ambush_ouyang: 1, enter_war: 1, yanHall: 1 };
-        const renderAct = (a) => `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
-          <div class="ac-title"><span>${gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : ''}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
-          <div class="ac-sub">${E(a.sub)}</div>
-          ${(a.meta && a.meta.length) ? '<div class="ac-meta">' + a.meta.slice(0, 2).map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
+        const renderAct = (a) => {
+          const isGate = !!gateKeys[a.key] || /剧情关口/.test(a.title || '');
+          const metaArr = (a.meta || []).slice(0, 2);
+          if (a.danger && !metaArr.some(m => m.indexOf('凶险') >= 0)) metaArr.unshift('凶险');
+          if (isGate && !metaArr.some(m => m.indexOf('关口') >= 0)) metaArr.push('剧情关口');
+          const shownMeta = metaArr.slice(0, 3);
+          const gateTagHtml = gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : '';
+          return `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${isGate ? 'is-gate' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
+          <div class="ac-title"><span>${gateTagHtml}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
+          <div class="ac-sub" title="${E(a.sub || '')}">${E(a.sub)}</div>
+          ${shownMeta.length ? '<div class="ac-meta">' + shownMeta.map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
         </button>`;
+        };
         return `<div class="action-grid">${mainActs.map(renderAct).join('')}</div>
         ${foldActs.length ? `<details class="fold-cards"><summary>更多去处（${foldActs.map(a => E(a.title.split(' · ')[0])).join('、')}）▾ <span>达成炼丹/种田小目标后开启，也可现在提前去</span></summary><div class="fold-grid" style="margin-top:8px;">${foldActs.map(renderAct).join('')}</div></details>` : ''}`;
       })()}
@@ -997,10 +1005,11 @@
     if (S.world.shenxianLing.ownerId === p.uid) hearts.push({ text: '升仙令在你身上。持有这块牌子，你不必去升仙大会拿命换名额——但也会招来杀身之祸。', btn: { label: '去七玄门正殿', ui: 'heart_gocaimen' } });
     if (!hearts.length) hearts.push({ text: '眼下没有火烧眉毛的催命符。种田、习武、练丹或是下山去听听风声，日子由你自己打发。', btn: null });
 
-    const lifeItems = S.journal.lifeEntries.slice(0, 36).map(it => {
+    const lifeCap = (typeof window !== 'undefined' && window.innerWidth <= 860) ? 8 : 36;
+    const lifeItems = S.journal.lifeEntries.slice(0, lifeCap).map(it => {
       const danger = /死|毒|杀|虫|阴|败|险/.test(it.text);
       return `<div class="life-item ${danger ? 'danger' : ''}"><div class="life-date">${E(Sref().formatDay(it.day))}</div><div class="life-text">${E(it.text)}</div></div>`;
-    }).join('');
+    }).join('') + (lifeCap === 8 && S.journal.lifeEntries.length > 8 ? '<div class="life-more-wrap"><button type="button" class="life-more-btn" data-ui="open_life_log">查看全部岁月记录（共 ' + S.journal.lifeEntries.length + ' 条）→</button></div>' : '');
 
     const heartUrgent = hearts.length > 1 || /虫丸|阴毒|攻打|升仙令/.test(hearts[0].text);
     const heartsAllHtml = hearts.map((h, i) => `<div class="heart-card" style="margin:8px 10px 6px;">
@@ -1809,6 +1818,15 @@
   }
 
   function SfSetMartialTab() { if (G.S) { G.S.flags = G.S.flags || {}; G.S.flags.cultivateTab = 'martial'; } }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !window.__frxLifeResizeBound) {
+    window.__frxLifeResizeBound = true;
+    let _wasMob = window.innerWidth <= 860;
+    let _rzTimer = null;
+    window.addEventListener('resize', () => {
+      const isMob = window.innerWidth <= 860;
+      if (isMob !== _wasMob) { _wasMob = isMob; clearTimeout(_rzTimer); _rzTimer = setTimeout(() => { try { render(); } catch (_) {} }, 100); }
+    });
+  }
   function handleUICommand(cmd, ub) {
     if (cmd === 'close_modal') { closeModal(); return; }
     if (cmd === 'bt_moment_close') { closeModal(); return; }
@@ -2013,6 +2031,7 @@
     // 行藏 / 手札 / 存档
     if (cmd === 'open_bag') { openDrawer('bag'); return; }
     if (cmd === 'open_journal') { openDrawer('journal'); render(); return; }
+    if (cmd === 'open_life_log') { openDrawer('journal', { tab: 'log' }); render(); return; }
     if (cmd === 'open_journal_family') { openDrawer('journal', { tab: 'family' }); render(); return; }
     if (cmd === 'open_journal_rumor') { openDrawer('journal', { tab: 'rumor' }); render(); return; }
     if (cmd === 'open_martial') { SfSetMartialTab(); FRX.UIScene.guideAction(G.S, 'open_martial', '', ctx); render(); return; }

@@ -168,7 +168,7 @@
     }
   }
 
-  // F2 掌天瓶绿液物理律
+  // F2 小绿瓶绿液物理律
   function hasBottle(S, p) { return S.world.bottle.exists && S.world.bottle.ownerUid === p.uid; }
 
   function condenseTick(S, bottle, days) {
@@ -306,7 +306,7 @@
 
   function usePureDrop(S, p, plot) {
     if (!hasBottle(S, p)) return { ok: false, msg: '小绿瓶不在你手里。' };
-    if (!isBottleMastered(S)) return { ok: false, msg: '你连这瓶里绿水是毒是药都还没摸清，怎么敢往师父的药畦里乱倒？先在「叶纹青瓶」里做试验把它的用途探明白。' };
+    if (!isBottleMastered(S)) return { ok: false, msg: '你连这瓶里绿水是毒是药都还没摸清，怎么敢往师父的药畦里乱倒？先在「小绿瓶 · 瓶中玄机」里做试验把它的用途探明白。' };
     if (!plot || !plot.herbId) return { ok: false, msg: '这片药畦还空着，先下种才能浇绿液。' };
     if (S.world.brassLiquid && S.world.brassLiquid.count > 0 && S.day < S.world.brassLiquid.expiryDay && S.world.brassLiquid.ownerUid === p.uid) {
       // 优先用黄铜瓶里存着的液
@@ -544,7 +544,7 @@
 
   function resolveStrike(S, att, def, move) {
     move = move || 'strike';
-    const out = { move, dmg: 0, mpUsed: 0, text: '', special: null, destroyed: null };
+    const out = { move, dmg: 0, absorbed: 0, mpUsed: 0, text: '', special: null, destroyed: null };
     const jitter = 0.88 + rng().rand(S) * 0.24;
     const attLayer = att.realm === '炼气' ? att.layer : 0;
     const defLayer = def.realm === '炼气' ? def.layer : 0;
@@ -635,13 +635,13 @@
     }
 
     // 防御减免：护体法力、守御盾、金刚符、境界差压制
-    if (def._guardShield) {
+    if (def._guardShield && out.dmg > 0) {
       const absorb = Math.min(out.dmg, def._guardShield);
-      out.dmg -= absorb; def._guardShield -= absorb;
+      out.dmg -= absorb; def._guardShield -= absorb; out.absorbed += absorb;
     }
     if (def._jinShield && out.dmg > 0) {
       const absorb = Math.min(out.dmg, def._jinShield * 0.6);
-      out.dmg -= absorb; def._jinShield -= absorb;
+      out.dmg -= absorb; def._jinShield -= absorb; out.absorbed += absorb;
     }
     const realmGap = defLayer - attLayer;
     if (realmGap >= 1 && out.special !== 'fubao' && move !== 'talisman') out.dmg = Math.round(out.dmg * Math.max(0.55, 1 - realmGap * 0.14));
@@ -649,7 +649,7 @@
       const mDr = FRX.Engine.Martial.combatBonuses(def).meleeDr;
       if (mDr > 0) out.dmg = Math.max(1, out.dmg - Math.round(out.dmg * mDr));
     }
-    out.dmg = Math.max(1, out.dmg);
+    if (out.dmg > 0) out.dmg = Math.max(1, out.dmg);
     def.hp = Math.max(0, def.hp - out.dmg);
     return out;
   }
