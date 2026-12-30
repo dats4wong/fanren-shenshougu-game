@@ -3206,3 +3206,29 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   #app.pv5-stage .pv5 .mp-verdict { margin-top: 8px; padding: 8px 10px; }
   #app.pv5-stage .pv5 .mp-verdict p { font-size: 12px !important; line-height: 1.55 !important; margin: 3px 0 !important; }
 }
+
+/* ==================== 封面菜单排版收口：治主副硬挤孤字折行、副标挤压折行、窄容器宽度锁死溢出与主按钮视觉断裂（仅限封面作用域） ==================== */
+#app.pv5-stage .prologue-wrap.pv5.pv6 .custom-toggle .ct-text {
+  flex-direction: column; align-items: flex-start; gap: 2px; flex: 1 1 auto; min-width: 0;
+}
+#app.pv5-stage .prologue-wrap.pv5.pv6 .custom-toggle .ct-text b,
+#app.pv5-stage .prologue-wrap.pv5.pv6 .custom-toggle .ct-text small {
+  white-space: nowrap;
+}
+#app.pv5-stage .prologue-wrap.pv5.pv6 .pv5-subline b { white-space: nowrap; flex: none; }
+#app.pv5-stage .prologue-wrap.pv5.pv6 .pv5-subline span {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+}
+#app.pv5-stage .prologue-wrap.pv5.pv6 .btn-ink.pv6-menu-main {
+  background: linear-gradient(90deg, rgba(156, 44, 33, 0.42) 0%, rgba(16, 38, 43, 0.88) 100%) !important;
+}
+#app.pv5-stage .prologue-wrap.pv5.pv6 .btn-ink.pv6-menu-main:hover {
+  background: linear-gradient(90deg, rgba(180, 52, 40, 0.54) 0%, rgba(22, 52, 58, 0.94) 100%) !important;
+}
+
+@media (max-width: 860px) {
+  #app.pv5-stage .prologue-wrap.pv5.pv6 .pv5-main {
+    width: calc(100% - 32px); max-width: 420px; min-width: 0;
+    margin-left: auto; margin-right: auto; align-self: center;
+  }
+}
