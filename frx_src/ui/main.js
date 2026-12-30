@@ -419,25 +419,25 @@
         '<div class="pv5-kicker">山河岁月卷 · 人界篇</div>' +
         '<h1 class="prologue-title">凡人修仙传</h1>' +
         '<div class="pv5-subline"><b>神手谷生死局</b><i></i><span>越国镜州 · 仙缘与死劫同在一线</span></div>' +
-        '<div class="rookie-banner">凡人微命 · 旧瓶未启 · 一线仙缘</div>' +
+        '<div class="rookie-banner">一个普通人的修仙求生路</div>' +
         '<div class="origin-grid">' +
           '<section class="origin-card hanli-card">' +
-            '<div class="mk-eyebrow">正史 · 韩立</div>' +
-            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main pv6-menu-main" data-ui="start_hanli"><span class="bm-label">入韩立身</span><span class="mk-dest">赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
-            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁小绿瓶紧闭</span></div>' +
+            '<div class="mk-eyebrow">新手推荐 · 原著主角韩立</div>' +
+            '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main pv6-menu-main" data-ui="start_hanli"><span class="bm-label">入韩立身</span><span class="mk-dest">直接开始</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
+            '<div class="oc-ledger"><span>跟他进神手谷当药童，在危机里活下去</span></div>' +
           '</section>' +
           '<section class="origin-card custom">' +
             '<button type="button" class="custom-toggle pv6-menu-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
               '<span class="ct-text"><b>自开命格</b><small>自创生涯 · 自定出身</small></span>' +
               '<span class="ct-act">展开<i class="ct-chev" aria-hidden="true"></i></span>' +
             '</button>' +
-            '<div class="of-note">灵根可择 · 凡胎亦可 · 降生之地由你挑</div>' +
+            '<div class="of-note">自定义天赋与出身，从零闯江湖</div>' +
             '<div class="custom-panel" id="customMingPan">' +
-              '<div class="fate-card-title"><b>命格帖</b><span>择签落笔 · 仙凡自分</span></div>' +
+              '<div class="fate-card-title"><b>命格帖</b><span>选好就能开始</span></div>' +
               '<div class="origin-form">' +
                 '<label class="mp-name-row"><span>姓名</span><input id="customName" placeholder="留空随机取名" maxlength="8"><button type="button" class="mp-dice-btn" data-ui="roll_name" title="掷一枚乡土名">掷名</button></label>' +
               '</div>' +
-              '<div class="mp-sec-label"><span>天命根骨</span><em>玩家暗定 · 角色开局仍不自知</em></div>' +
+              '<div class="mp-sec-label"><span>天命根骨</span><em>你帮他选 · 他开局不知情</em></div>' +
               '<input type="hidden" id="customRoot" value="">' +
               '<div class="mp-root-row" role="group" aria-label="天命根骨">' +
                 '<button type="button" class="mp-chip is-sel" data-ui="pick_root" data-root="" aria-pressed="true"><b>随缘</b><small>测灵方晓</small></button>' +
@@ -446,7 +446,7 @@
                 '<button type="button" class="mp-chip" data-ui="pick_root" data-root="triple" aria-pressed="false"><b>三灵根</b><small>真灵根</small></button>' +
                 '<button type="button" class="mp-chip" data-ui="pick_root" data-root="none" aria-pressed="false"><b>凡胎</b><small>无灵根</small></button>' +
               '</div>' +
-              '<div class="mp-sec-label"><span>降生落点</span><em>定你睁眼时的饭碗与门槛</em></div>' +
+              '<div class="mp-sec-label"><span>降生落点</span><em>选开局落脚的地方</em></div>' +
               '<input type="hidden" id="customOrigin" value="qingniu">' +
               '<div class="mp-origin-row" role="group" aria-label="降生落点">' +
                 '<button type="button" class="mp-org-card is-sel" data-ui="pick_origin" data-origin="qingniu" aria-pressed="true"><b>青牛镇</b><small>市井药摊</small></button>' +
@@ -454,8 +454,8 @@
                 '<button type="button" class="mp-org-card" data-ui="pick_origin" data-origin="shenshou" aria-pressed="false"><b>神手谷</b><small>杂役药童</small></button>' +
               '</div>' +
               '<div class="mp-verdict" id="mpVerdict" aria-live="polite">' +
-                '<p class="mv-root">根骨随缘：天命好坏不自知，日后靠吐纳感气或服引气散亲手试出答案。</p>' +
-                '<p class="mv-org">落点 · 青牛镇：回春堂药铺与集市就在街面，打短工、卖药材活络，消息也灵。</p>' +
+                '<p class="mv-root">随缘：开局不知灵根好坏，修炼或服引气散后才会试出来。</p>' +
+                '<p class="mv-org">青牛镇：镇上就有药铺和集市，好找活干、好卖药材。</p>' +
               '</div>' +
               '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">以此命格 · 投身此世</button></div>' +
             '</div>' +
@@ -1914,11 +1914,11 @@
     if (cmd === 'pick_root') {
       const key = ub.getAttribute('data-root') || '';
       const tips = {
-        '': '根骨随缘：天命好坏不自知，日后靠吐纳感气或服引气散亲手试出答案。',
-        'five': '五灵根（至艰）：五行杂气引气慢、修仙路长，但五行俱全后劲韧。开局不自知，熬得住才有戏。',
-        'four': '四灵根（伪灵根）：修行慢半拍，最接近韩立的凡人命格——资质不惊艳，靠心细、肯熬与机缘破局。',
-        'triple': '三灵根（真灵根）：引气吐纳比伪灵根顺溜不少，仙门路上稍占先手，但人心险恶一样不少。',
-        'none': '无灵根（凡胎江湖）：仙门无缘，可种田经商、习武行医照样攒家业闯名头，还能给来世留藏宝线索。'
+        '': '随缘：开局不知灵根好坏，修炼或服引气散后才会试出来。',
+        'five': '五灵根：资质最慢但五行俱全、后劲韧，要熬得住。',
+        'four': '四灵根：资质普通、修行慢半拍，靠心细和肯熬找机会。',
+        'triple': '三灵根：修炼比普通人顺畅，开局更有优势，但江湖一样危险。',
+        'none': '凡胎：无法修仙，可靠种田、经商、习武攒家业，给下一世留家底。'
       };
       const hid = document.getElementById('customRoot');
       if (hid) hid.value = key;
@@ -1931,9 +1931,9 @@
     if (cmd === 'pick_origin') {
       const key = ub.getAttribute('data-origin') || 'qingniu';
       const tips = {
-        'qingniu': '落点 · 青牛镇：回春堂药铺与集市就在街面，打短工、卖药材活络，消息也灵。',
-        'wuli': '落点 · 五里沟：韩立老家同款山村民风淳朴、开销省，下地种药练身板，从泥土里找仙缘。',
-        'shenshou': '落点 · 神手谷：睁眼就是药田与后屋，近水楼台能接药园差事，但也更早身处墨大夫眼皮底下。'
+        'qingniu': '青牛镇：镇上就有药铺和集市，好找活干、好卖药材。',
+        'wuli': '五里沟：韩立老家，开销小，适合种田练武稳稳起步。',
+        'shenshou': '神手谷：直接进药园当杂役，离药田近，但离墨大夫也近。'
       };
       const hid = document.getElementById('customOrigin');
       if (hid) hid.value = key;

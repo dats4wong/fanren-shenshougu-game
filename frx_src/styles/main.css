@@ -3192,3 +3192,17 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openBackHill"] { left: 81% !important; top: 62% !important; }
   .in-world.ui-v2 .life-stream .life-more-btn { min-height: 40px; font-size: 12.5px; }
 }
+
+/* ==================== 封面可用性补丁：封面容器自身作为唯一全屏纵向滚动盒（不影响 html/body 锁滚与游戏主界面） ==================== */
+#app.pv5-stage.paper-bg {
+  height: 100vh !important; height: 100dvh !important; max-height: 100dvh !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+}
+@media (max-width: 860px) {
+  #app.pv5-stage .pv5 .pv5-hero { height: clamp(180px, 26vh, 230px); }
+  #app.pv5-stage .pv5 .rookie-banner { margin: 7px 0 11px !important; padding-bottom: 9px !important; }
+  #app.pv5-stage .pv5 .mp-sec-label { margin-top: 10px; margin-bottom: 6px; }
+  #app.pv5-stage .pv5 .mp-verdict { margin-top: 8px; padding: 8px 10px; }
+  #app.pv5-stage .pv5 .mp-verdict p { font-size: 12px !important; line-height: 1.55 !important; margin: 3px 0 !important; }
+}
