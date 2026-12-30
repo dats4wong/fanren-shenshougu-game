@@ -162,7 +162,38 @@
 
   // 对话戏台人物名刺卡：学「登场舞台感」，但坚守凡人观察视角（文字交情称谓，不做好感数值条，不剧透秘密）
   function npcMingciHtml(S, view) {
-    if (!S || !S.stage || S.stage.type !== 'dialogue' || !view || !view.npcUid) return '';
+    if (!S || !S.stage || S.stage.type !== 'dialogue' || !view) return '';
+    if (view.folkId) {
+      // 民俗乡邻轻量名刺卡：只给姓名、身份、纯文字熟悉程度与神态描写，不引入好感数值、不碰 `npc_*` 分支
+      const w2 = (S.flags && S.flags.w2) || {};
+      let f = null;
+      Object.keys(FRX.Data.LOCAL_FOLK || {}).some(k => { const hit = (FRX.Data.LOCAL_FOLK[k] || []).find(x => x.id === view.folkId); if (hit) { f = hit; return true; } return false; });
+      const name = (String(view.title || '').split(' · ')[0]) || (f && f.name) || '乡邻';
+      const whoLine = (f && f.role) || view.sub || '神手谷乡邻';
+      const pk = view.portraitKey || view.folkId;
+      const isTong = view.folkId === 'folk_tong' || view.folkId === 'folk_sang';
+      const sLeft = Math.max(0, (w2.sangScaredUntil || 0) - S.day);
+      let relTag = '乡里街坊 · 抬头不见低头见';
+      let sketch = '他停下手里忙着的活计，抬眼打量了你一下，笑着朝旁边让了让。';
+      if (isTong) {
+        if (sLeft > 0) {
+          relTag = '受了惊吓 · 这几日见你就绕着走';
+          sketch = '远远瞧见你的衣角，他下意识抱紧了手里的扫帚，低着头想绕开，脚尖在地上磨蹭了半晌也没敢过来。';
+        } else if ((w2.sangTeachCount || 0) >= 3) {
+          relTag = '相熟亲近 · 肯挨着你写字说笑的孩子';
+          sketch = '袖口沾着点干草屑，衣襟里还揣着半截炭条。见你过来，他眼睛一亮，主动把在地上画了一半的字往你身边挪了挪。';
+        } else {
+          relTag = '乡邻药童 · 在谷里跑腿扫院的孩子';
+          sketch = '袖口沾着点干草药屑，手里还攥着半截没吃完的杂粮饼。看见你望过来，他眼睛一亮，又有点不好意思地搓了搓衣角。';
+        }
+      }
+      return '<div class="npc-mingci-card">' +
+        '<div class="nmc-thumb">' + FRX.UIArt.portraitSVG(pk, 'normal') + '</div>' +
+        '<div class="nmc-body"><div class="nmc-top"><b>' + E(name) + '</b><span class="nmc-role">' + E(whoLine) + '</span></div>' +
+        '<div class="nmc-rel">' + E(relTag) + '</div>' +
+        '<div class="nmc-sketch">' + E(sketch) + '</div></div></div>';
+    }
+    if (!view.npcUid) return '';
     const n = S.people[view.npcUid];
     if (!n) return '';
     S.flags = S.flags || {}; S.flags.metNpcFirstDay = S.flags.metNpcFirstDay || {};
@@ -917,7 +948,7 @@
     const playerKey = me().isHanLi ? 'hanli' : 'custom';
     const leftPose = view.playerPose || 'normal';
     const rightRaw = view.npcUid || view.folkId || view.portraitKey || null;
-    const rightName = (view.npcUid && S.people[view.npcUid]) ? S.people[view.npcUid].name : '';
+    const rightName = (view.npcUid && S.people[view.npcUid]) ? S.people[view.npcUid].name : (view.folkId ? (String(view.title || '').split(' · ')[0]) : '');
     const artMap = { mo_room: 'interior', battlefield: 'war', manor_night: 'night', war: 'war', valley: 'valley', manor_interior: 'manor_interior' };
     const bgArt = artMap[view.art] || view.art || 'valley';
     // 精绘场景底图优先（与药田/前情插画画风同源），不再叠扁平简笔画小屋

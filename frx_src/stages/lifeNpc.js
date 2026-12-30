@@ -50,7 +50,7 @@
       let f = null;
       Object.keys(FRX.Data.LOCAL_FOLK || {}).forEach(k => { const hit = (FRX.Data.LOCAL_FOLK[k] || []).find(x => x.id === uid); if (hit) f = hit; });
       if (!f) return { ok: false, msg: '这人不在这里。' };
-      title = f.name; sub = f.role; portrait = null; opening = f.open || '“来啦？坐。这几天附近风言风语不少，你有什么话想问，咱们边喝茶边说。”';
+      title = f.name; sub = f.role; portrait = (FRX.UIArt && FRX.UIArt.resolvePortraitKey) ? (FRX.UIArt.resolvePortraitKey(uid) || null) : null; opening = f.open || '“来啦？坐。这几天附近风言风语不少，你有什么话想问，咱们边喝茶边说。”';
     }
 
     const st = { type: 'dialogue', title: title + ' · 登门照面', art: opts.art || sceneArtForNode(p.location), npcUid: target ? target.uid : null, folkId: target ? null : uid, portraitKey: portrait, sub, log: Array.isArray(opening) ? opening.slice() : [opening], extra: {}, costNote: '' };
@@ -77,6 +77,12 @@
           return [
             '墨大夫坐在廊下的竹椅上晒着太阳，手边一只紫砂药壶冒着袅袅热气。他抬眼打量了你一下，目光疏离而精明，带着江湖神医惯有的审视。',
             '“看病抓药去外院柜上递帖子。”他用茶盖拨了拨浮沫，“若是七玄门的弟兄得了疑难杂症，报上名号，老夫自会斟酌。”'
+          ];
+        }
+        if (me.chongwan) {
+          return [
+            '墨大夫照旧坐在廊下的竹椅里，紫砂壶口冒着袅袅白气。他抬眼看见你，灰败的脸上还是挤出几分笑，只是那笑意停在眼角，目光在你脸色与小腹之间来回看了两遍，像是在心里掂量什么。',
+            '“自那日饮了参茶、服下那粒药，身子骨可觉出什么异样？”他问得不紧不慢，手指在壶盖上慢慢摩挲，“《长春功》如今练到了哪一层，气血可还顺畅？别嫌为师问得细——你的根基扎实一分，将来要用它的时候，才多一分底气。”'
           ];
         }
         return [
@@ -208,6 +214,19 @@
     return { id: def.id, text: def.text };
   }
 
+  // 孙药师折价售药选槽：只认三乌草/黄龙草，并按单株实际售价挑最便宜的一槽（药龄越低越优先），绝不误卖其他药材或高年份药引
+  function pickSunSellIndex(S, me) {
+    let bestIdx = -1, bestVal = Infinity, bestAge = Infinity;
+    (me.inv || []).forEach((it, idx) => {
+      if (!it || (it.id !== 'herb_sanwu' && it.id !== 'herb_huanglong') || (it.count || 1) <= 0) return;
+      let val = 0;
+      try { val = Actions().sellValueFor(S, Object.assign({}, it, { count: 1 })); } catch (_) { val = (it.ageYears || 1) * 0.1; }
+      const age = it.ageYears != null ? it.ageYears : 1;
+      if (val < bestVal || (Math.abs(val - bestVal) < 1e-6 && age < bestAge)) { bestIdx = idx; bestVal = val; bestAge = age; }
+    });
+    return bestIdx;
+  }
+
   function dialogueView(S) {
     const st = S.stage, me = S.people[S.playerUid];
     const n = st.npcUid ? S.people[st.npcUid] : null;
@@ -262,7 +281,7 @@
           const d15 = daysUntil15(S, me);
           if (!w2.lifeiDiag) {
             const canDiag = (me.pharmacology || 20) >= 22 || (lt.painCount || 0) >= 1;
-            acts.push({ key: 'lifei_diagnose', disabled: !canDiag, label: canDiag ? '替他细搭一回脉：“师兄，你这病不像是单纯练武累的，让我好好瞧瞧。”' : '想替他细搭脉查查气血亏空的根底（还差些药理火候）', sub: canDiag ? '凭望闻问切与脉象细辨药石之症：需药理 ≥22 或已替他配过至少一回止痛散（当前药理 ' + (me.pharmacology || 20) + '，配药 ' + (lt.painCount || 0) + ' 次）' : '他现在只当你是好意推拿，不肯细说——需药理 ≥22（现有 ' + (me.pharmacology || 20) + '）或先替他配过一回止痛散再细诊' });
+            acts.push({ key: 'lifei_diagnose', disabled: !canDiag, label: canDiag ? '替他细搭一回脉：“师兄，你这病不像是单纯练武累的，让我好好瞧瞧。”' : '想替他细搭脉查查气血亏空的根底（还差些药理火候）', sub: canDiag ? '凭望闻问切与脉象细辨药石之症：需药理 ≥22 或已替他配过至少一回止痛散（当前药理 ' + (me.pharmacology || 20) + '，配药 ' + (lt.painCount || 0) + ' 次）' : '他现在只当你是好意推拿，不肯细说——需药理 ≥22（现有 ' + (me.pharmacology || 20) + '）或先替他配过一回止痛散再细诊。药理不够可去青牛镇回春堂找孙药师「请教栽种习性」精进（前两次每回 +3）' });
           } else {
             acts.push({ key: 'lifei_diag_done', disabled: true, label: '已替他确诊过药石之症（止痛散只可缓痛，断不了烈药伤根的亏空）', sub: '抽髓丸透支精血的病根需长久温养——继续替他配止痛药散或推拿可缓一时，不可重复刷诊断情分' });
           }
@@ -283,7 +302,7 @@
           if (!w2.lifeiOathDone && !w2.lifeiOathDeclined) {
             const entrustReady = !!(w2.lifeiDiag && w2.lfConflictChoice && (n.rel.affinity || 0) >= 40 && d15 >= 12 && d15 <= 85 && preTeaWindow(S, me));
             if (!st.extra.lifeiEntrustPending) {
-              acts.push({ key: 'lifei_entrust', disabled: !entrustReady, label: entrustReady ? '厉飞雨屏退左右，像是有一句压在心底很久的话要托付给你（郑重听他说）' : '问他近来心里可有什么放不下的事', sub: entrustReady ? '到了他愿意把身后牵挂说出口的关头——听不听、应不应，全在你自己' : '他挠头一笑说男子汉大丈夫哪有那么多愁绪，还不到掏心掏肺说重话的关口（需已确诊他的药症、共历过门内风波、好感 ≥40，且靠近他心神最动荡的那段年岁）' });
+              acts.push({ key: 'lifei_entrust', disabled: !entrustReady, label: entrustReady ? '厉飞雨屏退左右，像是有一句压在心底很久的话要托付给你（郑重听他说）' : '问他近来心里可有什么放不下的事', sub: entrustReady ? '到了他愿意把身后牵挂说出口的关头——听不听、应不应，全在你自己' : (w2.lfConflictMissed ? '当年门内那场风波，你们没能赶上一起搭手共患难——有些掏心掏肺的重话，终究差了一场过命的交情（此生不再补开这桩托付，不妨碍你们照常相交）。' : '他挠头一笑说男子汉大丈夫哪有那么多愁绪，还不到掏心掏肺说重话的关口（需已确诊他的药症、共历过门内风波、好感 ≥40，且时机在你将满十五岁前的两三个月里）') });
             } else {
               acts.push({ key: 'lifei_oath_yes', label: '郑重应下这桩香火旧约：“若有那一日，你家里的香火挂念，我替你担一份。”', sub: '将「厉氏香火旧约」郑重写进【信物与承诺】心誓（此生未了之约，由你自己往后择机了却，不自动完成）' });
               acts.push({ key: 'lifei_oath_no', label: '摇头坦言：“咱们如今都命途难测，我不能拿一句空誓哄你。”', sub: '不落口头空誓，把兄弟情分坦然说开——此后再问起也不会更改这个答复（与应下旧约互斥）' });
@@ -292,10 +311,24 @@
         }
       } else if (n.uid === 'npc_sun') {
         const agLeft = Math.max(0, 30 - (S.day - (S.flags.sunAgriLastDay != null ? S.flags.sunAgriLastDay : -99)));
-        const agCapNote = (me.agriSkill || 20) >= 70 ? '他的理论心得你已尽数吃透（农事已达请教上限 70），再往深里精须靠自己在药田亲手收获磨炼' : '隔 30 日请教一回得长者真传（求学问道前期精进快，农事最高可请教至 70，之后靠下田收获至 100）';
-        acts.push({ key: 'ask_agri', disabled: agLeft > 0, label: agLeft > 0 ? `孙药师本月该讲的农事已倾囊相授（还需静候 ${agLeft} 日）` : '向他请教常见药草的栽种习性，请他指点配肥', sub: agLeft > 0 ? `本月心得已学完，需再过 ${agLeft} 日整理消化——可先回药田亲手栽种收获练手` : agCapNote });
+        const pharmNow = me.pharmacology || 20;
+        const agCapNote = (me.agriSkill || 20) >= 70
+          ? '他的农事理论你已尽数吃透（农事达请教上限 70）；再请教则专给你细抠炮制火候：药理 +2（当前药理 ' + pharmNow + '）'
+          : '隔 30 日请教一回：农事 +8（前两次，之后 +3），同时药理 +3（之后 +2）。当前药理 ' + pharmNow + '（炮炙试手需药理 ≥25）';
+        acts.push({ key: 'ask_agri', disabled: agLeft > 0, label: agLeft > 0 ? `孙药师本月该讲的农事已倾囊相授（还需静候 ${agLeft} 日）` : '向他请教常见药草的栽种习性，请他指点配肥', sub: agLeft > 0 ? `本月心得已学完，需再过 ${agLeft} 日整理消化——可先回药田亲手栽种收获练手（下次请教亦可涨药理，当前药理 ${pharmNow}）` : agCapNote });
         acts.push({ key: 'buy_seed_here', disabled: (me.silver || 0) < 2.5, label: '在他柜台订两包常用普通草种（送一包青根种子）', sub: (me.silver || 0) >= 2.5 ? '花 2.5 两银子，治凡病与练手炼丹都够用' : '需 2.5 两银钱，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，还差一点才够买种' });
-        if (invHas('herb_sanwu') || invHas('herb_huanglong')) acts.push({ key: 'sell_herb_sun', label: '挑出一株药材折价卖给回春堂（每次实结 1 株）', sub: '按品相与药龄结算，省去跑去药铺柜台的时间（仅按真实成交株数累计，送书还须过炮炙试手与观察门槛）' });
+        {
+          const sunIdx = pickSunSellIndex(S, me), soldSun = w2f(S).sunSoldCount || 0;
+          const canSellSun = sunIdx >= 0;
+          const pickIt = canSellSun ? me.inv[sunIdx] : null;
+          acts.push({
+            key: 'sell_herb_sun', disabled: !canSellSun,
+            label: canSellSun ? '挑出一株药材折价卖给回春堂（每次实结 1 株，已售 ' + soldSun + '/5 株）' : '挑药材折价卖给回春堂（药篓暂无三乌草或黄龙草，已售 ' + soldSun + '/5 株）',
+            sub: canSellSun
+              ? '本次将卖：「' + ((FRX.Data.Items[pickIt.id] || {}).name || pickIt.id) + '」（药龄 ' + (pickIt.ageYears != null ? pickIt.ageYears : 1) + ' 年，约值 ' + Actions().sellValueFor(S, Object.assign({}, pickIt, { count: 1 })).toFixed(1) + ' 两）。自动优先挑药龄与价钱较低的嫩草，不动你的高年份好药；实售满 5 株是炮炙试手资历'
+              : '药篓里没有三乌草或黄龙草可折价卖给回春堂（炮炙资历需实售满 5 株，当前 ' + soldSun + '/5 株）。可先打理百草园药田收获，或配药之余留几株再来'
+          });
+        }
         // 第二波 · 孙药师：严格限定认药辨药 / 炮炙火候 / 药铺闲谈；唯一赠书须有郑重学有所成的过程，非好感或刷销量自动弹出
         {
           const w2 = w2f(S);
@@ -304,7 +337,7 @@
           const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
           if (!w2.sunPaozhiDone) {
             const canPz = sold >= 5 && pharm >= 25 && tenderC >= 2;
-            let pzWhy = '已在你当面炮制时考校过火候：需累计向回春堂真实售出药材满 5 株（现有 ' + sold + ' 株）、药理 ≥25（现有 ' + pharm + '）并备 2 株 10 年以下嫩草药试手（现有 ' + tenderC + ' 株）';
+            let pzWhy = '已在你当面炮制时考校过火候：需累计向回春堂真实售出药材满 5 株（现有 ' + sold + ' 株）、药理 ≥25（现有 ' + pharm + '，不够可先向他请教栽种习性）并备 2 株 10 年以下嫩草药试手（现有 ' + tenderC + ' 株）';
             if (sold >= 5 && pharm >= 25 && tenderC < 2) pzWhy = '药理与卖药资历都够了，但试手需耗 2 株 10 年以下嫩草药，你目前只有 ' + tenderC + ' 株——先回谷种几株嫩草再来';
             acts.push({ key: 'sun_paozhi', disabled: !canPz, label: canPz ? '讨一副碾槽与药铫，请孙药师当面考校你的炮炙火候（耗 2 株嫩草药）' : '想请孙药师当面指点炮炙火候（资历或药材尚不足）', sub: '真正看你是否学有所成的一关（不加好感数值）：' + (canPz ? '消耗 2 株嫩草药、耗 1 日，孙药师会细看你切晒与文武火收膏的手上功夫' : pzWhy) });
           } else if (!(S.flags.bookSunNotesGranted || w2.sunNotesDone || Sref().countItem(me, 'book_sun_notes') > 0 || (me.alchNotesBonus || 0) >= 0.08)) {
@@ -367,7 +400,7 @@
         const w2 = w2f(S);
         const teachLeft = Math.max(0, 20 - (S.day - (w2.sangTeachDay != null ? w2.sangTeachDay : -99)));
         const rumorLeft = Math.max(0, 5 - (S.day - (w2.sangRumorDay != null ? w2.sangRumorDay : -99)));
-        acts.push({ key: 'sang_teach_char', disabled: teachLeft > 0, label: teachLeft > 0 ? `刚教过阿桑写字，他正拿树枝在地上反复描（还需静候 ${teachLeft} 日）` : (w2.sangTeachCount ? `捡根树枝在地上，再教阿桑认两个字（已教过 ${w2.sangTeachCount} 回，20 日一回）` : '捡根树枝在地上，教阿桑认两个字——先教他写自己的名字（20 日一回）'), sub: teachLeft > 0 ? `教孩子认字要慢慢来，等他把前两个字画熟了再教（还差 ${teachLeft} 日）` : '20 日一回的纯日常陪伴：只给他一点识字的快乐，不加属性、银钱或疑心' });
+        acts.push({ key: 'sang_teach_char', disabled: teachLeft > 0, label: teachLeft > 0 ? `刚教过阿桑写字，他正拿树枝在地上反复描（还需静候 ${teachLeft} 日）` : (w2.sangTeachCount ? `捡根树枝在地上，再教阿桑认两个字（已教过 ${w2.sangTeachCount} 回，20 日一回）` : '捡根树枝在地上，教阿桑认两个字——先教他写自己的名字（20 日一回）'), sub: teachLeft > 0 ? `教孩子认字要慢慢来，等他把前两个字画熟了再教（还差 ${teachLeft} 日）` : '20 日一回的耐心陪伴：看他一笔一画把字写端正。日子久了，孩子心里搁着的小事，或许也愿意慢慢写给你看' });
         acts.push({ key: 'sang_rumor', disabled: rumorLeft > 0, label: rumorLeft > 0 ? `这几日刚跟阿桑聊过，他见你又吃起糖来（还需静候 ${rumorLeft} 日）` : '塞给阿桑一颗糖，问他今天在谷里玩得可还开心', sub: rumorLeft > 0 ? `小孩子的嘴藏不住话，可同一件事说多了就那些——隔 5 日再逗他说笑（还差 ${rumorLeft} 日）` : '听 11 岁孩子说说扫院子的鸡毛蒜事；他若撞见过什么害怕的东西，头一回说给你听时才会放在心上' });
         if (w2.sangPaperGiven && !w2.sangAskDone) {
           acts.push({ key: 'sang_ask_deep', label: '蹲下来看着他的眼睛，轻声追问：“那天夜里，你还听见或看见别的什么了吗？”', sub: '追根问底（一次性抉择）：或许能让你心头疑影更深一分，但他毕竟只是个孩子，逼问太紧会吓坏他、躲你几日——与温和收场二选一' });
@@ -390,7 +423,7 @@
     }
 
     return {
-      title: st.title, art: st.art, npcUid: n ? n.uid : null, portraitKey: st.portraitKey,
+      title: st.title, art: st.art, npcUid: n ? n.uid : null, folkId: st.folkId || null, portraitKey: st.portraitKey,
       npcName: st.title.split(' · ')[0], npcPose: st.anger ? 'angry' : 'normal', playerPose: 'normal',
       narration: st.log.slice(-6), actions: acts, costNote: st.costNote || ''
     };
@@ -618,27 +651,25 @@
         Sref().addItem(me, 'seed_sanwu', 2); Sref().addItem(me, 'seed_huanglong', 1);
         st.log.push('你花 2.5 两买了三包普通药材种子（三乌草种×2、黄龙草种×1），封在油纸包里塞进怀里。'); return { ok: true };
       case 'sell_herb_sun': {
-        const cntHerbs = () => me.inv.filter(it => it && it.id && it.id.startsWith('herb_')).reduce((s, it) => s + (it.count || 1), 0);
-        const bCnt = cntHerbs();
-        if (bCnt <= 0) { st.log.push('你药篓里没有可卖的药材，孙药师笑着给你倒了杯茶：“去山下转转，别空着手在柜上磨蹭。”（未耗去时日。）'); return { ok: false, noTime: true }; }
-        for (let i = me.inv.length - 1; i >= 0; i--) {
-          if (me.inv[i].id.startsWith('herb_')) {
-            // 防「次数与株数混淆」及整格误端：每次只拆出并售出 1 株，银钱与株数严格 1:1 成交后才计数
-            const slot = me.inv[i];
-            if ((slot.count || 1) > 1) {
-              slot.count = (slot.count || 1) - 1;
-              const single = Object.assign({}, slot, { count: 1 });
-              me.inv.push(single);
-            }
-            const sellIdx = me.inv.length - 1;
-            const res = FRX.Engine.Actions.sellInvItem(S, sellIdx);
-            st.log.push(res.msg);
-            if (res && res.ok) {
-              const realSold = Math.max(0, bCnt - cntHerbs());
-              if (realSold > 0) { const w2 = w2f(S); w2.sunSoldCount = (w2.sunSoldCount || 0) + realSold; w2.sunLastSellDay = S.day; }
-            }
-            break;
-          }
+        const pickIdx = pickSunSellIndex(S, me);
+        if (pickIdx < 0) { st.log.push('你翻了翻药篓，没有可供回春堂折价收购的三乌草或黄龙草。孙药师笑着给你倒了杯茶：“去山下转转，别空着手在柜上磨蹭。”（未耗去时日。）'); return { ok: false, noTime: true }; }
+        // 防「次数与株数混淆」、防误卖背包末尾其他药材：只拆选定的最优三乌草/黄龙草槽位 1 株成交
+        const slot = me.inv[pickIdx];
+        let sellIdx = pickIdx;
+        if ((slot.count || 1) > 1) {
+          slot.count = (slot.count || 1) - 1;
+          me.inv.push(Object.assign({}, slot, { count: 1 }));
+          sellIdx = me.inv.length - 1;
+        }
+        const res = FRX.Engine.Actions.sellInvItem(S, sellIdx);
+        st.log.push(res.msg);
+        if (res && res.ok) {
+          const w2 = w2f(S);
+          w2.sunSoldCount = (w2.sunSoldCount || 0) + 1;
+          w2.sunLastSellDay = S.day;
+          st.log.push('（累计向回春堂真实售出药材 ' + w2.sunSoldCount + ' / 5 株——满 5 株并过炮炙试手后，孙药师才会谈更郑重的事）');
+        } else {
+          return { ok: false, noTime: true };
         }
         return { ok: true };
       }
@@ -747,6 +778,9 @@
           gainTxt + (giftTxt ? giftTxt : '他欣慰地拍拍你的肩：“好好练，你是有造化的。只是《长春功》进境到了哪一层，第一时间要来回禀为师，明白么？”'),
           '（临出廊下，你不经意回头，正撞上他还停在你背影上的目光——那双浑浊老眼里翻涌着的复杂东西，像极了一个老农在估算自家田里快熟的庄稼。你心头微微一突，那股说不上来的异样感又深了一分。「起疑」+4）'
         );
+        // 体验衔接：刚搭完脉正是「耗了心神」的当下，立即按既有 15 日池规则检查温情（不改冷却/门槛/权重，0 额外耗时）
+        const warmAfterCheck = tryMoWarmTrigger(S, 'open');
+        if (warmAfterCheck) st.log.push(warmAfterCheck.text);
         return { ok: true };
       }
       case 'ask_jinguang': {
@@ -961,7 +995,7 @@
             w2.sangRecoveredOnce = true;
             txt += '（他凑过来拉你的袖子，好像那天的惊吓从没发生过——小孩子的心像雨后的山泥，日头一晒表面就干了大半。他没有解释那几日为什么怕你，只是又肯挨着你认字了。）';
           }
-          st.log.push(txt);
+          st.log.push(txt + '（阿桑掰着手指头数了数，这已经是你第 ' + c + ' 回坐下来教他认字了。）');
           Sref().addLifeLog(S, me.uid, '又在泥地上教阿桑认了几回字（第 ' + c + ' 回），小孩儿认得认真，笑得也干净。');
         }
         return { ok: true, daysCost: 1 };
