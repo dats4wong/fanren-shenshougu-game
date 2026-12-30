@@ -3232,3 +3232,25 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     margin-left: auto; margin-right: auto; align-self: center;
   }
 }
+
+/* 主标题「凡人修仙传」单行防孤字收口：6字大名任何视口宽度下绝不折出孤字，按316px最小栏宽安全收敛字级 */
+#app.pv5-stage .prologue-wrap.pv5.pv6 .prologue-title {
+  white-space: nowrap !important;
+  font-size: 44px !important; letter-spacing: 0.06em !important; padding-left: 0 !important;
+}
+@media (min-width: 1440px) {
+  #app.pv5-stage .prologue-wrap.pv5.pv6 .prologue-title { font-size: 50px !important; letter-spacing: 0.05em !important; }
+}
+@media (max-width: 860px) {
+  #app.pv5-stage .prologue-wrap.pv5.pv6 .prologue-title { font-size: 40px !important; letter-spacing: 0.06em !important; }
+}
+@media (max-width: 360px) {
+  #app.pv5-stage .prologue-wrap.pv5.pv6 .prologue-title { font-size: 38px !important; letter-spacing: 0.05em !important; }
+}
+
+
+/* 灵根选择行保持 5 列单行网格与 46px 原高度不动：仅收敛字号字距消除 316px 窄栏下 0.5px 临界折行，主副标锁 nowrap */
+#app.pv5-stage .prologue-wrap.pv5.pv6 .mp-chip b { font-size: 14px !important; letter-spacing: 0 !important; white-space: nowrap; }
+#app.pv5-stage .prologue-wrap.pv5.pv6 .mp-chip small { font-size: 9.5px !important; letter-spacing: 0 !important; white-space: nowrap; }
+#app.pv5-stage .prologue-wrap.pv5.pv6 .mp-org-card b,
+#app.pv5-stage .prologue-wrap.pv5.pv6 .mp-org-card small { white-space: nowrap; }
