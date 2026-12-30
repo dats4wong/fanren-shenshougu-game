@@ -2924,3 +2924,203 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .eight-day-card .edc-c-btns { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
   .eight-day-card .edc-c-sub { white-space: normal; }
 }
+
+
+/* ==================== UI V2 信息层级重构与斗法前摇（2026-12-30 第一波） ==================== */
+/* 作用域：主界面 .app-shell.ui-v2；抽屉 .drawer-panel.ui-v2-panel。旧类名、事件属性、测试契约全部保留。 */
+:root {
+  --uiv2-ink: #252c2b; --uiv2-paper: #f4eedf; --uiv2-card: #fcf9f1;
+  --uiv2-zhu: #a63a2b; --uiv2-zhu-deep: #8c2b20; --uiv2-gold: #b69a62; --uiv2-mo: #1d4c47;
+}
+.ui-v2 .workspace { background: #ece4d2; }
+
+/* 顶栏：深墨青框 + 清晰时间沙漏分组 + 异宝快捷签 */
+.ui-v2 .topbar { border-bottom-color: rgba(196, 169, 104, 0.5); box-shadow: 0 3px 14px rgba(6, 18, 20, 0.28); }
+.ui-v2 .topbar .pill-ink, .ui-v2 .topbar .font-switch-btn, .ui-v2 .topbar .nav-seal-btn {
+  border-radius: 4px !important; letter-spacing: 0.5px;
+}
+.ui-v2 .topbar .bottle-tb-btn { border-color: rgba(111, 194, 146, 0.55) !important; background: rgba(46, 105, 82, 0.28) !important; }
+.ui-v2 .topbar .hg-btns .hg-btn { transition: background-color .15s ease, border-color .15s ease; }
+.ui-v2 .topbar .hg-btns .hg-btn:first-child { border-color: rgba(197, 70, 51, 0.65); }
+
+/* 左栏：命牌与一级高频入口层级 */
+.ui-v2 .nav-col { scrollbar-width: thin; scrollbar-color: rgba(196,169,104,.32) transparent; }
+.ui-v2 .nav-col .role-card { border-radius: 5px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); border-color: rgba(196, 169, 104, 0.42); }
+.ui-v2 .nav-col .role-card .rc-badges .pill-ink { border-radius: 3px; font-size: 11px; }
+.ui-v2 .nav-col .nav-menu { display: flex; flex-direction: column; gap: 5px; }
+.ui-v2 .nav-col .nav-menu-btn {
+  min-height: 48px !important; padding: 7px 9px !important; border-radius: 4px !important;
+  align-items: center !important; gap: 9px !important;
+}
+.ui-v2 .nav-col .nav-menu-btn .nmb-seal {
+  width: 28px !important; height: 28px !important; line-height: 26px !important;
+  font-size: 14px !important; flex-shrink: 0;
+}
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt { min-width: 0; flex: 1; }
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt b { font-size: 13.5px !important; letter-spacing: 0.4px; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt small {
+  font-size: 11px !important; line-height: 1.35 !important; margin-top: 2px; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ui-v2 .nav-col .nav-menu-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.ui-v2 .nav-col .nav-menu-btn.nav-guide-focus:not(.active) {
+  box-shadow: inset 3px 0 0 #d4b36c !important;
+}
+.ui-v2 .nav-col .fold-nav {
+  margin-top: 3px; border: 1px solid rgba(196, 169, 104, 0.2); border-radius: 4px;
+  background: rgba(10, 28, 30, 0.35); padding: 6px 8px;
+}
+.ui-v2 .nav-col .fold-nav summary { cursor: pointer; font-size: 12px; letter-spacing: 0.5px; line-height: 1.4; }
+.ui-v2 .nav-col .fold-nav summary span { font-size: 10.5px; opacity: 0.8; }
+.ui-v2 .nav-col .place-box { border-radius: 4px; opacity: 0.94; }
+.ui-v2 .nav-col .place-box .place-link .pl-hint { font-size: 10.5px; }
+
+/* 中栏：画卷主角化、热点宣纸小签、八日程紧凑、行动卡真实标签 */
+.ui-v2 .stage-col { background: #efe7d6; }
+.ui-v2 .view-tabs { margin-bottom: 8px; padding: 0 2px; }
+.ui-v2 .view-tabs .vtab { border-radius: 3px; padding: 6px 14px; letter-spacing: 1.5px; }
+.ui-v2 .view-tabs .vtab.active { font-weight: 700; }
+.ui-v2 .scroll-painting { height: 336px; min-height: 300px; max-height: 336px; border-radius: 5px; box-shadow: 0 6px 20px rgba(35, 42, 34, 0.12), 0 0 0 4px #f8f3e7, 0 0 0 5px rgba(155, 123, 62, 0.28); }
+.ui-v2 .scroll-painting .hotspot {
+  background: rgba(250, 245, 232, 0.94) !important; color: #1f3b35 !important;
+  border: 1px solid rgba(155, 123, 62, 0.58) !important; border-radius: 3px !important;
+  padding: 4px 9px !important; font-size: 12px !important; font-weight: 700;
+  letter-spacing: 0.6px !important; min-height: 28px; box-shadow: 0 3px 9px rgba(16, 30, 28, 0.2);
+}
+.ui-v2 .scroll-painting .hotspot::before { background: #b23c2b !important; box-shadow: none !important; width: 5px; height: 5px; }
+.ui-v2 .scroll-painting .hotspot:hover { background: #b23c2b !important; color: #fff8ef !important; transform: translate(-50%, -50%); }
+.ui-v2 .scroll-painting .hotspot:hover::before { background: #ffe3a3 !important; }
+.ui-v2 .scene-prose { background: rgba(255, 251, 242, 0.78) !important; border-top: 1px solid rgba(155,123,62,.18); border-bottom: 1px solid rgba(155,123,62,.18); font-size: 13.5px; line-height: 1.75 !important; }
+.ui-v2 .eight-day-card { border-radius: 5px !important; margin-bottom: 10px !important; box-shadow: 0 2px 8px rgba(42, 55, 45, 0.06); }
+.ui-v2 .section-head { margin-top: 4px; margin-bottom: 8px; }
+.ui-v2 .section-head h3 { font-size: 16px !important; }
+.ui-v2 .action-grid { gap: 10px; }
+.ui-v2 .action-grid .act-card,
+.ui-v2 .fold-grid .act-card {
+  border-radius: 5px !important; padding: 11px 13px 10px !important;
+  box-shadow: 0 2px 7px rgba(28, 48, 40, 0.05) !important;
+  animation: none !important; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease !important;
+}
+.ui-v2 .action-grid .act-card:hover, .ui-v2 .fold-grid .act-card:hover { transform: none !important; }
+.ui-v2 .action-grid .act-card .ac-title, .ui-v2 .fold-grid .act-card .ac-title { font-size: 14.5px; line-height: 1.35; gap: 6px; }
+.ui-v2 .action-grid .act-card .ac-title > span:first-child, .ui-v2 .fold-grid .act-card .ac-title > span:first-child { min-width: 0; }
+.ui-v2 .action-grid .act-card .ac-sub, .ui-v2 .fold-grid .act-card .ac-sub {
+  font-size: 12px; line-height: 1.52; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ui-v2 .ac-meta { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 34px; margin-top: 1px; }
+.ui-v2 .ac-meta span {
+  font-size: 10.5px; line-height: 1.4; padding: 1px 6px; border-radius: 2px;
+  background: rgba(45, 93, 84, 0.09); color: #284c44; border: 1px solid rgba(45, 93, 84, 0.18); white-space: nowrap;
+}
+.ui-v2 .act-card.danger .ac-meta span:first-child { background: rgba(178, 60, 43, 0.1); color: #8e2d22; border-color: rgba(178, 60, 43, 0.25); }
+.ui-v2 .action-grid .act-card.guide-focus {
+  border-color: rgba(178, 60, 43, 0.55) !important; border-left: 4px solid #b23c2b !important;
+  background: linear-gradient(90deg, rgba(178, 60, 43, 0.08) 0 38px, #fffaf0 38px) !important;
+  box-shadow: 0 2px 8px rgba(178, 60, 43, 0.08) !important; outline: none !important; animation: none !important;
+}
+.ui-v2 .fold-cards { margin-top: 10px; }
+.ui-v2 .fold-cards summary { font-size: 12.5px; line-height: 1.5; }
+
+/* 右栏：手札式轻量指引，收敛重复入口视觉权重（.guide-card 文本与 .rail-lore-btn 契约完整保留） */
+.ui-v2 .side-col .guide-card {
+  border-radius: 5px !important; margin: 10px 10px 6px !important; padding: 10px 12px !important;
+  border: 1px solid rgba(86, 108, 94, 0.26) !important; border-top: 3px solid #2d5d54 !important;
+  background: #fbf7ec !important; box-shadow: 0 2px 8px rgba(30, 48, 40, 0.06);
+}
+.ui-v2 .side-col .guide-head { font-size: 13px; letter-spacing: 1px; }
+.ui-v2 .side-col .guide-card-title { font-size: 14px !important; color: #1f3b35 !important; font-weight: 700; }
+.ui-v2 .side-col .cur-step-focus { background: rgba(245, 238, 220, 0.72); border-radius: 4px; padding: 8px 9px; border: 1px solid rgba(155, 123, 62, 0.2); }
+.ui-v2 .side-col .csf-desc { font-size: 12px !important; line-height: 1.58 !important; color: #4d473d !important; }
+.ui-v2 .side-col .rail-lore-btn {
+  margin-top: 8px !important; padding: 5px 8px !important; min-height: 32px !important;
+  background: rgba(45, 93, 84, 0.06) !important; border: 1px dashed rgba(86, 108, 94, 0.34) !important;
+  box-shadow: none !important; font-size: 11.5px !important; letter-spacing: 0.3px !important;
+}
+.ui-v2 .side-col .rail-lore-btn .rlb-seal { width: 20px; height: 20px; font-size: 11px; }
+.ui-v2 .side-col .side-bottom { border-top: 1px solid rgba(126, 108, 74, 0.22); }
+.ui-v2 .side-col .side-tabs { background: rgba(232, 223, 202, 0.65); }
+.ui-v2 .side-col .heart-card { border-radius: 4px; }
+
+/* 抽屉外壳 V2-B（在 #drawerLayer 下的 .ui-v2-panel 上生效；保留 #drawerBody 为唯一滚动容器） */
+#drawerLayer .ui-v2-panel { border-color: rgba(196, 169, 104, 0.72); box-shadow: 0 30px 90px rgba(4, 14, 16, 0.58), 0 0 0 4px rgba(16, 35, 38, 0.34); }
+#drawerLayer .ui-v2-panel .drawer-head { border-bottom: 2px solid #b23c2b; }
+#drawerLayer .ui-v2-panel .drawer-head h3 { letter-spacing: 2.5px; }
+#drawerLayer .ui-v2-panel .drawer-tabs { flex-shrink: 0; box-shadow: 0 2px 5px rgba(40, 35, 25, 0.04); z-index: 2; }
+#drawerLayer .ui-v2-panel .drawer-tabs .dtab { min-height: 36px; border-radius: 3px 3px 0 0; color: #524a3d; }
+#drawerLayer .ui-v2-panel .drawer-tabs .dtab.active { background: rgba(255, 252, 244, 0.85); color: #8e2d22; border-bottom-color: #b23c2b; font-weight: 700; }
+#drawerLayer .ui-v2-panel .drawer-eight-host { flex-shrink: 0; }
+#drawerLayer .ui-v2-panel .drawer-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(86,108,94,0.35) transparent; }
+#drawerLayer .ui-v2-panel .drawer-body .ir-desc { line-height: 1.65; }
+#drawerLayer .ui-v2-panel .drawer-relay-host { flex-shrink: 0; position: relative; z-index: 2; background: #f5efe1; border-top: 1px solid rgba(126, 108, 74, 0.28); box-shadow: 0 -4px 12px rgba(35, 42, 34, 0.05); }
+#drawerLayer .ui-v2-panel .drawer-relay-host:empty { display: none; border: 0; box-shadow: none; }
+
+/* 斗法舞台：护体盾可视条与蓄势警示横幅（战斗第一层核心信息清晰聚焦，不只靠颜色） */
+.ui-v2 .stage-theatre .versus-bars .bar-row { background: rgba(251, 246, 232, 0.95) !important; border: 1px solid rgba(120, 102, 70, 0.28) !important; border-radius: 4px; padding: 7px 9px; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+.ui-v2 .stage-theatre .bar-shield-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.ui-v2 .stage-theatre .bar-shield-row .bs-tag { font-size: 10.5px; font-weight: 700; color: #1e5464; background: rgba(43, 111, 124, 0.13); border: 1px solid rgba(43, 111, 124, 0.3); border-radius: 2px; padding: 0 4px; line-height: 16px; flex-shrink: 0; }
+.ui-v2 .stage-theatre .bar-shield-row .shield-track { flex: 1; height: 5px !important; background: rgba(43, 111, 124, 0.16); border-radius: 3px; overflow: hidden; }
+.ui-v2 .stage-theatre .bar-shield-row .bar-fill.shield { background: linear-gradient(90deg, #2b6f7c, #5aa8b5); height: 100%; }
+.ui-v2 .stage-theatre .bar-shield-row em { font-style: normal; font-size: 11px; font-weight: 700; color: #1b4854; min-width: 20px; text-align: right; }
+.ui-v2 .windup-banner {
+  margin: 10px 0 8px; padding: 10px 14px; border-radius: 5px;
+  background: #fff4e8; border: 1px solid rgba(178, 60, 43, 0.55); border-left: 5px solid #b23c2b;
+  box-shadow: 0 4px 14px rgba(140, 43, 32, 0.12); color: #2f241e;
+}
+.ui-v2 .windup-banner .wb-head { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; color: #8c2b20; letter-spacing: 0.5px; }
+.ui-v2 .windup-banner .wb-seal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 3px; background: #b23c2b; color: #fff7ea; font-size: 12px; font-family: "STKaiti", "KaiTi", serif; flex-shrink: 0; }
+.ui-v2 .windup-banner .wb-sub { margin-top: 5px; font-size: 12.5px; line-height: 1.6; color: #3f322a; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn[data-stagekey="guard"] { border-color: rgba(43, 111, 124, 0.42); }
+.ui-v2 .windup-banner ~ .narration-box,
+.ui-v2 .stage-theatre .theatre-actions .tbtn:not(:disabled) { transition: border-color .15s ease, background-color .15s ease; }
+
+/* 手机端 V2-C：4 键底栏 + 安全区、画卷比例保人物完整、热点可读 */
+@media (max-width: 860px) {
+  .in-world.ui-v2 .mobile-tabbar { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+  .in-world.ui-v2 .mobile-tabbar .m-tab-btn { min-height: 50px; }
+  .in-world.ui-v2 .mobile-tabbar .m-tab-btn small { color: #c7ded4 !important; font-size: 11px !important; }
+  .in-world.ui-v2 .scroll-painting.has-scene-kv { height: 256px !important; min-height: 256px !important; max-height: 256px !important; }
+  .in-world.ui-v2 .has-scene-kv .stage-character { left: 2% !important; height: 63% !important; bottom: 0 !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot { font-size: 10.5px !important; padding: 3px 6px !important; min-height: 26px; letter-spacing: 0 !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openFarm"] { left: 47% !important; top: 80% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openRoom"] { left: 54% !important; top: 64% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openMoHouse"] { left: 76% !important; top: 25% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openBackHill"] { left: 81% !important; top: 61% !important; }
+  .ui-v2 .scene-prose { font-size: 13px; padding: 8px 11px !important; line-height: 1.65 !important; }
+  .ui-v2 .eight-day-card .edc-c-main .edc-c-sub { font-size: 11px; }
+  .ui-v2 .action-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .ui-v2 .nav-col .nav-menu-btn { min-height: 48px !important; }
+  #drawerLayer .ui-v2-panel { width: 100vw !important; max-width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+  #drawerLayer .ui-v2-panel .drawer-head { padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px !important; }
+  #drawerLayer .ui-v2-panel .drawer-head h3 { font-size: 17px !important; letter-spacing: 1.5px !important; }
+  #drawerLayer .ui-v2-panel .drawer-close { width: 40px !important; height: 40px !important; }
+  #drawerLayer .ui-v2-panel .drawer-tabs { padding: 4px 10px 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #drawerLayer .ui-v2-panel .drawer-tabs .dtab { flex-shrink: 0; min-height: 40px; font-size: 13px; padding: 7px 11px; }
+  #drawerLayer .ui-v2-panel .drawer-body { padding: 12px 12px 20px !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay .dr-inline-hint { display: none !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay { padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay .dr-btns .btn-sm { min-height: 36px !important; font-size: 12.5px !important; }
+  .ui-v2 .windup-banner { padding: 8px 10px; margin: 8px 0 6px; }
+  .ui-v2 .windup-banner .wb-head { font-size: 13px; line-height: 1.4; }
+  .ui-v2 .windup-banner .wb-sub { font-size: 12px; line-height: 1.55; }
+}
+
+@media (min-width: 861px) {
+  .app-shell.ui-v2 .scroll-painting.has-scene-kv { height: 336px !important; min-height: 336px !important; max-height: 336px !important; }
+}
+.ui-v2 .action-grid .act-card, .ui-v2 .fold-grid .act-card { padding: 9px 12px 8px !important; }
+
+
+/* 戏台纵向空间重分配：立绘克制、叙事自适应、蓄势战术主键完整落在首屏 */
+.ui-v2 .stage-theatre .theatre-visual { height: 236px !important; min-height: 220px !important; max-height: 236px !important; flex-shrink: 0; }
+.ui-v2 .stage-theatre .versus-figure { height: 96%; }
+.ui-v2 .stage-theatre .narration-box { min-height: 88px !important; flex: 0 1 auto !important; max-height: 164px !important; padding: 10px 16px !important; }
+.ui-v2 .stage-theatre .narration-box .narr-p { font-size: 13.5px; line-height: 1.68; margin-bottom: 6px; }
+.ui-v2 .stage-theatre .theatre-actions { gap: 8px; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn { min-height: 54px !important; padding: 8px 12px !important; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn .t-label { font-size: 14px; margin-bottom: 2px; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn .t-sub { font-size: 11.5px; line-height: 1.45; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn[data-stagekey="guard"] { background: #eef6f5; border-color: rgba(43, 111, 124, 0.5); }
+@media (max-width: 860px) {
+  .ui-v2 .stage-theatre .theatre-visual { height: 156px !important; min-height: 146px !important; max-height: 156px !important; }
+  .ui-v2 .stage-theatre .narration-box { min-height: 64px !important; max-height: 110px !important; flex: 0 1 auto !important; }
+}

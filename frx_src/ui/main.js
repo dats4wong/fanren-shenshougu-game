@@ -393,7 +393,7 @@
           '<section class="origin-card hanli-card">' +
             '<div class="mk-eyebrow">正史 · 韩立</div>' +
             '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main pv6-menu-main" data-ui="start_hanli"><span class="bm-label">入韩立身</span><span class="mk-dest">赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
-            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁旧青瓶紧闭</span></div>' +
+            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁小绿瓶紧闭</span></div>' +
           '</section>' +
           '<section class="origin-card custom">' +
             '<button type="button" class="custom-toggle pv6-menu-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
@@ -566,7 +566,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.1 神手谷生死局">v0.7.1</span>
+        <span class="tb-ver" id="versionTag" title="v0.7.2 神手谷生死局 · UI V2 信息层级与斗法前摇">v0.7.2</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -622,20 +622,31 @@
     const fs = gd ? gd.featureState : { groups: { jobs: { open: true }, journal: { open: true }, wild: { open: true } } };
     const targetNav = gd && gd.flowData ? gd.flowData.targetNav : '';
     const loreSt = (FRX.Engine.Lore && FRX.Engine.Lore.getLoreState) ? FRX.Engine.Lore.getLoreState(S) : { unlockedCount: 0, total: 12 };
+    const canFarmHere = p.location === 'shenshou' || p.location === 'wuli';
+    const targetCardNav = gd && gd.flowData ? (gd.flowData.targetCard || '') : '';
+    const martialKnown = (p.martial && p.martial.skills) ? Object.keys(p.martial.skills).length : 0;
+    // 一级核心高频入口：手册、修炼、药田、风华录、行藏行囊；武艺与识海（顶栏已有入口）收入更多事务（指引目标会自动提回一级）
     const navItems = [
-      { ui: 'open_guide', icon: '卷', title: '求生指引 · 手册', sub: gd ? (gd.isHanMode ? gd.volLabel : '凡人起步指引') : '韩立前期求生全脉络', drawer: 'guide', group: 'core' },
-      { ui: 'open_lore_book', icon: '志', title: '行路图 · 原著风华', sub: '生涯六程行路 · 已收录名场面 ' + loreSt.unlockedCount + ' / ' + loreSt.total + ' 页', drawer: 'guide', group: 'core' },
-      { ui: 'open_jobs', icon: '榜', title: '差事榜 · 委托', sub: (fs.groups.jobs && !fs.groups.jobs.open) ? '接活挣盘缠 · 收获首株灵药开启' : '宗门杂役与坊市订单 · 挣盘缠', drawer: 'jobs', group: 'jobs' },
-      { ui: 'open_bag', icon: '囊', title: '行藏 · 袖里乾坤', sub: '丹药法器 · 灵植符箓 · 信件', drawer: 'bag', group: 'core' },
-      { ui: 'open_journal', icon: '闻', title: '识海 · 听闻录', sub: (S.playerRumors || []).length ? '已收 ' + S.playerRumors.length + ' 条风声 · 信源与批注自辨' : '听风声辨真假 · 可标淡墨点不派单', drawer: 'journal', dot: hasUnreadRumors(S), group: 'core' },
-      { ui: 'open_martial', icon: '武', title: '武艺 · 拳脚刀剑', sub: (p.martial && p.martial.skills && Object.keys(p.martial.skills).length) ? '已通 ' + Object.keys(p.martial.skills).length + ' 门武艺 · 厉飞雨七绝堂线' : '凡人武艺傍身 · 前期近战保命防身', drawer: 'cultivate', group: 'core' }
+      { ui: 'open_guide', icon: '卷', title: '求生手册 · 细步', sub: gd ? (gd.isHanMode ? gd.volLabel : '凡人起步指引') : '求生全脉络', drawer: 'guide', group: 'core' },
+      { ui: 'nav_cultivate', cardKey: 'cultivate', icon: '丹', title: '修炼 · 吐纳炼丹', sub: '静室冲层 · 开炉炼药', drawer: 'cultivate', group: 'core' },
+      { ui: 'nav_farm', cardKey: 'farm', icon: '田', title: '药田 · 百草农事', sub: canFarmHere ? '浇水配肥 · 收获灵药' : '人在外乡 · 回谷可料理', drawer: 'farm', group: 'core', disabled: !canFarmHere },
+      { ui: 'open_lore_book', icon: '志', title: '行路图 · 原著风华', sub: '六程行路 · 名场面 ' + loreSt.unlockedCount + '/' + loreSt.total, drawer: 'guide', group: 'core' },
+      { ui: 'open_bag', icon: '囊', title: '行藏 · 行囊', sub: '丹药法器 · 灵植信件', drawer: 'bag', group: 'core' },
+      { ui: 'open_jobs', icon: '榜', title: '差事榜 · 委托', sub: (fs.groups.jobs && !fs.groups.jobs.open) ? '接活挣盘缠 · 首株灵药开启' : '宗门与坊市杂活 · 挣盘缠', drawer: 'jobs', group: 'jobs' },
+      { ui: 'open_martial', icon: '武', title: '武艺 · 拳脚刀剑', sub: martialKnown ? ('已通 ' + martialKnown + ' 门武艺') : '凡人拳脚 · 近战护身', drawer: 'cultivate', group: 'fold' },
+      { ui: 'open_journal', icon: '闻', title: '识海 · 听闻录', sub: (S.playerRumors || []).length ? ('已收 ' + S.playerRumors.length + ' 条风声') : '听风声辨真假', drawer: 'journal', dot: hasUnreadRumors(S), group: 'fold' }
     ];
     const renderNavBtn = (n) => {
       const isOn = n.ui === 'open_lore_book' ? (G.drawer === 'guide' && S.flags && S.flags.guideTab === 'lore')
-        : (n.ui === 'open_guide' ? (G.drawer === 'guide' && !(S.flags && S.flags.guideTab === 'lore')) : G.drawer === n.drawer);
-      return `<button class="nav-menu-btn ${isOn ? 'active' : ''} ${targetNav === n.ui ? 'nav-guide-focus' : ''}" data-ui="${n.ui}">
+        : (n.ui === 'open_guide' ? (G.drawer === 'guide' && !(S.flags && S.flags.guideTab === 'lore'))
+          : n.cardKey === 'cultivate' ? (G.drawer === 'cultivate' && !(S.flags && S.flags.cultivateTab === 'martial'))
+          : n.ui === 'open_martial' ? (G.drawer === 'cultivate' && !!(S.flags && S.flags.cultivateTab === 'martial'))
+          : G.drawer === n.drawer);
+      const isFocus = (targetNav && targetNav === n.ui) || (n.cardKey && targetCardNav === n.cardKey);
+      const attrs = n.cardKey ? ('data-card="' + E(n.cardKey) + '" data-nav="' + E(n.ui) + '"') : ('data-ui="' + n.ui + '"');
+      return `<button type="button" class="nav-menu-btn ${isOn ? 'active' : ''} ${isFocus ? 'nav-guide-focus' : ''}" ${attrs}${n.disabled ? ' disabled' : ''}>
       <span class="nmb-seal">${n.icon}</span>
-      <span class="nmb-txt"><b>${E(n.title)}${n.dot ? '<i class="nmb-dot"></i>' : ''}${targetNav === n.ui ? '<em class="nmb-now-tag">指引</em>' : ''}</b><small>${E(n.sub)}</small></span>
+      <span class="nmb-txt"><b>${E(n.title)}${n.dot ? '<i class="nmb-dot"></i>' : ''}${isFocus ? '<em class="nmb-now-tag">指引</em>' : ''}</b><small>${E(n.sub)}</small></span>
     </button>`;
     };
     const coreNav = navItems.filter(n => n.group === 'core' || targetNav === n.ui || (n.group === 'jobs' && fs.groups.jobs.open) || (n.group === 'journal' && fs.groups.journal.open));
@@ -755,9 +766,10 @@
         acts.forEach(a => { if (mainActs.length < 4 && mainActs.indexOf(a) < 0) mainActs.push(a); });
         const foldActs = acts.filter(a => mainActs.indexOf(a) < 0);
         const gateKeys = { ambush_ouyang: 1, enter_war: 1, yanHall: 1 };
-        const renderAct = (a) => `<button class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
+        const renderAct = (a) => `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
           <div class="ac-title"><span>${gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : ''}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
           <div class="ac-sub">${E(a.sub)}</div>
+          ${(a.meta && a.meta.length) ? '<div class="ac-meta">' + a.meta.slice(0, 2).map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
         </button>`;
         return `<div class="action-grid">${mainActs.map(renderAct).join('')}</div>
         ${foldActs.length ? `<details class="fold-cards"><summary>更多去处（${foldActs.map(a => E(a.title.split(' · ')[0])).join('、')}）▾ <span>达成炼丹/种田小目标后开启，也可现在提前去</span></summary><div class="fold-grid" style="margin-top:8px;">${foldActs.map(renderAct).join('')}</div></details>` : ''}`;
@@ -911,10 +923,13 @@
     const barsHtml = view.bars && view.bars.length ? `<div class="versus-bars">${view.bars.map(b => {
       const pct = Math.max(0, Math.min(100, (b.hp / (b.maxHp || 1)) * 100));
       const mpPct = b.maxMp > 0 ? Math.max(0, Math.min(100, (b.mp / b.maxMp) * 100)) : 0;
-      return `<div class="bar-row">
+      const sh = b.shield || 0;
+      const shPct = sh > 0 ? Math.max(6, Math.min(100, Math.round(sh / Math.max(1, b.maxHp * 0.5) * 100))) : 0;
+      return `<div class="bar-row${b.soul ? ' soul-bar' : ''}">
         <div class="bar-label"><span>${E(b.label)}</span><span>${Math.round(b.hp)} / ${Math.round(b.maxHp)}</span></div>
         <div class="bar-track"><div class="bar-fill ${b.soul ? 'soul' : (b.isDays ? 'warn' : '')}" style="width:${pct}%"></div></div>
-        ${b.maxMp > 0 ? `<div class="bar-track" style="margin-top:3px;height:4px;"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>` : ''}
+        ${b.maxMp > 0 ? `<div class="bar-track bar-mp-track" style="margin-top:3px;height:4px;"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>` : ''}
+        ${sh > 0 ? `<div class="bar-shield-row"><span class="bs-tag">护体盾</span><div class="bar-track shield-track"><div class="bar-fill shield" style="width:${shPct}%"></div></div><em>${sh}</em></div>` : ''}
       </div>`;
     }).join('')}</div>` : '';
 
@@ -933,6 +948,10 @@
         ${barsHtml}
         <div class="mist-band"></div>
       </div>
+      ${view.windup && view.windup.active ? `<div class="windup-banner" role="status">
+        <div class="wb-head"><span class="wb-seal">势</span>强敌蓄势 · 下一击倾力杀招（对方气机正在汇聚收口）</div>
+        <div class="wb-sub">若不下手干预，回合末将承受重击——可抢攻赌破绽打断、点【沉住气游走观察破绽】必定瓦解，或选【凝盾固守】叠盾硬接。</div>
+      </div>` : ''}
       ${npcMingciHtml(S, view)}
       <div class="narration-box" id="narrBox">
         ${(Array.isArray(view.narration) ? view.narration : [String(view.narration || '')]).map(t => `<p class="narr-p">${E(Array.isArray(t) ? t.join('') : t)}</p>`).join('')}
@@ -1194,7 +1213,7 @@
       eightHost.style.display = eHtml ? '' : 'none';
     }
     const relayWrap = layer.querySelector('.drawer-relay-host');
-    if (panel) panel.dataset.drawerKind = drawerTypeStr;
+    if (panel) { panel.dataset.drawerKind = drawerTypeStr; panel.classList.add('ui-v2-panel'); }
     if (relayWrap) {
       // 前情册为沉浸阅读态：不叠加底部药田细步接力浮条，合上小册后由主界面指引接手
       const rHtml = G.drawer === 'origin' ? '' : drawerRelayHtml(S);
@@ -1451,7 +1470,7 @@
       renderModalLayer(); syncMobileShell(); return;
     }
 
-    app.className = 'app-shell paper-bg in-world';
+    app.className = 'app-shell paper-bg in-world ui-v2';
     let centerHtml = '';
     if (S.stage) centerHtml = theatreHtml(S);
     else centerHtml = G.tab === 'map' ? mapViewHtml(S) : sceneViewHtml(S);

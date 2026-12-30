@@ -95,6 +95,8 @@
       blocked: !!opts.blocked, chaos: !!opts.chaos, safeNode: opts.safeNode || 'qingniu',
       allyUid: opts.allyUid || null, // 并肩作战的盟友（如韩立）
       observeCount: 0, foeShaken: 0,
+      windupEnabled: opts.windup != null ? !!opts.windup : (enemyUid === 'npc_mo' || enemyUid === 'npc_ouyang'),
+      foeWindup: 0, windupCount: 0, _bracedHeavy: false, _foeReel: false,
       log: opts.intro ? [opts.intro] : [('狭路相逢，' + foe.name + '的眼神在你腰间的物件上扫了一圈，缓缓亮出了兵器。')],
       finished: false, outcomeText: '',
       foeLayerShown: (() => { try { const pr = Laws().probeCultivation(S, me, foe); return pr.shown; } catch (e) { return foe.knownLayer != null ? foe.knownLayer : (foe.layer || 0); } })()
@@ -124,28 +126,41 @@
       : Laws().realmLabel(foe);
     const mpRatio = foe.maxMp > 0 ? Math.max(0, foe.mp) / foe.maxMp : 0;
     const mpLabel = foe.maxMp <= 0 ? (foe.realm === '炼气' ? '气机极微' : '无真元') : (mpRatio >= 0.72 ? '真元充盈' : (mpRatio >= 0.42 ? '真元尚足' : (mpRatio >= 0.18 ? '消耗过半' : '真元将竭')));
+    const isWindup = st.foeWindup === 1;
     const actions = [
-      { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏' },
-      { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
-      { key: 'poison', label: '暗器毒粉招呼', sub: '耗背包里的透骨针/袖箭或毒粉，可迷眼阻敌' }
+      { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏') },
+      { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: isWindup ? '【贴身破势】刀剑拳脚贴身抢攻，武艺路数利于打断对方蓄势' : '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
+      { key: 'poison', label: '暗器毒粉招呼', sub: '耗背包里的透骨针/袖箭或毒粉，可迷眼阻敌' },
+      isWindup
+        ? { key: 'guard', label: '【凝盾固守】硬接这一记杀招！', sub: '护体盾再叠 +24、真元 +12、心神回稳，并大幅卸去此番蓄势重击的威力' }
+        : { key: 'guard', label: '收势凝盾 · 气沉丹田', sub: '本回合不抢攻：真元 +12、心神稍定，身前凝聚 24 点护体盾（可挡后续伤害）' }
     ];
     if (cnt('item_feijian') > 0) actions.push({ key: 'artifact', label: '祭起飞剑法器斩敌', sub: '耗真元与神识，威力强横' });
     if (cnt('talisman_huodan') > 0) actions.push({ key: 'talisman', label: '掷出火弹符', sub: '消耗 1 张火弹符，符火瞬发（剩 ' + cnt('talisman_huodan') + ' 张）' });
     if (cnt('fubao_jingguangzhuan') > 0) actions.push({ key: 'fubao', label: '祭出金光砖符宝！', sub: '耗约 36 真元与心神，激发符宝威能（炼气仅能用其十之一二）' });
     if (cnt('pill_yangjing') > 0) actions.push({ key: 'heal', label: '吞服养精丹疗伤', sub: '恢复气血（剩 ' + cnt('pill_yangjing') + ' 粒）' });
     if (ally && !ally.dead) actions.push({ key: 'ally_combo', label: '与' + ally.name + '打声招呼夹击', sub: '吸引火力让他绕后下狠手（联手有默契也有风险）' });
-    actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: '小亏换大胜：识破对方符宝与招式空档' });
+    actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: isWindup ? '【游走破招】看准其气机运转空门欺身一扰，必定瓦解此番蓄势（另获破绽加成）' : '小亏换大胜：识破对方符宝与招式空档' });
     actions.push({ key: 'flee', label: '留得青山在，抽身遁走', sub: st.blocked ? '此处地形狭窄退路被堵，逃跑极难！' : '凭脚力与遁符脱离战圈' });
+    if (isWindup) {
+      // 蓄势应对窗：第一层战术主键收敛为「凝盾固守 / 游走破招 / 法术抢攻 / 武艺破势」2×2，不让玩家滚动找破招键
+      const orderMap = { guard: 0, observe: 1, strike: 2, martial: 3 };
+      const pri = actions.filter(a => orderMap[a.key] !== undefined).sort((a, b) => orderMap[a.key] - orderMap[b.key]);
+      const rest = actions.filter(a => orderMap[a.key] === undefined);
+      actions.length = 0;
+      actions.push(...pri, ...rest);
+    }
 
     const bars = [
-      { label: me.name + ' · ' + Laws().realmLabel(me), hp: Math.round(me.hp), maxHp: me.maxHp, mp: Math.round(me.mp), maxMp: me.maxMp },
-      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : foeRealmLabel) + '）· ' + mpLabel, hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0 }
+      { label: me.name + ' · ' + Laws().realmLabel(me), hp: Math.round(me.hp), maxHp: me.maxHp, mp: Math.round(me.mp), maxMp: me.maxMp, shield: Math.round((me._guardShield || 0) + (me._jinShield || 0)) },
+      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : foeRealmLabel) + '）· ' + mpLabel, hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0, shield: Math.round(foe._guardShield || 0) }
     ];
     if (ally && !ally.dead) bars.push({ label: ally.name + '（并肩）', hp: Math.round(ally.hp), maxHp: ally.maxHp, mp: Math.round(ally.mp || 0), maxMp: ally.maxMp || 0 });
 
     return {
       title: st.title, art: st.art, npcUid: foe.uid, playerPose: me.hp < me.maxHp * 0.4 ? 'hurt' : 'fight',
       npcPose: foe.hp < foe.maxHp * 0.35 ? 'hurt' : 'fight', bars, actions,
+      windup: isWindup ? { active: true, foeName: foe.name } : null,
       narration: st.log.slice(-7)
     };
   }
@@ -158,6 +173,8 @@
     const foe = st.foeSnap;
     const logs = st.log;
     let skipPlayerStrike = false;
+    let playerAttacked = false, playerHitDmg = 0;
+    st._windupBroken = false; st._bracedHeavy = false;
 
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
@@ -195,6 +212,13 @@
         }
       }
       logs.push('你没有急着出手，脚下踩着奇步绕着对方游走，眼睛死死盯着他手势和灵力波动——你看出了门道：' + foe.name + '每次催动那压箱底的狠招后，左肩都会微微一沉、旧力已尽新力未生！（接下来两击得手率与伤害提升）' + probeExtra);
+    } else if (key === 'guard') {
+      const gr = Laws().resolveStrike(S, me, me, 'guard');
+      logs.push(gr.text + '（护体盾 +24，当前护体 ' + Math.round((me._guardShield || 0) + (me._jinShield || 0)) + ' 点）');
+      if (st.foeWindup === 1) {
+        st._bracedHeavy = true;
+        logs.push('你将真元尽数沉入护体屏障，身形沉如铁铸——任他雷霆万钧，先稳稳接下这一击再说！');
+      }
     } else if (key === 'heal') {
       const r = FRX.Engine.Laws.takePill(S, me, 'pill_yangjing');
       logs.push(r.msg);
@@ -208,6 +232,7 @@
         logs.push('你正面吸引注意：' + r1.text + '（对方受创 ' + r1.dmg + '）');
         const r2 = Laws().resolveStrike(S, ally, foe, ally.realm === '炼气' ? 'poison' : 'strike');
         logs.push(ally.name + '心领神会，借着你的掩护从斜刺里猛然杀出：' + r2.text + '（受创 ' + r2.dmg + '）');
+        playerAttacked = true; playerHitDmg += (r1.dmg || 0) + (r2.dmg || 0);
       }
     } else {
       let mv = key;
@@ -215,6 +240,7 @@
       if (key === 'fubao' && Sref().countItem(me, 'fubao_jingguangzhuan') === 0) mv = 'strike';
       const r = Laws().resolveStrike(S, me, foe, mv);
       const rawDmg = r.dmg || 0;
+      if (mv !== 'guard') { playerAttacked = true; playerHitDmg += rawDmg; }
       if (st.observeCount > 0) {
         const extra = Math.round(r.dmg * 0.35 * st.observeCount);
         r.dmg += extra; foe.hp = Math.max(0, foe.hp - extra);
@@ -235,6 +261,24 @@
     }
 
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+
+    // 蓄势前摇 · 玩家破招窗口结算（打断或游走瓦解后，敌方本回合陷入招式反噬的迟滞）
+    if (st.foeWindup === 1) {
+      if (key === 'observe') {
+        st.foeWindup = 0; st._foeReel = true;
+        logs.push('你脚下步法不乱，欺近他气机周转必经的空门轻轻一拂——他苦心积蓄的灵力顿时岔了脉！（游走破招成功：此番蓄势被彻底瓦解，对方接下来一招生涩无力）');
+      } else if (playerAttacked) {
+        const ratio = Math.max(0, playerHitDmg) / Math.max(1, foe.maxHp);
+        const bonus = (key === 'artifact' ? 0.22 : 0) + (key === 'fubao' ? 0.35 : 0) + (key === 'martial' ? 0.1 : 0);
+        const pBreak = Math.max(0.25, Math.min(0.88, 0.3 + ratio * 1.6 + bonus));
+        if (rng().chance(S, pBreak)) {
+          st.foeWindup = 0; st._foeReel = true;
+          logs.push('就在他旧力将尽、新力未生的刹那，你这一手狠辣地砸进了他的气机节点！（抢攻打断成功！对方闷哼一声连退半步，蓄到一半的杀招硬生生散了架）');
+        } else {
+          logs.push('对方牙关紧咬，硬生生受了你这一记，脚下虽退手中灵力却半点不散——他憋着的那记狠招还是聚成了！');
+        }
+      }
+    }
 
     // 韩立求生本能 2：血量跌破 55% 首次触发迷烟遁（极高概率借机脱离战场，绝不死战到底）
     if (st.hanLiCunning && !st._smokeUsed && foe.hp < foe.maxHp * 0.55) {
@@ -269,8 +313,8 @@
     // 敌方回合（用同一个 chooseNpcMove 与 resolveStrike！）
     // 把 foe.hp 的临时变化与 me 互相结算：写临时代理对象让 resolveStrike 扣 foe.hp
     const foeProxy = Object.assign({}, foe, { inv: foe.inv });
-    // 同步背包引用扣减：在 foe.inv 中操作，结束时同步回 realFoe.inv
-    const em = Laws().chooseNpcMove(S, foeProxy, me);
+    const isHeavyRelease = st.foeWindup === 1;
+    const em = isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me);
     if (em.kind === 'heal') {
       // 从 foe.inv 找药
       const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing');
@@ -289,14 +333,30 @@
     } else {
       // 用 resolveStrike 作用到临时目标副本后映射伤害回真实玩家，保证规则唯一
       const meProxy = Object.assign({}, me);
+      const hpBeforeProxy = meProxy.hp;
       const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind);
-      me.hp = Math.max(0, me.hp - mr.dmg);
-      if (mr.mpUsed) me.mp = Math.max(0, me.mp); // me 蓝耗在 resolveStrike 作用于 proxy 时未扣真身，补扣逻辑下方统一走伤害即可（敌方耗蓝已扣 foeProxy，同步回 foe.mp）
+      const baseHpLoss = Math.max(0, hpBeforeProxy - meProxy.hp);
+      let totalHpLoss = baseHpLoss, totalAbsorbed = Math.max(0, mr.dmg - baseHpLoss);
+      if (isHeavyRelease && baseHpLoss > 0) {
+        const rawBonus = Math.round(baseHpLoss * (st._bracedHeavy ? 0.1 : 0.65));
+        let extra = rawBonus;
+        const gAbs = Math.min(extra, meProxy._guardShield || 0); extra -= gAbs; meProxy._guardShield = (meProxy._guardShield || 0) - gAbs;
+        const jAbs = Math.min(extra, Math.round((meProxy._jinShield || 0) * 0.6)); extra -= jAbs; meProxy._jinShield = Math.max(0, (meProxy._jinShield || 0) - Math.ceil(jAbs / 0.6));
+        totalAbsorbed += (rawBonus - extra);
+        totalHpLoss += extra;
+        mr.text += st._bracedHeavy ? '（你凝盾固守，硬是将这记杀招的狂澜后劲托住了大半！）' : '（杀招倾尽全力，灵力如狂澜决堤般轰然砸落！）';
+      } else if (st._foeReel && baseHpLoss > 0) {
+        const target = Math.max(1, Math.round(baseHpLoss * 0.5));
+        totalHpLoss = target;
+        mr.text += '（对方招式刚被破去，这一招回气不及、攻势虚浮，威力大减）';
+      }
+      me.hp = Math.max(0, me.hp - totalHpLoss);
       foe.mp = Math.max(0, foeProxy.mp || 0);
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
-      logs.push(mr.text + '（你受到 ' + mr.dmg + ' 伤害）');
+      logs.push(mr.text + '（你受到 ' + totalHpLoss + ' 伤害' + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
+      if (isHeavyRelease) st.foeWindup = 0;
     }
 
     // 毒伤结算
@@ -304,6 +364,18 @@
       foe.hp = Math.max(0, foe.hp - 5); foe._poisoned -= 3;
       logs.push('对方体内毒性发作，脸色微微发青（毒伤 -5）。');
       if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+    }
+
+    // 回合末蓄势前摇：非刚释放重击、非刚被破招（破招后留 1 回合喘息）的奇数回合，敌方有余力则转入蓄势（下回合初亮出前摇提示）
+    const wasReel = !!st._foeReel;
+    st._bracedHeavy = false; st._foeReel = false;
+    if (st.windupEnabled && !isHeavyRelease && !wasReel && foe.hp > 0 && me.hp > 0 && foe.hp > foe.maxHp * 0.3 && st.foeWindup === 0 && st.turn % 2 === 1) {
+      const mpEnough = foe.maxMp > 0 ? (foe.mp || 0) >= 10 : true;
+      if (mpEnough) {
+        if (foe.maxMp > 0) foe.mp = Math.max(0, (foe.mp || 0) - 6);
+        st.foeWindup = 1; st.windupCount = (st.windupCount || 0) + 1;
+        logs.push('【强敌蓄势】' + foe.name + '忽然收住攻势、桩步下沉，周身灵力与气血疯狂向掌心与兵刃汇聚——下一击必是倾力杀招！（下回合可抢攻打断、游走破招瓦解，或凝盾固守硬接）');
+      }
     }
 
     st.turn += 1;

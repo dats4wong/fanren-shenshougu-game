@@ -2932,6 +2932,206 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   .eight-day-card .edc-c-sub { white-space: normal; }
 }
 
+
+/* ==================== UI V2 信息层级重构与斗法前摇（2026-12-30 第一波） ==================== */
+/* 作用域：主界面 .app-shell.ui-v2；抽屉 .drawer-panel.ui-v2-panel。旧类名、事件属性、测试契约全部保留。 */
+:root {
+  --uiv2-ink: #252c2b; --uiv2-paper: #f4eedf; --uiv2-card: #fcf9f1;
+  --uiv2-zhu: #a63a2b; --uiv2-zhu-deep: #8c2b20; --uiv2-gold: #b69a62; --uiv2-mo: #1d4c47;
+}
+.ui-v2 .workspace { background: #ece4d2; }
+
+/* 顶栏：深墨青框 + 清晰时间沙漏分组 + 异宝快捷签 */
+.ui-v2 .topbar { border-bottom-color: rgba(196, 169, 104, 0.5); box-shadow: 0 3px 14px rgba(6, 18, 20, 0.28); }
+.ui-v2 .topbar .pill-ink, .ui-v2 .topbar .font-switch-btn, .ui-v2 .topbar .nav-seal-btn {
+  border-radius: 4px !important; letter-spacing: 0.5px;
+}
+.ui-v2 .topbar .bottle-tb-btn { border-color: rgba(111, 194, 146, 0.55) !important; background: rgba(46, 105, 82, 0.28) !important; }
+.ui-v2 .topbar .hg-btns .hg-btn { transition: background-color .15s ease, border-color .15s ease; }
+.ui-v2 .topbar .hg-btns .hg-btn:first-child { border-color: rgba(197, 70, 51, 0.65); }
+
+/* 左栏：命牌与一级高频入口层级 */
+.ui-v2 .nav-col { scrollbar-width: thin; scrollbar-color: rgba(196,169,104,.32) transparent; }
+.ui-v2 .nav-col .role-card { border-radius: 5px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); border-color: rgba(196, 169, 104, 0.42); }
+.ui-v2 .nav-col .role-card .rc-badges .pill-ink { border-radius: 3px; font-size: 11px; }
+.ui-v2 .nav-col .nav-menu { display: flex; flex-direction: column; gap: 5px; }
+.ui-v2 .nav-col .nav-menu-btn {
+  min-height: 48px !important; padding: 7px 9px !important; border-radius: 4px !important;
+  align-items: center !important; gap: 9px !important;
+}
+.ui-v2 .nav-col .nav-menu-btn .nmb-seal {
+  width: 28px !important; height: 28px !important; line-height: 26px !important;
+  font-size: 14px !important; flex-shrink: 0;
+}
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt { min-width: 0; flex: 1; }
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt b { font-size: 13.5px !important; letter-spacing: 0.4px; line-height: 1.3; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.ui-v2 .nav-col .nav-menu-btn .nmb-txt small {
+  font-size: 11px !important; line-height: 1.35 !important; margin-top: 2px; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ui-v2 .nav-col .nav-menu-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+.ui-v2 .nav-col .nav-menu-btn.nav-guide-focus:not(.active) {
+  box-shadow: inset 3px 0 0 #d4b36c !important;
+}
+.ui-v2 .nav-col .fold-nav {
+  margin-top: 3px; border: 1px solid rgba(196, 169, 104, 0.2); border-radius: 4px;
+  background: rgba(10, 28, 30, 0.35); padding: 6px 8px;
+}
+.ui-v2 .nav-col .fold-nav summary { cursor: pointer; font-size: 12px; letter-spacing: 0.5px; line-height: 1.4; }
+.ui-v2 .nav-col .fold-nav summary span { font-size: 10.5px; opacity: 0.8; }
+.ui-v2 .nav-col .place-box { border-radius: 4px; opacity: 0.94; }
+.ui-v2 .nav-col .place-box .place-link .pl-hint { font-size: 10.5px; }
+
+/* 中栏：画卷主角化、热点宣纸小签、八日程紧凑、行动卡真实标签 */
+.ui-v2 .stage-col { background: #efe7d6; }
+.ui-v2 .view-tabs { margin-bottom: 8px; padding: 0 2px; }
+.ui-v2 .view-tabs .vtab { border-radius: 3px; padding: 6px 14px; letter-spacing: 1.5px; }
+.ui-v2 .view-tabs .vtab.active { font-weight: 700; }
+.ui-v2 .scroll-painting { height: 336px; min-height: 300px; max-height: 336px; border-radius: 5px; box-shadow: 0 6px 20px rgba(35, 42, 34, 0.12), 0 0 0 4px #f8f3e7, 0 0 0 5px rgba(155, 123, 62, 0.28); }
+.ui-v2 .scroll-painting .hotspot {
+  background: rgba(250, 245, 232, 0.94) !important; color: #1f3b35 !important;
+  border: 1px solid rgba(155, 123, 62, 0.58) !important; border-radius: 3px !important;
+  padding: 4px 9px !important; font-size: 12px !important; font-weight: 700;
+  letter-spacing: 0.6px !important; min-height: 28px; box-shadow: 0 3px 9px rgba(16, 30, 28, 0.2);
+}
+.ui-v2 .scroll-painting .hotspot::before { background: #b23c2b !important; box-shadow: none !important; width: 5px; height: 5px; }
+.ui-v2 .scroll-painting .hotspot:hover { background: #b23c2b !important; color: #fff8ef !important; transform: translate(-50%, -50%); }
+.ui-v2 .scroll-painting .hotspot:hover::before { background: #ffe3a3 !important; }
+.ui-v2 .scene-prose { background: rgba(255, 251, 242, 0.78) !important; border-top: 1px solid rgba(155,123,62,.18); border-bottom: 1px solid rgba(155,123,62,.18); font-size: 13.5px; line-height: 1.75 !important; }
+.ui-v2 .eight-day-card { border-radius: 5px !important; margin-bottom: 10px !important; box-shadow: 0 2px 8px rgba(42, 55, 45, 0.06); }
+.ui-v2 .section-head { margin-top: 4px; margin-bottom: 8px; }
+.ui-v2 .section-head h3 { font-size: 16px !important; }
+.ui-v2 .action-grid { gap: 10px; }
+.ui-v2 .action-grid .act-card,
+.ui-v2 .fold-grid .act-card {
+  border-radius: 5px !important; padding: 11px 13px 10px !important;
+  box-shadow: 0 2px 7px rgba(28, 48, 40, 0.05) !important;
+  animation: none !important; transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease !important;
+}
+.ui-v2 .action-grid .act-card:hover, .ui-v2 .fold-grid .act-card:hover { transform: none !important; }
+.ui-v2 .action-grid .act-card .ac-title, .ui-v2 .fold-grid .act-card .ac-title { font-size: 14.5px; line-height: 1.35; gap: 6px; }
+.ui-v2 .action-grid .act-card .ac-title > span:first-child, .ui-v2 .fold-grid .act-card .ac-title > span:first-child { min-width: 0; }
+.ui-v2 .action-grid .act-card .ac-sub, .ui-v2 .fold-grid .act-card .ac-sub {
+  font-size: 12px; line-height: 1.52; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ui-v2 .ac-meta { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 34px; margin-top: 1px; }
+.ui-v2 .ac-meta span {
+  font-size: 10.5px; line-height: 1.4; padding: 1px 6px; border-radius: 2px;
+  background: rgba(45, 93, 84, 0.09); color: #284c44; border: 1px solid rgba(45, 93, 84, 0.18); white-space: nowrap;
+}
+.ui-v2 .act-card.danger .ac-meta span:first-child { background: rgba(178, 60, 43, 0.1); color: #8e2d22; border-color: rgba(178, 60, 43, 0.25); }
+.ui-v2 .action-grid .act-card.guide-focus {
+  border-color: rgba(178, 60, 43, 0.55) !important; border-left: 4px solid #b23c2b !important;
+  background: linear-gradient(90deg, rgba(178, 60, 43, 0.08) 0 38px, #fffaf0 38px) !important;
+  box-shadow: 0 2px 8px rgba(178, 60, 43, 0.08) !important; outline: none !important; animation: none !important;
+}
+.ui-v2 .fold-cards { margin-top: 10px; }
+.ui-v2 .fold-cards summary { font-size: 12.5px; line-height: 1.5; }
+
+/* 右栏：手札式轻量指引，收敛重复入口视觉权重（.guide-card 文本与 .rail-lore-btn 契约完整保留） */
+.ui-v2 .side-col .guide-card {
+  border-radius: 5px !important; margin: 10px 10px 6px !important; padding: 10px 12px !important;
+  border: 1px solid rgba(86, 108, 94, 0.26) !important; border-top: 3px solid #2d5d54 !important;
+  background: #fbf7ec !important; box-shadow: 0 2px 8px rgba(30, 48, 40, 0.06);
+}
+.ui-v2 .side-col .guide-head { font-size: 13px; letter-spacing: 1px; }
+.ui-v2 .side-col .guide-card-title { font-size: 14px !important; color: #1f3b35 !important; font-weight: 700; }
+.ui-v2 .side-col .cur-step-focus { background: rgba(245, 238, 220, 0.72); border-radius: 4px; padding: 8px 9px; border: 1px solid rgba(155, 123, 62, 0.2); }
+.ui-v2 .side-col .csf-desc { font-size: 12px !important; line-height: 1.58 !important; color: #4d473d !important; }
+.ui-v2 .side-col .rail-lore-btn {
+  margin-top: 8px !important; padding: 5px 8px !important; min-height: 32px !important;
+  background: rgba(45, 93, 84, 0.06) !important; border: 1px dashed rgba(86, 108, 94, 0.34) !important;
+  box-shadow: none !important; font-size: 11.5px !important; letter-spacing: 0.3px !important;
+}
+.ui-v2 .side-col .rail-lore-btn .rlb-seal { width: 20px; height: 20px; font-size: 11px; }
+.ui-v2 .side-col .side-bottom { border-top: 1px solid rgba(126, 108, 74, 0.22); }
+.ui-v2 .side-col .side-tabs { background: rgba(232, 223, 202, 0.65); }
+.ui-v2 .side-col .heart-card { border-radius: 4px; }
+
+/* 抽屉外壳 V2-B（在 #drawerLayer 下的 .ui-v2-panel 上生效；保留 #drawerBody 为唯一滚动容器） */
+#drawerLayer .ui-v2-panel { border-color: rgba(196, 169, 104, 0.72); box-shadow: 0 30px 90px rgba(4, 14, 16, 0.58), 0 0 0 4px rgba(16, 35, 38, 0.34); }
+#drawerLayer .ui-v2-panel .drawer-head { border-bottom: 2px solid #b23c2b; }
+#drawerLayer .ui-v2-panel .drawer-head h3 { letter-spacing: 2.5px; }
+#drawerLayer .ui-v2-panel .drawer-tabs { flex-shrink: 0; box-shadow: 0 2px 5px rgba(40, 35, 25, 0.04); z-index: 2; }
+#drawerLayer .ui-v2-panel .drawer-tabs .dtab { min-height: 36px; border-radius: 3px 3px 0 0; color: #524a3d; }
+#drawerLayer .ui-v2-panel .drawer-tabs .dtab.active { background: rgba(255, 252, 244, 0.85); color: #8e2d22; border-bottom-color: #b23c2b; font-weight: 700; }
+#drawerLayer .ui-v2-panel .drawer-eight-host { flex-shrink: 0; }
+#drawerLayer .ui-v2-panel .drawer-body { min-height: 0; flex: 1 1 auto; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(86,108,94,0.35) transparent; }
+#drawerLayer .ui-v2-panel .drawer-body .ir-desc { line-height: 1.65; }
+#drawerLayer .ui-v2-panel .drawer-relay-host { flex-shrink: 0; position: relative; z-index: 2; background: #f5efe1; border-top: 1px solid rgba(126, 108, 74, 0.28); box-shadow: 0 -4px 12px rgba(35, 42, 34, 0.05); }
+#drawerLayer .ui-v2-panel .drawer-relay-host:empty { display: none; border: 0; box-shadow: none; }
+
+/* 斗法舞台：护体盾可视条与蓄势警示横幅（战斗第一层核心信息清晰聚焦，不只靠颜色） */
+.ui-v2 .stage-theatre .versus-bars .bar-row { background: rgba(251, 246, 232, 0.95) !important; border: 1px solid rgba(120, 102, 70, 0.28) !important; border-radius: 4px; padding: 7px 9px; margin-bottom: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+.ui-v2 .stage-theatre .bar-shield-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.ui-v2 .stage-theatre .bar-shield-row .bs-tag { font-size: 10.5px; font-weight: 700; color: #1e5464; background: rgba(43, 111, 124, 0.13); border: 1px solid rgba(43, 111, 124, 0.3); border-radius: 2px; padding: 0 4px; line-height: 16px; flex-shrink: 0; }
+.ui-v2 .stage-theatre .bar-shield-row .shield-track { flex: 1; height: 5px !important; background: rgba(43, 111, 124, 0.16); border-radius: 3px; overflow: hidden; }
+.ui-v2 .stage-theatre .bar-shield-row .bar-fill.shield { background: linear-gradient(90deg, #2b6f7c, #5aa8b5); height: 100%; }
+.ui-v2 .stage-theatre .bar-shield-row em { font-style: normal; font-size: 11px; font-weight: 700; color: #1b4854; min-width: 20px; text-align: right; }
+.ui-v2 .windup-banner {
+  margin: 10px 0 8px; padding: 10px 14px; border-radius: 5px;
+  background: #fff4e8; border: 1px solid rgba(178, 60, 43, 0.55); border-left: 5px solid #b23c2b;
+  box-shadow: 0 4px 14px rgba(140, 43, 32, 0.12); color: #2f241e;
+}
+.ui-v2 .windup-banner .wb-head { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; color: #8c2b20; letter-spacing: 0.5px; }
+.ui-v2 .windup-banner .wb-seal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 3px; background: #b23c2b; color: #fff7ea; font-size: 12px; font-family: "STKaiti", "KaiTi", serif; flex-shrink: 0; }
+.ui-v2 .windup-banner .wb-sub { margin-top: 5px; font-size: 12.5px; line-height: 1.6; color: #3f322a; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn[data-stagekey="guard"] { border-color: rgba(43, 111, 124, 0.42); }
+.ui-v2 .windup-banner ~ .narration-box,
+.ui-v2 .stage-theatre .theatre-actions .tbtn:not(:disabled) { transition: border-color .15s ease, background-color .15s ease; }
+
+/* 手机端 V2-C：4 键底栏 + 安全区、画卷比例保人物完整、热点可读 */
+@media (max-width: 860px) {
+  .in-world.ui-v2 .mobile-tabbar { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+  .in-world.ui-v2 .mobile-tabbar .m-tab-btn { min-height: 50px; }
+  .in-world.ui-v2 .mobile-tabbar .m-tab-btn small { color: #c7ded4 !important; font-size: 11px !important; }
+  .in-world.ui-v2 .scroll-painting.has-scene-kv { height: 256px !important; min-height: 256px !important; max-height: 256px !important; }
+  .in-world.ui-v2 .has-scene-kv .stage-character { left: 2% !important; height: 63% !important; bottom: 0 !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot { font-size: 10.5px !important; padding: 3px 6px !important; min-height: 26px; letter-spacing: 0 !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openFarm"] { left: 47% !important; top: 80% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openRoom"] { left: 54% !important; top: 64% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openMoHouse"] { left: 76% !important; top: 25% !important; }
+  .in-world.ui-v2 .has-scene-kv .hotspot[data-hot="openBackHill"] { left: 81% !important; top: 61% !important; }
+  .ui-v2 .scene-prose { font-size: 13px; padding: 8px 11px !important; line-height: 1.65 !important; }
+  .ui-v2 .eight-day-card .edc-c-main .edc-c-sub { font-size: 11px; }
+  .ui-v2 .action-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .ui-v2 .nav-col .nav-menu-btn { min-height: 48px !important; }
+  #drawerLayer .ui-v2-panel { width: 100vw !important; max-width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; }
+  #drawerLayer .ui-v2-panel .drawer-head { padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px !important; }
+  #drawerLayer .ui-v2-panel .drawer-head h3 { font-size: 17px !important; letter-spacing: 1.5px !important; }
+  #drawerLayer .ui-v2-panel .drawer-close { width: 40px !important; height: 40px !important; }
+  #drawerLayer .ui-v2-panel .drawer-tabs { padding: 4px 10px 0 !important; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #drawerLayer .ui-v2-panel .drawer-tabs .dtab { flex-shrink: 0; min-height: 40px; font-size: 13px; padding: 7px 11px; }
+  #drawerLayer .ui-v2-panel .drawer-body { padding: 12px 12px 20px !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay .dr-inline-hint { display: none !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay { padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important; }
+  #drawerLayer .ui-v2-panel .drawer-relay .dr-btns .btn-sm { min-height: 36px !important; font-size: 12.5px !important; }
+  .ui-v2 .windup-banner { padding: 8px 10px; margin: 8px 0 6px; }
+  .ui-v2 .windup-banner .wb-head { font-size: 13px; line-height: 1.4; }
+  .ui-v2 .windup-banner .wb-sub { font-size: 12px; line-height: 1.55; }
+}
+
+@media (min-width: 861px) {
+  .app-shell.ui-v2 .scroll-painting.has-scene-kv { height: 336px !important; min-height: 336px !important; max-height: 336px !important; }
+}
+.ui-v2 .action-grid .act-card, .ui-v2 .fold-grid .act-card { padding: 9px 12px 8px !important; }
+
+
+/* 戏台纵向空间重分配：立绘克制、叙事自适应、蓄势战术主键完整落在首屏 */
+.ui-v2 .stage-theatre .theatre-visual { height: 236px !important; min-height: 220px !important; max-height: 236px !important; flex-shrink: 0; }
+.ui-v2 .stage-theatre .versus-figure { height: 96%; }
+.ui-v2 .stage-theatre .narration-box { min-height: 88px !important; flex: 0 1 auto !important; max-height: 164px !important; padding: 10px 16px !important; }
+.ui-v2 .stage-theatre .narration-box .narr-p { font-size: 13.5px; line-height: 1.68; margin-bottom: 6px; }
+.ui-v2 .stage-theatre .theatre-actions { gap: 8px; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn { min-height: 54px !important; padding: 8px 12px !important; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn .t-label { font-size: 14px; margin-bottom: 2px; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn .t-sub { font-size: 11.5px; line-height: 1.45; }
+.ui-v2 .stage-theatre .theatre-actions .tbtn[data-stagekey="guard"] { background: #eef6f5; border-color: rgba(43, 111, 124, 0.5); }
+@media (max-width: 860px) {
+  .ui-v2 .stage-theatre .theatre-visual { height: 156px !important; min-height: 146px !important; max-height: 156px !important; }
+  .ui-v2 .stage-theatre .narration-box { min-height: 64px !important; max-height: 110px !important; flex: 0 1 auto !important; }
+}
+
 </style>
 </head>
 <body>
@@ -7513,7 +7713,7 @@ hanli: [
         paras: [
           '十四岁半的你，长成了皮肤黝黑、沉默坚毅的少年。外人只当神手谷有个医术还行的韩医徒，你自己也把日子过得很收着：照看百草园的药苗、按时给师父交药账请安、在药庐蒲团上一坐就是大半天。师父待你有衣食授业之恩，你知恩；穷人家的孩子出门早，你也习惯凡事先摸摸自己的家底、给自己多留一分退路。',
           '山外也并非与世隔绝：彩霞山那边，刀法极俊、年轻弟子人人叫好的「厉师兄」厉飞雨名声正盛；门内与野狼帮的冲突一年紧过一年，连你练的那粒分十次当药引服过、认得气味的「抽髓丸」——江湖险恶，有时就藏在一颗补身药丸里。交朋友、识人心、攒盘缠，都是凡俗日子里练出来的本事。',
-          '为了让第一次进神手谷的人不走懵，合上这本小册后，主界面会展开一卷《神手谷八日程》：头八天每天只带你亲手摸熟一块玩法——第一天盘家底（行藏），第二天跟师父种药（百草园药田），第三天为家里盘缠识差事榜与跑腿，第四天听演武声起学武心（武艺外功），第五天进药庐学静修炼丹，第六天看山河舆图跑青牛镇药铺，第七天去会左近熟人、翻识海《听闻录》辨风声，第八天夜深人静再把皮袋底那只旧青瓶拿出来瞧瞧。它只指路不锁路，随时可以跳过或收起。'
+          '为了让第一次进神手谷的人不走懵，合上这本小册后，主界面会展开一卷《神手谷八日程》：头八天每天只带你亲手摸熟一块玩法——第一天盘家底（行藏），第二天跟师父种药（百草园药田），第三天为家里盘缠识差事榜与跑腿，第四天听演武声起学武心（武艺外功），第五天进药庐学静修炼丹，第六天看山河舆图跑青牛镇药铺，第七天去会左近熟人、翻识海《听闻录》辨风声，第八天夜深人静再把皮袋底那只小绿瓶拿出来瞧瞧。它只指路不锁路，随时可以跳过或收起。'
         ],
         note: '下一步：点「翻开今日的日子 ›」合上小册，在神手谷主界面上方找到「神手谷八日程」开始第一天体验。'
       }
@@ -7592,7 +7792,7 @@ hanli: [
       mood: '初入稳妥日常 · 先摸家底',
       hook: '穷人家的孩子进了山门，头一件事总是把贴身的东西摸一遍、心里过个数——家当不厚，更得心里有数。',
       where: '左侧导航「行藏 · 袖里乾坤」',
-      what: '打开行藏看看：白银存在哪、丹药和草药怎么分类、信件与信物在哪一格。颈上娘缝的平安符皮袋也在最贴身的地方（袋底那只旧青瓶先不用动它，留到第八天）。',
+      what: '打开行藏看看：白银存在哪、丹药和草药怎么分类、信件与信物在哪一格。颈上娘缝的平安符皮袋也在最贴身的地方（袋底那只小绿瓶先不用动它，留到第八天）。',
       gain: '学会以后所有「兜里有什么、能不能服丹、卖不卖得起」都回来这格查。',
       canonRef: '原著锚点：韩立自幼家境贫寒、性格谨慎，凡事习惯先盘家底给自己留退路。',
       act: 'open_bag', drawers: ['bag']
@@ -7867,7 +8067,7 @@ hanli: [
         if (r && r.ok) st.done[7] = true;
         const info = computeEightDay(S);
         if (info.doneCount >= 8) { st.finished = true; st.active = false; }
-        return { ok: !!(r && r.ok), advance: !!(r && r.ok), msg: (r && r.msg) || '你重新端详了那只旧青瓶。', openDrawer: { type: 'bottleMystery', data: {} } };
+        return { ok: !!(r && r.ok), advance: !!(r && r.ok), msg: (r && r.msg) || '你重新端详了那只小绿瓶。', openDrawer: { type: 'bottleMystery', data: {} } };
       }
     }
     return { ok: false, msg: '未识别的日程指令。' };
@@ -8997,6 +9197,8 @@ hanli: [
       blocked: !!opts.blocked, chaos: !!opts.chaos, safeNode: opts.safeNode || 'qingniu',
       allyUid: opts.allyUid || null, // 并肩作战的盟友（如韩立）
       observeCount: 0, foeShaken: 0,
+      windupEnabled: opts.windup != null ? !!opts.windup : (enemyUid === 'npc_mo' || enemyUid === 'npc_ouyang'),
+      foeWindup: 0, windupCount: 0, _bracedHeavy: false, _foeReel: false,
       log: opts.intro ? [opts.intro] : [('狭路相逢，' + foe.name + '的眼神在你腰间的物件上扫了一圈，缓缓亮出了兵器。')],
       finished: false, outcomeText: '',
       foeLayerShown: (() => { try { const pr = Laws().probeCultivation(S, me, foe); return pr.shown; } catch (e) { return foe.knownLayer != null ? foe.knownLayer : (foe.layer || 0); } })()
@@ -9026,28 +9228,41 @@ hanli: [
       : Laws().realmLabel(foe);
     const mpRatio = foe.maxMp > 0 ? Math.max(0, foe.mp) / foe.maxMp : 0;
     const mpLabel = foe.maxMp <= 0 ? (foe.realm === '炼气' ? '气机极微' : '无真元') : (mpRatio >= 0.72 ? '真元充盈' : (mpRatio >= 0.42 ? '真元尚足' : (mpRatio >= 0.18 ? '消耗过半' : '真元将竭')));
+    const isWindup = st.foeWindup === 1;
     const actions = [
-      { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏' },
-      { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
-      { key: 'poison', label: '暗器毒粉招呼', sub: '耗背包里的透骨针/袖箭或毒粉，可迷眼阻敌' }
+      { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏') },
+      { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: isWindup ? '【贴身破势】刀剑拳脚贴身抢攻，武艺路数利于打断对方蓄势' : '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
+      { key: 'poison', label: '暗器毒粉招呼', sub: '耗背包里的透骨针/袖箭或毒粉，可迷眼阻敌' },
+      isWindup
+        ? { key: 'guard', label: '【凝盾固守】硬接这一记杀招！', sub: '护体盾再叠 +24、真元 +12、心神回稳，并大幅卸去此番蓄势重击的威力' }
+        : { key: 'guard', label: '收势凝盾 · 气沉丹田', sub: '本回合不抢攻：真元 +12、心神稍定，身前凝聚 24 点护体盾（可挡后续伤害）' }
     ];
     if (cnt('item_feijian') > 0) actions.push({ key: 'artifact', label: '祭起飞剑法器斩敌', sub: '耗真元与神识，威力强横' });
     if (cnt('talisman_huodan') > 0) actions.push({ key: 'talisman', label: '掷出火弹符', sub: '消耗 1 张火弹符，符火瞬发（剩 ' + cnt('talisman_huodan') + ' 张）' });
     if (cnt('fubao_jingguangzhuan') > 0) actions.push({ key: 'fubao', label: '祭出金光砖符宝！', sub: '耗约 36 真元与心神，激发符宝威能（炼气仅能用其十之一二）' });
     if (cnt('pill_yangjing') > 0) actions.push({ key: 'heal', label: '吞服养精丹疗伤', sub: '恢复气血（剩 ' + cnt('pill_yangjing') + ' 粒）' });
     if (ally && !ally.dead) actions.push({ key: 'ally_combo', label: '与' + ally.name + '打声招呼夹击', sub: '吸引火力让他绕后下狠手（联手有默契也有风险）' });
-    actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: '小亏换大胜：识破对方符宝与招式空档' });
+    actions.push({ key: 'observe', label: '沉住气游走观察破绽', sub: isWindup ? '【游走破招】看准其气机运转空门欺身一扰，必定瓦解此番蓄势（另获破绽加成）' : '小亏换大胜：识破对方符宝与招式空档' });
     actions.push({ key: 'flee', label: '留得青山在，抽身遁走', sub: st.blocked ? '此处地形狭窄退路被堵，逃跑极难！' : '凭脚力与遁符脱离战圈' });
+    if (isWindup) {
+      // 蓄势应对窗：第一层战术主键收敛为「凝盾固守 / 游走破招 / 法术抢攻 / 武艺破势」2×2，不让玩家滚动找破招键
+      const orderMap = { guard: 0, observe: 1, strike: 2, martial: 3 };
+      const pri = actions.filter(a => orderMap[a.key] !== undefined).sort((a, b) => orderMap[a.key] - orderMap[b.key]);
+      const rest = actions.filter(a => orderMap[a.key] === undefined);
+      actions.length = 0;
+      actions.push(...pri, ...rest);
+    }
 
     const bars = [
-      { label: me.name + ' · ' + Laws().realmLabel(me), hp: Math.round(me.hp), maxHp: me.maxHp, mp: Math.round(me.mp), maxMp: me.maxMp },
-      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : foeRealmLabel) + '）· ' + mpLabel, hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0 }
+      { label: me.name + ' · ' + Laws().realmLabel(me), hp: Math.round(me.hp), maxHp: me.maxHp, mp: Math.round(me.mp), maxMp: me.maxMp, shield: Math.round((me._guardShield || 0) + (me._jinShield || 0)) },
+      { label: foe.name + '（' + (foe.realm === '凡人' ? '江湖武人' : foeRealmLabel) + '）· ' + mpLabel, hp: Math.round(foe.hp), maxHp: foe.maxHp, mp: Math.round(foe.mp || 0), maxMp: foe.maxMp || 0, shield: Math.round(foe._guardShield || 0) }
     ];
     if (ally && !ally.dead) bars.push({ label: ally.name + '（并肩）', hp: Math.round(ally.hp), maxHp: ally.maxHp, mp: Math.round(ally.mp || 0), maxMp: ally.maxMp || 0 });
 
     return {
       title: st.title, art: st.art, npcUid: foe.uid, playerPose: me.hp < me.maxHp * 0.4 ? 'hurt' : 'fight',
       npcPose: foe.hp < foe.maxHp * 0.35 ? 'hurt' : 'fight', bars, actions,
+      windup: isWindup ? { active: true, foeName: foe.name } : null,
       narration: st.log.slice(-7)
     };
   }
@@ -9060,6 +9275,8 @@ hanli: [
     const foe = st.foeSnap;
     const logs = st.log;
     let skipPlayerStrike = false;
+    let playerAttacked = false, playerHitDmg = 0;
+    st._windupBroken = false; st._bracedHeavy = false;
 
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
@@ -9097,6 +9314,13 @@ hanli: [
         }
       }
       logs.push('你没有急着出手，脚下踩着奇步绕着对方游走，眼睛死死盯着他手势和灵力波动——你看出了门道：' + foe.name + '每次催动那压箱底的狠招后，左肩都会微微一沉、旧力已尽新力未生！（接下来两击得手率与伤害提升）' + probeExtra);
+    } else if (key === 'guard') {
+      const gr = Laws().resolveStrike(S, me, me, 'guard');
+      logs.push(gr.text + '（护体盾 +24，当前护体 ' + Math.round((me._guardShield || 0) + (me._jinShield || 0)) + ' 点）');
+      if (st.foeWindup === 1) {
+        st._bracedHeavy = true;
+        logs.push('你将真元尽数沉入护体屏障，身形沉如铁铸——任他雷霆万钧，先稳稳接下这一击再说！');
+      }
     } else if (key === 'heal') {
       const r = FRX.Engine.Laws.takePill(S, me, 'pill_yangjing');
       logs.push(r.msg);
@@ -9110,6 +9334,7 @@ hanli: [
         logs.push('你正面吸引注意：' + r1.text + '（对方受创 ' + r1.dmg + '）');
         const r2 = Laws().resolveStrike(S, ally, foe, ally.realm === '炼气' ? 'poison' : 'strike');
         logs.push(ally.name + '心领神会，借着你的掩护从斜刺里猛然杀出：' + r2.text + '（受创 ' + r2.dmg + '）');
+        playerAttacked = true; playerHitDmg += (r1.dmg || 0) + (r2.dmg || 0);
       }
     } else {
       let mv = key;
@@ -9117,6 +9342,7 @@ hanli: [
       if (key === 'fubao' && Sref().countItem(me, 'fubao_jingguangzhuan') === 0) mv = 'strike';
       const r = Laws().resolveStrike(S, me, foe, mv);
       const rawDmg = r.dmg || 0;
+      if (mv !== 'guard') { playerAttacked = true; playerHitDmg += rawDmg; }
       if (st.observeCount > 0) {
         const extra = Math.round(r.dmg * 0.35 * st.observeCount);
         r.dmg += extra; foe.hp = Math.max(0, foe.hp - extra);
@@ -9137,6 +9363,24 @@ hanli: [
     }
 
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+
+    // 蓄势前摇 · 玩家破招窗口结算（打断或游走瓦解后，敌方本回合陷入招式反噬的迟滞）
+    if (st.foeWindup === 1) {
+      if (key === 'observe') {
+        st.foeWindup = 0; st._foeReel = true;
+        logs.push('你脚下步法不乱，欺近他气机周转必经的空门轻轻一拂——他苦心积蓄的灵力顿时岔了脉！（游走破招成功：此番蓄势被彻底瓦解，对方接下来一招生涩无力）');
+      } else if (playerAttacked) {
+        const ratio = Math.max(0, playerHitDmg) / Math.max(1, foe.maxHp);
+        const bonus = (key === 'artifact' ? 0.22 : 0) + (key === 'fubao' ? 0.35 : 0) + (key === 'martial' ? 0.1 : 0);
+        const pBreak = Math.max(0.25, Math.min(0.88, 0.3 + ratio * 1.6 + bonus));
+        if (rng().chance(S, pBreak)) {
+          st.foeWindup = 0; st._foeReel = true;
+          logs.push('就在他旧力将尽、新力未生的刹那，你这一手狠辣地砸进了他的气机节点！（抢攻打断成功！对方闷哼一声连退半步，蓄到一半的杀招硬生生散了架）');
+        } else {
+          logs.push('对方牙关紧咬，硬生生受了你这一记，脚下虽退手中灵力却半点不散——他憋着的那记狠招还是聚成了！');
+        }
+      }
+    }
 
     // 韩立求生本能 2：血量跌破 55% 首次触发迷烟遁（极高概率借机脱离战场，绝不死战到底）
     if (st.hanLiCunning && !st._smokeUsed && foe.hp < foe.maxHp * 0.55) {
@@ -9171,8 +9415,8 @@ hanli: [
     // 敌方回合（用同一个 chooseNpcMove 与 resolveStrike！）
     // 把 foe.hp 的临时变化与 me 互相结算：写临时代理对象让 resolveStrike 扣 foe.hp
     const foeProxy = Object.assign({}, foe, { inv: foe.inv });
-    // 同步背包引用扣减：在 foe.inv 中操作，结束时同步回 realFoe.inv
-    const em = Laws().chooseNpcMove(S, foeProxy, me);
+    const isHeavyRelease = st.foeWindup === 1;
+    const em = isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me);
     if (em.kind === 'heal') {
       // 从 foe.inv 找药
       const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing');
@@ -9191,14 +9435,30 @@ hanli: [
     } else {
       // 用 resolveStrike 作用到临时目标副本后映射伤害回真实玩家，保证规则唯一
       const meProxy = Object.assign({}, me);
+      const hpBeforeProxy = meProxy.hp;
       const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind);
-      me.hp = Math.max(0, me.hp - mr.dmg);
-      if (mr.mpUsed) me.mp = Math.max(0, me.mp); // me 蓝耗在 resolveStrike 作用于 proxy 时未扣真身，补扣逻辑下方统一走伤害即可（敌方耗蓝已扣 foeProxy，同步回 foe.mp）
+      const baseHpLoss = Math.max(0, hpBeforeProxy - meProxy.hp);
+      let totalHpLoss = baseHpLoss, totalAbsorbed = Math.max(0, mr.dmg - baseHpLoss);
+      if (isHeavyRelease && baseHpLoss > 0) {
+        const rawBonus = Math.round(baseHpLoss * (st._bracedHeavy ? 0.1 : 0.65));
+        let extra = rawBonus;
+        const gAbs = Math.min(extra, meProxy._guardShield || 0); extra -= gAbs; meProxy._guardShield = (meProxy._guardShield || 0) - gAbs;
+        const jAbs = Math.min(extra, Math.round((meProxy._jinShield || 0) * 0.6)); extra -= jAbs; meProxy._jinShield = Math.max(0, (meProxy._jinShield || 0) - Math.ceil(jAbs / 0.6));
+        totalAbsorbed += (rawBonus - extra);
+        totalHpLoss += extra;
+        mr.text += st._bracedHeavy ? '（你凝盾固守，硬是将这记杀招的狂澜后劲托住了大半！）' : '（杀招倾尽全力，灵力如狂澜决堤般轰然砸落！）';
+      } else if (st._foeReel && baseHpLoss > 0) {
+        const target = Math.max(1, Math.round(baseHpLoss * 0.5));
+        totalHpLoss = target;
+        mr.text += '（对方招式刚被破去，这一招回气不及、攻势虚浮，威力大减）';
+      }
+      me.hp = Math.max(0, me.hp - totalHpLoss);
       foe.mp = Math.max(0, foeProxy.mp || 0);
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
-      logs.push(mr.text + '（你受到 ' + mr.dmg + ' 伤害）');
+      logs.push(mr.text + '（你受到 ' + totalHpLoss + ' 伤害' + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
+      if (isHeavyRelease) st.foeWindup = 0;
     }
 
     // 毒伤结算
@@ -9206,6 +9466,18 @@ hanli: [
       foe.hp = Math.max(0, foe.hp - 5); foe._poisoned -= 3;
       logs.push('对方体内毒性发作，脸色微微发青（毒伤 -5）。');
       if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+    }
+
+    // 回合末蓄势前摇：非刚释放重击、非刚被破招（破招后留 1 回合喘息）的奇数回合，敌方有余力则转入蓄势（下回合初亮出前摇提示）
+    const wasReel = !!st._foeReel;
+    st._bracedHeavy = false; st._foeReel = false;
+    if (st.windupEnabled && !isHeavyRelease && !wasReel && foe.hp > 0 && me.hp > 0 && foe.hp > foe.maxHp * 0.3 && st.foeWindup === 0 && st.turn % 2 === 1) {
+      const mpEnough = foe.maxMp > 0 ? (foe.mp || 0) >= 10 : true;
+      if (mpEnough) {
+        if (foe.maxMp > 0) foe.mp = Math.max(0, (foe.mp || 0) - 6);
+        st.foeWindup = 1; st.windupCount = (st.windupCount || 0) + 1;
+        logs.push('【强敌蓄势】' + foe.name + '忽然收住攻势、桩步下沉，周身灵力与气血疯狂向掌心与兵刃汇聚——下一击必是倾力杀招！（下回合可抢攻打断、游走破招瓦解，或凝盾固守硬接）');
+      }
     }
 
     st.turn += 1;
@@ -11923,18 +12195,18 @@ FRX.UIArt.STORY_ILLUS = {
 
     // 灵田与主修行路径（优先放在前几位）
     if (loc === 'shenshou' || loc === 'wuli') {
-      add('farm', loc === 'shenshou' ? '打理百草园药畦' : '耕种村后自留薄田', loc === 'shenshou' ? ('四畦药田浇水配肥、收获灵药交公账或留作炼丹' + (Laws().hasBottle(S, p) ? (Laws().isBottleMastered(S) ? '；小绿瓶绿液能催熟百年药龄' : '；小绿瓶的底细还没摸清') : '')) : '村后薄田浇水配肥，老老实实种庄稼补贴家用');
-      add('cultivate', p.layer >= 1 ? '回药庐打坐修炼 / 炼丹' : '闭门练功 · 冲关引气', p.layer >= 1 ? '吐纳增长真元、开炉炼黄龙丹/金髓丸、研读札记' : '引气入体方能踏上仙路，修炼与服丹冲关都在这里');
+      add('farm', loc === 'shenshou' ? '打理百草园药畦' : '耕种村后自留薄田', loc === 'shenshou' ? ('四畦药田浇水配肥、收获灵药交公账或留作炼丹' + (Laws().hasBottle(S, p) ? (Laws().isBottleMastered(S) ? '；小绿瓶绿液能催熟百年药龄' : '；小绿瓶的底细还没摸清') : '')) : '村后薄田浇水配肥，老老实实种庄稼补贴家用', { meta: ['四畦农事', '浇水配肥收药'] });
+      add('cultivate', p.layer >= 1 ? '回药庐打坐修炼 / 炼丹' : '闭门练功 · 冲关引气', p.layer >= 1 ? '吐纳增长真元、开炉炼黄龙丹/金髓丸、研读札记' : '引气入体方能踏上仙路，修炼与服丹冲关都在这里', { meta: ['吐纳增真元', '炼丹产丹渣'] });
       add('backHill', '去后山老林探一探', loc === 'shenshou' ? ('采药、埋玉盒藏物' + (p.uid !== 'npc_hanli' ? '，或者去瞧瞧韩立药田里的秘密……' : '，布置自己的隐秘药园')) : '山野采药，也能把要紧物件埋进土里留给后世');
     }
 
     if (loc === 'shenshou') {
-      add('martial', '习武强身 · 凡人拳脚刀剑', '学外门拳脚与象甲功护体，或找厉飞雨用止痛散换七绝堂功夫（前期就能练）');
-      add('moHouse', p.uid === 'npc_hanli' ? '墨大夫后屋 · 给师父请安' : '墨大夫后屋 · 登门拜见', S.people.npc_mo.dead ? '后屋已经没了主人，可进去翻找墨大夫生前遗物与那封信' : (p.chongwan ? '你腹中还有他的虫毒未除！去摊牌求药或再探口风' : ((p.moDoubt || 0) >= 35 ? '照常去交账请安，也看看师父今日气色与问话如何' : '去给师父请安交账、请他搭脉授功——墨师父今日泡了参茶，等着弟子回去呢')), { danger: !!p.chongwan });
+      add('martial', '习武强身 · 凡人拳脚刀剑', '学外门拳脚与象甲功护体，或找厉飞雨用止痛散换七绝堂功夫（前期就能练）', { meta: ['耗体力', '不耗真元'] });
+      add('moHouse', p.uid === 'npc_hanli' ? '墨大夫后屋 · 给师父请安' : '墨大夫后屋 · 登门拜见', S.people.npc_mo.dead ? '后屋已经没了主人，可进去翻找墨大夫生前遗物与那封信' : (p.chongwan ? '你腹中还有他的虫毒未除！去摊牌求药或再探口风' : ((p.moDoubt || 0) >= 35 ? '照常去交账请安，也看看师父今日气色与问话如何' : '去给师父请安交账、请他搭脉授功——墨师父今日泡了参茶，等着弟子回去呢')), { danger: !!p.chongwan, meta: S.people.npc_mo.dead ? ['翻检遗物'] : (p.chongwan ? ['虫毒未解 · 凶险', '求药窗口'] : ['交账请安', '搭脉授功']) });
     }
 
     if (loc === 'qingniu') {
-      add('shop_pharmacy', '去回春堂找孙药师', '买药草种子、养精丹与引气散，或把手中药材变现');
+      add('shop_pharmacy', '去回春堂找孙药师', '买药草种子、养精丹与引气散，或把手中药材变现', { meta: ['药材丹药铺', '药材可变现'] });
       add('shop_smith', '铁匠暗器铺置办防身行头', '买精钢短刃、透骨铁莲子、乌头毒粉、白玉盒与黄铜瓶');
       add('teaListen', '悦来茶棚泡壶茶听风声', '收三条或真或假的江湖情报进《听闻录》，不花几个钱');
       add('npc_lifeiyu_visit', '出门看看能不能碰上熟人', '附近的乡邻药童各有故事，登门照面聊上几句');
@@ -11972,7 +12244,7 @@ FRX.UIArt.STORY_ILLUS = {
     }
 
     // 通用收尾：看舆图走路与行藏
-    add('open_map', '摊开「山河舆图」启程赶路', '去看其它城池山谷：每一里山路都要花真实天数与盘缠');
+    add('open_map', '摊开「山河舆图」启程赶路', '去看其它城池山谷：每一里山路都要花真实天数与盘缠', { meta: ['按里程耗日', '需付盘缠'] });
     return cards.slice(0, 6);
   }
 
@@ -12565,7 +12837,7 @@ FRX.UIArt.STORY_ILLUS = {
     const hanCaps = [
       '绣像一 · 五里沟辞亲：娘缝平安符，三叔村口相候',
       '绣像二 · 炼骨崖外：记名弟子下山遇墨老，同门共入神手谷',
-      '绣像三 · 药庐灯下：口诀月银翻一番，旧青瓶蒙尘四年',
+      '绣像三 · 药庐灯下：口诀月银翻一番，小绿瓶蒙尘四年',
       '今日起居之处 · 神手谷晨景（合册即入此间）'
     ];
     const cusImgs = [illusMap.mortal, illusMap.breath, illusMap.town];
@@ -12993,7 +13265,7 @@ FRX.UIArt.STORY_ILLUS = {
         cultivate: '真元已涨了一截：上方进度条就是每次苦修与服药攒下的底。',
         mapshop: '回春堂柜台已认全：一年鲜货交账配药，三年陈药靠自己种。',
         people: '左近的人与识海风声已开：可顺手跟厉飞雨聊两句，或给风声标个批注。',
-        bottle: '旧青瓶的秘密被你推开了一线——往后夜里多让它见星光。'
+        bottle: '小绿瓶的秘密被你推开了一线——往后夜里多让它见星光。'
       };
       midHtml = `<b class="ed8-ok">✓ ${E(cur.dayLabel)}已达成</b><span class="ed8-hint">${E(tips[cur.key] || '今日体验已完成。')}</span>`;
       rightHtml = nextBtn;
@@ -14144,7 +14416,7 @@ FRX.UIArt.STORY_ILLUS = {
           '<section class="origin-card hanli-card">' +
             '<div class="mk-eyebrow">正史 · 韩立</div>' +
             '<div class="oc-foot"><button type="button" class="btn-ink btn-zhu pv5-btn-main pv6-menu-main" data-ui="start_hanli"><span class="bm-label">入韩立身</span><span class="mk-dest">赴神手谷</span><span class="bm-arrow" aria-hidden="true">→</span></button></div>' +
-            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁旧青瓶紧闭</span></div>' +
+            '<div class="oc-ledger"><span>神手谷五年 · 长春功三层 · 身旁小绿瓶紧闭</span></div>' +
           '</section>' +
           '<section class="origin-card custom">' +
             '<button type="button" class="custom-toggle pv6-menu-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
@@ -14317,7 +14589,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.7.1 神手谷生死局">v0.7.1</span>
+        <span class="tb-ver" id="versionTag" title="v0.7.2 神手谷生死局 · UI V2 信息层级与斗法前摇">v0.7.2</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -14373,20 +14645,31 @@ FRX.UIArt.STORY_ILLUS = {
     const fs = gd ? gd.featureState : { groups: { jobs: { open: true }, journal: { open: true }, wild: { open: true } } };
     const targetNav = gd && gd.flowData ? gd.flowData.targetNav : '';
     const loreSt = (FRX.Engine.Lore && FRX.Engine.Lore.getLoreState) ? FRX.Engine.Lore.getLoreState(S) : { unlockedCount: 0, total: 12 };
+    const canFarmHere = p.location === 'shenshou' || p.location === 'wuli';
+    const targetCardNav = gd && gd.flowData ? (gd.flowData.targetCard || '') : '';
+    const martialKnown = (p.martial && p.martial.skills) ? Object.keys(p.martial.skills).length : 0;
+    // 一级核心高频入口：手册、修炼、药田、风华录、行藏行囊；武艺与识海（顶栏已有入口）收入更多事务（指引目标会自动提回一级）
     const navItems = [
-      { ui: 'open_guide', icon: '卷', title: '求生指引 · 手册', sub: gd ? (gd.isHanMode ? gd.volLabel : '凡人起步指引') : '韩立前期求生全脉络', drawer: 'guide', group: 'core' },
-      { ui: 'open_lore_book', icon: '志', title: '行路图 · 原著风华', sub: '生涯六程行路 · 已收录名场面 ' + loreSt.unlockedCount + ' / ' + loreSt.total + ' 页', drawer: 'guide', group: 'core' },
-      { ui: 'open_jobs', icon: '榜', title: '差事榜 · 委托', sub: (fs.groups.jobs && !fs.groups.jobs.open) ? '接活挣盘缠 · 收获首株灵药开启' : '宗门杂役与坊市订单 · 挣盘缠', drawer: 'jobs', group: 'jobs' },
-      { ui: 'open_bag', icon: '囊', title: '行藏 · 袖里乾坤', sub: '丹药法器 · 灵植符箓 · 信件', drawer: 'bag', group: 'core' },
-      { ui: 'open_journal', icon: '闻', title: '识海 · 听闻录', sub: (S.playerRumors || []).length ? '已收 ' + S.playerRumors.length + ' 条风声 · 信源与批注自辨' : '听风声辨真假 · 可标淡墨点不派单', drawer: 'journal', dot: hasUnreadRumors(S), group: 'core' },
-      { ui: 'open_martial', icon: '武', title: '武艺 · 拳脚刀剑', sub: (p.martial && p.martial.skills && Object.keys(p.martial.skills).length) ? '已通 ' + Object.keys(p.martial.skills).length + ' 门武艺 · 厉飞雨七绝堂线' : '凡人武艺傍身 · 前期近战保命防身', drawer: 'cultivate', group: 'core' }
+      { ui: 'open_guide', icon: '卷', title: '求生手册 · 细步', sub: gd ? (gd.isHanMode ? gd.volLabel : '凡人起步指引') : '求生全脉络', drawer: 'guide', group: 'core' },
+      { ui: 'nav_cultivate', cardKey: 'cultivate', icon: '丹', title: '修炼 · 吐纳炼丹', sub: '静室冲层 · 开炉炼药', drawer: 'cultivate', group: 'core' },
+      { ui: 'nav_farm', cardKey: 'farm', icon: '田', title: '药田 · 百草农事', sub: canFarmHere ? '浇水配肥 · 收获灵药' : '人在外乡 · 回谷可料理', drawer: 'farm', group: 'core', disabled: !canFarmHere },
+      { ui: 'open_lore_book', icon: '志', title: '行路图 · 原著风华', sub: '六程行路 · 名场面 ' + loreSt.unlockedCount + '/' + loreSt.total, drawer: 'guide', group: 'core' },
+      { ui: 'open_bag', icon: '囊', title: '行藏 · 行囊', sub: '丹药法器 · 灵植信件', drawer: 'bag', group: 'core' },
+      { ui: 'open_jobs', icon: '榜', title: '差事榜 · 委托', sub: (fs.groups.jobs && !fs.groups.jobs.open) ? '接活挣盘缠 · 首株灵药开启' : '宗门与坊市杂活 · 挣盘缠', drawer: 'jobs', group: 'jobs' },
+      { ui: 'open_martial', icon: '武', title: '武艺 · 拳脚刀剑', sub: martialKnown ? ('已通 ' + martialKnown + ' 门武艺') : '凡人拳脚 · 近战护身', drawer: 'cultivate', group: 'fold' },
+      { ui: 'open_journal', icon: '闻', title: '识海 · 听闻录', sub: (S.playerRumors || []).length ? ('已收 ' + S.playerRumors.length + ' 条风声') : '听风声辨真假', drawer: 'journal', dot: hasUnreadRumors(S), group: 'fold' }
     ];
     const renderNavBtn = (n) => {
       const isOn = n.ui === 'open_lore_book' ? (G.drawer === 'guide' && S.flags && S.flags.guideTab === 'lore')
-        : (n.ui === 'open_guide' ? (G.drawer === 'guide' && !(S.flags && S.flags.guideTab === 'lore')) : G.drawer === n.drawer);
-      return `<button class="nav-menu-btn ${isOn ? 'active' : ''} ${targetNav === n.ui ? 'nav-guide-focus' : ''}" data-ui="${n.ui}">
+        : (n.ui === 'open_guide' ? (G.drawer === 'guide' && !(S.flags && S.flags.guideTab === 'lore'))
+          : n.cardKey === 'cultivate' ? (G.drawer === 'cultivate' && !(S.flags && S.flags.cultivateTab === 'martial'))
+          : n.ui === 'open_martial' ? (G.drawer === 'cultivate' && !!(S.flags && S.flags.cultivateTab === 'martial'))
+          : G.drawer === n.drawer);
+      const isFocus = (targetNav && targetNav === n.ui) || (n.cardKey && targetCardNav === n.cardKey);
+      const attrs = n.cardKey ? ('data-card="' + E(n.cardKey) + '" data-nav="' + E(n.ui) + '"') : ('data-ui="' + n.ui + '"');
+      return `<button type="button" class="nav-menu-btn ${isOn ? 'active' : ''} ${isFocus ? 'nav-guide-focus' : ''}" ${attrs}${n.disabled ? ' disabled' : ''}>
       <span class="nmb-seal">${n.icon}</span>
-      <span class="nmb-txt"><b>${E(n.title)}${n.dot ? '<i class="nmb-dot"></i>' : ''}${targetNav === n.ui ? '<em class="nmb-now-tag">指引</em>' : ''}</b><small>${E(n.sub)}</small></span>
+      <span class="nmb-txt"><b>${E(n.title)}${n.dot ? '<i class="nmb-dot"></i>' : ''}${isFocus ? '<em class="nmb-now-tag">指引</em>' : ''}</b><small>${E(n.sub)}</small></span>
     </button>`;
     };
     const coreNav = navItems.filter(n => n.group === 'core' || targetNav === n.ui || (n.group === 'jobs' && fs.groups.jobs.open) || (n.group === 'journal' && fs.groups.journal.open));
@@ -14506,9 +14789,10 @@ FRX.UIArt.STORY_ILLUS = {
         acts.forEach(a => { if (mainActs.length < 4 && mainActs.indexOf(a) < 0) mainActs.push(a); });
         const foldActs = acts.filter(a => mainActs.indexOf(a) < 0);
         const gateKeys = { ambush_ouyang: 1, enter_war: 1, yanHall: 1 };
-        const renderAct = (a) => `<button class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
+        const renderAct = (a) => `<button type="button" class="act-card ${a.danger ? 'danger' : ''} ${a.special ? 'special' : ''} ${a.key === targetCard ? 'guide-focus' : ''}" data-card="${E(a.key)}">
           <div class="ac-title"><span>${gateKeys[a.key] ? '<i class="gate-tag">剧情关口</i>' : ''}${E(a.title)}</span>${a.key === targetCard ? '<span class="ac-badge guide-badge">指引这步</span>' : (a.badge ? `<span class="ac-badge">${E(a.badge)}</span>` : '')}</div>
           <div class="ac-sub">${E(a.sub)}</div>
+          ${(a.meta && a.meta.length) ? '<div class="ac-meta">' + a.meta.slice(0, 2).map(m => '<span>' + E(m) + '</span>').join('') + '</div>' : ''}
         </button>`;
         return `<div class="action-grid">${mainActs.map(renderAct).join('')}</div>
         ${foldActs.length ? `<details class="fold-cards"><summary>更多去处（${foldActs.map(a => E(a.title.split(' · ')[0])).join('、')}）▾ <span>达成炼丹/种田小目标后开启，也可现在提前去</span></summary><div class="fold-grid" style="margin-top:8px;">${foldActs.map(renderAct).join('')}</div></details>` : ''}`;
@@ -14662,10 +14946,13 @@ FRX.UIArt.STORY_ILLUS = {
     const barsHtml = view.bars && view.bars.length ? `<div class="versus-bars">${view.bars.map(b => {
       const pct = Math.max(0, Math.min(100, (b.hp / (b.maxHp || 1)) * 100));
       const mpPct = b.maxMp > 0 ? Math.max(0, Math.min(100, (b.mp / b.maxMp) * 100)) : 0;
-      return `<div class="bar-row">
+      const sh = b.shield || 0;
+      const shPct = sh > 0 ? Math.max(6, Math.min(100, Math.round(sh / Math.max(1, b.maxHp * 0.5) * 100))) : 0;
+      return `<div class="bar-row${b.soul ? ' soul-bar' : ''}">
         <div class="bar-label"><span>${E(b.label)}</span><span>${Math.round(b.hp)} / ${Math.round(b.maxHp)}</span></div>
         <div class="bar-track"><div class="bar-fill ${b.soul ? 'soul' : (b.isDays ? 'warn' : '')}" style="width:${pct}%"></div></div>
-        ${b.maxMp > 0 ? `<div class="bar-track" style="margin-top:3px;height:4px;"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>` : ''}
+        ${b.maxMp > 0 ? `<div class="bar-track bar-mp-track" style="margin-top:3px;height:4px;"><div class="bar-fill mp" style="width:${mpPct}%"></div></div>` : ''}
+        ${sh > 0 ? `<div class="bar-shield-row"><span class="bs-tag">护体盾</span><div class="bar-track shield-track"><div class="bar-fill shield" style="width:${shPct}%"></div></div><em>${sh}</em></div>` : ''}
       </div>`;
     }).join('')}</div>` : '';
 
@@ -14684,6 +14971,10 @@ FRX.UIArt.STORY_ILLUS = {
         ${barsHtml}
         <div class="mist-band"></div>
       </div>
+      ${view.windup && view.windup.active ? `<div class="windup-banner" role="status">
+        <div class="wb-head"><span class="wb-seal">势</span>强敌蓄势 · 下一击倾力杀招（对方气机正在汇聚收口）</div>
+        <div class="wb-sub">若不下手干预，回合末将承受重击——可抢攻赌破绽打断、点【沉住气游走观察破绽】必定瓦解，或选【凝盾固守】叠盾硬接。</div>
+      </div>` : ''}
       ${npcMingciHtml(S, view)}
       <div class="narration-box" id="narrBox">
         ${(Array.isArray(view.narration) ? view.narration : [String(view.narration || '')]).map(t => `<p class="narr-p">${E(Array.isArray(t) ? t.join('') : t)}</p>`).join('')}
@@ -14945,7 +15236,7 @@ FRX.UIArt.STORY_ILLUS = {
       eightHost.style.display = eHtml ? '' : 'none';
     }
     const relayWrap = layer.querySelector('.drawer-relay-host');
-    if (panel) panel.dataset.drawerKind = drawerTypeStr;
+    if (panel) { panel.dataset.drawerKind = drawerTypeStr; panel.classList.add('ui-v2-panel'); }
     if (relayWrap) {
       // 前情册为沉浸阅读态：不叠加底部药田细步接力浮条，合上小册后由主界面指引接手
       const rHtml = G.drawer === 'origin' ? '' : drawerRelayHtml(S);
@@ -15202,7 +15493,7 @@ FRX.UIArt.STORY_ILLUS = {
       renderModalLayer(); syncMobileShell(); return;
     }
 
-    app.className = 'app-shell paper-bg in-world';
+    app.className = 'app-shell paper-bg in-world ui-v2';
     let centerHtml = '';
     if (S.stage) centerHtml = theatreHtml(S);
     else centerHtml = G.tab === 'map' ? mapViewHtml(S) : sceneViewHtml(S);
