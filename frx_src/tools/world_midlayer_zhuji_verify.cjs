@@ -214,6 +214,30 @@ ok(FRX.Data.Items.item_feijian.itemTier === 'faqi', 'A5 精钢飞剑显式标注
   Sref.addItem(m2, 'herb_sanwu', 1, { ageYears: 3 });
   Actions.sellInvItem(S2, m2.inv.findIndex(x => x.id === 'herb_sanwu' && x.ageYears === 3));
   ok(Math.abs((m2.silver - sB) - Actions.sellValueFor(S2, { id: 'herb_sanwu', ageYears: 3, count: 1 })) < 0.001, 'H3 普通年份药材卖价公式完全未受配额影响');
+
+  // H4 外部复审阻断回归：addItem 公开接口直接生成 count>1 药龄堆叠时，一次出售也必须按实际株数分段计价与扣配额
+  const S3 = newGame(557), m3 = S3.people[S3.playerUid]; m3.location = 'qingniu';
+  Sref.addItem(m3, 'herb_sanwu', 6, { ageYears: 50 });
+  ok(m3.inv.filter(x => x.id === 'herb_sanwu').length === 1 && m3.inv.find(x => x.id === 'herb_sanwu').count === 6, 'H4a 公开 addItem 构造 6 株 50 年药龄单条堆叠前置成立');
+  const u50 = Actions.sellValueFor(S3, { id: 'herb_sanwu', ageYears: 50, count: 1 });
+  const expStack = +(u50 * 4 + +(u50 * 0.6).toFixed(1) * 2).toFixed(2);
+  const sb3 = m3.silver;
+  const rStack = Actions.sellInvItem(S3, m3.inv.findIndex(x => x.id === 'herb_sanwu' && x.ageYears === 50));
+  ok(Math.abs((m3.silver - sb3) - expStack) < 0.05 && Sref.countItem(m3, 'herb_sanwu') === 0, 'H4b 6 株堆叠一次出售：前 4 株正价、后 2 株 60% 折价，绝不被当成 1 株正价吞配额（实收 ' + (m3.silver - sb3).toFixed(2) + ' / 预期 ' + expStack + '）');
+  ok(m3._highAgeSales === 6 && rStack.msg.indexOf('6 株') >= 0, 'H4c 堆叠出售怀璧其罪计数按实际 6 株累加且提示明账透明');
+
+  // H5 200 年以上档堆叠 3 株一次出售：季度正价配额仅 1 株，后 2 株按 50% 折价，且月/季台账同步记 3 株
+  const S4 = newGame(558), m4 = S4.people[S4.playerUid]; m4.location = 'qingniu';
+  Sref.addItem(m4, 'herb_sanwu', 3, { ageYears: 220 });
+  const u200 = Actions.sellValueFor(S4, { id: 'herb_sanwu', ageYears: 220, count: 1 });
+  const exp200 = +(u200 + +(u200 * 0.5).toFixed(1) * 2).toFixed(2);
+  const sb4 = m4.silver;
+  Actions.sellInvItem(S4, m4.inv.findIndex(x => x.id === 'herb_sanwu'));
+  const mmKeys = Object.keys(S4.world.marketMonthly);
+  const mRec = mmKeys.filter(k => k[0] === 'm').map(k => S4.world.marketMonthly[k].nodes.qingniu).find(Boolean);
+  const qRec = mmKeys.filter(k => k[0] === 'q').map(k => S4.world.marketMonthly[k].nodes.qingniu).find(Boolean);
+  ok(Math.abs((m4.silver - sb4) - exp200) < 0.05, 'H5a 3 株 220 年灵药堆叠一次出售：第 1 株正价、后 2 株 50% 折价（实收 ' + (m4.silver - sb4).toFixed(2) + ' / 预期 ' + exp200 + '）');
+  ok(mRec && mRec.count40 === 1 && qRec && qRec.count200 === 1, 'H5b 季度正价配额仅被 1 株占用（季度配额台账计 1），超额折价株不重复占用正价配额');
 })();
 
 // ==================== I. 筑基丹批次与筑基突破 ====================
@@ -255,12 +279,13 @@ ok(FRX.Data.Items.item_feijian.itemTier === 'faqi', 'A5 精钢飞剑显式标注
   }
 
   // 2000 次离线分布与失败分档压测
-  let succ = 0, fail = 0, deadOnFail = 0, below10 = 0, magic14 = 0;
+  let succ = 0, fail = 0, deadOnFail = 0, below10 = 0, magic14 = 0, interruptedInDist = 0;
   for (let i = 0; i < 2000; i++) {
     const St = newGame(20000 + i), mp = St.people[St.playerUid];
     mp.realm = '炼气'; mp.layer = 13; mp.subStage = '圆满'; mp.exp = 4000; mp.danZha = 5;
     Sref.grantZhujiPill(St, mp, 8, 'sect_grant');
     const rr = Laws.attemptZhuji(St, mp, 8);
+    if (rr.interrupted) interruptedInDist++;
     if (rr.success) {
       succ++;
       if (mp.realm !== '筑基' || mp.layer !== 0 || mp.subStage !== '初期' || mp.lifespanYears < 240) magic14++;
@@ -272,7 +297,16 @@ ok(FRX.Data.Items.item_feijian.itemTier === 'faqi', 'A5 精钢飞剑显式标注
   }
   const rate = succ / 2000;
   ok(rate >= 0.61 && rate <= 0.71, 'I11 2000 次四灵根 13 层连服 8 粒分布成功率 ' + (rate * 100).toFixed(2) + '% 落在 61%～71% 区间');
-  ok(magic14 === 0 && deadOnFail === 0 && below10 === 0, 'I12 2000 次压测：成功境界结构 0 魔法数错误、失败 0 爆体死亡、0 人跌破炼气 10 层（成功 ' + succ + ' / 失败 ' + fail + '）');
+  ok(magic14 === 0 && deadOnFail === 0 && below10 === 0 && interruptedInDist === 0, 'I12 2000 次安全静室压测：0 意外中断、成功境界 0 魔法数、失败 0 爆体、0 跌破炼气 10 层（成功 ' + succ + ' / 失败 ' + fail + '）');
+  // 补充矩阵精确断言：不同灵根基准、丹毒阈值、失败熟悉上限与 85% 封顶
+  const pZha70 = Laws.zhujiChanceEstimate({ rootKey: 'four', layer: 11, danZha: 70 }, 1);
+  const pZha71 = Laws.zhujiChanceEstimate({ rootKey: 'four', layer: 11, danZha: 71 }, 1);
+  ok(Math.abs(pZha70 - pZha71 - 0.06) < 1e-6, 'I14 丹毒阈值精确：danZha=70 不罚、71 起扣 6 个百分点');
+  const f0 = Laws.zhujiChanceEstimate({ rootKey: 'four', layer: 11, danZha: 0, zhujiLedger: { fails: 0 } }, 1);
+  const f2 = Laws.zhujiChanceEstimate({ rootKey: 'four', layer: 11, danZha: 0, zhujiLedger: { fails: 2 } }, 1);
+  const f9 = Laws.zhujiChanceEstimate({ rootKey: 'four', layer: 11, danZha: 0, zhujiLedger: { fails: 9 } }, 1);
+  ok(Math.abs(f2 - f0 - 0.04) < 1e-6 && Math.abs(f9 - f0 - 0.06) < 1e-6, 'I15 失败熟悉度每次 +2% 且 9 次也严格封顶 +6%');
+  ok(Math.abs(Laws.zhujiChanceEstimate({ rootKey: 'five', layer: 11, danZha: 0 }, 1) - 0.05) < 1e-6 && Math.abs(Laws.zhujiChanceEstimate({ rootKey: 'tian', layer: 13, danZha: 0 }, 8) - 0.85) < 1e-6, 'I16 灵根分档（五灵根 5% 等）与 85% 综合封顶生效');
 
   // 韩立无丹不自动筑基
   const Sh = newGame(4321), hl = Sh.people.npc_hanli;
@@ -329,4 +363,44 @@ ok(FRX.Data.Items.item_feijian.itemTier === 'faqi', 'A5 精钢飞剑显式标注
   ok(JSON.stringify(Sp.world.bottle) === bottleBefore, 'K5 遗产结算绝不触碰小绿瓶账本');
 })();
 
-console.log(`[OK] v0.9.0 中层意图、六件套、筑基与真法宝权限专项验收全部通过，共 ${passCount} 项断言。`);
+// ==================== L. 外部复审阻断回归：筑基闭关非死亡剧情中断 ====================
+(function () {
+  const Si = newGame(7771), pi = Si.people[Si.playerUid];
+  const mi = Si.people.npc_mo;
+  ok(mi && !mi.dead, 'L0a 前置墨大夫在世可触发命运钩子');
+  pi.location = 'shenshou'; pi.realm = '炼气'; pi.layer = 13; pi.subStage = '圆满'; pi.exp = 4000; pi.danZha = 10; pi.hp = pi.maxHp;
+  pi.chongwan = { deadlineDay: Si.day + 60 }; Si.world.moStage = 'chongwan_taken'; Si.world.moAntidoteDeferUntil = 0;
+  Sref.grantZhujiPill(Si, pi, 8, 'sect_grant');
+  const day0 = Si.day, zhaBefore = pi.danZha;
+  const rInt = Laws.attemptZhuji(Si, pi, 8);
+  ok(rInt.ok === false && rInt.interrupted === true && !rInt.dead, 'L1a 闭关第 1 天触发墨大夫摊牌舞台（非死亡中断），attemptZhuji 返回 interrupted 而非提前掷骰');
+  ok(Si.day - day0 === rInt.daysPassed && rInt.daysPassed < 90, 'L1b 时钟只推进了实际经过的 ' + rInt.daysPassed + ' 天（<90 天），未空跑满三月');
+  ok(pi.realm === '炼气' && pi.layer === 13 && !pi.dead, 'L1c 中断后绝不变筑基、不掉层、不爆体');
+  ok(pi.zhujiLedger.fails === 0 && pi.zhujiLedger.attempts === 1 && pi.danZha <= zhaBefore, 'L1d 中断不记冲关失败熟悉度、不叠失败反震丹毒（attempts 如实记开炉 1 次）');
+  ok(Sref.countItem(pi, 'pill_zhuji') === 0 && pi.zhujiLedger.sect_grant.got - pi.zhujiLedger.sect_grant.used === 0, 'L1e 已服下 8 粒筑基丹药力散逸不白嫖返还，批次扣减恒等式保持');
+  ok(!!Si.stage, 'L1f 墨大夫摊牌剧情舞台 S.stage 正常保留建立，未被筑基结算覆盖');
+
+  // L2 紧接上述未了结舞台，二次发起冲关被前置拦截（防 stage 期间 checkPlayerFateHook 空窗导致 90 天白跑）
+  Sref.grantZhujiPill(Si, pi, 5, 'sect_grant');
+  const dayBefore2 = Si.day;
+  const rStage = Laws.attemptZhuji(Si, pi, 5);
+  ok(!rStage.ok && !rStage.interrupted && Si.day === dayBefore2 && Sref.countItem(pi, 'pill_zhuji') === 5, 'L2 S.stage 未了结时引擎层前置拒绝冲关：0 耗时、0 扣丹、不依赖 UI 遮挡');
+
+  // L3 stopFn 自定义中断同样被拦截（引擎通用防中断边界）
+  const Si3 = newGame(7773), pi3 = Si3.people[Si3.playerUid];
+  pi3.location = 'wuli'; pi3.realm = '炼气'; pi3.layer = 11; pi3.danZha = 5;
+  Sref.grantZhujiPill(Si3, pi3, 3, 'sect_grant');
+  const origAdv = Clock.advanceDays;
+  Clock.advanceDays = (S, n, opts) => {
+    const target = S.day + 12;
+    return origAdv(S, n, Object.assign({}, opts, { stopFn: (S2) => (S2.day >= target ? '临时断路测试中断' : null) }));
+  };
+  try {
+    const rStop = Laws.attemptZhuji(Si3, pi3, 3);
+    ok(rStop.interrupted === true && rStop.daysPassed === 12 && pi3.realm === '炼气' && pi3.layer === 11, 'L3 advanceDays 被 stopFn 在第 12 天打断时同样中止冲关不掷骰、不改境界');
+  } finally {
+    Clock.advanceDays = origAdv;
+  }
+})();
+
+console.log(`[OK] v0.9.1 中层意图、六件套、筑基与真法宝权限专项验收全部通过，共 ${passCount} 项断言。`);

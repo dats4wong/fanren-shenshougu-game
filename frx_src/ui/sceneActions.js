@@ -1901,9 +1901,9 @@
       const r = FRX.Engine.Laws.attemptZhuji(S, me(S), cnt);
       S.flags.zhujiConfirmPending = null;
       ctx.toast(r.msg);
-      if (r && r.ok) {
+      if (r && (r.ok || r.interrupted || r.dead)) {
         ctx.afterAdvance && ctx.afterAdvance();
-        auraFx('retreat');
+        if (r.ok) auraFx('retreat');
       }
       ctx.refresh();
       return;

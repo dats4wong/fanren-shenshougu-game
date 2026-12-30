@@ -487,15 +487,29 @@
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
     let val = api.sellValueFor(S, it);
     let overNote = '';
+    const soldQty = Math.max(1, Math.floor(it.count || 1));
     if (it.ageYears != null && it.ageYears >= 40 && FRX.Engine.Intent && FRX.Engine.Intent.quoteHighAgeSale) {
-      const qt = FRX.Engine.Intent.quoteHighAgeSale(S, p.location, it.ageYears, val);
-      val = qt.unitPrice;
-      if (qt.capped) overNote = (qt.note ? qt.note + ' ' : '') + '（本月/本季商号高价老药收购配额已满，本株实收 ' + val.toFixed(1) + ' 两）';
+      // 防堆叠绕闸：按实际出售株数逐株判定配额并分段计价（配额内正价、超配额按比例折价），严禁整组只占 1 株配额
+      const unitVal = api.sellValueFor(S, Object.assign({}, it, { count: 1 }));
+      let sumVal = 0, overCnt = 0, firstNote = '';
+      for (let k = 0; k < soldQty; k++) {
+        const qt = FRX.Engine.Intent.quoteHighAgeSale(S, p.location, it.ageYears, unitVal);
+        sumVal += qt.unitPrice;
+        if (qt.capped) { overCnt++; if (!firstNote) firstNote = qt.note || ''; }
+      }
+      val = +(sumVal).toFixed(2);
+      if (overCnt > 0) {
+        overNote = (firstNote ? firstNote + ' ' : '') + (soldQty > 1
+          ? '（本组共 ' + soldQty + ' 株：' + (soldQty - overCnt) + ' 株按配额内正价、' + overCnt + ' 株超本月/本季收购配额折价，合计实收 ' + val.toFixed(1) + ' 两）'
+          : '（本月/本季商号高价老药收购配额已满，本株实收 ' + val.toFixed(1) + ' 两）');
+      } else if (soldQty > 1) {
+        overNote = '（本组共 ' + soldQty + ' 株高年份灵药均在当月配额内按正价收购，合计实收 ' + val.toFixed(1) + ' 两）';
+      }
     }
     p.inv.splice(invIndex, 1);
     p.silver = +(p.silver + val).toFixed(2);
     if (it.ageYears && it.ageYears >= 40) {
-      p._highAgeSales = (p._highAgeSales || 0) + 1;
+      p._highAgeSales = (p._highAgeSales || 0) + soldQty;
       if (p._highAgeSales >= 2) {
         api.note(S, '你连番拿出高得离谱年份的药材，药铺掌柜看你的眼神变得又热又惧，暗地里已有人向门口几个闲汉使眼色。（怀璧其罪风险上升！）');
       }

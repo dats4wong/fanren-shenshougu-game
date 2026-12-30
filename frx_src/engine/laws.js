@@ -767,6 +767,7 @@
     if (p.layer < 10) return { ok: false, msg: '炼气后期（十层起）真元方堪一用——你当前炼气 ' + p.layer + ' 层，强服筑基丹只会白白浪费灵丹冲伤经脉。' };
     if (Sref().countItem(p, 'pill_zhuji') < n) return { ok: false, msg: '背包里的筑基丹不足 ' + n + ' 粒。' };
     if (p.travel) return { ok: false, msg: '你正在赶路途中，须寻一处安稳静室落脚方能闭死关冲击筑基。' };
+    if (S.stage) return { ok: false, msg: '眼前尚有未了结的对局或急事，先处理完当前事件再闭门冲击筑基（未扣丹、未耗时）。' };
     if ((p.hp || 0) < (p.maxHp || 100) * 0.5) return { ok: false, msg: '伤势过重、气血两亏，先静养调理至五成气血以上再冲关。' };
 
     const prob = zhujiChanceEstimate(p, n);
@@ -775,8 +776,15 @@
     p.zhujiLedger.attempts += 1;
 
     const Clock = FRX.Engine.Clock;
-    if (Clock && Clock.advanceDays) Clock.advanceDays(S, 90, { mode: 'zhuji' });
-    if (p.dead) return { ok: false, dead: true, msg: '闭关冲关三月期间你因旧疾或寿元耗尽离世，筑基之梦成空。' };
+    const rep = Clock && Clock.advanceDays ? Clock.advanceDays(S, 90, { mode: 'zhuji' }) : { daysPassed: 90, stoppedBy: null };
+    const passed = rep ? rep.daysPassed : 90;
+    if (p.dead) return { ok: false, dead: true, daysPassed: passed, pillCount: n, msg: '闭关冲关第 ' + passed + ' 天，你因旧疾、毒蛊或寿元耗尽离世，未竟的筑基之梦随命而绝（已服丹药不返还）。' };
+    // 非死亡中断（墨大夫命运钩子剧情舞台、stopFn 等）或未满 90 天：严禁提前掷骰结算筑基
+    if (!rep || rep.stoppedBy || passed < 90) {
+      const stopTxt = (rep && rep.stoppedBy) || '未满九十日';
+      Sref().addLifeLedger(S, p, { tag: '冲关中断', text: p.name + '服筑基丹 ' + n + ' 粒闭死关冲击筑基，第 ' + passed + ' 天因外因打断未能贯通周天，药力散逸但未遭反震折损根基。' });
+      return { ok: false, interrupted: true, daysPassed: passed, stoppedBy: stopTxt, pillCount: n, msg: '闭关冲关至第 ' + passed + ' 天被外因打断（' + stopTxt + '）！周天药力未贯通冲壁便被迫收功——未至反震伤根基之地（境界层数不变、不记失败熟悉度、不额外叠冲关反震丹毒），但已服下的 ' + n + ' 粒筑基丹药力已散无法收回。先处理眼前急事，事后再择吉日冲关。' };
+    }
 
     if (rng().chance(S, prob)) {
       p.realm = '筑基'; p.layer = 0; p.subStage = '初期'; p.exp = 0;
