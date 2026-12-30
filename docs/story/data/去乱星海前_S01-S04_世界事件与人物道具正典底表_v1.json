@@ -1,10 +1,10 @@
 {
   "meta": {
     "title": "去乱星海前（S01～S04 / 第1～363章）世界事件与人物道具正典底表",
-    "version": "1.0-canon",
+    "version": "1.0.1-canon",
     "compiled_at": "2026-12-30",
     "scope": "《凡人修仙传》原著第1～363章（去乱星海之前）；越历0 = 韩立10岁入七玄门；玩家开局越历4.4（14.4岁）",
-    "status_note": "已拍板正典底表（2026-12-30 P1～P5 按推荐全部拍板生效）。E-001～E-046 事件分层、人生账本注记与道具流向以此表为唯一机器可读正典来源；旧编年史 JSON 前46段冲突字段与全局 npc_index 对应冲突项作废仅作回溯。",
+    "status_note": "已拍板正典底表（2026-12-30 P1～P5 按推荐全部拍板生效）。E-001～E-046 事件分层、人生账本注记与道具流向以此表为唯一机器可读正典来源；旧编年史 JSON 前46段冲突字段与全局 npc_index 对应冲突项作废仅作回溯。 2026-12-30 同日外部 GPT 复审后经所有者拍板「按推荐就好」，升级为 v1.0.1-canon（事实勘误、三字段锁定、护栏参数与方案 A 绿煌剑规则生效；P1～P5 大方向不变）。",
     "canon_pillars": [
       "世界优先：先世界线事件（分 World-T0 / World-T1·B / Personal-T2）→ 再 NPC 人生与认知账本 → 再道具流向 → 中层自走机制 → 表层玩家体验",
       "T0 锁天下大势方向与周期参数壳（如血色禁地5年5天、本届后封60年），不锁在场特定个体必死/必存活",
@@ -24,7 +24,9 @@
     "master_outline_anchor": "docs/laws/凡人修仙传_人界生涯沙盒_游戏总纲_v1.0.md#24.9",
     "item_alias_notes": [
       "乌靴（起点第190章《乌靴》正名，URL https://www.qidian.com/chapter/107580/20886338/）＝道具定稿旧别称「踏云靴」，同物映射"
-    ]
+    ],
+    "field_usage_note_2026_12_30": "执行与读取规则：引擎与新机制只读取本表结构化字段及 world_event / personal_track / npcs_ledger_note / items_flow_and_fix_note；old_detail_raw_reference_only、lock_class_old_note 与 items_ledger 中未更新的历史注记仅作旧稿回溯存档，其中可能保留已被推翻的旧句（如陈巧倩忘尘丹、凭绿煌剑、孤身遁往），严禁当作正典执行。",
+    "lock_fields_rule": "三字段独立读取：world_event_lock_class 管天下大势方向与周期壳；regional_event_lock_class 管区域事件窗开启；personal_track_lock_class 管个人际遇可改度（T2 不因大势 T0 锁死个人必死/必成）。lock_class_corrected 仅作旧标签兼容摘要。"
   },
   "official_anchors": [
     {
@@ -254,7 +256,7 @@
       "start_ch": 1,
       "end_ch": 5,
       "chapter_range_label": "第1–5章（《山边小村》～《墨大夫》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/4631519/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/4631519/",
       "age_label_canon": "10岁【P1】",
       "age_hl_precision_corrected": "10岁（越历0，P1）",
       "region": "越国·山边小村／青牛镇／七玄门",
@@ -265,7 +267,10 @@
       "npcs_ledger_note": "韩立三叔、墨大夫；补：张铁（同批童试）、七玄门管事群体",
       "items_flow_and_fix_note": "凡俗盘缠与兵器；校核：原 detail 正确；补注张铁同批入谷。",
       "old_detail_raw_reference_only": "韩立生于清苦农家（家中七口、排行老四），三叔在七玄门产业酒楼做事并成外门弟子，引荐韩立参加五年一次的七玄门内门弟子招收（限7至12岁孩童）。韩立离乡入七玄门，过炼骨崖等入门试炼，被墨大夫收为徒弟。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-002",
@@ -273,7 +278,7 @@
       "start_ch": 6,
       "end_ch": 10,
       "chapter_range_label": "第6–10章（《无名口诀》～《神秘瓶子》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/4748123/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/4748123/",
       "age_label_canon": "10～11岁【P1】",
       "age_hl_precision_corrected": "10～11岁（越历0～1，P1）",
       "region": "七玄门神手谷",
@@ -284,7 +289,10 @@
       "npcs_ledger_note": "墨大夫、张铁；补：神手谷杂役（如源码药童阿桑类职能位）",
       "items_flow_and_fix_note": "小绿瓶（L3 唯一命核，绝不入公共池）；长春功口诀；校核：小瓶获取锚在韩立，自创角色摸不到瓶。",
       "old_detail_raw_reference_only": "墨大夫授韩立无名口诀（后知为《长春功》），韩立资质平庸修炼缓慢。同伴张铁因体质/功法属性不合难以同修长春功，转练外功《象甲功》受苦。韩立偶然在谷中发现一只神秘小绿瓶，开启凡人流最大变量（掌天瓶，仅韩立私产）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-003",
@@ -292,7 +300,7 @@
       "start_ch": 11,
       "end_ch": 14,
       "chapter_range_label": "第11–14章（《瓶难开》～《神秘液》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/4778114/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/4778114/",
       "age_label_canon": "约11～13岁【P2】",
       "age_hl_precision_corrected": "约11～13岁（越历1～3，P2）",
       "region": "七玄门后山／神手谷",
@@ -303,7 +311,10 @@
       "npcs_ledger_note": "韩立（独知）；墨大夫（只知徒弟修为有进展，不知绿液机理——防全知铁则）",
       "items_flow_and_fix_note": "小绿瓶神秘绿液（离瓶自然挥发极快，不可无限囤积）；校核：补入「认知边界」标注。",
       "old_detail_raw_reference_only": "小瓶打不开，韩立尝试砸瓶反而发现其非凡特性，夜间引动星光/天地异象，获得神秘绿液——发现绿液可催熟灵草灵药。由此解决凡人伪灵根修炼最大死穴：丹药与药龄。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-004",
@@ -311,7 +322,7 @@
       "start_ch": 15,
       "end_ch": 20,
       "chapter_range_label": "第15–20章（《四年后》～《抽髓丸》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/4794518/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/4794518/",
       "age_label_canon": "14岁【P1】",
       "age_hl_precision_corrected": "14岁（越历4，P1）",
       "region": "七玄门神手谷／门派地盘",
@@ -322,7 +333,10 @@
       "npcs_ledger_note": "厉飞雨、墨大夫；补：厉飞雨家族/张袖儿（情感线远因）",
       "items_flow_and_fix_note": "抽髓丸（厉飞雨服用，透支潜力）、止痛药；校核：官方年历表 14 岁三层与游戏 14.4 岁开局吻合。",
       "old_detail_raw_reference_only": "第15章《四年后》：韩立已修炼长春功数年（至第三层前后，年历表口径）。厉师兄（厉飞雨）因服用透支潜力的《抽髓丸》功力大进却身体受损，韩立与其结交，为其调配止痛药并暗自用绿液催药炼丹提升修为。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-005",
@@ -330,7 +344,7 @@
       "start_ch": 21,
       "end_ch": 27,
       "chapter_range_label": "第21–27章（《止痛药》～《配灵药》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/4825993/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/4825993/",
       "age_label_canon": "14～15岁【P2】",
       "age_hl_precision_corrected": "14～15岁（越历4～5，P2）",
       "region": "七玄门神手谷",
@@ -341,7 +355,10 @@
       "npcs_ledger_note": "厉飞雨、墨大夫",
       "items_flow_and_fix_note": "止痛药、调配灵药、丹毒/抗药性账本；校核：丹药不可无限当饭吃，源码 pill 丹毒与 maxLayer 已体现该方向。",
       "old_detail_raw_reference_only": "韩立用止痛药控制厉飞雨依赖、结成利益与情感纽带；自身因丹药服用过量产生抗药性/心魔隐患，以试药兔等试验摸索配药剂量，插柳成荫调制灵药，掌握“催药生→配灵药”的底层药理循环。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-006",
@@ -349,7 +366,7 @@
       "start_ch": 28,
       "end_ch": 33,
       "chapter_range_label": "第28–33章（《墨回谷》～《私下交易》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20029522/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20029522/",
       "age_label_canon": "15～16岁【P2】",
       "age_hl_precision_corrected": "15～16岁（越历5～6，P2）",
       "region": "神手谷／七玄门",
@@ -360,7 +377,10 @@
       "npcs_ledger_note": "墨大夫、厉飞雨；暗线：余子童（藏在墨大夫背后的残魂元神）",
       "items_flow_and_fix_note": "尸虫丸与制约解药（阴毒，清灵散无效）；校核：补入第30章原文「第四层谎言」与墨大夫早衰真因。",
       "old_detail_raw_reference_only": "墨大夫回谷（墨回谷），对韩立态度与试探生变，师徒冲突暗起；韩立体内被种下尸虫丸等制约。韩立表面顺从、私下通过交易换取所需，暗中积蓄翻盘底牌。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-007",
@@ -368,7 +388,7 @@
       "start_ch": 34,
       "end_ch": 41,
       "chapter_range_label": "第34–41章（《眨眼剑法》～《留言夜出》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20075791/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20075791/",
       "age_label_canon": "15～16岁【P2】",
       "age_hl_precision_corrected": "15～16岁（越历5～6，P2）",
       "region": "神手谷／藏书与夜行线",
@@ -379,7 +399,10 @@
       "npcs_ledger_note": "墨大夫（暗线布置者）",
       "items_flow_and_fix_note": "眨眼剑法、罗烟步（韩立终身近战与保命武学底色）；校核：武学秘籍为可传抄知识型资产，非一次性消耗品。",
       "old_detail_raw_reference_only": "韩立偷学《眨眼剑法》与罗烟步（三不练等限制说明其重实战保命），识破墨大夫试图以武控法的意图；夜间发现谷中奸细活动，面对墨大夫提出的变态条件，留言夜出筹备布局。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-008",
@@ -387,7 +410,7 @@
       "start_ch": 42,
       "end_ch": 45,
       "chapter_range_label": "第42–45章（《云翅鸟》～《暗算与獠牙》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20123277/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20123277/",
       "age_label_canon": "16岁前后【P1】",
       "age_hl_precision_corrected": "16岁前后（越历6，P1）",
       "region": "神手谷外围山林",
@@ -398,7 +421,10 @@
       "npcs_ledger_note": "墨大夫、余子童（暗处布局者）",
       "items_flow_and_fix_note": "云翅鸟（驯养灵禽，可养可失）、解药与毒饵；校核：P1 年历表定 16 岁夺舍大战。",
       "old_detail_raw_reference_only": "驯养灵禽云翅鸟用于侦察与传递；墨大夫布局“万事俱备”逼韩立就范，韩立则以解药为饵反制，双方暗算与獠牙齐露，师徒彻底撕破脸皮前的最后试探。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-009",
@@ -406,7 +432,7 @@
       "start_ch": 46,
       "end_ch": 51,
       "chapter_range_label": "第46–51章（《破膛一剑》～《巨汉显威》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20149590/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20149590/",
       "age_label_canon": "16岁【P1】",
       "age_hl_precision_corrected": "16岁（越历6，P1）",
       "region": "神手谷决战之地",
@@ -417,7 +443,10 @@
       "npcs_ledger_note": "墨大夫、铁奴（曲魂前身，张铁肉身炼尸）",
       "items_flow_and_fix_note": "魔银手（邪功/毒手）、缠香丝、铁奴战力；校核：张铁此时已是铁奴躯壳，其本人神智命运需在本段向玩家逐步揭示。",
       "old_detail_raw_reference_only": "墨大夫以魔银手压制韩立，韩立凭罗烟步与破膛一剑反击；墨大夫连环套中套，动用缠香丝与巨汉（铁奴/炼尸类战力）显威压制韩立。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-010",
@@ -425,7 +454,7 @@
       "start_ch": 52,
       "end_ch": 57,
       "chapter_range_label": "第52–57章（《七鬼噬魂》～《身醒敌亡》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20188371/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20188371/",
       "age_label_canon": "16岁【P1】",
       "age_hl_precision_corrected": "16岁（越历6，P1）",
       "region": "神手谷石屋／神识空间",
@@ -436,7 +465,10 @@
       "npcs_ledger_note": "墨大夫（死）、余子童（残魂逃入韩立识海，待 E-011 处置）、韩立",
       "items_flow_and_fix_note": "定神符（护识海灵台）、七鬼噬魂秘法；校核 C01：更正旧 fate「第16～19章夺舍」为第52～57章。",
       "old_detail_raw_reference_only": "墨大夫施展《七鬼噬魂》大法与夺舍邪术，显露“美男子”形象（原貌/元神相）并引出躲在暗处的第三人余子童；定神符、光球之战（神魂争夺），韩立身醒敌亡，肉身争夺战惨胜。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-011",
@@ -444,7 +476,7 @@
       "start_ch": 58,
       "end_ch": 64,
       "chapter_range_label": "第58–64章（《修仙者》～《曲魂》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20213955/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20213955/",
       "age_label_canon": "16岁【P1】",
       "age_hl_precision_corrected": "16岁（越历6，P1）",
       "region": "神手谷",
@@ -455,7 +487,10 @@
       "npcs_ledger_note": "余子童（灭）、曲魂（张铁肉身）、墨大夫旧部",
       "items_flow_and_fix_note": "曲魂（炼尸躯壳，非消耗品，受控战力）、《青囊医方》等墨大夫遗物；校核 C02：更正旧 fate「第17～20章灭余子童」为第58～64章。",
       "old_detail_raw_reference_only": "韩立初闻修仙者世界与“三大铁则”（不可对凡人夺舍、高法力对低法力夺舍方可能成、一人一生只夺舍一次）；处置余子童元神（神灭），与相关方交易，得知真容与秘辛；张铁已被墨大夫炼成尸傀“曲魂”，成为韩立掌控的战力与追随躯壳。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-012",
@@ -463,7 +498,7 @@
       "start_ch": 65,
       "end_ch": 73,
       "chapter_range_label": "第65–73章（《韩神医》～《厉飞雨的心思》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20235680/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20235680/",
       "age_label_canon": "16～18岁【P2】",
       "age_hl_precision_corrected": "16～18岁（越历6～8，P2）",
       "region": "七玄门神手谷／门派外堂",
@@ -474,7 +509,10 @@
       "npcs_ledger_note": "厉飞雨、墨大夫旧部；补：张袖儿（厉飞雨情感线核心，精校《迁移方案》4.1 已建账）",
       "items_flow_and_fix_note": "火弹术（法术非道具）、清灵散（只解世俗外毒）、丹药；校核：补入张袖儿，避免厉飞雨情感线对象无名化。",
       "old_detail_raw_reference_only": "韩立以“韩神医”身份立足七玄门，定下古怪规矩（只看特定病/收特殊代价）；习得首个攻击法术火弹术，期间中毒与拔毒（清灵散），卷入厉飞雨与一名少女的情感纠葛及门派内派系挑拨，处理厉飞雨心思与丹药调剂。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-013",
@@ -482,7 +520,7 @@
       "start_ch": 74,
       "end_ch": 80,
       "chapter_range_label": "第74–80章（《御风决》～《遇敌》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20268503/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20268503/",
       "age_label_canon": "18岁前后【P1】",
       "age_hl_precision_corrected": "18岁前后（越历8，P1）",
       "region": "七玄门山道／野狼帮战线",
@@ -493,7 +531,10 @@
       "npcs_ledger_note": "厉飞雨、贾天龙；补：七玄门门主/马副门主、野狼帮头目群",
       "items_flow_and_fix_note": "凡俗连珠弩、刀剑、军资（道具定稿点明连珠弩齐射可威胁轻敌低阶炼气修士）；校核 C03：锁定此段在74～80章，贾天龙兵败在后续81～94章而非45～51章。",
       "old_detail_raw_reference_only": "韩立将御风决等法术与武功并用，初显法武双修优势；野狼帮与七玄门矛盾激化（谈判破裂火起、对策、林中杀戮、拷问俘虏），韩立在遇敌过程中摸清敌方高手配置。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-014",
@@ -501,7 +542,7 @@
       "start_ch": 81,
       "end_ch": 86,
       "chapter_range_label": "第81–86章（《贾天龙》～《突变》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20300967/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20300967/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "七玄门总坛／落日峰一带",
@@ -512,7 +553,10 @@
       "npcs_ledger_note": "贾天龙、金光上人；补：七玄门参战高层与长老群",
       "items_flow_and_fix_note": "连珠弩与军阵伏杀机关、金光上人防护法器/金光罩（符箓或法器防御）；校核：金光上人随身实物（飞剑法器、剑符符宝、升仙令）在本段展露。",
       "old_detail_raw_reference_only": "野狼帮帮主贾天龙携外援“金光上人”（修仙者！）攻上七玄门，设大陷阱并触发地动山摇的伏杀/机关，逼七玄门进行死契血斗。韩立原本只想保身，却被卷入正邪生死局。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-015",
@@ -520,7 +564,7 @@
       "start_ch": 87,
       "end_ch": 94,
       "chapter_range_label": "第87–94章（《略显身手》～《完胜》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20339030/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20339030/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "七玄门落日峰决战阵",
@@ -531,7 +575,10 @@
       "npcs_ledger_note": "金光上人（死）、贾天龙（兵败退场/死）、厉飞雨",
       "items_flow_and_fix_note": "升仙令（L1 唯一实体信物，可抢可卖）、剑光符宝/剑符（符宝威能消耗制）、飞剑法器（低阶法器）、储物袋；校核 C04：更正「49～51章被杀」错位。",
       "old_detail_raw_reference_only": "韩立略显身手，破解金光上人的金光罩（矛与盾攻防），识别并争夺其“飞剑”与“剑符”（符宝）宝威，最终以烈火焚敌等法器符箓组合完胜，斩杀金光上人与野狼帮主力，扭转七玄门覆灭命运。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-016",
@@ -539,7 +586,7 @@
       "start_ch": 95,
       "end_ch": 99,
       "chapter_range_label": "第95–99章（《魔名赫起》～《离开》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20384941/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20384941/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "七玄门／韩立家乡小村",
@@ -550,7 +597,10 @@
       "npcs_ledger_note": "厉飞雨、韩立父母与兄妹；补：七玄门掌事高层、韩立三叔",
       "items_flow_and_fix_note": "留赠厉飞雨的丹药（人情 L2）、黄金银钱安置父母；校核：补入韩立给厉飞雨留丹与化名「厉飞雨」远因（厉飞雨姓名后被韩立借用一生）。",
       "old_detail_raw_reference_only": "韩立“魔名赫起”震慑七玄门上下，同时察觉长春功高层缺陷与法宝运用瓶颈；与七玄门高层进行背后交易（留丹药保门、斩断尘缘），回村看望父母家人并妥善安排后事，正式离开家乡走向修仙界。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-017",
@@ -558,7 +608,7 @@
       "start_ch": 100,
       "end_ch": 105,
       "chapter_range_label": "第100–105章（《嘉元城》～《惊信》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20417649/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20417649/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "越国·嘉元城",
@@ -569,7 +619,10 @@
       "npcs_ledger_note": "孙二狗；补：嘉元城帮派混混/地头势力",
       "items_flow_and_fix_note": "银钱、丹药（笼络孙二狗）、曲魂临时托管关系；校核：孙二狗是凡人长期弱联系眼线范本，不可让其修为凭空增长。",
       "old_detail_raw_reference_only": "韩立抵达嘉元城，因钱财外露惹祸、出手格杀滋事者，顺势收服地头蛇孙二狗（使其成为在凡人城池的眼线，曲魂曾交其保管）。从孙二狗处获取墨府与帮派情报，接到惊信（墨大夫相关遗讯/墨府危机）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-018",
@@ -577,7 +630,7 @@
       "start_ch": 106,
       "end_ch": 114,
       "chapter_range_label": "第106–114章（《蓝衣人》～《燕歌痴情》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20458643/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20458643/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "嘉元城墨府",
@@ -588,7 +641,10 @@
       "npcs_ledger_note": "墨玉珠、墨府众妇（严氏、李氏等）、燕歌、孙二狗；补：墨彩环（第108章首登场，第113章《萦香丸》与韩立斗嘴）、墨凤舞（义女，第119章正式相见）、吴剑鸣（卧底疑云背景）",
       "items_flow_and_fix_note": "萦香丸（墨彩环与韩立相认信物，后凭它重逢相认！）、严氏嫁妆暖阳宝玉（抵押/许诺）、暗信；校核：补入墨彩环与墨凤舞在 E-018/E-019 的存在感，为十三年后再相认埋锚。",
       "old_detail_raw_reference_only": "接触蓝衣人等江湖人物，结识墨大夫之女墨玉珠及墨府内眷；夜入墨府登门，与墨府美妇（二夫人李氏等墨大夫妻妾群）周旋，暗信往来、萦香丸等药物交锋，见证燕歌对墨家女子的痴情。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-019",
@@ -596,7 +652,7 @@
       "start_ch": 115,
       "end_ch": 125,
       "chapter_range_label": "第115–125章（《惊变》～《安排》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20493049/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20493049/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "嘉元城墨府／潇湘院／独霸山庄线",
@@ -607,7 +663,10 @@
       "npcs_ledger_note": "墨府众妇（严氏等）、欧阳飞天（死）、墨凤舞、燕歌、墨玉珠、墨彩环",
       "items_flow_and_fix_note": "暖阳宝玉（解墨门阴毒关键物，交易核心）、解毒丹/交易报酬、毒药（对武道宗师的物理克制）；校核 C05：更正欧阳飞天「65～73章」错位；明确五色门此时已是墨府死敌。",
       "old_detail_raw_reference_only": "墨府惊变翻脸后言和，给韩立“二选一”条件；韩立与墨府达成交易：帮墨家对付独霸山庄庄主欧阳飞天（武道宗师级）等仇敌，换解毒丹/暖阳宝玉等报酬并了结墨大夫遗命纠葛。定计夺帮，在潇湘院以毒杀等手段智取强敌，获墨凤舞等相关承诺与安排。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-020",
@@ -615,7 +674,7 @@
       "start_ch": 126,
       "end_ch": 133,
       "chapter_range_label": "第126–133章（《太南山、太南谷、少年》～《偷技》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20527426/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20527426/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "越国·太南山／太南谷／太南小会",
@@ -626,7 +685,10 @@
       "npcs_ledger_note": "青颜真人、席铁牛、太南小会众散修；补：符箓/工具摊主、修仙家族子弟群",
       "items_flow_and_fix_note": "灵石货币（低阶修士硬通货）、隐形破布（法宝残片：一丝灵气不外泄但外部灵气能进——藏小绿瓶神器！）、金竺笔与制符工具、初级符箓、杂书《青溪笔录》；校核：补入隐形破布这一核心捡漏道具（道具定稿7.1明载）。",
       "old_detail_raw_reference_only": "韩立从席铁牛（凡人武者/向导线索人物）处问得修仙者踪迹，寻至太南山太南谷，遇少年与入门引路人，听《灵根之说》（第127章核心设定锚点）；参加太南小会（低阶散修坊市），识青颜真人，入伙换物，学习灵石与灵符价值，收获法器材料并目睹偷技风波。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-021",
@@ -634,7 +696,7 @@
       "start_ch": 134,
       "end_ch": 141,
       "chapter_range_label": "第134–141章（《升仙大会》～《升仙令（又缺票票了）》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20558865/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20558865/",
       "age_label_canon": "18岁【P1】",
       "age_hl_precision_corrected": "18岁（越历8，P1）",
       "region": "太南小会／升仙大会外围",
@@ -645,7 +707,10 @@
       "npcs_ledger_note": "青颜真人、燕家修士、叶姓老者（外围初闻/关联管事）",
       "items_flow_and_fix_note": "升仙令（凭证规则公开化：非韩立私名绑定，谁持有谁获资格但遭人抢）、金竺笔与符纸朱砂（1灵石/打符纸等）、法宝残片消息；校核：明确升仙令是「不记名的资格凭证」这一 L1 公共流转属性。",
       "old_detail_raw_reference_only": "惊闻升仙大会与越国七派招收弟子规则，初闻燕家等修仙家族；金竺笔与制符之道启蒙，见法宝残片势在必得；韩立凭早年所得“升仙令”（七派顶级入门凭证）获得直接入派资格，但也因此成为众人眼红目标。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-022",
@@ -653,7 +718,7 @@
       "start_ch": 142,
       "end_ch": 151,
       "chapter_range_label": "第142–151章（《袭杀》～《百药园》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20591744/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20591744/",
       "age_label_canon": "18～19岁【P2】",
       "age_hl_precision_corrected": "18～19岁（越历8～9，P2；144章测灵）",
       "region": "赴黄枫谷途中／黄枫谷",
@@ -664,7 +729,10 @@
       "npcs_ledger_note": "叶姓老者、灰衣老者、马师伯（马园主/马师兄）、王师弟（测灵管事）",
       "items_flow_and_fix_note": "升仙令附带筑基丹配额（让给叶姓老者）→ 换得百药园职务与补偿、灵石丹药；校核：E4 锁入谷炼气九层初期（更正 S02 标签「四层」）；防撞名：叶姓老者≠千竹教林少主。",
       "old_detail_raw_reference_only": "路遇袭杀，韩立反杀（斩杀截杀者），保住建派根基；入黄枫谷后因升仙令附带筑基丹配额，被迫将筑基丹“让/卖”给叶姓老者等实权人物，换得看管百药园杂务职务；遇灰衣老者讲规矩、悔诺人事冷暖，在百药园安稳种田催药。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-023",
@@ -672,7 +740,7 @@
       "start_ch": 152,
       "end_ch": 160,
       "chapter_range_label": "第152–160章（《两年后》～《血禁试炼》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20637210/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20637210/",
       "age_label_canon": "约19～21岁【P2】",
       "age_hl_precision_corrected": "约19～21岁（越历9～11，P2）",
       "region": "黄枫谷岳麓殿／地肺之火／药园",
@@ -683,7 +751,10 @@
       "npcs_ledger_note": "许老、马师伯、慕容兄弟；补：吴风（传功阁教法术修士，道具定稿7.1载）",
       "items_flow_and_fix_note": "岳麓殿功法典籍查阅（耗灵石/时辰）、地肺之火（地脉炼丹资源，非随身物）、炼气期丹药；校核：明确血色禁地产出筑基丹三主药玉髓芝/紫猴花/天灵果。",
       "old_detail_raw_reference_only": "两年后（第152章）：韩立在黄枫谷继续修炼至练气十一层瓶颈；登岳麓殿，从许老与藏室了解功法典籍，借地肺之火炼制法器炼丹；识慕容兄弟、蓝衣女子等修士，了解天地灵药稀缺，得知七派联合举办“血禁试炼”（血色禁地，出筑基丹原料）决定以命搏丹。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-024",
@@ -691,7 +762,7 @@
       "start_ch": 161,
       "end_ch": 166,
       "chapter_range_label": "第161–166章（《坊市》～《狠毒》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20705510/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20705510/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "黄枫谷坊市／万宝楼",
@@ -702,7 +773,10 @@
       "npcs_ledger_note": "陈巧倩（时炼气期）、陆师兄（风异灵根）；补：万宝楼田掌柜",
       "items_flow_and_fix_note": "金光砖符宝（符宝威能池消耗，炼气只能发挥十之一二）、中低阶法器符箓、千年黄精芝（韩立自催灵药流出，注意与齐辛线紫桂花分开）；校核 C10：陈巧倩此时为炼气期。",
       "old_detail_raw_reference_only": "试炼前韩立赴坊市万宝楼购置保命装备，见锦盒之宝与“符宝”奥秘，定下装备策略；夜间路遇陆师兄对陈巧倩行奸杀恶事（狠毒），被迫出手介入。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-025",
@@ -710,18 +784,21 @@
       "start_ch": 167,
       "end_ch": 172,
       "chapter_range_label": "第167–172章（《恶斗（上）》～《选择》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20750228/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20750228/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "黄枫谷外归途山林",
       "lock_class_corrected": "T2 战利品守恒",
       "lock_class_old_note": "T2",
       "world_event": "黄枫谷外山林暗斗频发，门派上层在试炼前夕公布禁地圈封大事（第172章）。",
-      "personal_track": "与陆师兄恶斗三阶段，凭法器符箓与心计斩杀之，处置陈巧倩（后续给忘尘丹隐患处理），夺得陆师兄本有的配额**两枚筑基丹**；第172章上层宣布血色禁地五年后封闭六十年，韩立彻底打消「等下届五年再来」念头，决意本届参加血禁。",
-      "npcs_ledger_note": "陆师兄（死）、陈巧倩；补：黄枫谷上层宣告者",
-      "items_flow_and_fix_note": "筑基丹 2 枚（陆师兄配额丹流向韩立，战略资源！）、法器战利品、忘尘丹；校核 C14：补入第172章「本届后封禁60年」原文铁锚（中层 T1 周期壳的决定性参数）。",
+      "personal_track": "与陆师兄恶斗三阶段，凭法器符箓与心计斩杀之；陈巧倩被陆师兄下了合欢丹陷入幻觉（韩立判断她记不清自己面容），韩立以符令其昏睡后喂服清灵散解合欢丹毒，将其安置于百余里外隐蔽处，未用无忧针或忘尘丹；夺得陆师兄本有的配额两枚筑基丹及青蛟旗等法器符箓战利品，自身剑符（飞剑符宝）威能耗尽报废、精钢环被毁、高阶风墙术符损毁；第172章上层宣布血色禁地五年后封闭六十年，韩立决意本届参加血禁。",
+      "npcs_ledger_note": "陆师兄（死）、陈巧倩（合欢丹幻觉＋清灵散解毒，记忆模糊而非被抹忆）、黄枫谷上层宣告者",
+      "items_flow_and_fix_note": "筑基丹 2 枚（陆师兄配额丹流向韩立）、青蛟旗、绳索与白钩法器、数十张低中阶符箓、二十余低阶灵石；剑符（飞剑符宝）威能池归零销毁（故血禁内主力符宝转为金光砖符宝，衔接第184章《金光砖之威》）、清灵散（解合欢丹毒，消耗1丸）；校核 C14＋2026-12-30 复审原文修正（起点第170～171章）。",
       "old_detail_raw_reference_only": "韩立与陆师兄（歹毒修仙者）展开恶斗上中下三阶段，凭法器符箓与心计斩杀陆师兄，救下（或以无忧手段处置）陈巧倩，夺得两枚筑基丹；战后清点战利品、返回谷中，在舆论与风险间选择参加血色试炼。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-026",
@@ -729,7 +806,7 @@
       "start_ch": 173,
       "end_ch": 179,
       "chapter_range_label": "第173–179章（《聚集》～《破禁》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20798959/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20798959/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "黄枫谷集合点／清虚门等七派营地／血色禁地入口",
@@ -740,7 +817,10 @@
       "npcs_ledger_note": "李化元、南宫婉（掩月宗结丹长老以秘法压境入禁地）、清虚门赌约修士、七派弟子群体；补：七派带队结丹修士群",
       "items_flow_and_fix_note": "七派结丹修士合力施法破禁（非个人道具）、入禁名额与赌约赌注；校核 C13：锁死开启周期为「每5年5天衰弱期、数名结丹合力破禁、炼气限定」（第160章原文）。",
       "old_detail_raw_reference_only": "七派试炼弟子聚集，韩立所属李师祖（李化元）一系到场；清虚门等派以赌约争利，韩立初闻修仙界正邪之分；掩月宗（含南宫婉，功法素女轮回功致境界周期性回落）等七派高手齐聚，联手破禁开启血色禁地。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-027",
@@ -748,7 +828,7 @@
       "start_ch": 180,
       "end_ch": 186,
       "chapter_range_label": "第180–186章（《乌龙潭》～《出手》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20830739/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20830739/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "血色禁地·乌龙潭等区域",
@@ -759,7 +839,10 @@
       "npcs_ledger_note": "南宫婉（压制境界入禁地的掩月宗长老）、掩月宗少女与随行弟子群体",
       "items_flow_and_fix_note": "融灵符、金光砖符宝（持续消耗封存威能）、低阶灵草灵药（开始积累药材归属账）；校核：明确南宫婉本体结丹实力、入禁受古禁/功法限制的表现不可简化为普通炼气少女。",
       "old_detail_raw_reference_only": "禁地内血腥淘汰开始：韩立在乌龙潭经历彩蝶与死战、遭遇掩月宗少女（南宫婉）与丝线法宝恶斗；凭融灵符、金光砖之威等底牌保命，见识禁地“强者”滥杀，被迫出手求生。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-028",
@@ -767,7 +850,7 @@
       "start_ch": 187,
       "end_ch": 193,
       "chapter_range_label": "第187–193章（《黄雀“封岳”》～《敌友之分（求月票了）》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20859989/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20859989/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "血色禁地·密林与水域",
@@ -778,7 +861,10 @@
       "npcs_ledger_note": "封岳（死）；暗线关联：多宝女（富家女被杀人夺宝套娃链卷死的同型猎物——道具定稿7.1载封岳先杀多宝女类富家女夺其精品法器）",
       "items_flow_and_fix_note": "封岳遗产：靴类战利品（E-028 detail 称「乌靴」，道具定稿7.1称「踏云靴」，标【同物异名待正文核】）与符宝/法器——道具定稿明确「多宝女掉多件精品法器但封岳先杀她，你杀封岳继承其遗产」套娃链！校核：补入套娃战利品归属账本。",
       "old_detail_raw_reference_only": "韩立识破黄雀“封岳”（第187章），以其恶名之修的身份反杀强敌（雷灭）；夺乌靴等战利品，体会“异心与孤零”——同伴不可轻信；御飞蛇战局、分辨敌友之分。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-029",
@@ -786,18 +872,21 @@
       "start_ch": 194,
       "end_ch": 203,
       "chapter_range_label": "第194–203章（《中心区秘闻》～《无忧针与忘尘丹》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20910857/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20910857/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "血色禁地深处／中心区外围",
-      "lock_class_corrected": "T2 秘密与记忆处置",
+      "lock_class_corrected": "T2 秘密与记忆处置（对象为菡云芝）",
       "lock_class_old_note": "T2",
       "world_event": "禁地中心区迷雾禁制与守护妖兽构成天然资源壁垒；七派弟子在中心外围结盟又互防。",
-      "personal_track": "韩立闻中心区秘闻，借月阳宝珠（七派轮流执掌的破雾重宝）开路，定制生存计划猎杀巨蜈蚣；遇陈氏兄妹等卷入修士争斗，为守秘密起冲突，最终以无忧针与忘尘丹等手段抹去/处理相关者（陈巧倩）记忆与隐患。",
-      "npcs_ledger_note": "陈巧倩、陈氏兄妹（含陈巧倩大哥等）、武痴等争斗修士",
-      "items_flow_and_fix_note": "月阳宝珠（法宝/重宝，破中心区迷雾，原掩月宗制后改七派轮流执掌）、忘尘丹与无忧针（处理记忆与隐患的制度性道具，须按认知账本写入记忆删减事件！）、妖兽材料；校核：补入月阳宝珠「七派轮流执掌」的势力共有属性，忘尘丹须改写认知账本。",
+      "personal_track": "韩立闻中心区秘闻，借月阳宝珠开路猎杀巨蜈蚣，卷入陈氏兄妹等修士争斗；第201～203章《武痴》《灭口》《无忧针与忘尘丹》：韩立为护采烈阳花的菡云芝出手与巨剑门赤脚武痴相斗并杀之（得银色书页，内藏青元剑诀与三转重元功线索），随后对目击者菡云芝施无忧针法并喂服忘尘丹（忘尘丸），使其只忘记半日内发生的事。陈巧倩不在此段被抹忆对象内。",
+      "npcs_ledger_note": "陈氏兄妹（陈家族人，非抹忆对象）、菡云芝（无忧针法＋忘尘丹作用对象，只忘半日）、巨剑门武痴（死，银色书页原主）",
+      "items_flow_and_fix_note": "月阳宝珠（七派轮流执掌破雾重宝）、忘尘丹（忘尘丸）＋无忧针法（仅用于菡云芝抹半日记忆；针法清短暂记忆、丹药防后患，写入认知账本审计痕）、银色书页（新确认 L1 战利品古书页，与后续金色书页对照破解出青元剑诀与三转重元功）、妖兽材料。",
       "old_detail_raw_reference_only": "听中心区秘闻，凭月阳宝珠之威开路；韩立定制生存计划，猎杀妖兽巨蜈蚣；遇陈氏兄妹（陈巧倩家族亲眷），卷入少女与少女、武痴等修士争斗；为守秘密起灭口之念/冲突，后以无忧针与忘尘丹抹去相关者（陈巧倩）记忆，处理情债隐患。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（本段默认执行主体为韩立，菡云芝半日遗忘为原著基准结果，玩家干预可改）"
     },
     {
       "id": "E-030",
@@ -805,7 +894,7 @@
       "start_ch": 204,
       "end_ch": 212,
       "chapter_range_label": "第204–212章（《石殿与地道》～《恍然》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/20962206/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/20962206/",
       "age_label_canon": "21岁【P1】",
       "age_hl_precision_corrected": "21岁（越历11，P1）",
       "region": "血色禁地·石殿地道与深处",
@@ -816,7 +905,10 @@
       "npcs_ledger_note": "南宫婉、李化元（赌局与收徒链）、墨蛟（妖兽死）",
       "items_flow_and_fix_note": "墨蛟全身材料（蛟皮筋骨内丹等修仙资源）、禁地采集的玉髓芝/紫猴花/天灵果大批主药、掩月宗秘宝箱相关线索（南宫婉目标）；校核：韩立出禁地修为口径跃升（考据 E4 记血禁后达炼气十三层，标 P2 推得）。",
       "old_detail_raw_reference_only": "石殿与地道探索观战生意外，韩立屠蛟（墨蛟/巨蛟）获丰厚战利品；与南宫婉在禁地深处发生肌肤/双修之“合”（第208章《合》，二人命运就此纠缠）；随后回归禁地出口，参与赌局成为赢家，旁人对其收获恍然或误判。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-031",
@@ -824,18 +916,21 @@
       "start_ch": 213,
       "end_ch": 218,
       "chapter_range_label": "第213–218章（《准备》～《缺陷与优势》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21011296/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21011296/",
       "age_label_canon": "24～25岁【P1】",
       "age_hl_precision_corrected": "24～25岁（越历14～15，P1，25岁铁锚）",
       "region": "黄枫谷地火之屋",
       "lock_class_corrected": "T2 筑基铁锚",
       "lock_class_old_note": "T2",
       "world_event": "黄枫谷内门资源分配与结丹长老收徒制度运转；七派进入相对平稳的五年循环（血色禁地封禁宣布已生效）。",
-      "personal_track": "试炼归来获准入内门资源线，在地火之屋开炉炼丹（用禁地主药自炼筑基丹），第214～216章累计服丹（考据 E4 记服八粒筑基丹）于25岁筑基成功；得传《青元剑诀》，分析其缺陷与优势。",
+      "personal_track": "试炼归来获准入内门资源线（师门赐丹/记名弟子奖赏另记批次入账），在地火之屋开炉炼丹（用禁地主药自炼筑基丹近二十粒级批次），第214～216章连服八粒（按缴获2粒＋师门赐丹＋自炼批次队列扣减）于25岁筑基成功；得传《青元剑诀》体系（青元剑诀全本与三转重元功传承线见道具台账），分析其缺陷与优势。",
       "npcs_ledger_note": "李化元（正式收徒传法）",
-      "items_flow_and_fix_note": "自炼筑基丹批次（非单颗保底！伪灵根需多颗叠加成功率——与 L1 配额丹区分）、地火之屋炉火、《青元剑诀》功法传承；校核：明确「炼气十三层顶 + 筑基丹冲关」模型，补建源码缺失的筑基跃迁底层。",
+      "items_flow_and_fix_note": "筑基丹多批次合并账本：累计服用 8 粒（不笼统全算自炼批次，按批次队列扣减并留库存结余）、地火之屋炉火、青元剑诀功法传承。",
       "old_detail_raw_reference_only": "试炼归来获准入内门资源线，韩立在地火之屋以灵药开炉炼丹，成功炼成筑基丹并服丹冲击筑基成功（年历表定25岁筑基；早期书友总结表作24岁属约数差）；得传《青元剑诀》，分析其缺陷与优势。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-032",
@@ -843,7 +938,7 @@
       "start_ch": 219,
       "end_ch": 226,
       "chapter_range_label": "第219–226章（《会谈》～《颠倒五行阵》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21042293/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21042293/",
       "age_label_canon": "25岁前后【P2】",
       "age_hl_precision_corrected": "25岁前后（越历15，P2，E1 锁定）",
       "region": "黄枫谷／灵眼之泉洞府／天星宗坊市秘店",
@@ -854,7 +949,10 @@
       "npcs_ledger_note": "李化元（及其道侣「师娘」背景）、齐云霄（**初遇在此段**！）、秘店掌柜与竞卖会群修",
       "items_flow_and_fix_note": "灵眼之泉洞府（地产使用权）、傀儡机关兽（消耗灵石驱动，损坏需修）、铁精等材料、千年紫桂花（换出）、残缺颠倒五行阵（换入，布阵器具）；《云霄心得》（齐云霄炼器书，抵押/相赠节点标【226初遇或后续托书待逐字核】）；校核 C07：把齐云霄初遇正式挂入本段（原 event_ids 漏 E-032）。",
       "old_detail_raw_reference_only": "与李化元正式会谈确立师徒名分（记名/正式递进），获赐洞府“灵眼之泉”开辟灵府；了解天星宗法阵与炼器高手，逛秘店与竞卖会买傀儡机关兽、铁精灵药与颠倒五行阵法器具，强化洞府防御与身外战力。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-033",
@@ -862,7 +960,7 @@
       "start_ch": 227,
       "end_ch": 232,
       "chapter_range_label": "第227–232章（《结交之心》～《大衍决》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21078887/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21078887/",
       "age_label_canon": "25～26岁【P2】",
       "age_hl_precision_corrected": "25～26岁（越历15～16，P2）",
       "region": "韩立洞府外围／元武国边界线",
@@ -873,7 +971,10 @@
       "npcs_ledger_note": "千竹教林师兄（林少主，死）、被结交的傀儡修士（中间人）；防撞名：林少主≠叶姓老者",
       "items_flow_and_fix_note": "《大衍决》（千竹教分神御傀核心功法，L1/L2 传承玉简或书页）、傀儡相关部件与法器；校核：大衍决是后期大衍神君线远因，归属与品阶按《道具定稿》功法类防无限复制（可抄录但原玉简唯一）。",
       "old_detail_raw_reference_only": "出于结交之心与傀儡修士来往，却遇巨虎、圈套与惹祸上门的千竹教修士（林师兄）；韩立第二次反杀夺舍/入侵强敌（二次守舍成功），夺得《大衍决》（分神御傀神术根基）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-034",
@@ -881,7 +982,7 @@
       "start_ch": 233,
       "end_ch": 244,
       "chapter_range_label": "第233–244章（《雷万鹤(月票榜危机，请求大量月票支持）》～《双（月底了，狂唤月票）》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21101015/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21101015/",
       "age_label_canon": "25～28岁【P2】",
       "age_hl_precision_corrected": "25～28岁（越历15～18，P2）",
       "region": "黄枫谷／雷万鹤洞府线",
@@ -892,7 +993,10 @@
       "npcs_ledger_note": "雷万鹤、李化元、于坤；补：李化元门下其他师兄弟",
       "items_flow_and_fix_note": "古方丹方（丹药配方知识资产）、金色书页/三转重元功（青元剑诀配套秘法：跌境重修提速提纯增结丹率，**此时韩立并未主动重修**——E5 勘误铁律！）、初中级符箓与丹药库存；校核：补入 E5 规则，禁止做成「无故散功任务」。",
       "old_detail_raw_reference_only": "结识结丹修士雷万鹤（为其解困或以灵药交易），换取古方丹方；学习禁制与灵药培育，接触金色书页与“三转重元功”（青元剑诀配套高阶功法）；李化元门下交际（参见、于坤同门往来），为炼丹与制符大量囤积初级中级符箓与丹药（药效积累）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-035",
@@ -900,7 +1004,7 @@
       "start_ch": 245,
       "end_ch": 252,
       "chapter_range_label": "第245–252章（《远行与意外》～《分离》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21138378/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21138378/",
       "age_label_canon": "28～29岁【P1】",
       "age_hl_precision_corrected": "28～29岁（越历19，P1/P2）",
       "region": "越国与燕家堡（燕翎堡）路途／夺宝大会",
@@ -911,7 +1015,10 @@
       "npcs_ledger_note": "董萱儿、红拂、燕如嫣、燕氏兄妹；**补入：墨彩环（旧 JSON 完全漏抓的「遇故人」）、墨彩环之母（同行避祸老妇人）**",
       "items_flow_and_fix_note": "法器比试彩头、墨彩环临别信物/线索（后王府段再续）、燕翎堡坊市物价（战时灵草涨价——剧版旁证逻辑可用但需正文核，游戏按供需推演）；校核：补入墨彩环重逢这条精校暗线，使十年后相认与 E-039/E-040 王府线无缝衔接。",
       "old_detail_raw_reference_only": "韩立远行遇意外，被派与董萱儿同行（李化元受红拂之托撮合二人双修，韩立抗拒）；识燕氏兄妹（燕如嫣等），经历争风吃醋与比试，遇故人；随后宴会/夺宝大会骤起毁灭性变局，众人四散分离。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-036",
@@ -919,7 +1026,7 @@
       "start_ch": 253,
       "end_ch": 262,
       "chapter_range_label": "第253–262章（《鬼灵门》～《脱身》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21173930/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21173930/",
       "age_label_canon": "29岁【P1】",
       "age_hl_precision_corrected": "29岁（越历19，P1）",
       "region": "燕家堡／燕家秘境血祭之地",
@@ -930,7 +1037,10 @@
       "npcs_ledger_note": "王蝉、燕家老祖、燕如嫣（与鬼灵门联姻线锚点）、董萱儿；背景高层：合欢宗田不缺（觊觎迷魂董萱儿者——红黑榜#12）",
       "items_flow_and_fix_note": "迷魂术与破迷魂手段、血灵大法与魔门血祭禁法（邪阵法器）；战利品与伤亡按在场者结算；校核：T0 只锁「燕家倒戈血祭与魔道撕破脸」大势，不锁韩立必须在此赢或特定七派弟子死亡名单（按在场账本结算）。",
       "old_detail_raw_reference_only": "鬼灵门少主王蝉等魔道天骄现身，燕家老祖与鬼灵门密会谋划：借燕家夺宝大会之名，以血祭之法屠戮越国七派弟子（血祭与艳丽男子王蝉）；韩立凭迷魂识破与风动先机脱身于血灵大法包围，第一次与鬼灵门少主结死仇。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-037",
@@ -938,7 +1048,7 @@
       "start_ch": 263,
       "end_ch": 271,
       "chapter_range_label": "第263–271章（《实力》～《大挪移令和古传送阵》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21219801/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21219801/",
       "age_label_canon": "29岁【P1】",
       "age_hl_precision_corrected": "29岁（越历19，P1）",
       "region": "越国灵矿（燕翎堡归途矿脉）／地下古传送阵",
@@ -949,7 +1059,10 @@
       "npcs_ledger_note": "宣乐、王蝉（魔门攻势一方关联）、参战七派弟子与魔修群体",
       "items_flow_and_fix_note": "**灵矿遗迹 L1 实物四件**（道具定稿7.1钉死，死一件少一件不刷新）：①血玉蜘蛛卵2枚（非噬金虫！E8勘误铁律）、②大挪移令（五色古骸手持，全服唯一枚）、③五色小圆珠（五色古骸伴生/关联，洗灵根长线物）、④地下古传送阵（实体遗迹+坐标）；另傀儡损耗、战利品法器；校核 C12：补全旧 JSON 漏掉的「五色小圆珠」并标明古传送阵是实体+坐标而非揣兜小道具。",
       "old_detail_raw_reference_only": "韩立归途被宣乐等征调守卫灵矿，借机关傀儡与大衍决抵御外敌；遭魔门袭击阵地崩盘（大战魔火、白蜘蛛妖兽），在血色混乱中斩杀强敌，于矿下古修士遗迹争夺中获得血玉蜘蛛卵、大挪移令与残破古传送阵坐标。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-038",
@@ -957,7 +1070,7 @@
       "start_ch": 272,
       "end_ch": 278,
       "chapter_range_label": "第272–278章（《一年》～《半年之约》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21271384/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21271384/",
       "age_label_canon": "约29～30岁【P2】",
       "age_hl_precision_corrected": "约29～30岁（越历19.5～20.5，P2）",
       "region": "越国／元武国齐云霄辛如音居所",
@@ -968,7 +1081,10 @@
       "npcs_ledger_note": "辛如音、齐云霄；补：齐云霄仆役/齐家忠仆小梅（《迁移方案》3.5 人间信约与百年后小梅后人伏笔的源头！）",
       "items_flow_and_fix_note": "改进后的颠倒五行阵（布阵器具升级）、齐云霄炼器材料与手稿、古传送阵修复图纸（知识图纸，副本/原本分离）、灵药（为辛如音续命往来）；校核 C07：本段是「取阵+立修图半年约」，删去「初次结识齐云霄」误写（初遇在 E-032）。",
       "old_detail_raw_reference_only": "一年后（第272章《一年》）：韩立大衍决与青元剑诀精进；外出巧遇故人、赴约品茗，出手相助化解麻烦，结识阵法天才少女辛如音（夫/伴齐云霄为炼器阵法世家子弟），订下“半年之约”委托修复古传送阵。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-039",
@@ -976,7 +1092,7 @@
       "start_ch": 279,
       "end_ch": 285,
       "chapter_range_label": "第279–285章（《大富秦宅》～《冷漠与谣言》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21325829/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21325829/",
       "age_label_canon": "约30～31岁【P1】",
       "age_hl_precision_corrected": "约30～31岁（越历20～21，P1）",
       "region": "越京·大富秦宅",
@@ -987,7 +1103,10 @@
       "npcs_ledger_note": "秦宅主人与表小姐（秦言等）、墨凤舞（补入本段核心暗线！旧 JSON 漏）、秦府仆役群",
       "items_flow_and_fix_note": "护卫酬劳灵石、墨凤舞托付信物/线索（引出五色门与墨府旧案）；校核：补入墨凤舞秦宅线——这是「世俗 B 层演化」与「修士护卫任务」自然交叉的最佳范本，不需要硬派任务。",
       "old_detail_raw_reference_only": "韩立奉命回谷后承接保护越京秦府的任务；接触秦宅众人与表小姐，牵扯凡间旧情、改变与冷漠谣言——修士身份在豪门内宅同样引来猜忌与人心冷暖。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-040",
@@ -995,7 +1114,7 @@
       "start_ch": 286,
       "end_ch": 296,
       "chapter_range_label": "第286–296章（《王府》～《拜师》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21356116/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21356116/",
       "age_label_canon": "31岁前后【P1】",
       "age_hl_precision_corrected": "31岁前后（越历21，P1）",
       "region": "越京王府／萧家",
@@ -1006,7 +1125,10 @@
       "npcs_ledger_note": "吴仙师、小王爷、萧翠儿；补：墨彩环（二度重逢核心！）、王府王管家（被跟踪者）、马师兄（萧翠儿后续拜师对象）",
       "items_flow_and_fix_note": "弄焰诀（控火秘术，功法口诀）、萧翠儿灵根检验与拜师引荐（人情关系网）、韩立赠墨彩环的护身符箓（可挡筑基级/修仙者一击——消耗性保护承诺）；校核：补入墨彩环第二次重逢与赠符（精校多源互证）。",
       "old_detail_raw_reference_only": "韩立潜入越京王府探查，撞见吴仙师等妖道与小王爷，展开迷魂交锋与“仙术”斗法；追查萧家势力，在潜入过程中习得弄焰决等控火秘术，结识有灵根资质的萧翠儿，安排其拜师仙门（年历表记拜入马师兄门下）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-041",
@@ -1014,7 +1136,7 @@
       "start_ch": 297,
       "end_ch": 313,
       "chapter_range_label": "第297–313章（《裂痕凶讯》～《决定》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21409256/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21409256/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "越京／黑煞教据点",
@@ -1025,7 +1147,10 @@
       "npcs_ledger_note": "刘靖、宋蒙等黄枫谷同门、黑煞教众与血侍（群体/具名血侍逐步破茧）、内应修士",
       "items_flow_and_fix_note": "血咒与驱毒解咒术、黑煞教血祭法器与血侍（魔化改造体，不可普通收服）、审讯情报（进识海账本）；校核：维持 T1 大案定性，锁「黑煞教借皇室血祭暴露与开战」，具体弟子存活按战局推演。",
       "old_detail_raw_reference_only": "韩立与师兄弟察觉裂痕凶讯，生擒黑煞教众并各怀心思审问；遇血咒，施驱毒解咒术救同门。层层揭出内应、后手与皇室危机：血侍出现、修士妖化，韩立大展身手破敌（第310章官方目录缺链接，位于《妖化》与《皇室》之间，同属此连续战斗段），最终揭开越国皇室与黑煞教勾结的大案。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-042",
@@ -1033,7 +1158,7 @@
       "start_ch": 314,
       "end_ch": 330,
       "chapter_range_label": "第314–330章（《会和》～《煞丹》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21492189/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21492189/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "越京皇宫／黑煞教总坛",
@@ -1044,7 +1169,10 @@
       "npcs_ledger_note": "刘靖（死）、越皇（黑煞教教主，死）、四大血侍（破茧战死）；补：黑煞教主身外化身（李破云名号按红黑榜#5，死）、其余参战士",
       "items_flow_and_fix_note": "凤凰真宝/火凤符（**真宝血脉绑定+一次性烧光，外人拿到是废纸**——刘靖真宝不可作为普通掉落卖钱！）、天雷子（消耗性雷珠暗器，一次性重威力）、五行血凝丹（煞丹，邪道结丹/凝煞之物）、虚天残图（指向乱星海虚天殿远期线索，L1 稀缺图卷）；校核 C16：按红黑榜#5更正斩杀分工，具体大阵名目标【待正文逐字核】。",
       "old_detail_raw_reference_only": "四象阵中青纹重现，黑煞教四大血侍破茧成魔；隐斗惨烈，刘靖携“真宝”出手斩妖，众人死战黑煞教主与诡异血灵钻、黑血刀；韩立布颠倒五行阵入阵灭敌，斩杀越皇（黑煞教主本体），夺得五行血凝丹（煞丹）、虚天残图等重宝。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-043",
@@ -1052,7 +1180,7 @@
       "start_ch": 331,
       "end_ch": 336,
       "chapter_range_label": "第331–336章（《命令》～《缨宁》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21578712/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21578712/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "嘉元城旧地",
@@ -1063,7 +1191,10 @@
       "npcs_ledger_note": "孙二狗（孙帮主）、墨玉珠（李夫人）、李缨宁（幼女，有灵根）、五色门主与李家子弟；「缨宁」身份结案：李缨宁，非动画「墨彩环养女」",
       "items_flow_and_fix_note": "钻心虫（种虫惩戒手段，控制/折磨类毒虫秘术）、孙二狗世俗势力人情（兑现总纲因缘地志与岁月折旧）、李缨宁灵根潜质（远日后拜化刀坞成结丹的伏笔）；校核 C15：彻底解开缨宁【待考据】并补全五色门吞并墨府的因果链。",
       "old_detail_raw_reference_only": "韩立接宗门命令与同道撤离前的间隙，顺道回嘉元城旧地，见孙二狗势力已成气候（孙帮主）；旧地发生异变惊愕之事，遇到“缨宁”相关旧缘人物（缨宁具体身份【待考据第332–336章正文】）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-044",
@@ -1071,18 +1202,21 @@
       "start_ch": 337,
       "end_ch": 344,
       "chapter_range_label": "第337–344章（《暗手、曲魂》～《大阵灭妖》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21616259/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21616259/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "嘉元城／曲魂异变现场",
       "lock_class_corrected": "T2 越阶死战与仙缘链",
       "lock_class_old_note": "T2",
       "world_event": "灵兽山倒戈背景下，越国境内魔道与宗门修士在嘉元城暗处活动频繁；韩立早年留在越国的身外之物被人暗中盯上。",
-      "personal_track": "留守的曲魂躯体遭御灵宗结丹修士秘法夺占/操控（暗手、曲魂）；韩立逼供真相落入对方圈套一度狼狈，凭阵法杠杆与多重底牌反杀占据曲魂身躯的御灵宗结丹修士（韩立首次斩杀结丹强敌的重要战绩），夺回曲魂。",
-      "npcs_ledger_note": "御灵宗夺舍结丹修士（死，具名待核正文）、曲魂（被夺占后夺回）",
-      "items_flow_and_fix_note": "**夺结丹战利品（L1 实物，前363章最关键仙缘节点之一）**：敌方储物袋内的**奇虫与虫卵样本（噬金虫源头！）**与**《天下奇虫》玉简**、灵石丹药法器，以及**绿煌剑**（普通法宝，按道具定稿韩立筑基期不可炼化入体，缴获后只能封存待结丹或冒险低威驱使——另「曲魂后续凝煞丹」邪丹/功法线索按正典保留）；校核 C06/C17：补回 31 岁夺曲魂主节点（旧 fate 漏写），并标出绿煌剑表述与法宝炼化铁则的张力待正文逐字核。",
+      "personal_track": "留守越国的曲魂躯体遭御灵宗结丹修士秘法夺占/操控（暗手、曲魂）；韩立逼供真相反落圈套一度狼狈，凭预布阵法杠杆、符宝法器与多重底牌反杀占据曲魂身躯的御灵宗结丹修士（非凭绿煌剑——绿煌剑为战后缴获无主真法宝），夺回曲魂躯壳并炼为身外化身随身掌控（张铁原主意识早已泯灭永不恢复，曲魂躯体此后不再留在越国）。",
+      "npcs_ledger_note": "御灵宗夺舍结丹修士（死）、曲魂（躯体被夺占后由韩立夺回炼为身外化身随行；人格意识永不恢复，勿写成张铁复活）",
+      "items_flow_and_fix_note": "夺结丹战利品（L1 实物）：奇虫与虫卵样本（噬金虫源头）与《天下奇虫》玉简、灵石丹药法器，以及战后缴获真法宝绿煌剑（筑基期不可炼化亦不可驱使，只能封存待结丹——方案 A 锁定）；曲魂躯壳状态变更为韩立随身身外化身资产。",
       "old_detail_raw_reference_only": "曲魂发生异变——当年被留在越国的曲魂躯体遭御灵宗结丹修士秘法夺占/操控（暗手、曲魂）；韩立逼供得知真相，却落入对方圈套一度狼狈，凭绿煌剑与大阵灭妖等底牌反杀占据曲魂身躯的御灵宗结丹修士（杀第一个结丹期强敌的重要战绩），处理曲魂后续。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-045",
@@ -1090,18 +1224,21 @@
       "start_ch": 345,
       "end_ch": 352,
       "chapter_range_label": "第345–352章（《小老头与钟声》～《承诺》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21656878/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21656878/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "越国七派撤离线／元武国齐云霄辛如音居处",
       "lock_class_corrected": "T0 天下大势铁锚",
       "lock_class_old_note": "T0",
       "world_event": "魔道六宗大举压境，越国七派高层秘密决定撤离：**灵兽山倒戈并入御灵宗**，其余六派北迁北凉九国盟；令狐老祖以「壁虎断尾」计用假精英队与假行踪引开追兵，将部分低阶弟子作为诱饵弃子断后。",
-      "personal_track": "韩立被列入弃子（因王蝉通缉他使卧底最爱传其消息、诱饵效果最好，且高层嫌其四灵根难结丹；安排时李化元在外执行任务不知情）；韩立借天火之术与遁术突围走脱元武国，途中瞬杀追兵；赶到时齐云霄已遭付家等仇家毒手身亡，辛如音交付遗物与修补传承并立誓约，韩立许下他日灭付家报仇之诺。",
+      "personal_track": "韩立被列入弃子（因王蝉通缉他使卧底最爱传其消息、诱饵效果最好，且高层嫌其四灵根难结丹；安排时李化元在外执行任务不知情）；韩立携已收回的曲魂躯壳（身外化身）借天火之术与遁术突围走脱元武国，途中瞬杀追兵；赶到时齐云霄已遭付家等仇家毒手身亡，辛如音交付遗物与修补传承并立誓约，韩立许下他日灭付家报仇之诺。",
       "npcs_ledger_note": "令狐老祖（黄枫谷太上长老决策者）、齐云霄（死，付家仇家所杀）、辛如音（托孤后守诺线）、王蝉（通缉源头背景）；暗线：李化元（在外未参与卖徒决策）",
       "items_flow_and_fix_note": "天火之术与遁术（消耗法力保命）、遗物两匣（**匣①齐云霄《云霄心得》炼器典籍** + **匣②辛如音阵法心得与阵法道书**——必须建两个不同物品 ID！）；灭付家誓约（L2 跨世/跨百年信约资产）；校核 C08/C09：更正 E-045 正文「辛如音赠云霄心得」错句，锁定两匣正名。",
       "old_detail_raw_reference_only": "魔道大举压境，小老头与钟声（黄枫谷高层警钟会议）、令狐老祖亲自决策撤离越国：七派高层私下以低阶弟子为诱饵弃子断后（韩立被抛弃）。韩立借天火之术与遁术走脱元武国，途中瞬杀追兵；赶到时齐云霄已遭付家等仇家毒手身亡（《齐云霄之死》），辛如音赠韩立古传送阵修补法与云霄心得，韩立许下承诺（他日灭付家报仇）。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0",
+      "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
     },
     {
       "id": "E-046",
@@ -1109,18 +1246,21 @@
       "start_ch": 353,
       "end_ch": 363,
       "chapter_range_label": "第353–363章（《星尘阁》～《传送》）",
-      "start_url": "https://xianshi.bookresource.qq.com/chapter/107580/21701398/",
+      "start_url": "https://xianxia.bookresource.qq.com/chapter/107580/21701398/",
       "age_label_canon": "31岁【P1】",
       "age_hl_precision_corrected": "31岁（越历21，P1）",
       "region": "元武国星尘阁／白池山／无边海方向／越国古传送阵→乱星海",
       "lock_class_corrected": "T0 跨域终章锁",
       "lock_class_old_note": "T0",
       "world_event": "越国七派主力北撤基本完成，越国成为魔道地盘；北方无边海与慕兰人等地理大势在边地流传；古传送阵一次传送消耗与空间风险客观存在。",
-      "personal_track": "韩立赴星尘阁见蓝夫人重金购得保命利器红线遁光针；在白池山听闻无边海与慕兰人等远方地理大势；归途卷入半路劫人与乌龙，最终出手救下被魔道追杀的掩月宗女修南宫婉（当时章名《南宫屏》），不料被其功法吸去大半法力从筑基跌回炼气五六层；韩立婉拒挽留，修复并启动古传送阵，于第363章孤身遁往乱星海（空间传送后落点/阵法远端损毁隔离追兵）。",
-      "npcs_ledger_note": "南宫婉（章名《南宫屏》相关用字按正典注【化名/版本用字待正文逐字核】）、蓝夫人（星尘阁）、魔道追兵群体；暗线：辛如音修复阵法成果的技术兑现",
-      "items_flow_and_fix_note": "红线遁光针（稀有针形遁逃/破敌利器，耗灵石或精血？按品阶归类法器/法宝级辅助，标【品阶与驱动细则按定稿核】）、传送阵修复材料（含星尘阁稀材如幻梦石等阵盘灵料——道具定稿7.1载）、古传送阵启动消耗的大量灵石、三转重元功（跌境重修提纯）；《三转重元功》因本段跌境才真正启用（E5铁锚）；校核：补入「被吸法力跌回炼气五六层→重修→363传送」完整因果链，这是韩立初到乱星海法力受损跌至炼气五层后恢复的源头。",
+      "personal_track": "韩立赴星尘阁见蓝夫人重金购得红线遁光针；在白池山听闻无边海与慕兰人等远方地理大势；归途第360～361章《半路劫人》《乌龙》卷入救人，出手救下被魔道围杀后易容改貌的女修——其真实身份即南宫婉本人（不建独立南宫屏 NPC），但她对韩立自称「南宫屏」、谎称是南宫婉的堂妹。韩立信以为真，在救治/接触中被其《素女轮回功》体系下秘术《轮回真诀》（书亦作真决）吸去真元（目的为补足她施展秘术后的真元亏损，非提高自身法力上限），修为从筑基期跌回炼气期（约三层～四层区间，精确原句标【待核第361～362章】）；对方给出随她去掩月宗或领灵石自便的选择，韩立领灵石补偿未随她去。此后韩立萌生以三转重元功恢复修为之意，但尚未正式开练便先抢修古阵，于第363章《传送》携曲魂（身外化身）一同传送乱星海（1.0 收官两人同走）。",
+      "npcs_ledger_note": "行动主体 nangong_wan（南宫婉本人，当段挂载 false_identity 假名层：alias=南宫屏、自称南宫婉堂妹、is_false_alias=true；韩立认知账本记为「对方是南宫婉堂妹南宫屏」，真相入 truth_note 对韩立线防剧透，post_363_archive 回归天南后揭晓）、曲魂（随行传送）、蓝夫人（星尘阁）、魔道追兵",
+      "items_flow_and_fix_note": "红线遁光针（品阶与驱动消耗按定稿核）、传送阵修复材料（幻梦石等）、古阵启动消耗的大量灵石、给女修的灵石补偿；三转重元功状态锁定为「已持有功法＋萌生重修意图，截至第363章尚未正式开练」（第一转在乱星海完成，归 post_363_archive）。",
       "old_detail_raw_reference_only": "韩立赴星尘阁见蓝夫人，重金购得保命利器红线遁光针（祸福相依）；在白池山听闻无边海与慕兰人等远方地理大势。归途惊遇旧人、卷入半路劫人与乌龙，最终出手救下被魔道追杀的掩月宗女修——南宫婉（当时章名《南宫屏》），不料被其素女轮回功/特殊功法吸去大半法力。韩立婉拒南宫婉挽留邀请，修复并启动古传送阵，在第363章《传送》孤身遁往乱星海。",
-      "old_tier_tier_note": "旧 tier 字段仅作回溯参考；世界分层以 lock_class_corrected 为准（拆分 World-T0 与 Personal-T2）"
+      "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
+      "world_event_lock_class": "T0（魔道入侵定局、七派北撤与越国易主方向锁定）",
+      "regional_event_lock_class": "T1（撤离开放窗口与白池山/星尘阁/古阵地点舞台开放，结果跑准备度账本）",
+      "personal_track_lock_class": "T2（韩立是否路过救人、被吸程度、是否接受灵石补偿、是否携曲魂按时启动古阵均可由玩家干预改变）"
     }
   ],
   "items_ledger": [
@@ -1210,8 +1350,8 @@
       "name": "剑符（飞剑符宝）——金光上人之物",
       "category_tier": "符宝（C 类）",
       "ownership_uniqueness": "L1 战利品 / 单件实物",
-      "flow_chain": "金光上人佩符（E-014）→ 韩立 E-015 破罩杀金光上人后缴获 → 前中期消耗使用直至封存威能耗尽报废",
-      "rule_redline": "每枚最多封法宝 1/10 威能，威能池消耗制（第164章原文）；炼气期只能发挥十分之一二且激发灌注慢易被打断",
+      "flow_chain": "金光上人佩符（E-014）→ 韩立 E-015 缴获 → 前期多次激发消耗，至 E-025 斩陆师兄一战（第170～171章）威能池耗尽彻底报废（原文实锤）",
+      "rule_redline": "每枚最多封法宝 1/10 威能，威能池 energyPool 扣尽即销毁（不可重复使用无限刷）；炼气期激发仅发挥十分之一二且灌注慢易被打断；E-025 后韩立血禁主战符宝转为金光砖符宝（第184章《金光砖之威》）",
       "source_implementation": "源码偏差：`fubao_sword_seal`（剑光符宝残意）目前 `cat:\"note\"` 只是一页记载，不是可用符宝装备！"
     },
     {
@@ -1255,8 +1395,8 @@
       "name": "绿煌剑",
       "category_tier": "普通法宝（攻击飞剑类）",
       "ownership_uniqueness": "L1 越阶缴获封存物 / 唯一件",
-      "flow_chain": "御灵宗夺占曲魂的结丹修士相关（E-044，绿煌剑在战前持有或战后缴获的精确时点标【待核正文】）→ 归韩立缴获封存",
-      "rule_redline": "普通法宝筑基期不可炼化入体：拿到只能锁仓库「待结丹炼化」或冒险外部低威驱使；若原主未死透拿来应战易失控威能极低（道具定稿第1节）",
+      "flow_chain": "E-044 反杀御灵宗夺占曲魂的结丹修士后战后缴获 → 归韩立封存入袋（未用）→ post_363_archive 结丹后按炼化规则炼化使用",
+      "rule_redline": "方案 A 铁则（2026-12-30 拍板）：炼气/筑基期对无主真法宝一律不可炼化入体、亦不可外部驱使，只能封存（sealed_until_jiedan=true, can_use_before_jiedan=false）；古宝、符宝、法器不受此禁",
       "source_implementation": "未建物品 ID（建议建但加 `sealed_until_jiedan` 锁定标记）"
     },
     {
@@ -1306,11 +1446,11 @@
     },
     {
       "group": "丹药毒物与灵药",
-      "name": "筑基丹（配额丹 vs 自炼丹分开结算）",
+      "name": "筑基丹（配额丹 / 师门赐丹 / 自炼丹分批结算）",
       "category_tier": "战略突破灵丹（E 类）",
       "ownership_uniqueness": "配额垄断 + 禁地原料自炼",
-      "flow_chain": "①陆师兄配额2粒 → 韩立斩杀陆师兄缴获（E-025）；②血色禁地采玉髓芝/紫猴花/天灵果自炼成批 → 韩立地火之屋服丹（考据服八粒）25岁筑基（E-031）；③入谷配额1粒被让给叶姓老者（E-022）",
-      "rule_redline": "突破大境界专用非加经验糖丸：灵根越伪所需丹数越多，无保底一粒必成；主药外界绝迹唯禁地产（第160章）且禁地本届后封60年；严禁黑市无限量产（防灵药年份通胀，冲突6）",
+      "flow_chain": "①入谷配额 1 粒让给叶姓老者换百药园差事（E-022，不计手中存量）；②陆师兄配额 2 粒缴获（E-025）；③血色试炼归来拜李化元为师门获赐 ≥1 粒（师门奖励批次）；④自炼批次（官方手册：半年炼出近二十粒级）→ 第214～216章连服 8 粒筑基成功（E-031）",
+      "rule_redline": "连服 8 粒按真实批次队列扣减入账并留库存结余；官方手册载「原有四粒加上后来炼制」，第 4 粒原有丹具体来源标【待核】（不盲写死三粒）；主药唯禁地产且封 60 年，严禁黑市无限量产",
       "source_implementation": "未建 `pill_zhuji` 物品（源码最高只到炼气丹，筑基丹突破闭环缺失）"
     },
     {
@@ -1328,7 +1468,7 @@
       "category_tier": "低阶丹药（E 类）",
       "ownership_uniqueness": "丹方半公开/商号可售 / 可炼制消耗品",
       "flow_chain": "韩立自配凡草炼制或门内坊市购得（E-005/E-012/E-023）→ 日常修炼疗伤消耗",
-      "rule_redline": "严格守丹毒与抗药性：黄龙丹金髓丸 1～8层全效、9～10层递减、11层后彻底失效；清灵散只解世俗外毒，对丹毒/尸虫丸/阴毒一概无效（源码已精确落实，保持）",
+      "rule_redline": "严格守丹毒与抗药性：黄龙丹金髓丸 1～8层全效、9～10层递减、11层后彻底失效；清灵散解世俗外毒与合欢丹迷药之毒（第171章原文），对丹毒积滞/尸虫丸/阴毒一概无效",
       "source_implementation": "已全部实装且药理准确（`pill_huanglong` `pill_jinsui` `pill_yangjing` `pill_bigu` `pill_yinqi` `pill_qingling`）"
     },
     {
@@ -1351,12 +1491,12 @@
     },
     {
       "group": "丹药毒物与灵药",
-      "name": "忘尘丹（与无忧针配套记忆处理）",
+      "name": "忘尘丹（忘尘丸）与无忧针法",
       "category_tier": "特殊神识丹药/针法（E 类）",
       "ownership_uniqueness": "稀缺秘配 / 限次使用",
-      "flow_chain": "韩立持有（E-025/E-029）→ 对陈巧倩及相关知情人使用处理当夜与禁地秘密记忆",
-      "rule_redline": "只抹特定记忆非改性格洗脑丸；使用必须写入认知账本（见 2.6），忘尘丹与无忧针不混为一物（具体针法与丹药分工标【正文细节核】）",
-      "source_implementation": "未建物品 ID（建议建并绑定认知账本接口）"
+      "flow_chain": "韩立习得并持有（前363章正史实例：E-029 第203章《无忧针与忘尘丹》）→ 对菡云芝使用，令其只忘记半日内发生的事",
+      "rule_redline": "配套机制：无忧针法清短暂记忆、忘尘丸防后患；写入认知账本审计痕（记录被删事件、删除时点与半日遗忘时长）；严禁用于陈巧倩（陈只服清灵散）",
+      "source_implementation": "未建物品/技能（建议丹药 pill_wangchen 与秘术无忧针法分开建模，绑定认知账本接口）"
     },
     {
       "group": "丹药毒物与灵药",
@@ -1450,11 +1590,11 @@
     },
     {
       "group": "功法典籍与辅助残宝",
-      "name": "《青元剑诀》与金色书页《三转重元功》",
+      "name": "《青元剑诀》、《三转重元功》与金/银古书页",
       "category_tier": "高阶剑修功法 + 配套秘法金页（H 类）",
       "ownership_uniqueness": "李化元师承传法 + 古页 L1 际遇",
-      "flow_chain": "李化元传《青元剑诀》（E-031 起）→ 金色书页得三转重元功（E-034）→ E-046 被吸法力跌境后真正启用重修",
-      "rule_redline": "青元剑诀剑修系法力精纯但耗神识/修炼要求特定配合；三转重元功是「跌境/散功重修提纯增结丹率」秘法，韩立当时未主动重修（E5 铁律），禁止设计成没事自废武功",
+      "flow_chain": "禁地第201～203章斩巨剑门武痴得银色书页（火煅银壳露金页，内藏青元剑诀与三转重元功线索）＋师娘救命恩情后李化元处挑选金色书页对照解密 → 得青元剑诀全本与三转重元功（E-031/E-034）→ E-046 跌境后萌生重修之意但未正式开练",
+      "rule_redline": "三转重元功需青元剑诀相应根基（筑基后期第6层散功压缩真元增结丹率）；严禁设计为跌境后自动开练或无故散功任务；第363章时点＝已持有＋有重修意图＋尚未开始第一转（第一转归乱星海 post_363_archive）",
       "source_implementation": "未建功法书物品 ID（金页须作独立唯一物品）"
     },
     {
@@ -1523,11 +1663,13 @@
   ],
   "pending_verification_checklist": [
     "墨大夫夺舍时是否亲眼见过小绿瓶瓶身/绿液",
-    "忘尘丹与无忧针在陈巧倩事件中的精确先后与作用段落",
+    "【已结案-抹忆对象】陈巧倩仅服清灵散未施抹忆；无忧针法+忘尘丹为第203章对菡云芝只忘半日",
     "越皇之战大阵阵名（颠倒五行阵 vs 预布四象古阵禁制，第326～330章正文逐字核）",
-    "绿煌剑在 E-044 中的持有/炼化状态（与筑基不可炼化普通法宝铁则协调）",
-    "封岳战利品靴名「乌靴/踏云靴」准确用词；燕家老祖原著是否具名",
-    "红线遁光针品阶与驱动消耗；辛如音病亡精确单章；陈巧倩寿终区间",
+    "【已按方案 A 结案】绿煌剑为 E-044 战后缴获无主真法宝，筑基期封存不可驱使",
+    "【已结案-靴名】第190章官方章名《乌靴》；燕家老祖原著是否具名（「燕炎」为动画用名未采）",
+    "红线遁光针品阶与驱动消耗；辛如音病亡精确单章；陈巧倩怪病去世在回归天南段落的精确单章（死因已结案）",
+    "筑基丹官方手册「原有四粒」中第 4 粒原有丹的具体来源原句（其余批次已实锤）",
+    "韩立被吸真元后跌境精确层数原句（现记炼气期约3～4层区间，废止五六层）",
     "五色门吞并墨府精确起始年份（锁在越历8～21年窗口内推演）"
   ],
   "ratified_decisions_2026_12_30": {
@@ -1571,5 +1713,87 @@
       "code_changed_now": false,
       "external_review_before_coding": true
     }
+  },
+  "external_review_resolution_2026_12_30": {
+    "owner_decision": "所有者回复「按推荐就好」批准全部推荐修订（含绿煌剑方案 A）",
+    "p1_01_nangong_screen": {
+      "gpt_suggestion": "把南宫屏拆为独立真实堂妹 NPC，从南宫婉剥离该段经历",
+      "status": "REJECTED_AFTER_VERIFICATION",
+      "canon_truth": "南宫屏是南宫婉本人易容改貌后的假名（假称南宫婉堂妹），掩月宗查无此人；后续第711章前后韩立打听查无此人、南宫婉本人后亲口说明易容经过",
+      "npc_modeling": {
+        "real_actor_uid": "nangong_wan",
+        "separate_npc_uid_created": false,
+        "false_identity_overlay_in_E046": {
+          "alias_name": "南宫屏",
+          "claimed_relation": "南宫婉的堂妹",
+          "appearance_state": "易容改换容貌（韩立未认出就是血色禁地南宫婉）",
+          "is_false_alias": true
+        },
+        "hanli_cognition_at_363": "韩立信以为救的是「南宫婉堂妹南宫屏」本人，不知就是南宫婉",
+        "truth_note_visibility": "后台真相关闭于韩立线角色界面，直至 post_363_archive 解锁（防剧透）"
+      },
+      "technique_canon": "素女轮回功体系下秘术《轮回真诀》（官方手册作「轮回真决」），吸真元目的为补足自身秘术后真元亏损而非提高法力上限",
+      "cultivation_drop_after_absorb": {
+        "realm": "炼气期",
+        "estimated_layer_range": [
+          3,
+          4
+        ],
+        "locked_exact_layer": null,
+        "note": "废止旧写炼气五六层；精确层数原句因VIP墙未直抓，保留待核"
+      }
+    },
+    "fabao_rule_plan_A": {
+      "rule": "炼气/筑基期对无主普通真法宝不可炼化入体、亦不可外部驱使，只能封存待结丹；古宝、符宝、法器不受此禁",
+      "lvguang_jian": {
+        "item_name": "绿煌剑",
+        "acquired_at": "E-044 战后缴获",
+        "sealed_until_jiedan": true,
+        "can_use_before_jiedan": false
+      },
+      "synced_files": [
+        "总纲 24.10",
+        "道具系统底层设定梳理与原著对齐定稿_v1.0.md",
+        "凡人修仙传人界沙盒_法则驱动设计汇编_v1.0.md（SSOT）"
+      ]
+    },
+    "zhuji_pill_batch_ledger": {
+      "batches": [
+        "入谷配额1粒让给叶姓老者（不计手中存量）",
+        "陆师兄缴获2粒（E-025）",
+        "师门赐丹批次≥1粒（试炼归来/李化元门线）",
+        "自炼批次（手册：半年近二十粒级）"
+      ],
+      "total_consumed_for_zhuji": 8,
+      "manual_original_count_quote": "原有四粒（第4粒具体来源待核，不写死三粒）",
+      "accounting_rule": "按批次队列扣减，结余入库存"
+    },
+    "intent_anti_loop_and_market_guardrails": {
+      "parameter_status": "默认平衡护栏参数（可调，不进玩家UI硬解释）",
+      "budget_cap_ratio": {
+        "purchase_or_borrow_of_disposable_monthly_balance": 0.5,
+        "hoarding_of_disposable_monthly_balance": 0.3
+      },
+      "intent_expire_months": 3,
+      "cooldown_months": {
+        "normal_request_or_trade_failure": [
+          3,
+          6
+        ],
+        "hunting_or_revenge_failure": [
+          12,
+          24
+        ]
+      },
+      "max_retries_before_change_strategy": 2,
+      "market_hard_caps": {
+        "shop_monthly_high_age_herb_buy_limit": "≥500年灵药每店每月2～5株；≥1000年灵药每店每季度1株（超量压价50%～80%或拒收）",
+        "buyer_budget_rule": "NPC 出价不得超过真实灵石＋可变现资产上限",
+        "regional_annual_demand_cap": "高阶丹药/灵药区域净消化量与筑基/结丹人口挂钩，超产积压贬值不自动变现"
+      }
+    },
+    "bottle_drop_sync": "总纲原 L172 与 14.2 表（L852）「杀韩立不掉瓶」旧句已同步至《掌天瓶夺取定稿》用户拍板口径（can_drop_on_death=true 物理守恒搜身可夺，不做系统掉落保底；瓶藏暗袋/埋土与韩立难杀为真实壁垒）",
+    "legacy_json_still_untouched": true,
+    "source_code_and_html_changed": false
   }
 }
