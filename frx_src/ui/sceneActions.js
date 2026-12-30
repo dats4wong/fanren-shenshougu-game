@@ -827,7 +827,7 @@
     const E = function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
     const fkey = (type === 'cultivate' && S.flags && S.flags.cultivateTab === 'martial') ? 'martial' : DRAWER_FEATURE_MAP[type];
     if (fkey && S.flags && !(S.flags.seenFeatureIntro && S.flags.seenFeatureIntro[fkey])) {
-      const fgObj = Guide() && Guide().FEATURE_GUIDES ? Guide().FEATURE_GUIDES[fkey] : null;
+      const fgObj = Guide() && Guide().getFeatureGuide ? Guide().getFeatureGuide(S, fkey) : (Guide() && Guide().FEATURE_GUIDES ? Guide().FEATURE_GUIDES[fkey] : null);
       const oneLine = fgObj && fgObj.ledger ? String(fgObj.ledger).split('。')[0].slice(0, 52) : (fgObj ? fgObj.sub : '先亲手点一下核心按钮试试，规则会随操作明白');
       S.flags._introExpanded = S.flags._introExpanded || {};
       const expanded = !!S.flags._introExpanded[fkey];
@@ -1643,7 +1643,8 @@
     const cardHtml = (item) => {
       let btnArea = '';
       if (item.status === 'open') {
-        btnArea = `<button class="btn-sm zhu" data-fact="jobAccept" data-cid="${item.id}">接下这份差事</button>`;
+        const accNames = (item.acceptNodes || []).map(n => (FRX.Data.Nodes[n] || {}).name || n).join('、');
+        btnArea = item.acceptHere === false ? `<button class="btn-sm" disabled title="此单须到 ${E(accNames)} 接货接取">需到${E(accNames)}接取</button>` : `<button class="btn-sm zhu" data-fact="jobAccept" data-cid="${item.id}">接下这份差事</button>`;
       } else if (item.status === 'active') {
         btnArea = `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0;">
           <button class="btn-sm ${item.hasGoods && item.deliverHere ? 'zhu' : ''}" style="white-space:nowrap;" data-fact="jobDeliver" data-cid="${item.id}">${item.hasGoods && item.deliverHere ? '交付领赏' : '核对交付'}</button>
@@ -1662,7 +1663,7 @@
         <div class="job-title">${E(item.title)}${item.key ? '<span style="font-size:11px;color:#8a5418;background:#f6ead0;border:1px solid #d8b778;border-radius:3px;padding:1px 6px;margin-left:6px;vertical-align:middle;">熟客专单</span>' : ''}</div>
         ${(FRX.Engine.Homestead && FRX.Engine.Homestead.trustKeyForJob(item) && (S.homestead && S.homestead.trust[FRX.Engine.Homestead.trustKeyForJob(item)] || 0) >= 4) ? '<div style="font-size:12px;color:#8a6a24;margin-top:3px;">老熟客加一成红包：这单预计到手 ' + (Math.round(item.rewardSilver * 1.1 * 10) / 10) + ' 两赏银</div>' : ''}
         <div class="job-desc">${E(item.desc)}</div>
-        <div class="job-meta">要求：${E(item.needText)}<br>报酬：${E(item.rewardText)}<br>约定限期：接取后 ${item.limitDays} 天内 · 交付地点：${E(item.nodeName)}</div>
+        <div class="job-meta">要求：${E(item.needText)}<br>报酬：${E(item.rewardText)}<br>约定限期：接取后 ${item.limitDays} 天内（限期内开始交割即可，办事耗时计入执行） · 交付地点：${E(item.nodeName)}${item.acceptNodes ? '<br>接取处：' + E(item.acceptNodes.map(n => (FRX.Data.Nodes[n] || {}).name || n).join('、')) : ''}</div>
         <div class="job-foot"><span style="font-size:12px;color:#7d7264;">${item.status === 'active' ? (item.deliverHere ? (item.hasGoods ? '货物已齐，就在本地，可直接交货！' : '人在本地，但交货的物品还没凑齐（点按钮可查看缺什么）。') : '货主在等你，需亲自赶到交付点。') : ''}</span>${btnArea}</div>
       </div>`;
     };

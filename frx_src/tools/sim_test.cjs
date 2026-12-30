@@ -709,7 +709,8 @@ function runBottleAndMartialAsserts() {
   St.choose(Sm, 'lifei_learn_cs');
   ok(Sm.flags.lifeiTrade.pillStock === 0, '药份不足时不能透支学武');
 
-  // 继续送药凑 2 份 → 问剑 → 偷眨眼剑谱（附罗烟步）
+  // 继续送药凑 2 份 → 问剑 → 偷眨眼剑谱（附罗烟步）。止痛散有 5 日冷却，模拟隔冷却后再配第二批
+  FRX.Engine.Clock.advanceDays(Sm, 5, {});
   St.choose(Sm, 'lifei_give_pain');
   St.LifeNpc.openDialogue(Sm, 'npc_lifeiyu');
   St.choose(Sm, 'lifei_ask_sword');

@@ -528,7 +528,14 @@
     const mustSteps = main.steps || [];
     main.doneCount = mustSteps.filter(s => s.done).length;
     main.totalCount = mustSteps.length;
-    main.timeline = HANLI_TIMELINE;
+    const bottleOk = !!(FRX.Engine.Laws && FRX.Engine.Laws.isBottleMastered(S));
+    const forcePreview = !!(S.flags && S.flags.forceSpoilerPreview);
+    main.timeline = (bottleOk || forcePreview) ? HANLI_TIMELINE : HANLI_TIMELINE.map((t, i) => {
+      // 角色认知铁则：未亲手掌握小绿瓶前，年表第 2、3 条不提前点破「绿液/纯滴/百年药园」，只呈现角色已知往事
+      if (i === 1) return { age: '10 岁 · 拾得小绿瓶', title: '皮袋底的旧物', canon: '十岁那年去寻张铁的路上，你踢开落叶捡到一只刻着叶纹的青色细颈小瓶。瓶盖砸不开，只在某夜见过星光往瓶身聚，后来忙于练功就把它塞在平安符皮袋里忘了四年。', why: '凡是不解的稀奇物件先收好了别声张——至于它到底有什么用处，留着以后慢慢琢磨。', scope: '开局已持有 · 用途尚待亲手探明' };
+      if (i === 2) return Object.assign({}, t, { canon: '越历六十四年秋，韩立已炼气三层。墨居仁咳血渐重、眼神越来越不对劲。韩立一边继续种田除草伪装老实，一边种药炼丹攒家底、把长春功往炼气四层推。' });
+      return t;
+    });
     // canon 且未看破杀机时，角色视角主动保护后事剧透（玩家显式勾选强制预览除外）
     main.protectSpoiler = !!(isHan && mode === 'canon' && main.hanTier !== 'awake' && !(S.flags && S.flags.forceSpoilerPreview));
     main.spoilerOn = spoilerOn(S) && !main.protectSpoiler;
@@ -563,6 +570,7 @@
     const yang = cnt(p, 'pill_yangjing') + cnt(p, 'pill_jinsui');
     const huang = cnt(p, 'pill_huanglong');
     const talisman = cnt(p, 'talisman_huodan') + cnt(p, 'talisman_yufeng');
+    const bMastered = !!(FRX.Engine.Laws && FRX.Engine.Laws.isBottleMastered && FRX.Engine.Laws.isBottleMastered(S));
     let steps = [], label = '', subtitle = '', deadlineNote = '';
 
     if (k === 'daily') {
@@ -621,9 +629,9 @@
         }),
         mkStep(Object.assign({ id: 'd5', card: 'bottle' }, bottleDailyStepInfo(S, f))),
         mkStep({
-          id: 'd6', title: '留好药开一炉丹，把真元冲上去叩一叩四层关口',
-          where: '百草园催两株百年灵药 → 药庐「丹炉炼药」开炉 → 「丹药服用」服丹 → 上方冲四层',
-          desc: '只交公账是给别人做事，把催熟的好药留给自己炼丹才是攒自己的本钱！凑齐配方所需的 2 株达标药草点「开炉炼一炉」（一炉 2 日，附送丹渣肥）。再到「丹药服用」服几粒炼好的丹药，等「冲击下一层」按钮亮起时，把《长春功》推上第四层。',
+          id: 'd6', title: bMastered ? '留好药开一炉丹，把真元冲上去叩一叩四层关口' : '留够 3 年以上的自种药材开一炉丹，把真元往四层推一推',
+          where: bMastered ? '百草园催两株百年灵药 → 药庐「丹炉炼药」开炉 → 「丹药服用」服丹 → 上方冲四层' : '百草园种到药龄 ≥3 年收药 → 药庐「丹炉炼药」开炉 → 「丹药服用」服丹 → 上方冲四层',
+          desc: bMastered ? '只交公账是给别人做事，把催熟的好药留给自己炼丹才是攒自己的本钱！凑齐配方所需的 2 株达标药草点「开炉炼一炉」（一炉 2 日，附送丹渣肥）。再到「丹药服用」服几粒炼好的丹药，等「冲击下一层」按钮亮起时，把《长春功》推上第四层。' : '只交公账是给别人做事，留够年份的药材给自己炼丹才是攒本钱！黄龙丹方只需三乌草、黄龙草各 2 株（≥3 年药龄），勤浇水在药田种上数月就能收够。开炉炼出黄龙丹后到「丹药服用」服丹，真元攒够时点「冲击下一层」。',
           cost: '开炉一炉耗 2 日；服丹会增加一点丹毒（超 60 需歇歇停药），冲击四层有失败率，多备两粒丹药垫底更稳。',
           safeCanon: '原著韩立冲击炼气四层时，心里想的还只是这内功越练越神妙，浑不知这道门槛之外，师父已经给他备下了另一杯「热茶」。',
           canon: '原著铁律：炼气四层正是墨居仁夺舍所需的最低门槛。你冲上四层的那一刻，后屋茶局便在向你招手了。',
@@ -666,8 +674,8 @@
         mkStep({
           id: 'm4', title: '悄悄给自己攒四粒以上丹药（或备下暗器毒粉）',
           where: '药庐炼丹服用 → 丹药与物资留在自己行囊中',
-          desc: '师父赏的丹药收好，小绿瓶催出的药也炼成丹收好。背包里养精丹、金髓丸、黄龙丹加起来满 4 粒（或铁莲子、乌头粉备足），心里有粮遇事不慌。',
-          cost: '炼丹需药草原料（优先自催，不必全拿银钱去药铺买）；丹药别一次全吞，丹毒过 60 会伤经脉。',
+          desc: '师父赏的丹药收好，' + (bMastered ? '小绿瓶催出的药也炼成丹收好。' : '田里种到年份的药材也炼成丹收好。') + '背包里养精丹、金髓丸、黄龙丹加起来满 4 粒（或铁莲子、乌头粉备足），心里有粮遇事不慌。',
+          cost: '炼丹需药草原料（' + (bMastered ? '优先自催，' : '优先用自种足年药材，') + '不必全拿银钱去药铺买）；丹药别一次全吞，丹毒过 60 会伤经脉。',
           safeCanon: '韩立一生都将「底牌藏在袖中」奉为金科玉律——没有人只靠别人心善就能在修仙路上活下来。',
           done: (cnt(p, 'pill_huanglong') + cnt(p, 'pill_jinsui') + cnt(p, 'pill_yangjing')) >= 4 || cnt(p, 'wpn_feizhen') >= 2 || cnt(p, 'poison_wutou') >= 1,
           act: 'open_cultivate', btn: '去炼药备防身家底', card: 'cultivate', nav: ''
@@ -685,7 +693,7 @@
       ];
       steps.push(buildDailyNextStep(S, p, 'doubt'));
     } else if (k === 'till') {
-      label = '第一卷 · 识瓶催药，借丹冲四';
+      label = bMastered ? '第一卷 · 识瓶催药，借丹冲四' : '第一卷 · 探瓶辨性，种田开炉攒底气';
       const daysTo15 = Math.max(0, Math.round((15 - (10 + S.day / 365)) * 365));
       deadlineNote = '墨的耐心倒计时：距满 15 岁茶局强召约剩 ' + daysTo15 + ' 天（你若在神手谷或彩霞山，满 15 岁他会派人来请茶）。';
       steps = [
@@ -696,36 +704,61 @@
           cost: '种子可在回春堂买，或先用手头余种', canon: '原著韩立在神手谷就是靠老实种药取得墨居仁信任，暗中摸索小绿瓶的脾气。',
           done: S.day - ensure(S).startDay >= 1 || (f.harvests || 0) > 0 || (f.pureDrops || 0) > 0 || p.location !== 'shenshou',
           act: 'open_farm', btn: '打开百草园药田', card: 'farm', nav: ''
-        }),
-        mkStep({
-          id: 't2', title: '用小绿瓶凝出的绿液「纯滴」一株药草',
-          where: '百草园药田面板 → 有药草的田畦 → 「纯滴催熟」',
-          desc: '选一瓶绿液浇在单株灵药上（只滴 1 滴起步）。一滴纯绿液约能凭空加上百年药龄，这是别人求都求不来的逆天造化。',
-          cost: '绿液每 7 天凝 1 滴；纯滴 1 株耗时很短', canon: '小绿瓶七日一凝绿液，稀释浇草木效果温和，纯滴百年灵药效率极高；切记绿液对活人是剧毒，绝不能入口！',
-          done: (f.pureDrops || 0) > 0 || p.layer >= 4, act: 'open_farm', btn: '去药田滴绿液', card: 'farm', nav: ''
-        }),
-        mkStep({
-          id: 't3', title: '收获第一批催熟的百年灵药',
-          where: '百草园药田面板 → 药龄已够的田畦 → 「收获」',
-          desc: '把纯滴催熟到百年以上的三乌草或黄龙草收进背包。普通药农种几十年都种不出一株，你一次纯滴就有大把百年主料。',
-          cost: '收获后田畦会空出，记得补种下一茬', canon: '百年三乌草、黄龙草是炼制黄龙丹与金髓丸的核心主药。',
-          done: (f.harvests || 0) > 0 || p.layer >= 4,
-          act: 'open_farm', btn: '去收获灵药', card: 'farm', nav: ''
-        }),
-        mkStep({
-          id: 't4', title: '回药庐开炉，炼一炉黄龙丹或金髓丸',
-          where: '中栏行动卡「回药庐打坐修炼 / 炼丹」→ 炼丹区',
-          desc: '选「黄龙丹」（炼气低层冲关主力）或「金髓丸」（肉身气血与真元兼补），投入刚收的百年灵药开炉。炼丹会消耗日子，记得看炉边火候提示。',
-          cost: '每炉耗数日至十余日；主药各需百年灵材', canon: '四灵根吸纳灵气太慢，原著韩立就是靠小瓶灵药无限磕药，硬生生把资质劣势砸平。',
-          done: (f.refines || 0) > 0 || (S.day - ensure(S).startDay >= 12 && (huang + yang) >= 4) || p.layer >= 4, act: 'open_cultivate', btn: '回药庐开炉炼丹', card: 'cultivate', nav: ''
         })
       ];
+      if (bMastered) {
+        steps.push(
+          mkStep({
+            id: 't2', title: '用小绿瓶凝出的绿液「纯滴」一株药草',
+            where: '百草园药田面板 → 有药草的田畦 → 「纯滴催熟」',
+            desc: '选一瓶绿液浇在单株灵药上（只滴 1 滴起步）。一滴纯绿液约能凭空加上百年药龄，这是别人求都求不来的逆天造化。',
+            cost: '绿液每 7 天凝 1 滴；纯滴 1 株耗时很短', canon: '小绿瓶七日一凝绿液，稀释浇草木效果温和，纯滴百年灵药效率极高；切记绿液对活人是剧毒，绝不能入口！',
+            done: (f.pureDrops || 0) > 0 || p.layer >= 4, act: 'open_farm', btn: '去药田滴绿液', card: 'farm', nav: ''
+          }),
+          mkStep({
+            id: 't3', title: '收获第一批催熟的百年灵药',
+            where: '百草园药田面板 → 药龄已够的田畦 → 「收获」',
+            desc: '把纯滴催熟到百年以上的三乌草或黄龙草收进背包。普通药农种几十年都种不出一株，你一次纯滴就有大把百年主料。',
+            cost: '收获后田畦会空出，记得补种下一茬', canon: '百年三乌草、黄龙草是炼制黄龙丹与金髓丸的核心主药。',
+            done: (f.harvests || 0) > 0 || p.layer >= 4,
+            act: 'open_farm', btn: '去收获灵药', card: 'farm', nav: ''
+          }),
+          mkStep({
+            id: 't4', title: '回药庐开炉，炼一炉黄龙丹或金髓丸',
+            where: '中栏行动卡「回药庐打坐修炼 / 炼丹」→ 炼丹区',
+            desc: '选「黄龙丹」（炼气低层冲关主力）或「金髓丸」（肉身气血与真元兼补），投入刚收的百年灵药开炉。炼丹会消耗日子，记得看炉边火候提示。',
+            cost: '每炉耗数日至十余日；主药各需百年灵材', canon: '四灵根吸纳灵气太慢，原著韩立就是靠小瓶灵药无限磕药，硬生生把资质劣势砸平。',
+            done: (f.refines || 0) > 0 || (S.day - ensure(S).startDay >= 12 && (huang + yang) >= 4) || p.layer >= 4, act: 'open_cultivate', btn: '回药庐开炉炼丹', card: 'cultivate', nav: ''
+          })
+        );
+      } else {
+        // 未亲手探明小绿瓶：严格按角色认知指路试瓶与 3 年足龄自种药开炉，绝不透露纯滴/百年参数，也与顶部「未探明」提示自洽
+        steps.push(
+          mkStep(Object.assign({}, bottleDailyStepInfo(S, f), { id: 't2', card: 'bottle' })),
+          mkStep({
+            id: 't3', title: '种够丹方要的 3 年以上三乌草与黄龙草（各备 2 株以上）',
+            where: '百草园药田面板 → 分别种下三乌草与黄龙草 → 浇水护田 → 药龄 ≥3 年后收获',
+            desc: '不用指望什么灵丹妙药，老老实实种田也能开炉！一炉黄龙丹只需三乌草×2（≥3 年药龄）与黄龙草×2（≥3 年药龄）。把两样草分开种，平时勤浇水，等年份到了再收。',
+            cost: '种子几钱银一包；生长需数月时光，等待期间可照常静修或做杂活并行',
+            safeCanon: '原著韩立早年也是一边种药一边摸索药性，并不是只靠一味外物。',
+            done: !!(FRX.Engine.Laws.checkRecipeMaterials && FRX.Engine.Laws.checkRecipeMaterials(p, 'pill_huanglong').ok) || (f.harvests || 0) >= 4 || p.layer >= 4,
+            act: 'open_farm', btn: '去药田种药收料', card: 'farm', nav: ''
+          }),
+          mkStep({
+            id: 't4', title: '回药庐开炉，用自种足年药材炼一炉黄龙丹',
+            where: '中栏行动卡「回药庐打坐修炼 / 炼丹」→ 炼丹区 → 选黄龙丹「开炉炼一炉」',
+            desc: '把种够 3 年以上药龄的三乌草与黄龙草各备齐 2 株，去药庐丹炉开炉炼丹。药龄越足成丹品质越好，不必非等百年灵药。炼好后到「丹药服用」服丹攒真元。',
+            cost: '开炉一炉耗 2 日；服丹留意丹毒（超 60 歇两日）', safeCanon: '丹药自己炼、自己吃，底牌才攥在自己手里。',
+            done: (f.refines || 0) > 0 || p.layer >= 4, act: 'open_cultivate', btn: '回药庐开炉炼丹', card: 'cultivate', nav: ''
+          })
+        );
+      }
       if (prep) {
         steps.push(mkStep({
           id: 't4p', title: '【周全备战】把灵药与丹药底子垫厚一倍再冲关',
-          where: '药田继续纯滴 + 药庐连开几炉',
+          where: bMastered ? '药田继续纯滴 + 药庐连开几炉' : '药田多种几茬足年药 + 药庐连开几炉',
           desc: '别只炼一炉够用就停：多囤几炉黄龙丹、金髓丸，确保突破四层后还剩下一批余粮给后面的大劫留底。',
-          cost: '多用 2~3 滴绿液与数十日药田经营', canon: '超前准备思路：原著韩立资源刚够勉强冲四，你有上帝视角，可以把余粮备成双倍安全垫。',
+          cost: bMastered ? '多用 2~3 滴绿液与数十日药田经营' : '备好足量种子与数十日药田经营', canon: '超前准备思路：原著韩立资源刚够勉强冲四，你有上帝视角，可以把余粮备成双倍安全垫。',
           done: (huang + yang) >= (prep ? 10 : 6) || p.layer >= 4, act: 'open_cultivate', btn: '继续囤丹备粮', card: 'cultivate', nav: ''
         }));
         steps.push(mkStep({
@@ -1235,10 +1268,11 @@
     },
     {
       id: 'j_qxm_escort', source: '宗门 · 七玄门军需房', issuer: '军需管事',
-      title: '门内差事：护送药材到彩霞山', node: 'caimen', nodeName: '彩霞山议事正殿外院', deliverNode: 'caimen',
-      desc: '外院采买的一批伤药急需送往彩霞山总坛药房。差人接下单子，把药篓押送到彩霞山交接即可领脚钱。',
+      title: '门内差事：护送药材到彩霞山', node: 'qingniu', nodeName: '彩霞山议事正殿外院', deliverNode: 'caimen',
+      acceptNodes: ['qingniu', 'shenshou'],
+      desc: '军需房在青牛镇采买栈（及神手谷外院发药处）备了一批伤药急需送往彩霞山总坛药房。须亲自到青牛镇或神手谷外院接下单子押运上路，赶抵彩霞山交接即可领脚钱。',
       deliverOnly: true, need: [], rewardSilver: 22, cooldown: 14, limitDays: 40,
-      rewardText: '人抵彩霞山交货，领脚钱 22 两', rumorBonus: true
+      rewardText: '在青牛镇或神手谷接货，送抵彩霞山交货领脚钱 22 两', rumorBonus: true
     },
     {
       id: 'j_qingniu_letter', source: '市井 · 青牛镇镖行代寄', issuer: '镖行账房',
@@ -1317,7 +1351,12 @@
       }
       const needText = j.need.length ? j.need.map(n => FRX.Data.Items[n.id].name + ' ×' + n.count + '（身上 ' + cnt(p, n.id) + '）').join('、') : (j.actionDays ? '原地做事耗 ' + j.actionDays + ' 日' : '跑一趟送达即可');
       const deliverHere = !act || canDeliverAtNode(S, j).ok || p.location === (j.deliverNode || j.node);
-      return Object.assign({}, j, { status, statusText, cdLeft, needText, hasGoods: hasNeedItems(p, j), deliverHere, activeInfo: act || null });
+      const acceptHere = !j.acceptNodes || j.acceptNodes.includes(p.location);
+      if (status === 'open' && !acceptHere) {
+        const placeNames = (j.acceptNodes || []).map(n => (FRX.Data.Nodes[n] || {}).name || n).join('或');
+        statusText = '需到' + placeNames + '接取';
+      }
+      return Object.assign({}, j, { status, statusText, cdLeft, needText, hasGoods: hasNeedItems(p, j), deliverHere, acceptHere, activeInfo: act || null });
     });
   }
 
@@ -1362,7 +1401,7 @@
 
     if (j.id === 'j_sun_sanwu' || j.id === 'j_sun_huanglong') {
       const sun = S.people.npc_sun;
-      if (sun && sun.rel) sun.rel.affinity = (sun.rel.affinity || 0) + 3;
+      if (sun && sun.rel) sun.rel.affinity = Math.min(100, (sun.rel.affinity || 0) + 3);
     }
     let extraMsg = '';
     if (j.rumorBonus && Actions()) {

@@ -111,6 +111,26 @@
     }
   }
 
+  // 嫩草药槽位（药龄 <10 年或无年份记录）：按药龄从低到高排序，直接定位槽位扣除，杜绝误伤同 id 的百年珍藏老药
+  function tenderHerbSlots(me) {
+    return me.inv.filter(it => it && it.count > 0 && (FRX.Data.Items[it.id] || {}).cat === 'herb' && (it.ageYears || 1) < 10)
+      .slice().sort((a, b) => (a.ageYears || 1) - (b.ageYears || 1));
+  }
+  function consumeTenderHerbs(me, need) {
+    const slots = tenderHerbSlots(me);
+    let total = slots.reduce((s, it) => s + (it.count || 1), 0);
+    if (total < need) return false;
+    let rem = need;
+    for (const it of slots) {
+      if (rem <= 0) break;
+      const take = Math.min(it.count || 1, rem);
+      it.count = (it.count || 1) - take;
+      rem -= take;
+      if (it.count <= 0) { const idx = me.inv.indexOf(it); if (idx >= 0) me.inv.splice(idx, 1); }
+    }
+    return true;
+  }
+
   function dialogueView(S) {
     const st = S.stage, me = S.people[S.playerUid];
     const n = st.npcUid ? S.people[st.npcUid] : null;
@@ -126,14 +146,27 @@
       // 因人而异的个性化交换，而不是三键服务模板！
       if (n.uid === 'npc_lifeiyu') {
         if (invHas('pill_jinsui')) acts.push({ key: 'give_jinsui', label: '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒）' });
-        acts.push({ key: 'spar', label: '跟他讨教几招近身搏击与刀法', sub: '彼此切磋一场，锤炼实战身手（小伤不致命，涨实战经验）' });
-        if (S.people.npc_lifeiyu.chongwan || n.hp < n.maxHp * 0.75) acts.push({ key: 'heal_lifei', label: '主动替他搭脉调理内伤', sub: '用你学到的药理帮他舒缓气血' });
+        const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
+        const hpSoftCap = 120 + (me.layer || 0) * 20;
+        acts.push({ key: 'spar', disabled: spLeft > 0, label: spLeft > 0 ? `刚与厉飞雨切磋完，正在养伤（还需静候 ${spLeft} 日）` : '跟他讨教几招近身搏击与刀法（每 4 日可切磋一回）', sub: spLeft > 0 ? `切磋留下的筋骨伤还没养利索，剩 ${spLeft} 日再切磋——可先打坐修炼或打理药田` : ('彼此切磋锤炼实战身手：4 日一回（当前气血上限 ' + me.maxHp + '，切磋锤炼软顶 ' + hpSoftCap + '，超顶后只涨实战心得；好感每 10 日首次切磋 +3）') });
+        if (S.people.npc_lifeiyu.chongwan || n.hp < n.maxHp * 0.75) acts.push({ key: 'heal_lifei', label: '主动替他搭脉推拿调理气血', sub: '缓其猛药暗伤之症而非立断病根：恢复部分气血，不回满、不清除药毒根源（抽髓暗伤需长久温养）' });
         // 原著第 33~35 章：止痛散换七绝堂武艺与《眨眼剑法》偷谱
         const lt = S.flags.lifeiTrade || { pillStock: 0 };
         const mLv = (k) => (FRX.Engine.Martial ? FRX.Engine.Martial.skillLv(me, k) : 0);
-        const painHerbs = me.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'herb').reduce((s, it) => s + (it.count || 1), 0);
-        const canPain = painHerbs >= 2 || (me.silver || 0) >= 2;
-        acts.push({ key: 'lifei_give_pain', disabled: !canPain, label: '替他配止痛药散压一压练功剧痛（耗 2 株普通草药，或无药时花 2 两银抓药）', sub: canPain ? '他近来常按腰肋、额头冒虚汗却嘴硬不说。配药送暖最结人情（可得 2 份武学交换药份，现存 ' + (lt.pillStock || 0) + ' 份）' : '药篓普通草药不够 2 株（现存 ' + painHerbs + ' 株），银钱也不够 2 两抓药（现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）——先攒药或攒钱' });
+        const painLeft = Math.max(0, 5 - (S.day - (S.flags.lifeiLastPainDay != null ? S.flags.lifeiLastPainDay : -99)));
+        const tenderCnt = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        const stockNow = lt.pillStock || 0;
+        const pillFull = stockNow >= 6;
+        const canHerbBranch = tenderCnt >= 2;
+        const canSilverBranch = (me.silver || 0) >= 2;
+        const canPain = painLeft <= 0 && !pillFull && (canHerbBranch || canSilverBranch);
+        let painSub = '';
+        if (painLeft > 0) painSub = `配好的止痛散药力尚在发挥，厉飞雨让哥哥缓几日再配——还需静候 ${painLeft} 日（可先拿现有药份换武艺或去别处忙）`;
+        else if (pillFull) painSub = `配好的药份人情已攒满 6 份（放在手里久了也搁置，先拿药份请他授武消减一些再配，现存 ${stockNow}/6 份）`;
+        else if (canHerbBranch) painSub = `只用 10 年以下嫩草药（现有 ${tenderCnt} 株，绝不动 10 年以上珍藏灵药），药理练手最高至 60 · 每次得 2 份药份，最多攒 6 份（现存 ${stockNow} 份）`;
+        else if (canSilverBranch) painSub = `药篓 10 年以下嫩草药不足 2 株（仅存 ${tenderCnt} 株），不动用珍藏老药，改花 2 两银抓药 · 现存药份 ${stockNow}/6 份`;
+        else painSub = `嫩草药（10 年以下）只有 ${tenderCnt} 株不足 2 株，银钱也不够 2 两抓药（现有 ${((me.silver || 0).toFixed(1))} 两）——珍藏老药留着自己用，先攒嫩草或攒银`;
+        acts.push({ key: 'lifei_give_pain', disabled: !canPain, label: painLeft > 0 ? `止痛散刚送过一回（还需静候 ${painLeft} 日再配）` : (pillFull ? `药份人情已攒满 6 份（先请他授武消耗药份）` : '替他配止痛药散压一压练功剧痛（耗 2 株 10 年以下嫩草药，或无嫩草时花 2 两银抓药）'), sub: painSub });
         if ((lt.pillStock || 0) >= 1) {
           if (mLv('kuangmang') === 0) acts.push({ key: 'lifei_learn_km', label: '拿药份作谢，请他私授七绝堂《狂蟒劲》', sub: '耗 1 份药份人情 · 刚猛内劲，极吃内家真气配合（在未寻到合适内功时练了威力打折）' });
           if (mLv('chansi') === 0) acts.push({ key: 'lifei_learn_cs', label: '拿药份作谢，请他私授七绝堂《缠丝手》', sub: '耗 1 份药份人情 · 小巧柔劲擒拿，不苛求刚猛内力，讲究指腕巧劲' });
@@ -170,7 +203,8 @@
           acts.push({ key: 'mo_check', disabled: (me.silver || 0) < 2, label: '递上 2 两诊金，请墨神医替自己把把脉看看根骨经络', sub: (me.silver || 0) >= 2 ? '外人求神医问诊需付诊金 2 两（非本门弟子不传功法口诀）' : '需 2 两诊金，你现有 ' + ((me.silver || 0).toFixed(1)) + ' 两，银钱不够' });
         }
       } else if (n.uid === 'npc_jinguang') {
-        acts.push({ key: 'ask_jinguang', label: '假装仰慕仙法，奉承他几句并套问七派仙门的事', sub: '金光上人好面子，三两句吹捧就能让他飘飘然' });
+        const jgLeft = Math.max(0, 5 - (S.day - (S.flags.jgLastChatDay != null ? S.flags.jgLastChatDay : -99)));
+        acts.push({ key: 'ask_jinguang', disabled: jgLeft > 0, label: jgLeft > 0 ? `前日刚奉承过，他正腻歪着呢（还需静候 ${jgLeft} 日）` : '假装仰慕仙法，奉承他几句并套问七派仙门的事', sub: jgLeft > 0 ? `同一套吹捧说多了惹人烦，隔 5 日再登门——还差 ${jgLeft} 日` : '金光上人好面子，三两句吹捧让他飘飘然（5 日内初次进言增进好感）' });
       }
       // 各主顾手头零工（每 8 日一轮份额，耗 2 日实打实出力；冷却置灰写明差额与替代活路）
       const wKey = n.uid;
@@ -298,38 +332,61 @@
           return { ok: true };
         }
         st.log.push('你摸遍袖口也没凑出两粒金髓丸，只得讪讪作罢。'); return { ok: true };
-      case 'spar':
-        const hurt = rng().int(S, 8, 22);
-        me.hp = Math.max(15, me.hp - hurt); me.maxHp += 1; me.combatExp = (me.combatExp || 0) + 5;
-        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 4);
-        st.log.push('你们在后院拉开架势拆了近百招。厉飞雨的刀法又狠又刁，你刚开始只有挨揍的份，后面渐渐学会了在步法间寻找他的死角。虽然被刀背抽得青一块紫一块（气血 -' + hurt + '），但下盘和出手狠辣稳了不少。');
-        return { ok: true };
-      case 'heal_lifei':
-        n.hp = n.maxHp; n.chongwan = null;
-        st.log.push('你让厉飞雨坐定，按孙药师教的推拿与药方给他疏理气机，又配了一服温养气血的汤剂。厉飞雨闷哼一声吐出浊气，活动着肩膀笑道：“还真舒服多了！你这手医术可以啊。”');
-        return { ok: true };
-      case 'lifei_give_pain': {
-        const lt = S.flags.lifeiTrade || (S.flags.lifeiTrade = { pillStock: 0, askedSword: false, gotScroll: false });
-        // 优先消耗背包中数量足够的普通草药各 1~2 株凑满 2 株
-        const herbIds = me.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'herb').map(it => it.id);
-        let haveHerbs = 0;
-        herbIds.forEach(id => { haveHerbs += Sref().countItem(me, id); });
-        if (haveHerbs >= 2) {
-          let rem = 2;
-          for (const id of herbIds) { if (rem <= 0) break; const c = Sref().countItem(me, id); const take = Math.min(c, rem); if (take > 0) { Sref().removeItem(me, id, take); rem -= take; } }
-          me.pharmacology = (me.pharmacology || 20) + 2;
-        } else if ((me.silver || 0) >= 2) {
-          me.silver = +(me.silver - 2).toFixed(2);
-        } else {
-          st.log.push('你摸了摸袖袋，既没凑出两株草药，也掏不出 2 两抓药钱，只得不好意思地笑了笑：“下回配好了再给你送来。”厉飞雨哈哈一笑拍你肩膀：“跟哥哥客气啥，你自己的日子先过宽裕。”');
+      case 'spar': {
+        const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
+        if (spLeft > 0) {
+          st.log.push('厉飞雨按着你肩头笑骂：“前几日才拆完招，筋骨伤还没养好就找上门？磨刀也得分磨石歇一歇！隔 ' + spLeft + ' 日再来。”（切磋冷却中，未耗去时日。）');
           return { ok: false, noTime: true };
         }
+        S.flags.lifeiLastSparDay = S.day;
+        const hurt = rng().int(S, 8, 22);
+        me.hp = Math.max(15, me.hp - hurt);
+        const hpCap = 120 + (me.layer || 0) * 20;
+        const canGrowHp = me.maxHp < hpCap;
+        if (canGrowHp) { me.maxHp += 1; me.combatExp = (me.combatExp || 0) + 5; } else { me.combatExp = (me.combatExp || 0) + 2; }
+        let affTxt = '';
+        if (S.day - (S.flags.lifeiSparAffDay != null ? S.flags.lifeiSparAffDay : -99) >= 10) { S.flags.lifeiSparAffDay = S.day; n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 3); affTxt = '厉飞雨很欣赏你这股不服输的劲头，好感 +3。'; }
+        st.log.push('你们在后院拉开架势拆了近百招。厉飞雨的刀法又狠又刁，你刚开始只有挨揍的份，后面渐渐学会了在步法间寻找他的死角。虽然被刀背抽得青一块紫一块（气血 -' + hurt + '），但下盘和出手狠辣稳了不少（实战经验 +' + (canGrowHp ? 5 : 2) + (canGrowHp ? '、气血上限 +1' : '；当前境界切磋锤炼已达软顶，气血上限不再靠挨打磨加，突破境界才是根本') + '；4 日后可再切磋）。' + affTxt);
+        return { ok: true };
+      }
+      case 'heal_lifei': {
+        const healAmt = 15 + Math.round((me.pharmacology || 20) * 0.5);
+        const beforeHp = n.hp || 0;
+        n.hp = Math.min(n.maxHp, beforeHp + healAmt);
+        st.log.push('你让厉飞雨坐定，用学到的药理推拿穴位给他疏理气机。厉飞雨闷哼一声吐出浊气，脸上青白之气散了几分，苦笑道：“舒服多了……只是那虎狼猛药伤的是根基，靠一副推拿汤药断不了根，得慢慢养。”（气血恢复 +' + (n.hp - beforeHp) + '，药毒/暗伤根源未除）');
+        return { ok: true };
+      }
+      case 'lifei_give_pain': {
+        const lt = S.flags.lifeiTrade || (S.flags.lifeiTrade = { pillStock: 0, askedSword: false, gotScroll: false });
+        const painLeft = Math.max(0, 5 - (S.day - (S.flags.lifeiLastPainDay != null ? S.flags.lifeiLastPainDay : -99)));
+        if (painLeft > 0) {
+          st.log.push('厉飞雨摆摆手笑道：“上一包止痛散还没喝完呢，药力得慢慢化。隔 5 日再给我送罢——你这手艺我记在心里了。”（止痛散冷却中，还需 ' + painLeft + ' 日，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        if ((lt.pillStock || 0) >= 6) {
+          st.log.push('厉飞雨挠头看着你手里药包：“兄弟，你给的药份攒着还没用完呢，再多也放不住！先拿去换我教你两手功夫，回头再配不迟。”（药份已达 6 份上限，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        let usedBranch = '';
+        let pharmGain = 0;
+        const pharmBefore = me.pharmacology || 20;
+        if (consumeTenderHerbs(me, 2)) {
+          usedBranch = '嫩草药';
+          if (pharmBefore < 60) { me.pharmacology = Math.min(60, pharmBefore + 2); pharmGain = +(me.pharmacology - pharmBefore).toFixed(2); }
+        } else if ((me.silver || 0) >= 2) {
+          me.silver = +(me.silver - 2).toFixed(2);
+          usedBranch = '银钱抓药';
+        } else {
+          st.log.push('你翻了翻药篓，10 年以下的嫩草药凑不出 2 株（珍藏高年份灵药不能拿来磨粉糟蹋），袖袋也掏不出 2 两抓药钱，只得笑笑：“下回备齐了再给你送来。”厉飞雨拍你肩膀：“自家兄弟，先紧着你的日子过。”（未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        S.flags.lifeiLastPainDay = S.day;
         lt.painCount = (lt.painCount || 0) + 1;
-        lt.pillStock = (lt.pillStock || 0) + 2;
+        lt.pillStock = Math.min(6, (lt.pillStock || 0) + 2);
         n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + (lt.painCount <= 2 ? 15 : 6));
         n.rel.trust = Math.min(100, (n.rel.trust || 0) + (lt.painCount <= 3 ? 8 : 3));
         n.hp = Math.min(n.maxHp, (n.hp || 80) + 30);
-        st.log.push('你按着药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚他服下后，折磨了他大半年的刀绞剧痛竟真的平了下去。第二天他红着眼眶来寻你，把药包拍在桌上：“兄弟，大恩不言谢！我厉飞雨别的没有，七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + ' 份' + (lt.painCount > 2 ? '；熟稔之后情分细水长流，好感增幅放缓' : '') + '）');
+        st.log.push('你按药理把药材细细捣筛成末，用纸包得严严实实递过去：“厉师兄，你这不像单纯气血虚，倒像是服了虎狼药在硬撑。这包止痛固本的药粉，温水化开睡前喝，能少受许多罪。”厉飞雨眼神一闪，接过纸包的手紧了紧——当晚服下后，折磨了他大半年的刀绞剧痛果真平了下去。第二天他红着眼眶来寻你：“兄弟，大恩不言谢！七绝堂里学来的几手真功夫，以后咱们私下多亲近！”（止痛散药份人情 +2，现存 ' + lt.pillStock + '/6 份 · 5 日冷却已开始' + (usedBranch === '嫩草药' ? '；药理 +2 练手（当前 ' + me.pharmacology + (pharmGain === 0 ? '，粗浅止痛散配伍已达练手上限 60，再高需炼丹或手批精研' : '') + '）' : '；嫩草不足走银钱抓药') + (lt.painCount > 2 ? '；熟稔后情分细水长流，好感增幅放缓' : '') + '）');
         if (FRX.Engine.Homestead) {
           FRX.Engine.Homestead.addTrust(S, 'lifei', 2);
           if ((S.homestead.trust.lifei || 0) >= 4) { me.silver = +((me.silver || 0) + 1).toFixed(1); st.log.push('厉飞雨过意不去，硬把一两碎银塞进你袖袋里贴补药本：“自家兄弟也不能让你老往里倒贴钱！”（贴补一两茶水钱，不抵你抓药的本钱）'); }
@@ -450,12 +507,21 @@
           n.silver -= pay; me.silver = +(me.silver + pay).toFixed(2);
           S.world.moSuspicion = Math.max(0, (S.world.moSuspicion || 20) - 4);
           n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 5);
-          me.pharmacology = (me.pharmacology || 20) + 2;
-          st.log.push('你双手把那株' + (FRX.Data.Items[chosen.id] || {}).name + '奉上，顺带说了说近日四畦药苗的水土成色。墨大夫拈须点头：“根土侍弄得还算干净，没白教你辨认药性。这 ' + pay + ' 两赏钱拿去，缺什么药引子自己添置。”（赏银 +' + pay + ' 两，药理熟练 +2，师父对你的放心增加）');
+          const pharmB4 = me.pharmacology || 20;
+          me.pharmacology = Math.min(95, pharmB4 + 2);
+          st.log.push('你双手把那株' + (FRX.Data.Items[chosen.id] || {}).name + '奉上，顺带说了说近日四畦药苗的水土成色。墨大夫拈须点头：“根土侍弄得还算干净，没白教你辨认药性。这 ' + pay + ' 两赏钱拿去，缺什么药引子自己添置。”（赏银 +' + pay + ' 两，药理熟练 +' + (me.pharmacology - pharmB4) + (me.pharmacology - pharmB4 === 0 ? '（已达药理上限 95）' : '') + '，师父对你的放心增加）');
+          if (S.flags.moProbeBaseExp == null) { S.flags.moProbeBaseExp = me.exp || 0; S.flags.moProbeBaseLayer = me.layer || 0; }
           if (S.day - (S.flags.moLastProbeDoubtDay || -99) >= 10) {
+            const gainedExp = (me.exp || 0) - (S.flags.moProbeBaseExp || 0);
+            const lvUp = (me.layer || 0) > (S.flags.moProbeBaseLayer || 0);
             S.flags.moLastProbeDoubtDay = S.day;
-            me.moDoubt = Math.min(100, me.moDoubt + 8);
-            st.log.push('你把赏银收进怀里正要退下，墨大夫像是随口一问：“对了，最近那《长春功》，气感可还顺？到第几层了？”你答说还在三层打磨，他摩挲茶盖的手停了停，眼里掠过一丝说不清的焦躁，随即又温声笑道：“慢慢磨，功到自然成——只是千万别偷懒，师父盼着你能早日出息。”（这句寻常的鼓励让你后脊莫名有点发凉，「起疑」+8）');
+            S.flags.moProbeBaseExp = me.exp || 0; S.flags.moProbeBaseLayer = me.layer || 0;
+            if (lvUp || gainedExp >= 30) {
+              me.moDoubt = Math.min(100, me.moDoubt + 8);
+              st.log.push('你把赏银收进怀里正要退下，墨大夫像是随口一问：“对了，最近那《长春功》，气感可还顺？为师瞧你近来气息比上回沉实了些……”你心头一凛，答说略有长进，他摩挲茶盖的手停了停，眼里掠过一丝精光，随即又温声笑道：“有长进是好事，说明我没白教你——只是千万别贪快，师父盼着你能早日出息。”（功力进境被他看在眼里，「起疑」+8）');
+            } else {
+              st.log.push('你正要退下，墨大夫只多问了一句田里墒情与夜里睡得可好，见你日日守着药畦、神色本分，便笑着摆摆手：“行了，回去罢，功要练，觉也要睡足。”（修为进境平缓，师父未见异样，本次未涨起疑）');
+            }
           }
         }
         return { ok: true };
@@ -503,10 +569,14 @@
         );
         return { ok: true };
       }
-      case 'ask_jinguang':
-        n.rel.affinity = Math.min(100, n.rel.affinity + 6);
+      case 'ask_jinguang': {
+        const jgLeft = Math.max(0, 5 - (S.day - (S.flags.jgLastChatDay != null ? S.flags.jgLastChatDay : -99)));
+        if (jgLeft > 0) { st.log.push('金光上人打了个哈欠摆摆手：“行了行了，前日那几句好听话老夫还记着呢，有话过几日再来对老夫说。”（隔 5 日方可再次有效叙话，还差 ' + jgLeft + ' 日，未耗去时日。）'); return { ok: false, noTime: true }; }
+        S.flags.jgLastChatDay = S.day;
+        n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 6);
         st.log.push('金光上人被你捧得捻须微笑：“算你有点眼力！仙家手段深不可测，不是我这种入门修士能全看透的——不过嘛，要是手里有张符箓、一件像样点的法器，寻常十个壮汉也近不了身。你以后若有造化去越国升仙大会，自然明白什么叫天外有天。”');
         return { ok: true };
+      }
       case 'tea_listen_stage':
         if (me.silver < 0.2) { st.log.push('茶钱不够，茶博士给你倒了碗白开水：白嫖的话本可不兴听啊。'); return { ok: true }; }
         st.log.push('茶博士一拍醒木开讲：“话说越国仙门七大宗，黄枫谷里剑修多如狗，掩月宗内女仙美如画……”台上讲得热闹，台下几个佩刀汉子低声议论的却是南边黑煞教的邪性传闻。这些真真假假的话，你都默默收进了《听闻录》。');
