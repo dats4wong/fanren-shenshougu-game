@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.8.1 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.9.0 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -3380,7 +3380,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     talisman_jingang: { name: '金刚符', cat: 'talisman', priceLS: 1.5, shield: 45, desc: '低阶护身符，激发一层淡金护膜抵挡兵刃法术。' },
     talisman_yufeng: { name: '御风符', cat: 'talisman', priceLS: 1.2, escapeBonus: 35, desc: '贴于腿上身轻如燕，极利赶路遁逃。' },
     talisman_dingshen: { name: '定神符', cat: 'talisman', priceLS: 3, soulShield: 18, desc: '镇心定神的灵符，于识海迷乱时护住一点灵台清明。' },
-    item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
+    item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', itemTier: 'faqi', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
+    pill_zhuji: { name: '筑基丹', cat: 'pill', pillType: 'zhuji', priceLS: 0, unsellable: true, noShop: true, maxLayer: 13, desc: '以玉髓芝、紫猴花、天灵果三味主药配辅药炼成的夺天地造化之丹，坊市商号明面绝不挂牌出售。须在静室闭关中化开药力冲击筑基天门，连服边际递减；炼气后期方可尝试。' },
+    fabao_lvhuangjian: { name: '绿煌剑（真法宝）', cat: 'fabao', itemTier: 'fabao', priceLS: 5000, power: 460, mpCost: 90, focusCost: 1.0, noShop: true, sealedUntilJiedan: true, desc: '剑身流转幽绿寒芒的上古修仙者法宝残器，内嵌原主神识烙印，绝非炼气、筑基修士所能驱使。结丹之前无可炼化入体，只可收入储物袋封存待结丹。' },
     fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 800, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '万宝楼（田掌柜）镇楼符宝，符纸绘金色长砖，封存结丹修士法宝威能。原著韩立以两株千年灵草（千年黄精芝等）换得；炼气期无法神凝炼法仅能发挥十之一二威能，威能耗尽即作废，绝非寻常坊市贱卖之物。' },
     fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 
@@ -3684,6 +3686,18 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   ];
 
   // 本地生活型小 NPC（用来填充场景活人感与三件套对话，可攀谈、买卖、留痕）
+  // Person 六件套中的稳定人格与身份特质（由 State.ensurePersonFields 幂等注入所有新老档具名 NPC）
+  FRX.Data.NPC_TRAITS = {
+    npc_hanli: { aliases: ['韩师弟', '韩神医'], functionSlot: '神手谷医徒与潜在的小瓶之主', uniqueCore: '韩立本人与小绿瓶秘密', fear: '秘密暴露引来仙家追杀、身边亲人受牵连', bottomLine: '绝不主动暴露小绿瓶与真实修为底牌' },
+    npc_mo: { aliases: ['墨大夫', '墨神医'], functionSlot: '神手谷之主与夺舍谋局者', uniqueCore: '识海残魂余子童的秘密与墨府亲女', fear: '肉身阳寿先尽、夺舍反噬魂飞魄散', bottomLine: '绝不在未备足把握前提前撕破师徒脸皮' },
+    npc_lifeiyu: { aliases: ['厉师兄', '厉公子'], functionSlot: '七玄门外门精锐与武道尖子', uniqueCore: '偷服抽髓丸的秘密与同生共死的兄弟情', fear: '抽髓丸秘密暴露被门规处置、骨痛废掉武功', bottomLine: '绝不拿兄弟性命去换自己苟活' },
+    npc_mafu: { aliases: ['马副门主'], functionSlot: '七玄门副门主与玄阴指一脉首领', uniqueCore: '玄阴指寒毒传承与门内派系班底', fear: '门内失势被李长老一脉清算', bottomLine: '绝不在野狼帮未除尽时公开火并本门嫡系' },
+    npc_sun: { aliases: ['孙老药师', '孙先生'], functionSlot: '青牛镇回春堂坐馆药师', uniqueCore: '炮炙手札心血与投军十年的独子', fear: '一生医术心得失传、独子战死异乡', bottomLine: '不拿假药劣药糊弄镇上病人' },
+    npc_jinguang: { aliases: ['金光仙长', '秦叶岭叶家仙人'], functionSlot: '受重金礼聘的散修供奉', uniqueCore: '黑匣剑符与护体金光符的底牌', fear: '底牌灵力被更高明的修士隔空抹去', bottomLine: '绝不为凡人帮派卖命到赔上自己仙路性命' },
+    npc_yanshi: { aliases: ['严夫人', '墨府主母'], functionSlot: '嘉元城墨府主事之人', uniqueCore: '女儿墨彩环与陪嫁暖阳宝玉', fear: '独霸山庄与魔道仇家吞并墨府、女儿遭祸', bottomLine: '绝不拿女儿安危和命根嫁妆去赌陌路人的许诺' },
+    npc_ouyang: { aliases: ['欧阳庄主', '怒狮欧阳飞天'], functionSlot: '独霸山庄之主与越南武林霸主', uniqueCore: '横练霸王甲与吴剑鸣这枚暗棋', fear: '横练罩门被破、霸主基业一朝崩塌', bottomLine: '绝不对墨府余孽真正低头称臣' }
+  };
+
   FRX.Data.LOCAL_FOLK = {
     qingniu: [
       { id: 'folk_liu', name: '茶博士老柳', role: '悦来茶棚掌柜兼说书人', age: 62, desire: '多听几段江湖秘闻好给茶客下酒', secret: '其实是把真消息卖给过路仙人的眼线', relationText: '一张嘴皮子把镜州半城消息都搅在他嘴里' },
@@ -3720,8 +3734,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     },
     {
       id: 'era_heisha_undercurrent', type: 'structural', name: '越京黑煞教暗流渐涌',
-      trigger: (S) => S.day >= 300,
-      once: false, interval: 260, maxFire: 3, region: 'yuejing',
+      trigger: (S) => S.day >= 14 * 365, // 韩立约 24 岁段：七派表面平稳期越京地下血祭网络方始暗中活动（修 10.8 岁误触发锚点）
+      once: false, interval: 520, maxFire: 3, region: 'yuejing',
       textWorld: '遥远的越国京城方向传来几桩怪谈：一些在茶楼里谈论灵丹妙药的江湖术士忽然人间蒸发，城门口却贴出了“严访妖言惑众之徒”的皇榜。',
       rumors: [
         { text: '“走南线的商客说，越京贵人们最近迷上了一种能白日飞升的仙丹，半夜王府里常传出念经似的怪声。”', truth: true },
@@ -3905,7 +3919,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       S.playerUid = cfg.uid;
       addLifeLog(S, cfg.uid, '越历六十四年秋，你年满十五岁。山间日子清苦，可你心里藏着从戏文和梦境外听来的话——这世上的仙家，是真的有。');
     }
-    return S;
+    return hydrateState(S);
   }
 
   // 民间模糊「根骨传闻」：乡野道听途说，不是测灵结论（无灵根也有 25% 被江湖相士哄骗的几率，不作真凭实据）
@@ -3959,6 +3973,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       dead: false, deathDay: null, deathCause: '', soulOwnerName: nm, imprintsLeft: [], notesRead: {}, bioTrace: ''
     };
     S.people[uid] = p;
+    ensurePersonFields(p);
     return p;
   }
 
@@ -3971,7 +3986,14 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const itemsDef = FRX.Data.Items;
     if (id === 'item_shenxian_ling') throw new Error('升仙令必须通过 setShenxianOwner 唯一账本流转');
     if (id === 'item_bottle') throw new Error('小绿瓶必须通过 world.bottle.ownerUid 唯一实体流转');
-    const stackable = itemsDef[id] && itemsDef[id].cat !== 'book';
+    const stackable = itemsDef[id] && itemsDef[id].cat !== 'book' && itemsDef[id].cat !== 'fabao';
+    if (stackable && id === 'pill_zhuji') {
+      const b = (extra && extra.batch) || 'sect_grant';
+      const found = p.inv.find(x => x.id === id && (x.batch || 'sect_grant') === b);
+      if (found) { found.count += count; ensurePersonFields(p); syncZhujiBagLedger(p); return; }
+      p.inv.push({ id, count, batch: b });
+      ensurePersonFields(p); syncZhujiBagLedger(p); return;
+    }
     if (stackable && !extra) {
       const found = p.inv.find(x => x.id === id && !x.ageYears);
       if (found) { found.count += count; return; }
@@ -4050,12 +4072,184 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     };
     S.people[uid] = p;
     if (!opts.noTrack && S.lifeIndex) S.lifeIndex.push(uid);
+    ensurePersonFields(p);
     return p;
+  }
+
+
+  // ==================== v0.9.0 Person 六件套账本与筑基批次（纯字段幂等，绝不消耗 rng 主序列） ====================
+  const ZHUJI_BATCH_ORDER = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'];
+  function emptyZhujiLedger() {
+    const o = { attempts: 0, fails: 0 };
+    ZHUJI_BATCH_ORDER.forEach(b => { o[b] = { got: 0, used: 0 }; });
+    return o;
+  }
+  function ensureZhujiLedger(p) {
+    if (!p.zhujiLedger || typeof p.zhujiLedger !== 'object') p.zhujiLedger = emptyZhujiLedger();
+    ZHUJI_BATCH_ORDER.forEach(b => {
+      if (!p.zhujiLedger[b]) p.zhujiLedger[b] = { got: 0, used: 0 };
+    });
+    if (p.zhujiLedger.attempts == null) p.zhujiLedger.attempts = 0;
+    if (p.zhujiLedger.fails == null) p.zhujiLedger.fails = 0;
+    return p.zhujiLedger;
+  }
+  function ensurePersonFields(p) {
+    if (!p || typeof p !== 'object') return p;
+    if (!p.rel || typeof p.rel !== 'object') p.rel = { affinity: 0, trust: 0, debt: 0, grudge: 0 };
+    ['affinity', 'trust', 'debt', 'grudge'].forEach(k => { if (p.rel[k] == null) p.rel[k] = 0; });
+    if (p.rel.resentment != null && !p._resentMerged) {
+      if (!p.rel.grudge) p.rel.grudge = p.rel.resentment;
+      p._resentMerged = true;
+    }
+    const tr = (FRX.Data.NPC_TRAITS && FRX.Data.NPC_TRAITS[p.uid]) || null;
+    if (tr) {
+      if (!p.aliases) p.aliases = tr.aliases.slice();
+      if (p.fear == null) p.fear = tr.fear;
+      if (p.bottomLine == null) p.bottomLine = tr.bottomLine;
+      if (p.functionSlot == null) p.functionSlot = tr.functionSlot;
+      if (p.uniqueCore == null) p.uniqueCore = tr.uniqueCore;
+    }
+    if (!Array.isArray(p.aliases)) p.aliases = [];
+    if (p.fear == null) p.fear = '';
+    if (p.bottomLine == null) p.bottomLine = '';
+    if (p.functionSlot == null) p.functionSlot = p.role || '';
+    if (p.uniqueCore == null) p.uniqueCore = '';
+    if (!Array.isArray(p.lifeLedger)) p.lifeLedger = [];
+    if (!p.cognition || typeof p.cognition !== 'object') p.cognition = {};
+    if (!Array.isArray(p.locationTimeline)) p.locationTimeline = [];
+    if (p.travel === undefined) p.travel = null;
+    if (!Array.isArray(p.intents)) p.intents = [];
+    if (!p.intentCooldowns || typeof p.intentCooldowns !== 'object') p.intentCooldowns = {};
+    ensureZhujiLedger(p);
+    if (p.chouSui === undefined && p.uid === 'npc_lifeiyu') {
+      p.chouSui = { active: true, pain: 22, unrelievedMonths: 0 };
+    }
+    return p;
+  }
+
+  function hydrateState(S) {
+    if (!S || typeof S !== 'object') return S;
+    if (S.people && typeof S.people === 'object') {
+      Object.keys(S.people).forEach(k => ensurePersonFields(S.people[k]));
+    }
+    if (!S.world || typeof S.world !== 'object') S.world = {};
+    if (S.world.intentSeq == null) S.world.intentSeq = 1;
+    if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
+    if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];
+    if (!Array.isArray(S.graves)) S.graves = [];
+    return S;
+  }
+
+  function addLifeLedger(S, p, entry) {
+    if (!p) return;
+    ensurePersonFields(p);
+    const e = entry || {};
+    const rec = {
+      day: S.day,
+      age: Math.round(ageOf(p, S.day) * 10) / 10,
+      kind: e.kind || 'pre_363',
+      tag: e.tag || '日常',
+      text: String(e.text || '')
+    };
+    p.lifeLedger.unshift(rec);
+    if (p.lifeLedger.length > 80) p.lifeLedger.length = 80;
+    if (e.mirror !== false && FRX.Engine.State && FRX.Engine.State.addLifeLog) {
+      FRX.Engine.State.addLifeLog(S, p.uid, (e.tag ? '【' + e.tag + '】' : '') + rec.text);
+    }
+  }
+
+  function learnSecret(p, key, sourceUid, S, confidence) {
+    ensurePersonFields(p);
+    const c = p.cognition[key];
+    if (c && c.learnedDay <= S.day && !c.forgotten) return;
+    p.cognition[key] = { learnedDay: S.day, sourceUid: sourceUid || null, confidence: confidence == null ? 0.7 : confidence, forgotten: false };
+  }
+
+  // 通用唯一信物归属接口：内部复用 setShenxianOwner，保持 world.shenxianLing.ownerId 唯一真相源
+  function transferL1Item(S, itemId, toOwnerId, note) {
+    if (itemId === 'item_shenxian_ling') return setShenxianOwner(S, toOwnerId, note);
+    return { ok: false, msg: '未登记的 L1 唯一信物：' + itemId };
+  }
+
+  // 背包内各批次筑基丹真实数量对齐账本（got = used + 背包现存，恒等守恒不印钞）
+  function syncZhujiBagLedger(p) {
+    const z = ensureZhujiLedger(p);
+    ZHUJI_BATCH_ORDER.forEach(b => { z[b].got = z[b].used; });
+    (p.inv || []).forEach(it => {
+      if (it.id !== 'pill_zhuji') return;
+      const b = ZHUJI_BATCH_ORDER.indexOf(it.batch) >= 0 ? it.batch : 'sect_grant';
+      z[b].got += (it.count || 0);
+    });
+    return z;
+  }
+
+  function grantZhujiPill(S, p, count, batch) {
+    ensurePersonFields(p);
+    const b = ZHUJI_BATCH_ORDER.indexOf(batch) >= 0 ? batch : 'sect_grant';
+    const n = Math.max(0, Math.floor(count || 0));
+    if (!n) return { ok: false, msg: '粒数无效' };
+    const ex = p.inv.find(x => x.id === 'pill_zhuji' && (ZHUJI_BATCH_ORDER.indexOf(x.batch) >= 0 ? x.batch : 'sect_grant') === b);
+    if (ex) ex.count = (ex.count || 0) + n;
+    else p.inv.push({ id: 'pill_zhuji', count: n, batch: b });
+    syncZhujiBagLedger(p);
+    return { ok: true, msg: '入账筑基丹 ' + n + ' 粒（批次：' + b + '）' };
+  }
+
+  // 按批次顺序扣除筑基丹：loot_lu → sect_grant → self_refined → unknown_4th，并同步背包实物
+  function consumeZhujiBatch(p, count) {
+    const z = ensureZhujiLedger(p);
+    const n = Math.max(0, Math.floor(count || 0));
+    if (countItem(p, 'pill_zhuji') < n) return { ok: false, msg: '背包筑基丹不足' };
+    let rem = n;
+    const usedBatches = {};
+    for (const b of ZHUJI_BATCH_ORDER) {
+      if (rem <= 0) break;
+      let left = rem;
+      const stacks = p.inv.filter(x => x.id === 'pill_zhuji' && (ZHUJI_BATCH_ORDER.indexOf(x.batch) >= 0 ? x.batch : 'sect_grant') === b);
+      for (const st of stacks) {
+        if (left <= 0) break;
+        const take = Math.min(st.count || 0, left);
+        st.count -= take; left -= take; rem -= take;
+        if (take > 0) usedBatches[b] = (usedBatches[b] || 0) + take;
+      }
+    }
+    p.inv = p.inv.filter(x => !(x.id === 'pill_zhuji' && (x.count || 0) <= 0));
+    Object.keys(usedBatches).forEach(b => { z[b].used += usedBatches[b]; });
+    syncZhujiBagLedger(p);
+    return { ok: true, usedBatches };
+  }
+
+  // 非搜身时点遗物结算：将死者未被搜走的普通遗物归入墓碑 buriedItems，绝不碰小绿瓶与升仙令指针（除非已是归属目标）
+  function settleCorpseRemains(S, deadP, opts) {
+    if (!deadP || deadP._remainsSettled) return { ok: false, msg: '已结算或无此人' };
+    opts = opts || {};
+    if (!opts.ignoreActiveLoot && S.stage && (S.stage.deadUid === deadP.uid) && S.stage.type === 'combat') return { ok: false, msg: '搜身尚未结束' };
+    const grave = (S.graves || []).find(g => g.id === deadP.graveId || g.personUid === deadP.uid);
+    let moved = 0;
+    const remainSilver = Number(deadP.silver || 0);
+    if (remainSilver > 0) {
+      const dropSilver = +(remainSilver * 0.3).toFixed(2);
+      deadP.silver = +(remainSilver - dropSilver).toFixed(2);
+      if (grave) { grave.silverLeft = +(grave.silverLeft || 0) + dropSilver; }
+    }
+    if (Array.isArray(deadP.inv) && deadP.inv.length) {
+      const keep = [];
+      deadP.inv.forEach(it => {
+        if (it.id === 'item_shenxian_ling' || it.id === 'item_bottle' || it.id === 'book_sun_notes') { keep.push(it); return; }
+        if (grave) grave.buriedItems.push(Object.assign({}, it));
+        moved++;
+      });
+      deadP.inv = keep;
+    }
+    deadP._remainsSettled = true;
+    return { ok: true, moved };
   }
 
   FRX.Engine.State = {
     createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
-    ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay
+    ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay,
+    ensurePersonFields, hydrateState, addLifeLedger, learnSecret, transferL1Item,
+    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -4141,6 +4335,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const D = FRX.Data.Items[pillId];
     if (!D || D.cat !== 'pill') return { ok: false, msg: '这不是能服用的丹药。' };
     if (Sref().countItem(p, pillId) <= 0) return { ok: false, msg: '你的身上没有' + D.name + '了。' };
+    if (D.pillType === 'zhuji') return { ok: false, redirect: 'zhuji', msg: '筑基丹是夺天地造化的冲关重药，不可当寻常补药囫囵吞服！须在静室闭关三月徐徐化开药力叩击天门（请去「修炼·吐纳炼丹」面板下方的筑基冲关处）。' };
     Sref().removeItem(p, pillId, 1);
     if (D.pillType === 'detox_outer') {
       p.outerPoison = 0;
@@ -4768,12 +4963,117 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     return { kind: 'strike' };
   }
 
+
+  // ==================== v0.9.0 真法宝封存权限闸（方案 A）与筑基冲关闭环 ====================
+  function canUseItem(S, p, itemId, mode) {
+    mode = mode || 'use';
+    const def = FRX.Data.Items[itemId];
+    if (!def) return { ok: false, code: 'missing_item', msg: '查无此物。' };
+    // 真法宝（cat === 'fabao'）：结丹期之前不可炼化入体、不可外部驱使，只可封存；古宝与符宝不受此禁
+    if (def.cat === 'fabao') {
+      const highEnough = p && (p.realm === '结丹' || p.realm === '元婴' || p.realm === '化神');
+      if (!highEnough && (mode === 'battle' || mode === 'refine' || mode === 'equip' || mode === 'use' || mode === 'strike')) {
+        return {
+          ok: false,
+          code: 'sealed_until_jiedan',
+          msg: '筑基期尚无炼化法宝之能，只可封存待结丹——「' + def.name + '」内嵌结丹修士神识烙印，炼气、筑基修士不可炼化入体，亦不可强行外驭，只能收入储物袋封存。'
+        };
+      }
+      if (!highEnough && mode === 'seal') return { ok: true, code: 'sealed', msg: '已将真法宝封存收好，待结丹后炼化。' };
+      return { ok: true, code: 'allowed', msg: '' };
+    }
+    return { ok: true, code: 'allowed', msg: '' };
+  }
+
+  const ZHUJI_BASE_PILL = { four: 0.08, triple: 0.25, double: 0.40, tian: 0.55, five: 0.05 };
+  const ZHUJI_BARE_PILL = { four: 0.02, triple: 0.06, double: 0.12, tian: 0.20, five: 0.01 };
+
+  // 筑基成功率预估（UI 预览与 attemptZhuji 结算共用同一纯函数，所见即所得）
+  function zhujiChanceEstimate(p, pillCount) {
+    const n = Math.max(0, Math.min(8, Math.floor(pillCount || 0)));
+    const rk = (p && p.rootKey) || 'four';
+    if (n === 0) return ZHUJI_BARE_PILL[rk] != null ? ZHUJI_BARE_PILL[rk] : 0.02;
+    const base1 = ZHUJI_BASE_PILL[rk] != null ? ZHUJI_BASE_PILL[rk] : 0.08;
+    // 前 3 颗连服概率边际递减（第2颗+65%系数、第3颗+40%系数）；第 4～8 颗单颗直接概率提升趋微（每颗仅 +0.8%）
+    let mult = 1;
+    if (n >= 2) mult += 0.65;
+    if (n >= 3) mult += 0.40;
+    const extraDirect = n >= 4 ? (n - 3) * 0.008 : 0;
+    // 第 4～8 颗药力破壁积累（韩立四灵根连服 8 粒正史路径调和）：13 层圆满每颗 +8.5% 破壁权重，未满 13 层减半
+    const surgePer = p && p.layer >= 13 ? 0.085 : 0.0425;
+    const surge = n >= 4 ? (n - 3) * surgePer : 0;
+    const perfectBonus = (p && p.layer >= 13) ? 0.04 : 0;
+    const zhaPenalty = (p && (p.danZha || 0) > 70) ? 0.06 : 0;
+    const familiarBonus = Math.min(0.06, ((p && p.zhujiLedger && p.zhujiLedger.fails) || 0) * 0.02);
+    return Math.max(0.01, Math.min(0.85, +(base1 * mult + extraDirect + surge + perfectBonus - zhaPenalty + familiarBonus).toFixed(4)));
+  }
+
+  function layerSubStage(layer) {
+    if (layer >= 13) return '圆满';
+    if (layer >= 11) return '后期';
+    if (layer >= 8) return '后期';
+    if (layer >= 4) return '中期';
+    return '初期';
+  }
+
+  // 筑基丹闭关冲关：耗 90 天时钟、按批次扣丹；失败不无理由爆体，最多掉 1 层且不跌破炼气 10 层
+  function attemptZhuji(S, p, pillCount) {
+    if (!S || !p) return { ok: false, msg: '人物或世界数据缺失。' };
+    const n = Math.max(1, Math.min(8, Math.floor(pillCount || 1)));
+    if (p.realm !== '炼气') return { ok: false, msg: p.realm === '筑基' ? '你已筑基功成，无需再服筑基丹冲关。' : '尚未引气入体，谈何筑基。' };
+    if (p.layer < 10) return { ok: false, msg: '炼气后期（十层起）真元方堪一用——你当前炼气 ' + p.layer + ' 层，强服筑基丹只会白白浪费灵丹冲伤经脉。' };
+    if (Sref().countItem(p, 'pill_zhuji') < n) return { ok: false, msg: '背包里的筑基丹不足 ' + n + ' 粒。' };
+    if (p.travel) return { ok: false, msg: '你正在赶路途中，须寻一处安稳静室落脚方能闭死关冲击筑基。' };
+    if ((p.hp || 0) < (p.maxHp || 100) * 0.5) return { ok: false, msg: '伤势过重、气血两亏，先静养调理至五成气血以上再冲关。' };
+
+    const prob = zhujiChanceEstimate(p, n);
+    const usedRes = Sref().consumeZhujiBatch(p, n);
+    Sref().ensureZhujiLedger(p);
+    p.zhujiLedger.attempts += 1;
+
+    const Clock = FRX.Engine.Clock;
+    if (Clock && Clock.advanceDays) Clock.advanceDays(S, 90, { mode: 'zhuji' });
+    if (p.dead) return { ok: false, dead: true, msg: '闭关冲关三月期间你因旧疾或寿元耗尽离世，筑基之梦成空。' };
+
+    if (rng().chance(S, prob)) {
+      p.realm = '筑基'; p.layer = 0; p.subStage = '初期'; p.exp = 0;
+      p.maxMp = Math.round((p.maxMp || 200) * 3.2 + 120); p.mp = p.maxMp;
+      p.maxHp = Math.round((p.maxHp || 150) * 1.6 + 80); p.hp = p.maxHp;
+      p.spiritSense = Math.round((p.spiritSense || 40) * 1.8);
+      p.lifespanYears = Math.max(p.lifespanYears || 0, 240);
+      p.knownLayer = 0; p.hasHiddenLayer = false;
+      p.danZha = Math.min(100, (p.danZha || 0) + 8 * n);
+      Sref().addLifeLedger(S, p, { tag: '筑基功成', text: p.name + '闭关三月连服筑基丹 ' + n + ' 粒，一举轰开天门踏入筑基初期（寿元大增，真元液化）。' });
+      return { ok: true, success: true, prob, pillCount: n, days: 90, msg: '三月闭死关，' + n + ' 粒筑基丹的药力如惊涛拍岸——丹田真元终于液化成溪！你一举冲破筑基天门，踏入【筑基初期】！寿元大涨、神识倍增，体内丹毒亦随暴涨的药力有所淤积。' };
+    }
+
+    p.zhujiLedger.fails += 1;
+    p.danZha = Math.min(100, (p.danZha || 0) + 10 * n);
+    const severe = p.danZha > 85 || n >= 6;
+    let layerLost = 0;
+    if (severe && p.layer > 10) {
+      p.layer -= 1; layerLost = 1; p.exp = 0;
+      p.subStage = layerSubStage(p.layer);
+      p.knownLayer = Math.min(p.knownLayer || p.layer, p.layer);
+    } else {
+      p.exp = Math.round((p.exp || 0) * 0.6);
+    }
+    p.hp = Math.max(1, Math.round(p.maxHp * 0.7));
+    const familiar = Math.min(6, p.zhujiLedger.fails * 2);
+    Sref().addLifeLedger(S, p, { tag: '筑基受挫', text: p.name + '闭关服筑基丹 ' + n + ' 粒冲击筑基未果，药力反震伤损元气（丹毒与修为受损）。' });
+    return {
+      ok: true, success: false, prob, pillCount: n, days: 90, layerLost,
+      msg: '药力冲击天门三月，终究差了最后一线火候！丹力反震让你经脉剧痛、元气大伤（休养至七成气血' + (layerLost ? '，修为折损跌落 1 层，退回炼气 ' + p.layer + ' 层' : '，本层修为有所折损但未掉层') + '，未至爆体亡命之地。）服药次数已记入账本，熟悉关隘后下次再冲把握微增（当前关隘熟悉 +' + familiar + '%）。'
+    };
+  }
+
   FRX.Engine.Laws = {
     ROOT_COEFF, TRUE_ROOT_LABEL, rootKnowledgeOf, rootStatusText, LAYER_EXP, LAYER_CN, realmLabel, lifespanForLayer, enterQi, dailyCultivateExp, refineRateFor,
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
     sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
-    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao
+    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao,
+    canUseItem, zhujiChanceEstimate, attemptZhuji
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -5485,7 +5785,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     }
 
     // 2) 韩立日常修炼（有丹吃药冲层，四层墙对他有丹突破）
-    if (hl.realm === '炼气' && hl.layer < 10) {
+    if (hl.realm === '炼气' && hl.layer < 13) {
       const envQi = (FRX.Data.Nodes[hl.location] && FRX.Data.Nodes[hl.location].qi) || 0.6;
       const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
       const canEat = pId && (S.day % 14 === 0);
@@ -5647,7 +5947,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         const rs = S.world.regionState[b.region];
         if (b.warDelta) rs.warLevel = Math.min(4, (rs.warLevel || 0) + b.warDelta);
         if (b.warLevelSet != null) rs.warLevel = b.warLevelSet;
-        if (b.priceMult) rs.priceMult = b.priceMult;
+        if (b.priceMult) {
+          rs.priceMult = b.priceMult;
+          // 全国大势（region: 'yueguo'）物价修正同步作用于所有实际地图节点所属地区，修复 5 节点商店吃不到涨价 bug
+          if (b.region === 'yueguo') {
+            Object.keys(S.world.regionState).forEach(rk => { S.world.regionState[rk].priceMult = b.priceMult; });
+          }
+        }
         if (b.factionChange) rs.faction = b.factionChange;
       }
       // 传闻按玩家所在地域距离投递（韩立若在北凉，越国旧地的事有延迟才听说）
@@ -5727,6 +6033,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   }
 
   function tickDaily(S, report) {
+    if (FRX.Engine.Intent && FRX.Engine.Intent.tickDaily) FRX.Engine.Intent.tickDaily(S);
+    if (FRX.Engine.Intent && FRX.Engine.Intent.tickMonthly && Math.floor(S.day / 30) !== Math.floor((S.day - 1) / 30)) FRX.Engine.Intent.tickMonthly(S);
     tickEraBeats(S);
     tickWolfWarTrigger(S, report);
     tickHanLiLife(S, false); // 与玩家在世时完全一致的后台推进，跨世快进绝不缩水
@@ -5750,6 +6058,424 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   }
 
   FRX.Engine.WorldTick = { tickDaily, killOuyang, resolveRemoteWolfWar, runHanLiDuoSheResolution };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+
+/* ===== module: engine/intent.js ===== */
+/* 中层第 2 层：通用月度意图引擎（v0.9.0）——状态机护栏、预算上限、失败冷却、重试上限、真实行程移动。
+   铁律：引擎内部所有随机判断一律走独立确定性散列 detHash，绝不调用 FRX.Engine.rng 消耗主世界随机序列，
+        从而保证 700 次纯旁观正史基线与 B 组 100 次理性韩立基线的随机序列零漂移。 */
+(function (root) {
+  'use strict';
+  const FRX = root.FRX = root.FRX || {};
+  FRX.Engine = FRX.Engine || {};
+  const Sref = () => FRX.Engine.State;
+
+  const INTENT_DEFAULTS = {
+    budgetNetRatio: 0.50,          // 求购预算上限：当月可支配净资产的 50%
+    hoardNetRatio: 0.30,           // 囤货类预算上限：30%
+    expireMonths: 3,               // 默认 3 个月未推进自动放弃
+    maxRetries: 2,                 // 同一意图失败最多重试 2 次即强制终止改道
+    normalCooldownMonths: [3, 6],  // 普通求购失败冷却 3~6 个月
+    painLastDoseSuppressDays: 35,  // 35 天内服过止痛散（含玩家赠送）不外出求药
+    painAttackThreshold: 50,       // 骨痛达到此阈值触发强烈求药意图
+    chouSuiLifespanBase: 62,       // 厉飞雨基础寿元上限
+    chouSuiLifespanFloor: 42,      // 折寿下限保护：前 21 年正史窗口内绝不无故早夭
+    chouSuiLifespanDropPerMonths: 6, // 每累计半年未止痛折寿 1 岁上限
+    marketMonthLimitAge40: 4,      // 40~199 年灵药每店每月正价收购上限 4 株
+    marketQuarterLimitAge200: 1,   // ≥200 年灵药每店每季度正价收购上限 1 株
+    marketOverRatio40: 0.6,        // 超配额压价至原回收估价 60%
+    marketOverRatio200: 0.5,       // ≥200 年超配额压价至 50%
+    travelEnabled: true,
+    painEnabled: true
+  };
+
+  // 8 人试验田池：全部建六件套账本；其中韩立/墨居仁/金光上人因墨劫夺舍与野狼帮主线因果保护只建账不跑自主交易移动
+  const EXPERIMENT_POOL = ['npc_hanli', 'npc_mo', 'npc_lifeiyu', 'npc_mafu', 'npc_sun', 'npc_jinguang', 'npc_yanshi', 'npc_ouyang'];
+  const DECISION_UIDS = ['npc_lifeiyu', 'npc_mafu', 'npc_sun', 'npc_yanshi', 'npc_ouyang'];
+
+  function detHash(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967296;
+  }
+
+  function monthIndex(S) { return Math.floor((S.day || 0) / 30); }
+
+  function ensureShopTill(S) {
+    S.world.shopTill = S.world.shopTill || { pharmacy_qingniu: { revenue: 0, spent: 0 }, general: { revenue: 0, spent: 0 } };
+    return S.world.shopTill;
+  }
+
+  function startTravel(S, p, toNode, intent, note) {
+    if (!INTENT_DEFAULTS.travelEnabled || p.travel || p.dead || p.location === toNode) return false;
+    const fp = FRX.Data.findPath ? FRX.Data.findPath(p.location, toNode) : { walkDays: 4 };
+    const days = Math.max(1, (fp && fp.walkDays) || 4);
+    p.travel = { from: p.location, to: toNode, departDay: S.day, arriveDay: S.day + days, purpose: intent ? intent.intentId : 'errand', note: note || '' };
+    p.locationTimeline.unshift({ day: S.day, place: p.location, note: '启程前往' + nodeName(toNode) + '（预计 ' + days + ' 日）：' + (note || '') });
+    if (p.locationTimeline.length > 60) p.locationTimeline.length = 60;
+    Sref().addLifeLedger(S, p, { tag: '远行', text: p.name + '动身离开原处，前往' + nodeName(toNode) + '（约需 ' + days + ' 天）：' + (note || '办事'), mirror: false });
+    return true;
+  }
+
+  function nodeName(id) { return (FRX.Data.Nodes && FRX.Data.Nodes[id] && FRX.Data.Nodes[id].name) || id || '外处'; }
+
+  function makeIntent(S, p, type, extra) {
+    const seq = (S.world.intentSeq = (S.world.intentSeq || 1) + 1);
+    return Object.assign({
+      intentId: 'int_' + seq + '_' + monthIndex(S),
+      type,
+      state: 'proposed',
+      targetId: null,
+      targetNode: null,
+      qty: 1,
+      budgetCap: 0,
+      minCost: 0,
+      spent: 0,
+      createdDay: S.day,
+      createdMonth: monthIndex(S),
+      expireMonths: INTENT_DEFAULTS.expireMonths,
+      retries: 0,
+      maxRetries: INTENT_DEFAULTS.maxRetries,
+      cooldownUntilDay: 0,
+      terminateOn: ['self_dead', 'target_dead', 'out_of_region', 'need_satisfied', 'budget_below_min', 'expired'],
+      lastProgressDay: S.day,
+      note: ''
+    }, extra || {});
+  }
+
+  function pushIntent(p, it) {
+    it.state = 'active';
+    p.intents.push(it);
+    if (p.intents.length > 4) p.intents = p.intents.slice(-4); // 只保留最近活跃意图，旧历史在 lifeLedger 中
+    return it;
+  }
+
+  function endIntent(S, p, it, state, reason, cooldownMonths) {
+    if (it.state === 'resolved' || it.state === 'failed' || it.state === 'aborted') return;
+    it.state = state;
+    it.endDay = S.day;
+    it.endReason = reason || '';
+    if (cooldownMonths != null && cooldownMonths > 0) {
+      it.cooldownUntilDay = S.day + Math.round(cooldownMonths * 30);
+      p.intentCooldowns[it.type] = it.cooldownUntilDay;
+    }
+    // 移出活跃数组，只留账本痕迹
+    const idx = p.intents.indexOf(it);
+    if (idx >= 0) p.intents.splice(idx, 1);
+  }
+
+  function applyFail(S, p, it, reason) {
+    it.retries = (it.retries || 0) + 1;
+    it.lastProgressDay = S.day;
+    if (it.retries >= (it.maxRetries || 2)) {
+      const [a, b] = INTENT_DEFAULTS.normalCooldownMonths;
+      const cool = a + Math.floor(detHash(p.uid + ':cool:' + S.day + ':' + it.type + ':' + it.retries) * (b - a + 1));
+      Sref().addLifeLedger(S, p, { tag: '求购作罢', text: p.name + '接连碰壁（' + reason + '），已尽力试过 ' + it.retries + ' 次，只得先按下心思，过几个月再作打算。', mirror: false });
+      endIntent(S, p, it, 'failed', reason, cool);
+      return 'failed';
+    }
+    // 第一次失败：降规格改道重试一次（如预算减半降目标或本地改买便宜替代品）
+    it.budgetCap = Math.max(it.minCost || 0, +(it.budgetCap * 0.7).toFixed(2));
+    it.qty = 1;
+    Sref().addLifeLedger(S, p, { tag: '碰壁改道', text: p.name + '第一回没能办妥（' + reason + '），不甘心就此罢手，准备压低花销再试一回。', mirror: false });
+    return 'retry';
+  }
+
+  // 商号月度收购台账与配额价格（供玩家 sellInvItem 调用）
+  function marketLedger(S) {
+    S.world.marketMonthly = S.world.marketMonthly || {};
+    const mk = 'm' + monthIndex(S), qk = 'q' + Math.floor(S.day / 90);
+    if (!S.world.marketMonthly[mk]) S.world.marketMonthly[mk] = { nodes: {} };
+    if (!S.world.marketMonthly[qk]) S.world.marketMonthly[qk] = { nodes: {} };
+    // 只保留近 6 个月与近 4 个季度键，防长期存档膨胀
+    Object.keys(S.world.marketMonthly).forEach(k => {
+      const num = Number(k.slice(1));
+      if (k[0] === 'm' && num < monthIndex(S) - 5) delete S.world.marketMonthly[k];
+      if (k[0] === 'q' && num < Math.floor(S.day / 90) - 3) delete S.world.marketMonthly[k];
+    });
+    const mNodes = S.world.marketMonthly[mk].nodes, qNodes = S.world.marketMonthly[qk].nodes;
+    if (!mNodes) S.world.marketMonthly[mk].nodes = {};
+    return { mk, qk, mStore: S.world.marketMonthly[mk], qStore: S.world.marketMonthly[qk] };
+  }
+
+  function quoteHighAgeSale(S, nodeId, ageYears, baseVal) {
+    const ay = Number(ageYears || 0);
+    if (ay < 40) return { unitPrice: baseVal, capped: false, tier: 'normal' };
+    const { mStore, qStore } = marketLedger(S);
+    mStore.nodes[nodeId] = mStore.nodes[nodeId] || { count40: 0 };
+    qStore.nodes[nodeId] = qStore.nodes[nodeId] || { count200: 0 };
+    const mn = mStore.nodes[nodeId], qn = qStore.nodes[nodeId];
+    if (ay >= 200) {
+      if (qn.count200 >= INTENT_DEFAULTS.marketQuarterLimitAge200) {
+        return { unitPrice: +(baseVal * INTENT_DEFAULTS.marketOverRatio200).toFixed(1), capped: true, tier: 'over200', note: '掌柜苦笑道：“这种两百年往上的老药一县几年难见一回，小店库房刚收进一株压满了资金，再多只敢按半价冒险收着了。”' };
+      }
+      qn.count200 += 1; mn.count40 += 1;
+      return { unitPrice: baseVal, capped: false, tier: 'q200' };
+    }
+    if (mn.count40 >= INTENT_DEFAULTS.marketMonthLimitAge40) {
+      return { unitPrice: +(baseVal * INTENT_DEFAULTS.marketOverRatio40).toFixed(1), capped: true, tier: 'over40', note: '掌柜搓着手面露难色：“这月份店里陈药已囤得太多，手头活钱周转不开，这几株老药只能折价六成交你了。”' };
+    }
+    mn.count40 += 1;
+    return { unitPrice: baseVal, capped: false, tier: 'm40' };
+  }
+
+  // 检查意图终止条件（对应 terminate_on）
+  function checkTerminate(S, p, it) {
+    if (p.dead) return { end: true, state: 'aborted', reason: 'self_dead' };
+    if (it.targetId && S.people[it.targetId] && S.people[it.targetId].dead) return { end: true, state: 'aborted', reason: 'target_dead' };
+    if (it.targetNode && !FRX.Data.Nodes[it.targetNode]) return { end: true, state: 'aborted', reason: 'out_of_region' };
+    const mAge = monthIndex(S) - it.createdMonth;
+    if (it.type === 'seek_painkiller') {
+      const lastDose = S.flags.lifeiLastPainDay;
+      if (lastDose != null && (S.day - lastDose) < 25) return { end: true, state: 'resolved', reason: 'need_satisfied' };
+    }
+    if (mAge >= (it.expireMonths || 3)) return { end: true, state: 'aborted', reason: 'expired' };
+    return { end: false };
+  }
+
+  // 在原地（或刚到达目的地）尝试执行意图交易
+  function tryExecuteIntent(S, p, it) {
+    if (!it || it.state !== 'active' || p.dead || p.travel) return false;
+    const Ss = Sref();
+    if (it.type === 'seek_painkiller') {
+      if (p.location !== it.targetNode) {
+        if (startTravel(S, p, it.targetNode, it, '去回春堂自购止痛草药压骨痛')) { it.lastProgressDay = S.day; return true; }
+      }
+      const price = 3.5;
+      const budget = Math.min(it.budgetCap, +(Math.max(0, p.silver) * INTENT_DEFAULTS.budgetNetRatio).toFixed(2));
+      if (budget < price || p.silver < price) {
+        applyFail(S, p, it, '囊中羞涩凑不够抓药银钱（需 ' + price + ' 两）');
+        return true;
+      }
+      // 成交：厉飞雨扣钱，孙药师在青牛镇回春堂且活着则银钱归孙药师（商号钱柜同步记流水）
+      p.silver = +(p.silver - price).toFixed(2);
+      it.spent = +(it.spent + price).toFixed(2);
+      const sun = S.people.npc_sun;
+      if (sun && !sun.dead) sun.silver = +(sun.silver + price).toFixed(2);
+      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + price).toFixed(2);
+      S.flags.lifeiLastPainDay = S.day; // 与玩家配止痛药散共用同一药效时间戳！
+      p.chouSui.pain = Math.max(5, (p.chouSui.pain || 40) - 45);
+      p.chouSui.unrelievedMonths = Math.max(0, (p.chouSui.unrelievedMonths || 0) - 2);
+      p.hp = Math.min(p.maxHp, p.hp + 10);
+      Sref().addLifeLedger(S, p, { tag: '止痛得缓', text: '厉飞雨亲自赶到回春堂，花 ' + price + ' 两银子抓了一服压抽髓丸反噬的止痛草药煎服，骨头缝里的针扎痛感总算压了下去。' });
+      p._painTripDone = true; // 打标返程回七玄门
+      endIntent(S, p, it, 'resolved', 'bought_painkiller');
+      return true;
+    }
+
+    if (it.type === 'buy_pill') {
+      // 原地药铺买 1 粒养精丹（伤患用药，只用真实银钱）
+      const unit = +(6.6 * ((S.world.regionState[(FRX.Data.Nodes[p.location] || {}).region] || {}).priceMult || 1)).toFixed(2);
+      if (p.silver < unit) { applyFail(S, p, it, '银钱不足买丹'); return true; }
+      p.silver = +(p.silver - unit).toFixed(2);
+      it.spent = +(it.spent + unit).toFixed(2);
+      Ss.addItem(p, 'pill_yangjing', 1);
+      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + unit).toFixed(2);
+      // 若非战斗重伤纯为备丹，买下后收存；若已伤重则直接服
+      if (p.hp < p.maxHp * 0.8 && Ss.countItem(p, 'pill_yangjing') > 0) { FRX.Engine.Laws.takePill(S, p, 'pill_yangjing'); }
+      Sref().addLifeLedger(S, p, { tag: '购置丹药', text: p.name + '按囊中预算花了 ' + unit.toFixed(1) + ' 两银子购入一粒养精丹备伤。', mirror: false });
+      endIntent(S, p, it, 'resolved', 'bought_pill');
+      return true;
+    }
+
+    if (it.type === 'trade_herb') {
+      // 孙药师在青牛镇本地补货：预算内拨一笔药款入药材库存账（p.stockHerbs 为实物药材包），钱进商号流水
+      const price = 6.0;
+      const budget = Math.min(it.budgetCap, +(p.silver * INTENT_DEFAULTS.hoardNetRatio).toFixed(2));
+      if (budget < price || p.silver < price) { applyFail(S, p, it, '手头周转银钱不够进药材包'); return true; }
+      p.silver = +(p.silver - price).toFixed(2);
+      p.stockHerbs = +((p.stockHerbs || 0) + 12).toFixed(1); // 12 斤常用药材实物入库账
+      it.spent = +(it.spent + price).toFixed(2);
+      const till = ensureShopTill(S); till.pharmacy_qingniu.revenue = +(till.pharmacy_qingniu.revenue + price).toFixed(2);
+      Sref().addLifeLedger(S, p, { tag: '药铺进料', text: '孙药师盘点药柜，从乡下药农手里收了 12 斤常用药材（花去 ' + price.toFixed(1) + ' 两，账面药材余 ' + p.stockHerbs + ' 斤）。', mirror: false });
+      endIntent(S, p, it, 'resolved', 'restocked');
+      return true;
+    }
+
+    if (it.type === 'faction_guard') {
+      // 严氏守业 vs 欧阳扩张（均在嘉元城本地活动，不移动、不杀人、不改对玩家的好感）
+      const rs = S.world.regionState.jiayuan = S.world.regionState.jiayuan || {};
+      if (p.uid === 'npc_ouyang') {
+        if (S.world.ouyangDefeated) { endIntent(S, p, it, 'aborted', 'need_satisfied'); return true; }
+        const prev = rs.tension || 35;
+        rs.tension = Math.min(100, +(prev + 5).toFixed(1));
+        if (it.targetId === 'npc_yanshi') p.rel.grudge = Math.min(100, (p.rel.grudge || 0) + 2);
+        // 扩府库日常开销（商路打点）
+        const cost = 8;
+        if (p.silver >= cost) p.silver = +(p.silver - cost).toFixed(2);
+        it.spent = +(it.spent + cost).toFixed(2);
+        Sref().addLifeLedger(S, p, { tag: '山庄扩张', text: '欧阳飞天拨出银钱打点越南北部武林与郡县关系，向墨府与惊蛟会施压（嘉元城暗流紧张度升至 ' + rs.tension + '）。', mirror: false });
+      } else {
+        // 严氏守业：欧阳已死则戒备转平稳
+        if (S.world.ouyangDefeated || (S.people.npc_ouyang && S.people.npc_ouyang.dead)) {
+          rs.tension = Math.max(0, +(((rs.tension || 30) - 8)).toFixed(1));
+          Sref().addLifeLedger(S, p, { tag: '墨府暂安', text: '独霸山庄垮了之后，严氏遣散了两名重金外聘的江湖护卫，墨府上下的弦总算松了几分。', mirror: false });
+          endIntent(S, p, it, 'resolved', 'threat_removed');
+          return true;
+        }
+        const prev = rs.tension || 35;
+        rs.tension = Math.max(0, Math.min(100, +(prev - 2).toFixed(1)));
+        if (it.targetId === 'npc_ouyang') {
+          p.rel.grudge = Math.min(100, (p.rel.grudge || 0) + 3);
+          it.targetId = 'npc_ouyang';
+        }
+        const cost = 12;
+        if (p.silver >= cost) {
+          p.silver = +(p.silver - cost).toFixed(2); it.spent = +(it.spent + cost).toFixed(2);
+          Sref().addLifeLedger(S, p, { tag: '墨府守业', text: '严氏拨出 ' + cost + ' 两银子加固墨府护院人手、清点陪嫁账册，防独霸山庄趁火打劫（家中存银 ' + p.silver.toFixed(0) + ' 两）。', mirror: false });
+        } else {
+          applyFail(S, p, it, '府库现银吃紧'); return true;
+        }
+      }
+      it.lastProgressDay = S.day;
+      it.progressCount = (it.progressCount || 0) + 1;
+      // 持续戒备型意图：执行一次即完成本轮月度动作并进入下月再评估，保持状态机简洁闭环
+      endIntent(S, p, it, 'resolved', 'monthly_guard_done');
+      return true;
+    }
+    return false;
+  }
+
+  // 每日行程推进与无人收尸兜底（由 worldTick.tickDaily 调用）
+  function tickDaily(S) {
+    if (!S.people) return;
+    // 0) 厉飞雨求药完毕后自行返程回彩霞山七玄门
+    const lfHome = S.people.npc_lifeiyu;
+    if (lfHome && !lfHome.dead && lfHome._painTripDone && !lfHome.travel && lfHome.location === 'qingniu') {
+      lfHome._painTripDone = false;
+      startTravel(S, lfHome, 'caimen', null, '抓好了止痛草药，启程回七玄门');
+    }
+    // 1) 行程在途每日结算
+    Object.keys(S.people).forEach(uid => {
+      const p = S.people[uid];
+      if (!p || p.dead || !p.travel) return;
+      if (S.day >= p.travel.arriveDay) {
+        const tr = p.travel;
+        p.location = tr.to;
+        p.travel = null;
+        p.locationTimeline.unshift({ day: S.day, place: tr.to, note: '抵达' + nodeName(tr.to) + '（走了 ' + Math.max(1, S.day - tr.departDay) + ' 天）' });
+        if (p.locationTimeline.length > 60) p.locationTimeline.length = 60;
+        Sref().addLifeLedger(S, p, { tag: '抵达', text: p.name + '抵达' + nodeName(tr.to) + '，稍事安顿后继续办自己的事。', mirror: false });
+        const activeIt = (p.intents || []).find(it => it.intentId === tr.purpose && it.state === 'active');
+        if (activeIt) tryExecuteIntent(S, p, activeIt);
+      }
+    });
+    // 2) 非玩家死后满 15 天且不在玩家搜身舞台上的，做通用遗产归属结算（绝不碰小绿瓶与活人正在搜身的对象）
+    if (S.day % 15 === 0) {
+      Object.keys(S.people).forEach(uid => {
+        const p = S.people[uid];
+        if (!p || !p.dead || p._remainsSettled || p.uid === S.playerUid) return;
+        if (p.deathDay != null && S.day - p.deathDay >= 15) Sref().settleCorpseRemains(S, p);
+      });
+    }
+  }
+
+  // 月度决策（只在世界 30 天月跨点跑一次）
+  function tickMonthly(S) {
+    if (!S.people) return;
+    ensureShopTill(S);
+    // 商号营收台账按月滚动防止无限键
+    const till = S.world.shopTill;
+    if (till.general && till.general.revenue > 5000) till.general.revenue = 5000;
+
+    for (const uid of EXPERIMENT_POOL) {
+      const p = S.people[uid];
+      if (!p || p.dead) continue;
+      Sref().ensurePersonFields(p);
+      // 墨大夫夺舍态或韩立主线因果保护：只补认知账，不跑自主消费/移动
+      if (p.soulOwnerName === '墨居仁' || !DECISION_UIDS.includes(uid)) continue;
+
+      // 清理已触发终止条件的活跃意图
+      (p.intents || []).slice().forEach(it => {
+        const chk = checkTerminate(S, p, it);
+        if (chk.end) endIntent(S, p, it, chk.state, chk.reason);
+      });
+      const hasActive = (p.intents || []).some(it => it.state === 'active');
+      if (hasActive) continue;
+
+      // 1) 厉飞雨：抽髓丸骨痛与折寿账本 + 求止痛药意图（玩家 35 天内送过止痛散则压制需求）
+      if (uid === 'npc_lifeiyu' && INTENT_DEFAULTS.painEnabled) {
+        const lastDose = S.flags.lifeiLastPainDay;
+        const dosedRecently = lastDose != null && (S.day - lastDose) <= INTENT_DEFAULTS.painLastDoseSuppressDays;
+        if (!dosedRecently) {
+          p.chouSui.pain = Math.min(100, (p.chouSui.pain || 22) + 16);
+          p.chouSui.unrelievedMonths = (p.chouSui.unrelievedMonths || 0) + 1;
+          const baseLife = INTENT_DEFAULTS.chouSuiLifespanBase - Math.floor(p.chouSui.unrelievedMonths / INTENT_DEFAULTS.chouSuiLifespanDropPerMonths);
+          p.lifespanYears = Math.max(INTENT_DEFAULTS.chouSuiLifespanFloor, baseLife);
+          // 硬扛期间骨痛发作损气血，但守住下限 1 绝不单月痛死
+          if (p.chouSui.pain >= 60) p.hp = Math.max(20, p.hp - 6);
+        } else {
+          p.chouSui.pain = Math.max(5, (p.chouSui.pain || 22) - 12);
+        }
+        const inCd = (p.intentCooldowns.seek_painkiller || 0) > S.day;
+        if (!dosedRecently && p.chouSui.pain >= INTENT_DEFAULTS.painAttackThreshold && !inCd) {
+          // 优先就近去青牛镇回春堂（彩霞山或青牛镇出发）
+          const dest = (p.location === 'qingniu') ? 'qingniu' : 'qingniu';
+          const netWorth = Math.max(0, p.silver || 0);
+          const it = makeIntent(S, p, 'seek_painkiller', {
+            targetNode: dest, qty: 1, budgetCap: +(netWorth * INTENT_DEFAULTS.budgetNetRatio).toFixed(2), minCost: 3.5,
+            note: '骨痛难忍，自寻止痛草药（不动用珍藏老药，不借外债）'
+          });
+          pushIntent(p, it);
+          tryExecuteIntent(S, p, it);
+          continue;
+        }
+      }
+
+      // 2) 孙药师：药铺药材库存月度补货意图
+      if (uid === 'npc_sun' && S.day % 60 === 0) {
+        if ((p.intentCooldowns.trade_herb || 0) <= S.day) {
+          const it = makeIntent(S, p, 'trade_herb', { budgetCap: +(p.silver * INTENT_DEFAULTS.hoardNetRatio).toFixed(2), minCost: 6, note: '补充回春堂常用药材柜' });
+          pushIntent(p, it);
+          tryExecuteIntent(S, p, it);
+          continue;
+        }
+      }
+
+      // 3) 严氏与欧阳：嘉元城势力守业/扩张戒备（不致命、不移动）
+      if ((uid === 'npc_yanshi' || uid === 'npc_ouyang') && S.day % 60 === 0) {
+        if ((p.intentCooldowns.faction_guard || 0) <= S.day) {
+          const isYan = uid === 'npc_yanshi';
+          const targetId = isYan ? 'npc_ouyang' : 'npc_yanshi';
+          const tgt = S.people[targetId];
+          if (isYan || (tgt && !tgt.dead)) {
+            const it = makeIntent(S, p, 'faction_guard', { targetId: isYan && tgt && tgt.dead ? null : targetId, budgetCap: +(p.silver * INTENT_DEFAULTS.budgetNetRatio).toFixed(2), minCost: isYan ? 12 : 8, note: isYan ? '守住墨府家业的戒备盘算' : '独霸山庄扩张施压的月度图谋' });
+            pushIntent(p, it);
+            tryExecuteIntent(S, p, it);
+            continue;
+          }
+        }
+      }
+
+      // 4) 马副门主：门内军备/暗器小额采购（本地买，不移动）
+      if (uid === 'npc_mafu' && S.day % 90 === 0) {
+        if ((p.intentCooldowns.buy_pill || 0) <= S.day && (p.stockSupplies || 0) < 30) {
+          const it = makeIntent(S, p, 'buy_pill', { budgetCap: +(p.silver * INTENT_DEFAULTS.budgetNetRatio).toFixed(2), minCost: 6, note: '为门下亲信添置跌打丹药' });
+          pushIntent(p, it);
+          // 马副门主采购丹药专走消耗自己银钱入库存账（不直接吃）
+          const unit = 6.6;
+          if (p.silver >= unit && it.budgetCap >= unit) {
+            p.silver = +(p.silver - unit).toFixed(2); p.stockSupplies = (p.stockSupplies || 0) + 1;
+            it.spent = unit;
+            Sref().addLifeLedger(S, p, { tag: '门内补给', text: '马副门主从私账里拨了 ' + unit + ' 两银子给手下亲信添置疗伤丹药，笼络人心。', mirror: false });
+            endIntent(S, p, it, 'resolved', 'bought_supplies');
+          } else {
+            applyFail(S, p, it, '私账周转不灵');
+          }
+        }
+      }
+    }
+  }
+
+  FRX.Engine.Intent = {
+    INTENT_DEFAULTS, EXPERIMENT_POOL, DECISION_UIDS,
+    tickDaily, tickMonthly, quoteHighAgeSale, makeIntent, pushIntent, endIntent, checkTerminate, tryExecuteIntent, startTravel
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 
@@ -6242,6 +6968,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (def.unsellable) return { ok: false, msg: '「' + def.name + '」对你干系重大或牵连人情，不能随手卖掉。' };
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
     let val = api.sellValueFor(S, it);
+    let overNote = '';
+    if (it.ageYears != null && it.ageYears >= 40 && FRX.Engine.Intent && FRX.Engine.Intent.quoteHighAgeSale) {
+      const qt = FRX.Engine.Intent.quoteHighAgeSale(S, p.location, it.ageYears, val);
+      val = qt.unitPrice;
+      if (qt.capped) overNote = (qt.note ? qt.note + ' ' : '') + '（本月/本季商号高价老药收购配额已满，本株实收 ' + val.toFixed(1) + ' 两）';
+    }
     p.inv.splice(invIndex, 1);
     p.silver = +(p.silver + val).toFixed(2);
     if (it.ageYears && it.ageYears >= 40) {
@@ -6250,7 +6982,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         api.note(S, '你连番拿出高得离谱年份的药材，药铺掌柜看你的眼神变得又热又惧，暗地里已有人向门口几个闲汉使眼色。（怀璧其罪风险上升！）');
       }
     }
-    return { ok: true, msg: '你将「' + def.name + '」折价卖给掌柜，换回 ' + val.toFixed(1) + ' 两白银。' };
+    return { ok: true, msg: '你将「' + def.name + '」卖给掌柜，换回 ' + val.toFixed(1) + ' 两白银。' + overNote };
   };
 
   // 埋玉盒与挖回（跨世死物封存）
@@ -6333,6 +7065,10 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const it = p.inv[invIndex];
     if (!it) return { ok: false, msg: '物品不存在。' };
     const def = FRX.Data.Items[it.id];
+    if (FRX.Engine.Laws && FRX.Engine.Laws.canUseItem) {
+      const cu = FRX.Engine.Laws.canUseItem(S, p, it.id, 'use');
+      if (!cu.ok) return { ok: false, code: cu.code, msg: cu.msg };
+    }
     if (def.cat === 'pill') return api.takePill(S, it.id);
     if (def.cat === 'book') return api.readBook(S, it.id);
     return { ok: false, msg: '这个物件要在对应的场合使用（如种子在药田下种、暗器在斗法时打出）。' };
@@ -9305,7 +10041,8 @@ hanli: [
       const raw = localStorage.getItem(k);
       if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
       const obj = JSON.parse(raw);
-      return { ok: true, S: obj.data, meta: obj.meta };
+      const S = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(obj.data) : obj.data;
+      return { ok: true, S, meta: obj.meta };
     } catch (e) {
       return { ok: false, msg: '读档失败：' + e.message };
     }
@@ -9345,7 +10082,9 @@ hanli: [
     const S = (obj && obj.data && typeof obj.data === 'object') ? obj.data : obj;
     const v = validateState(S);
     if (!v.ok) return v;
-    return { ok: true, S: JSON.parse(JSON.stringify(S)), meta: (obj && obj.meta) || null };
+    const clean = JSON.parse(JSON.stringify(S));
+    const hydrated = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(clean) : clean;
+    return { ok: true, S: hydrated, meta: (obj && obj.meta) || null };
   }
 
   function buildMeta(S) {
@@ -9547,7 +10286,14 @@ hanli: [
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
 
-    // 玩家动作
+    // 玩家动作（真法宝非结丹强行催动拦截）
+    if (key === 'fabao' || key.indexOf('fabao:') === 0) {
+      const fid = key.indexOf('fabao:') === 0 ? key.slice(6) : ((me.inv.find(x => (FRX.Data.Items[x.id] || {}).cat === 'fabao') || {}).id);
+      const cu = Laws().canUseItem(S, me, fid || 'fabao_lvhuangjian', 'battle');
+      if (!cu.ok) { logs.push(cu.msg); return { ok: false, msg: cu.msg, code: cu.code }; }
+      logs.push('你试图催动法宝，却发现体内真元根本无法降伏它的器灵威压。');
+      return { ok: false, msg: '法宝催动未成。' };
+    }
     if (key === 'flee') {
       const pFlee = Laws().escapeChance(S, me, foe, { terrain: 'valley_open', blocked: st.blocked });
       if (rng().chance(S, pFlee)) {
@@ -9860,6 +10606,8 @@ hanli: [
         const extraMeta = {};
         if (it.ageYears) extraMeta.ageYears = it.ageYears;
         if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        if (it.batch) extraMeta.batch = it.batch;
+        if (it.sealed != null) extraMeta.sealed = it.sealed;
         Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });
@@ -9894,6 +10642,7 @@ hanli: [
       return { ok: true };
     }
     if (key === 'loot_done') {
+      if (deadP && Sref().settleCorpseRemains) Sref().settleCorpseRemains(S, deadP, { ignoreActiveLoot: true });
       S.stage = null;
       Sref().addLifeLog(S, me.uid, '你整理了一下衣襟，把搜来的物件贴身收好，快步离开了是非之地。');
       return { ok: true, done: true };
@@ -13321,7 +14070,7 @@ FRX.UIArt.STORY_ILLUS = {
         <button class="btn-ghost cult-help-btn" title="查看当前页功能说明卡" data-fact="showFeatureIntro" data-key="${ct === 'martial' ? 'martial' : 'cultivate'}">本页说明</button>
       </div>`;
       if (ct === 'martial') return ctBar + martialPanelHtml(S);
-      const expNeed = Laws().LAYER_EXP[p.layer] || 0;
+      const expNeed = p.realm === '筑基' ? 6800 : (Laws().LAYER_EXP[p.layer] || 0); // 筑基初期温养展示刻度【工程默认，非冲关消耗】
       const qi = (FRX.Data.Nodes[p.location] || {}).qi || 1;
       const pillsInBag = p.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'pill');
       const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.cultivate) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
@@ -13332,10 +14081,10 @@ FRX.UIArt.STORY_ILLUS = {
           <span class="rsc-kicker">当前修行境界</span>
           <div class="ir-name">${E(Laws().realmLabel(p))} <em class="rsc-root">灵根：${E(Laws().rootStatusText(p))}</em></div>
           <div class="rsc-expbar"><div class="rsc-expfill" style="width:${expPct}%"></div><span>真元修为 ${Math.round(p.exp)} / ${Math.round(expNeed)}（${expPct}%）</span></div>
-          <div class="ir-desc">真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
+          <div class="ir-desc">${p.realm === '筑基' ? `筑基真元化液温养 <b>${Math.round(p.exp)}</b> / 初期稳固参考刻度 ${Math.round(expNeed)} 点（外显：${E(Laws().realmLabel(p))}）` : `真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）`}。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
         </div>
         <div class="ir-btns">
-          <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>冲击下一层</button>
+          <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>${p.realm === '筑基' ? '已入筑基初期' : '冲击下一层'}</button>
         </div>
       </div>
 
@@ -13359,7 +14108,7 @@ FRX.UIArt.STORY_ILLUS = {
         const estPillGain1 = selPillDef && selPillDef.baseExp ? Math.round(selPillDef.baseExp * Math.max(0.12, 1 - (p.tolerance[effChoice] || 0))) : 0;
         const remExp = Math.max(0, expNeed - (p.exp || 0));
         const etaPureDays = Math.ceil(remExp / pureDaily);
-        const noPillTail = expPills.length === 0 ? '你身上暂无增元丹药，纯苦修虽慢但扎实；按此纯苦修速度，距冲击下一层预计还需约 ' + etaPureDays + ' 日，日后得丹药或入门传功可提速。' : '';
+        const noPillTail = expPills.length === 0 ? (p.realm !== '炼气' ? '你身上暂无增元丹药。当前以静修温养真元、化去丹毒为主（筑基期专属丹方与后续进阶将在后续阶段开放）。' : '你身上暂无增元丹药，纯苦修虽慢但扎实；按此纯苦修速度，距冲击下一层预计还需约 ' + etaPureDays + ' 日，日后得丹药或入门传功可提速。') : '';
         const prev7Text = effChoice && selPillObj
           ? `选「${E(selPillDef.name)}助修」：7 日约得真元 +${Math.round(boostDaily * 7 + estPillGain1 * estPills7)}（含约服 ${estPills7} 粒丹 +${estPillGain1 * estPills7}，纯吐纳 +${Math.round(boostDaily * 7)}）——比纯苦修快得多！`
           : (expPills.length === 0
@@ -13383,6 +14132,41 @@ FRX.UIArt.STORY_ILLUS = {
           <button class="btn-ghost" data-fact="cultDays" data-days="365" title="闭关 365 日">闭关一年</button>
         </div>
       </div>`;
+      })()}
+
+      ${(() => {
+        if (p.realm !== '炼气' && p.realm !== '筑基') return '';
+        if (p.realm === '炼气' && p.layer < 10) return '';
+        const z = Sref().ensureZhujiLedger(p);
+        const have = Sref().countItem(p, 'pill_zhuji');
+        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自炼批次', unknown_4th: '来源未明（正典待核第4粒）' };
+        const line = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => bNames[b] + '：余 ' + (z[b].got - z[b].used) + ' / 耗 ' + z[b].used).join(' · ');
+        const boxOpen = '<div class="zhuji-stage-box" data-testid="zhujiBox" style="margin:16px 0;padding:12px 14px;border-radius:6px;background:rgba(166,58,43,0.05);border:1px solid rgba(166,58,43,0.22);font-size:13px;line-height:1.8;color:#4a4237;">';
+        if (p.realm === '筑基') {
+          return boxOpen + `<b style="color:#2f4f4f;">✦ 筑基冲关 · 已踏入【${E(Laws().realmLabel(p))}】</b><div>累计冲关 ${z.attempts} 次 · 批次总账：${E(line)}。</div></div>`;
+        }
+        const pend = S.flags && S.flags.zhujiConfirmPending;
+        if (pend && have >= pend.count) {
+          const probNow = Math.round(Laws().zhujiChanceEstimate(p, pend.count) * 1000) / 10;
+          return boxOpen + `<b style="color:#a63a2b;">确认闭死关冲击筑基？</b>
+            <div style="margin:6px 0;">即将服下 <b>${pend.count}</b> 粒筑基丹（按批次顺序扣减），静室闭关 <b>90 天</b>化开药力。综合预估成功率约 <b>${probNow}%</b>。若失败：元气大伤、丹毒上升，最多折损 1 层修为（不跌破炼气十层、不爆体亡命）。</div>
+            <div class="test-btns" style="gap:8px;margin-top:6px;">
+              <button class="btn-sm zhu-solid" data-fact="zhujiConfirm">确认服药，闭关三月（耗 ${pend.count} 粒）</button>
+              <button class="btn-ghost" data-fact="zhujiCancel">再想想，先不冲动</button>
+            </div></div>`;
+        }
+        const maxSel = Math.min(8, have);
+        const defCnt = have === 0 ? 1 : (p.rootKey === 'four' ? Math.min(8, have) : Math.min(2, have));
+        const opts = [];
+        for (let n = 1; n <= maxSel; n++) opts.push(`<option value="${n}" ${n === defCnt ? 'selected' : ''}>服 ${n} 粒（预估成功率约 ${Math.round(Laws().zhujiChanceEstimate(p, n) * 1000) / 10}%）</option>`);
+        const body = have > 0
+          ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+               <select id="sel_zhuji_count" style="padding:6px 10px;border-radius:4px;border:1px solid #b9ab8d;background:#faf5ea;font-size:13px;">${opts.join('')}</select>
+               <button class="btn-sm zhu-solid" data-fact="zhujiAttempt">闭关三月冲击筑基（耗 ${defCnt} 粒起选）</button>
+             </div>`
+          : `<div style="margin-top:6px;"><button class="btn-sm" disabled>闭关三月冲击筑基（缺筑基丹）</button><div style="font-size:12.5px;color:#6e6253;margin-top:4px;">静室已备，只欠筑基丹（此类丹药坊市商号绝不挂牌，须宗门赐下或夺天地造化而得）。</div></div>`;
+        return boxOpen + `<b style="color:#a63a2b;">炼气后期 · 筑基冲关</b> <span style="font-size:12px;color:#6e6253;">当前持丹 ${have} 粒 · 四层墙后真正仙凡之关</span>
+          <div style="margin-top:4px;font-size:12px;color:#5b544a;">批次明账：${E(line)}</div>${body}</div>`;
       })()}
 
       <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（每炉耗时两日走真实时序 · 成丹技艺+4 / 废炉+2 · 附产丹渣肥 2 份）</h4>
@@ -14604,6 +15388,29 @@ FRX.UIArt.STORY_ILLUS = {
     // 修炼炼丹
     if (fact === 'trySenseQi') { const r = Actions().trySenseQi(S); ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh(); return; }
     if (fact === 'breakthrough') { const r = Actions().breakthrough(S); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'zhujiAttempt') {
+      const sel = document.getElementById('sel_zhuji_count');
+      const cnt = Math.max(1, Math.min(8, Number(sel ? sel.value : 1) || 1));
+      S.flags = S.flags || {}; S.flags.zhujiConfirmPending = { count: cnt, createdDay: S.day };
+      refreshDrawer(); return;
+    }
+    if (fact === 'zhujiCancel') {
+      if (S.flags) S.flags.zhujiConfirmPending = null;
+      refreshDrawer(); return;
+    }
+    if (fact === 'zhujiConfirm') {
+      const pend = S.flags && S.flags.zhujiConfirmPending;
+      const cnt = pend ? pend.count : 1;
+      const r = FRX.Engine.Laws.attemptZhuji(S, me(S), cnt);
+      S.flags.zhujiConfirmPending = null;
+      ctx.toast(r.msg);
+      if (r && r.ok) {
+        ctx.afterAdvance && ctx.afterAdvance();
+        auraFx('retreat');
+      }
+      ctx.refresh();
+      return;
+    }
     if (fact === 'cultDays') {
       const sel = document.getElementById('sel_cult_pill');
       const pid = sel ? sel.value : (S.flags.cultPillChoice || '');
@@ -15419,7 +16226,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.8.1 正典首批对齐（剑符归属与怒狮欧阳飞天，基于 v0.8.0 冻结基线）">v0.8.1</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.0 中层月度意图引擎与筑基/真法宝权限（基于 v0.8.0 冻结基线）">v0.9.0</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -16086,6 +16893,17 @@ FRX.UIArt.STORY_ILLUS = {
     if (FRX.UIScene && FRX.UIScene.syncFarmFxClocks) FRX.UIScene.syncFarmFxClocks();
   }
 
+  function pillBatchText(S, p) {
+    const z = (FRX.Engine.State && FRX.Engine.State.ensureZhujiLedger) ? FRX.Engine.State.ensureZhujiLedger(p) : null;
+    if (!z) return '暂无批次记录';
+    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '待核第4粒' };
+    return ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => `${names[b]}余${z[b].got - z[b].used}/耗${z[b].used}`).join(' · ');
+  }
+  function canUseTip(S, p, itemId) {
+    const r = FRX.Engine.Laws.canUseItem(S, p, itemId, 'refine');
+    return r.ok ? '你已结丹，可炼化入体。' : r.msg;
+  }
+
   function bagBodyHtml(S, tab) {
     const p = me();
     const groups = {
@@ -16093,20 +16911,25 @@ FRX.UIArt.STORY_ILLUS = {
       pill: it => FRX.Data.Items[it.id] && FRX.Data.Items[it.id].cat === 'pill',
       herb: it => FRX.Data.Items[it.id] && ['herb', 'seed'].includes(FRX.Data.Items[it.id].cat),
       weapon: it => FRX.Data.Items[it.id] && ['weapon', 'throw', 'poison'].includes(FRX.Data.Items[it.id].cat),
-      artifact: it => FRX.Data.Items[it.id] && ['artifact', 'talisman', 'fubao'].includes(FRX.Data.Items[it.id].cat),
+      artifact: it => FRX.Data.Items[it.id] && ['artifact', 'talisman', 'fubao', 'fabao', 'gubao'].includes(FRX.Data.Items[it.id].cat),
       token: it => FRX.Data.Items[it.id] && ['token', 'book', 'container', 'tool', 'note'].includes(FRX.Data.Items[it.id].cat) || it.id === 'token_mo_letter' || it.id === 'item_warm_jade'
     };
     const list = p.inv.map((it, i) => ({ it, i })).filter(x => (FRX.Data.Items[x.it.id] ? groups[tab](x.it) : false));
     const rows = list.map(({ it, i }) => {
       const def = FRX.Data.Items[it.id] || { name: it.id, desc: '' };
       let btns = '';
-      if (def.cat === 'pill') btns += `<button class="btn-sm" data-baguse="${i}">服用</button>`;
+      if (it.id === 'pill_zhuji') btns += `<button class="btn-sm zhu" data-fact="goCultivateNow">去静室冲关</button>`;
+      else if (def.cat === 'pill') btns += `<button class="btn-sm" data-baguse="${i}">服用</button>`;
+      if (def.cat === 'fabao') {
+        const isHigh = p.realm === '结丹' || p.realm === '元婴' || p.realm === '化神';
+        btns += isHigh ? `<button class="btn-sm" data-baguse="${i}">尝试炼化</button>` : `<button class="btn-sm" disabled title="筑基期尚无炼化法宝之能，只可封存待结丹">封存待结丹</button>`;
+      }
       if (def.cat === 'book') btns += `<button class="btn-sm" data-fact="readBook" data-bid="${it.id}">研读</button>`;
       if (it.id === 'token_mo_letter') btns += `<button class="btn-sm zhu" data-ui="read_letter_now">拆开细读</button>`;
       if (it.id === 'item_warm_jade' || p._holdWarmJade) btns += `<button class="btn-sm zhu" data-ui="return_jade_yan">归还严氏结善缘</button>`;
       const Art = FRX.UIArt || {};
       const iconHtml = Art.propIconHtml ? Art.propIconHtml(it.id, def.name, def.cat) : '';
-      return `<div class="item-row"><div class="item-row-left">${iconHtml}<div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">${E(def.desc || '')}</div></div></div><div class="ir-btns">${btns}</div></div>`;
+      return `<div class="item-row"><div class="item-row-left">${iconHtml}<div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">${E(def.desc || '')}${it.id === 'pill_zhuji' ? '<br><span style="color:#2f4f4f;font-size:12px;">批次明细：' + E(pillBatchText(S, p)) + '</span>' : ''}${def.cat === 'fabao' ? '<br><span style="color:#8f2d24;font-size:12px;">法宝权限：' + E(canUseTip(S, p, it.id)) + '</span>' : ''}</div></div></div><div class="ir-btns">${btns}</div></div>`;
     }).join('');
 
     const rkNow = Laws().rootKnowledgeOf(p);

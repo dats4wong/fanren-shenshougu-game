@@ -24,7 +24,8 @@
       const raw = localStorage.getItem(k);
       if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
       const obj = JSON.parse(raw);
-      return { ok: true, S: obj.data, meta: obj.meta };
+      const S = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(obj.data) : obj.data;
+      return { ok: true, S, meta: obj.meta };
     } catch (e) {
       return { ok: false, msg: '读档失败：' + e.message };
     }
@@ -64,7 +65,9 @@
     const S = (obj && obj.data && typeof obj.data === 'object') ? obj.data : obj;
     const v = validateState(S);
     if (!v.ok) return v;
-    return { ok: true, S: JSON.parse(JSON.stringify(S)), meta: (obj && obj.meta) || null };
+    const clean = JSON.parse(JSON.stringify(S));
+    const hydrated = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(clean) : clean;
+    return { ok: true, S: hydrated, meta: (obj && obj.meta) || null };
   }
 
   function buildMeta(S) {

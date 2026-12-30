@@ -180,7 +180,14 @@
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
 
-    // 玩家动作
+    // 玩家动作（真法宝非结丹强行催动拦截）
+    if (key === 'fabao' || key.indexOf('fabao:') === 0) {
+      const fid = key.indexOf('fabao:') === 0 ? key.slice(6) : ((me.inv.find(x => (FRX.Data.Items[x.id] || {}).cat === 'fabao') || {}).id);
+      const cu = Laws().canUseItem(S, me, fid || 'fabao_lvhuangjian', 'battle');
+      if (!cu.ok) { logs.push(cu.msg); return { ok: false, msg: cu.msg, code: cu.code }; }
+      logs.push('你试图催动法宝，却发现体内真元根本无法降伏它的器灵威压。');
+      return { ok: false, msg: '法宝催动未成。' };
+    }
     if (key === 'flee') {
       const pFlee = Laws().escapeChance(S, me, foe, { terrain: 'valley_open', blocked: st.blocked });
       if (rng().chance(S, pFlee)) {
@@ -493,6 +500,8 @@
         const extraMeta = {};
         if (it.ageYears) extraMeta.ageYears = it.ageYears;
         if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        if (it.batch) extraMeta.batch = it.batch;
+        if (it.sealed != null) extraMeta.sealed = it.sealed;
         Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });
@@ -527,6 +536,7 @@
       return { ok: true };
     }
     if (key === 'loot_done') {
+      if (deadP && Sref().settleCorpseRemains) Sref().settleCorpseRemains(S, deadP, { ignoreActiveLoot: true });
       S.stage = null;
       Sref().addLifeLog(S, me.uid, '你整理了一下衣襟，把搜来的物件贴身收好，快步离开了是非之地。');
       return { ok: true, done: true };

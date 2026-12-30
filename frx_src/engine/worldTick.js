@@ -45,7 +45,7 @@
     }
 
     // 2) 韩立日常修炼（有丹吃药冲层，四层墙对他有丹突破）
-    if (hl.realm === '炼气' && hl.layer < 10) {
+    if (hl.realm === '炼气' && hl.layer < 13) {
       const envQi = (FRX.Data.Nodes[hl.location] && FRX.Data.Nodes[hl.location].qi) || 0.6;
       const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
       const canEat = pId && (S.day % 14 === 0);
@@ -207,7 +207,13 @@
         const rs = S.world.regionState[b.region];
         if (b.warDelta) rs.warLevel = Math.min(4, (rs.warLevel || 0) + b.warDelta);
         if (b.warLevelSet != null) rs.warLevel = b.warLevelSet;
-        if (b.priceMult) rs.priceMult = b.priceMult;
+        if (b.priceMult) {
+          rs.priceMult = b.priceMult;
+          // 全国大势（region: 'yueguo'）物价修正同步作用于所有实际地图节点所属地区，修复 5 节点商店吃不到涨价 bug
+          if (b.region === 'yueguo') {
+            Object.keys(S.world.regionState).forEach(rk => { S.world.regionState[rk].priceMult = b.priceMult; });
+          }
+        }
         if (b.factionChange) rs.faction = b.factionChange;
       }
       // 传闻按玩家所在地域距离投递（韩立若在北凉，越国旧地的事有延迟才听说）
@@ -287,6 +293,8 @@
   }
 
   function tickDaily(S, report) {
+    if (FRX.Engine.Intent && FRX.Engine.Intent.tickDaily) FRX.Engine.Intent.tickDaily(S);
+    if (FRX.Engine.Intent && FRX.Engine.Intent.tickMonthly && Math.floor(S.day / 30) !== Math.floor((S.day - 1) / 30)) FRX.Engine.Intent.tickMonthly(S);
     tickEraBeats(S);
     tickWolfWarTrigger(S, report);
     tickHanLiLife(S, false); // 与玩家在世时完全一致的后台推进，跨世快进绝不缩水

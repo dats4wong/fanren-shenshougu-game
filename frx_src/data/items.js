@@ -40,7 +40,9 @@
     talisman_jingang: { name: '金刚符', cat: 'talisman', priceLS: 1.5, shield: 45, desc: '低阶护身符，激发一层淡金护膜抵挡兵刃法术。' },
     talisman_yufeng: { name: '御风符', cat: 'talisman', priceLS: 1.2, escapeBonus: 35, desc: '贴于腿上身轻如燕，极利赶路遁逃。' },
     talisman_dingshen: { name: '定神符', cat: 'talisman', priceLS: 3, soulShield: 18, desc: '镇心定神的灵符，于识海迷乱时护住一点灵台清明。' },
-    item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
+    item_feijian: { name: '精钢飞剑（下品法器）', cat: 'artifact', itemTier: 'faqi', priceLS: 9, atkBonus: 42, mpCost: 14, focusCost: 1.0, desc: '修仙者所用下品飞剑法器，需灵力与神识驱物方能离手伤人。' },
+    pill_zhuji: { name: '筑基丹', cat: 'pill', pillType: 'zhuji', priceLS: 0, unsellable: true, noShop: true, maxLayer: 13, desc: '以玉髓芝、紫猴花、天灵果三味主药配辅药炼成的夺天地造化之丹，坊市商号明面绝不挂牌出售。须在静室闭关中化开药力冲击筑基天门，连服边际递减；炼气后期方可尝试。' },
+    fabao_lvhuangjian: { name: '绿煌剑（真法宝）', cat: 'fabao', itemTier: 'fabao', priceLS: 5000, power: 460, mpCost: 90, focusCost: 1.0, noShop: true, sealedUntilJiedan: true, desc: '剑身流转幽绿寒芒的上古修仙者法宝残器，内嵌原主神识烙印，绝非炼气、筑基修士所能驱使。结丹之前无可炼化入体，只可收入储物袋封存待结丹。' },
     fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 800, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '万宝楼（田掌柜）镇楼符宝，符纸绘金色长砖，封存结丹修士法宝威能。原著韩立以两株千年灵草（千年黄精芝等）换得；炼气期无法神凝炼法仅能发挥十之一二威能，威能耗尽即作废，绝非寻常坊市贱卖之物。' },
     fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 

@@ -597,7 +597,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.8.1 正典首批对齐（剑符归属与怒狮欧阳飞天，基于 v0.8.0 冻结基线）">v0.8.1</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.0 中层月度意图引擎与筑基/真法宝权限（基于 v0.8.0 冻结基线）">v0.9.0</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -1264,6 +1264,17 @@
     if (FRX.UIScene && FRX.UIScene.syncFarmFxClocks) FRX.UIScene.syncFarmFxClocks();
   }
 
+  function pillBatchText(S, p) {
+    const z = (FRX.Engine.State && FRX.Engine.State.ensureZhujiLedger) ? FRX.Engine.State.ensureZhujiLedger(p) : null;
+    if (!z) return '暂无批次记录';
+    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '待核第4粒' };
+    return ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => `${names[b]}余${z[b].got - z[b].used}/耗${z[b].used}`).join(' · ');
+  }
+  function canUseTip(S, p, itemId) {
+    const r = FRX.Engine.Laws.canUseItem(S, p, itemId, 'refine');
+    return r.ok ? '你已结丹，可炼化入体。' : r.msg;
+  }
+
   function bagBodyHtml(S, tab) {
     const p = me();
     const groups = {
@@ -1271,20 +1282,25 @@
       pill: it => FRX.Data.Items[it.id] && FRX.Data.Items[it.id].cat === 'pill',
       herb: it => FRX.Data.Items[it.id] && ['herb', 'seed'].includes(FRX.Data.Items[it.id].cat),
       weapon: it => FRX.Data.Items[it.id] && ['weapon', 'throw', 'poison'].includes(FRX.Data.Items[it.id].cat),
-      artifact: it => FRX.Data.Items[it.id] && ['artifact', 'talisman', 'fubao'].includes(FRX.Data.Items[it.id].cat),
+      artifact: it => FRX.Data.Items[it.id] && ['artifact', 'talisman', 'fubao', 'fabao', 'gubao'].includes(FRX.Data.Items[it.id].cat),
       token: it => FRX.Data.Items[it.id] && ['token', 'book', 'container', 'tool', 'note'].includes(FRX.Data.Items[it.id].cat) || it.id === 'token_mo_letter' || it.id === 'item_warm_jade'
     };
     const list = p.inv.map((it, i) => ({ it, i })).filter(x => (FRX.Data.Items[x.it.id] ? groups[tab](x.it) : false));
     const rows = list.map(({ it, i }) => {
       const def = FRX.Data.Items[it.id] || { name: it.id, desc: '' };
       let btns = '';
-      if (def.cat === 'pill') btns += `<button class="btn-sm" data-baguse="${i}">服用</button>`;
+      if (it.id === 'pill_zhuji') btns += `<button class="btn-sm zhu" data-fact="goCultivateNow">去静室冲关</button>`;
+      else if (def.cat === 'pill') btns += `<button class="btn-sm" data-baguse="${i}">服用</button>`;
+      if (def.cat === 'fabao') {
+        const isHigh = p.realm === '结丹' || p.realm === '元婴' || p.realm === '化神';
+        btns += isHigh ? `<button class="btn-sm" data-baguse="${i}">尝试炼化</button>` : `<button class="btn-sm" disabled title="筑基期尚无炼化法宝之能，只可封存待结丹">封存待结丹</button>`;
+      }
       if (def.cat === 'book') btns += `<button class="btn-sm" data-fact="readBook" data-bid="${it.id}">研读</button>`;
       if (it.id === 'token_mo_letter') btns += `<button class="btn-sm zhu" data-ui="read_letter_now">拆开细读</button>`;
       if (it.id === 'item_warm_jade' || p._holdWarmJade) btns += `<button class="btn-sm zhu" data-ui="return_jade_yan">归还严氏结善缘</button>`;
       const Art = FRX.UIArt || {};
       const iconHtml = Art.propIconHtml ? Art.propIconHtml(it.id, def.name, def.cat) : '';
-      return `<div class="item-row"><div class="item-row-left">${iconHtml}<div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">${E(def.desc || '')}</div></div></div><div class="ir-btns">${btns}</div></div>`;
+      return `<div class="item-row"><div class="item-row-left">${iconHtml}<div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">${E(def.desc || '')}${it.id === 'pill_zhuji' ? '<br><span style="color:#2f4f4f;font-size:12px;">批次明细：' + E(pillBatchText(S, p)) + '</span>' : ''}${def.cat === 'fabao' ? '<br><span style="color:#8f2d24;font-size:12px;">法宝权限：' + E(canUseTip(S, p, it.id)) + '</span>' : ''}</div></div></div><div class="ir-btns">${btns}</div></div>`;
     }).join('');
 
     const rkNow = Laws().rootKnowledgeOf(p);

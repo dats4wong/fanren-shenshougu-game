@@ -18,8 +18,8 @@
     },
     {
       id: 'era_heisha_undercurrent', type: 'structural', name: '越京黑煞教暗流渐涌',
-      trigger: (S) => S.day >= 300,
-      once: false, interval: 260, maxFire: 3, region: 'yuejing',
+      trigger: (S) => S.day >= 14 * 365, // 韩立约 24 岁段：七派表面平稳期越京地下血祭网络方始暗中活动（修 10.8 岁误触发锚点）
+      once: false, interval: 520, maxFire: 3, region: 'yuejing',
       textWorld: '遥远的越国京城方向传来几桩怪谈：一些在茶楼里谈论灵丹妙药的江湖术士忽然人间蒸发，城门口却贴出了“严访妖言惑众之徒”的皇榜。',
       rumors: [
         { text: '“走南线的商客说，越京贵人们最近迷上了一种能白日飞升的仙丹，半夜王府里常传出念经似的怪声。”', truth: true },

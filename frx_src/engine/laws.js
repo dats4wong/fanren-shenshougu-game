@@ -78,6 +78,7 @@
     const D = FRX.Data.Items[pillId];
     if (!D || D.cat !== 'pill') return { ok: false, msg: '这不是能服用的丹药。' };
     if (Sref().countItem(p, pillId) <= 0) return { ok: false, msg: '你的身上没有' + D.name + '了。' };
+    if (D.pillType === 'zhuji') return { ok: false, redirect: 'zhuji', msg: '筑基丹是夺天地造化的冲关重药，不可当寻常补药囫囵吞服！须在静室闭关三月徐徐化开药力叩击天门（请去「修炼·吐纳炼丹」面板下方的筑基冲关处）。' };
     Sref().removeItem(p, pillId, 1);
     if (D.pillType === 'detox_outer') {
       p.outerPoison = 0;
@@ -705,11 +706,116 @@
     return { kind: 'strike' };
   }
 
+
+  // ==================== v0.9.0 真法宝封存权限闸（方案 A）与筑基冲关闭环 ====================
+  function canUseItem(S, p, itemId, mode) {
+    mode = mode || 'use';
+    const def = FRX.Data.Items[itemId];
+    if (!def) return { ok: false, code: 'missing_item', msg: '查无此物。' };
+    // 真法宝（cat === 'fabao'）：结丹期之前不可炼化入体、不可外部驱使，只可封存；古宝与符宝不受此禁
+    if (def.cat === 'fabao') {
+      const highEnough = p && (p.realm === '结丹' || p.realm === '元婴' || p.realm === '化神');
+      if (!highEnough && (mode === 'battle' || mode === 'refine' || mode === 'equip' || mode === 'use' || mode === 'strike')) {
+        return {
+          ok: false,
+          code: 'sealed_until_jiedan',
+          msg: '筑基期尚无炼化法宝之能，只可封存待结丹——「' + def.name + '」内嵌结丹修士神识烙印，炼气、筑基修士不可炼化入体，亦不可强行外驭，只能收入储物袋封存。'
+        };
+      }
+      if (!highEnough && mode === 'seal') return { ok: true, code: 'sealed', msg: '已将真法宝封存收好，待结丹后炼化。' };
+      return { ok: true, code: 'allowed', msg: '' };
+    }
+    return { ok: true, code: 'allowed', msg: '' };
+  }
+
+  const ZHUJI_BASE_PILL = { four: 0.08, triple: 0.25, double: 0.40, tian: 0.55, five: 0.05 };
+  const ZHUJI_BARE_PILL = { four: 0.02, triple: 0.06, double: 0.12, tian: 0.20, five: 0.01 };
+
+  // 筑基成功率预估（UI 预览与 attemptZhuji 结算共用同一纯函数，所见即所得）
+  function zhujiChanceEstimate(p, pillCount) {
+    const n = Math.max(0, Math.min(8, Math.floor(pillCount || 0)));
+    const rk = (p && p.rootKey) || 'four';
+    if (n === 0) return ZHUJI_BARE_PILL[rk] != null ? ZHUJI_BARE_PILL[rk] : 0.02;
+    const base1 = ZHUJI_BASE_PILL[rk] != null ? ZHUJI_BASE_PILL[rk] : 0.08;
+    // 前 3 颗连服概率边际递减（第2颗+65%系数、第3颗+40%系数）；第 4～8 颗单颗直接概率提升趋微（每颗仅 +0.8%）
+    let mult = 1;
+    if (n >= 2) mult += 0.65;
+    if (n >= 3) mult += 0.40;
+    const extraDirect = n >= 4 ? (n - 3) * 0.008 : 0;
+    // 第 4～8 颗药力破壁积累（韩立四灵根连服 8 粒正史路径调和）：13 层圆满每颗 +8.5% 破壁权重，未满 13 层减半
+    const surgePer = p && p.layer >= 13 ? 0.085 : 0.0425;
+    const surge = n >= 4 ? (n - 3) * surgePer : 0;
+    const perfectBonus = (p && p.layer >= 13) ? 0.04 : 0;
+    const zhaPenalty = (p && (p.danZha || 0) > 70) ? 0.06 : 0;
+    const familiarBonus = Math.min(0.06, ((p && p.zhujiLedger && p.zhujiLedger.fails) || 0) * 0.02);
+    return Math.max(0.01, Math.min(0.85, +(base1 * mult + extraDirect + surge + perfectBonus - zhaPenalty + familiarBonus).toFixed(4)));
+  }
+
+  function layerSubStage(layer) {
+    if (layer >= 13) return '圆满';
+    if (layer >= 11) return '后期';
+    if (layer >= 8) return '后期';
+    if (layer >= 4) return '中期';
+    return '初期';
+  }
+
+  // 筑基丹闭关冲关：耗 90 天时钟、按批次扣丹；失败不无理由爆体，最多掉 1 层且不跌破炼气 10 层
+  function attemptZhuji(S, p, pillCount) {
+    if (!S || !p) return { ok: false, msg: '人物或世界数据缺失。' };
+    const n = Math.max(1, Math.min(8, Math.floor(pillCount || 1)));
+    if (p.realm !== '炼气') return { ok: false, msg: p.realm === '筑基' ? '你已筑基功成，无需再服筑基丹冲关。' : '尚未引气入体，谈何筑基。' };
+    if (p.layer < 10) return { ok: false, msg: '炼气后期（十层起）真元方堪一用——你当前炼气 ' + p.layer + ' 层，强服筑基丹只会白白浪费灵丹冲伤经脉。' };
+    if (Sref().countItem(p, 'pill_zhuji') < n) return { ok: false, msg: '背包里的筑基丹不足 ' + n + ' 粒。' };
+    if (p.travel) return { ok: false, msg: '你正在赶路途中，须寻一处安稳静室落脚方能闭死关冲击筑基。' };
+    if ((p.hp || 0) < (p.maxHp || 100) * 0.5) return { ok: false, msg: '伤势过重、气血两亏，先静养调理至五成气血以上再冲关。' };
+
+    const prob = zhujiChanceEstimate(p, n);
+    const usedRes = Sref().consumeZhujiBatch(p, n);
+    Sref().ensureZhujiLedger(p);
+    p.zhujiLedger.attempts += 1;
+
+    const Clock = FRX.Engine.Clock;
+    if (Clock && Clock.advanceDays) Clock.advanceDays(S, 90, { mode: 'zhuji' });
+    if (p.dead) return { ok: false, dead: true, msg: '闭关冲关三月期间你因旧疾或寿元耗尽离世，筑基之梦成空。' };
+
+    if (rng().chance(S, prob)) {
+      p.realm = '筑基'; p.layer = 0; p.subStage = '初期'; p.exp = 0;
+      p.maxMp = Math.round((p.maxMp || 200) * 3.2 + 120); p.mp = p.maxMp;
+      p.maxHp = Math.round((p.maxHp || 150) * 1.6 + 80); p.hp = p.maxHp;
+      p.spiritSense = Math.round((p.spiritSense || 40) * 1.8);
+      p.lifespanYears = Math.max(p.lifespanYears || 0, 240);
+      p.knownLayer = 0; p.hasHiddenLayer = false;
+      p.danZha = Math.min(100, (p.danZha || 0) + 8 * n);
+      Sref().addLifeLedger(S, p, { tag: '筑基功成', text: p.name + '闭关三月连服筑基丹 ' + n + ' 粒，一举轰开天门踏入筑基初期（寿元大增，真元液化）。' });
+      return { ok: true, success: true, prob, pillCount: n, days: 90, msg: '三月闭死关，' + n + ' 粒筑基丹的药力如惊涛拍岸——丹田真元终于液化成溪！你一举冲破筑基天门，踏入【筑基初期】！寿元大涨、神识倍增，体内丹毒亦随暴涨的药力有所淤积。' };
+    }
+
+    p.zhujiLedger.fails += 1;
+    p.danZha = Math.min(100, (p.danZha || 0) + 10 * n);
+    const severe = p.danZha > 85 || n >= 6;
+    let layerLost = 0;
+    if (severe && p.layer > 10) {
+      p.layer -= 1; layerLost = 1; p.exp = 0;
+      p.subStage = layerSubStage(p.layer);
+      p.knownLayer = Math.min(p.knownLayer || p.layer, p.layer);
+    } else {
+      p.exp = Math.round((p.exp || 0) * 0.6);
+    }
+    p.hp = Math.max(1, Math.round(p.maxHp * 0.7));
+    const familiar = Math.min(6, p.zhujiLedger.fails * 2);
+    Sref().addLifeLedger(S, p, { tag: '筑基受挫', text: p.name + '闭关服筑基丹 ' + n + ' 粒冲击筑基未果，药力反震伤损元气（丹毒与修为受损）。' });
+    return {
+      ok: true, success: false, prob, pillCount: n, days: 90, layerLost,
+      msg: '药力冲击天门三月，终究差了最后一线火候！丹力反震让你经脉剧痛、元气大伤（休养至七成气血' + (layerLost ? '，修为折损跌落 1 层，退回炼气 ' + p.layer + ' 层' : '，本层修为有所折损但未掉层') + '，未至爆体亡命之地。）服药次数已记入账本，熟悉关隘后下次再冲把握微增（当前关隘熟悉 +' + familiar + '%）。'
+    };
+  }
+
   FRX.Engine.Laws = {
     ROOT_COEFF, TRUE_ROOT_LABEL, rootKnowledgeOf, rootStatusText, LAYER_EXP, LAYER_CN, realmLabel, lifespanForLayer, enterQi, dailyCultivateExp, refineRateFor,
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
     sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
-    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao
+    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao,
+    canUseItem, zhujiChanceEstimate, attemptZhuji
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

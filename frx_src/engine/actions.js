@@ -486,6 +486,12 @@
     if (def.unsellable) return { ok: false, msg: '「' + def.name + '」对你干系重大或牵连人情，不能随手卖掉。' };
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
     let val = api.sellValueFor(S, it);
+    let overNote = '';
+    if (it.ageYears != null && it.ageYears >= 40 && FRX.Engine.Intent && FRX.Engine.Intent.quoteHighAgeSale) {
+      const qt = FRX.Engine.Intent.quoteHighAgeSale(S, p.location, it.ageYears, val);
+      val = qt.unitPrice;
+      if (qt.capped) overNote = (qt.note ? qt.note + ' ' : '') + '（本月/本季商号高价老药收购配额已满，本株实收 ' + val.toFixed(1) + ' 两）';
+    }
     p.inv.splice(invIndex, 1);
     p.silver = +(p.silver + val).toFixed(2);
     if (it.ageYears && it.ageYears >= 40) {
@@ -494,7 +500,7 @@
         api.note(S, '你连番拿出高得离谱年份的药材，药铺掌柜看你的眼神变得又热又惧，暗地里已有人向门口几个闲汉使眼色。（怀璧其罪风险上升！）');
       }
     }
-    return { ok: true, msg: '你将「' + def.name + '」折价卖给掌柜，换回 ' + val.toFixed(1) + ' 两白银。' };
+    return { ok: true, msg: '你将「' + def.name + '」卖给掌柜，换回 ' + val.toFixed(1) + ' 两白银。' + overNote };
   };
 
   // 埋玉盒与挖回（跨世死物封存）
@@ -577,6 +583,10 @@
     const it = p.inv[invIndex];
     if (!it) return { ok: false, msg: '物品不存在。' };
     const def = FRX.Data.Items[it.id];
+    if (FRX.Engine.Laws && FRX.Engine.Laws.canUseItem) {
+      const cu = FRX.Engine.Laws.canUseItem(S, p, it.id, 'use');
+      if (!cu.ok) return { ok: false, code: cu.code, msg: cu.msg };
+    }
     if (def.cat === 'pill') return api.takePill(S, it.id);
     if (def.cat === 'book') return api.readBook(S, it.id);
     return { ok: false, msg: '这个物件要在对应的场合使用（如种子在药田下种、暗器在斗法时打出）。' };

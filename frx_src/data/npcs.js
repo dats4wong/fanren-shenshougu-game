@@ -115,6 +115,18 @@
   ];
 
   // 本地生活型小 NPC（用来填充场景活人感与三件套对话，可攀谈、买卖、留痕）
+  // Person 六件套中的稳定人格与身份特质（由 State.ensurePersonFields 幂等注入所有新老档具名 NPC）
+  FRX.Data.NPC_TRAITS = {
+    npc_hanli: { aliases: ['韩师弟', '韩神医'], functionSlot: '神手谷医徒与潜在的小瓶之主', uniqueCore: '韩立本人与小绿瓶秘密', fear: '秘密暴露引来仙家追杀、身边亲人受牵连', bottomLine: '绝不主动暴露小绿瓶与真实修为底牌' },
+    npc_mo: { aliases: ['墨大夫', '墨神医'], functionSlot: '神手谷之主与夺舍谋局者', uniqueCore: '识海残魂余子童的秘密与墨府亲女', fear: '肉身阳寿先尽、夺舍反噬魂飞魄散', bottomLine: '绝不在未备足把握前提前撕破师徒脸皮' },
+    npc_lifeiyu: { aliases: ['厉师兄', '厉公子'], functionSlot: '七玄门外门精锐与武道尖子', uniqueCore: '偷服抽髓丸的秘密与同生共死的兄弟情', fear: '抽髓丸秘密暴露被门规处置、骨痛废掉武功', bottomLine: '绝不拿兄弟性命去换自己苟活' },
+    npc_mafu: { aliases: ['马副门主'], functionSlot: '七玄门副门主与玄阴指一脉首领', uniqueCore: '玄阴指寒毒传承与门内派系班底', fear: '门内失势被李长老一脉清算', bottomLine: '绝不在野狼帮未除尽时公开火并本门嫡系' },
+    npc_sun: { aliases: ['孙老药师', '孙先生'], functionSlot: '青牛镇回春堂坐馆药师', uniqueCore: '炮炙手札心血与投军十年的独子', fear: '一生医术心得失传、独子战死异乡', bottomLine: '不拿假药劣药糊弄镇上病人' },
+    npc_jinguang: { aliases: ['金光仙长', '秦叶岭叶家仙人'], functionSlot: '受重金礼聘的散修供奉', uniqueCore: '黑匣剑符与护体金光符的底牌', fear: '底牌灵力被更高明的修士隔空抹去', bottomLine: '绝不为凡人帮派卖命到赔上自己仙路性命' },
+    npc_yanshi: { aliases: ['严夫人', '墨府主母'], functionSlot: '嘉元城墨府主事之人', uniqueCore: '女儿墨彩环与陪嫁暖阳宝玉', fear: '独霸山庄与魔道仇家吞并墨府、女儿遭祸', bottomLine: '绝不拿女儿安危和命根嫁妆去赌陌路人的许诺' },
+    npc_ouyang: { aliases: ['欧阳庄主', '怒狮欧阳飞天'], functionSlot: '独霸山庄之主与越南武林霸主', uniqueCore: '横练霸王甲与吴剑鸣这枚暗棋', fear: '横练罩门被破、霸主基业一朝崩塌', bottomLine: '绝不对墨府余孽真正低头称臣' }
+  };
+
   FRX.Data.LOCAL_FOLK = {
     qingniu: [
       { id: 'folk_liu', name: '茶博士老柳', role: '悦来茶棚掌柜兼说书人', age: 62, desire: '多听几段江湖秘闻好给茶客下酒', secret: '其实是把真消息卖给过路仙人的眼线', relationText: '一张嘴皮子把镜州半城消息都搅在他嘴里' },

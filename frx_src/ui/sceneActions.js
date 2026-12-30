@@ -567,7 +567,7 @@
         <button class="btn-ghost cult-help-btn" title="查看当前页功能说明卡" data-fact="showFeatureIntro" data-key="${ct === 'martial' ? 'martial' : 'cultivate'}">本页说明</button>
       </div>`;
       if (ct === 'martial') return ctBar + martialPanelHtml(S);
-      const expNeed = Laws().LAYER_EXP[p.layer] || 0;
+      const expNeed = p.realm === '筑基' ? 6800 : (Laws().LAYER_EXP[p.layer] || 0); // 筑基初期温养展示刻度【工程默认，非冲关消耗】
       const qi = (FRX.Data.Nodes[p.location] || {}).qi || 1;
       const pillsInBag = p.inv.filter(it => (FRX.Data.Items[it.id] || {}).cat === 'pill');
       const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.cultivate) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
@@ -578,10 +578,10 @@
           <span class="rsc-kicker">当前修行境界</span>
           <div class="ir-name">${E(Laws().realmLabel(p))} <em class="rsc-root">灵根：${E(Laws().rootStatusText(p))}</em></div>
           <div class="rsc-expbar"><div class="rsc-expfill" style="width:${expPct}%"></div><span>真元修为 ${Math.round(p.exp)} / ${Math.round(expNeed)}（${expPct}%）</span></div>
-          <div class="ir-desc">真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
+          <div class="ir-desc">${p.realm === '筑基' ? `筑基真元化液温养 <b>${Math.round(p.exp)}</b> / 初期稳固参考刻度 ${Math.round(expNeed)} 点（外显：${E(Laws().realmLabel(p))}）` : `真元修为积累 <b>${Math.round(p.exp)}</b> / 下一层约需 ${Math.round(expNeed)} 点（藏拙示人：${p.layer > 0 ? '炼气' + Laws().LAYER_CN[p.knownLayer] + '层' : '凡人'}）`}。当前地处灵气浓度约 ${qi}，丹田丹毒淤积 ${Math.round(p.danZha || 0)}。</div>
         </div>
         <div class="ir-btns">
-          <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>冲击下一层</button>
+          <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>${p.realm === '筑基' ? '已入筑基初期' : '冲击下一层'}</button>
         </div>
       </div>
 
@@ -605,7 +605,7 @@
         const estPillGain1 = selPillDef && selPillDef.baseExp ? Math.round(selPillDef.baseExp * Math.max(0.12, 1 - (p.tolerance[effChoice] || 0))) : 0;
         const remExp = Math.max(0, expNeed - (p.exp || 0));
         const etaPureDays = Math.ceil(remExp / pureDaily);
-        const noPillTail = expPills.length === 0 ? '你身上暂无增元丹药，纯苦修虽慢但扎实；按此纯苦修速度，距冲击下一层预计还需约 ' + etaPureDays + ' 日，日后得丹药或入门传功可提速。' : '';
+        const noPillTail = expPills.length === 0 ? (p.realm !== '炼气' ? '你身上暂无增元丹药。当前以静修温养真元、化去丹毒为主（筑基期专属丹方与后续进阶将在后续阶段开放）。' : '你身上暂无增元丹药，纯苦修虽慢但扎实；按此纯苦修速度，距冲击下一层预计还需约 ' + etaPureDays + ' 日，日后得丹药或入门传功可提速。') : '';
         const prev7Text = effChoice && selPillObj
           ? `选「${E(selPillDef.name)}助修」：7 日约得真元 +${Math.round(boostDaily * 7 + estPillGain1 * estPills7)}（含约服 ${estPills7} 粒丹 +${estPillGain1 * estPills7}，纯吐纳 +${Math.round(boostDaily * 7)}）——比纯苦修快得多！`
           : (expPills.length === 0
@@ -629,6 +629,41 @@
           <button class="btn-ghost" data-fact="cultDays" data-days="365" title="闭关 365 日">闭关一年</button>
         </div>
       </div>`;
+      })()}
+
+      ${(() => {
+        if (p.realm !== '炼气' && p.realm !== '筑基') return '';
+        if (p.realm === '炼气' && p.layer < 10) return '';
+        const z = Sref().ensureZhujiLedger(p);
+        const have = Sref().countItem(p, 'pill_zhuji');
+        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自炼批次', unknown_4th: '来源未明（正典待核第4粒）' };
+        const line = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => bNames[b] + '：余 ' + (z[b].got - z[b].used) + ' / 耗 ' + z[b].used).join(' · ');
+        const boxOpen = '<div class="zhuji-stage-box" data-testid="zhujiBox" style="margin:16px 0;padding:12px 14px;border-radius:6px;background:rgba(166,58,43,0.05);border:1px solid rgba(166,58,43,0.22);font-size:13px;line-height:1.8;color:#4a4237;">';
+        if (p.realm === '筑基') {
+          return boxOpen + `<b style="color:#2f4f4f;">✦ 筑基冲关 · 已踏入【${E(Laws().realmLabel(p))}】</b><div>累计冲关 ${z.attempts} 次 · 批次总账：${E(line)}。</div></div>`;
+        }
+        const pend = S.flags && S.flags.zhujiConfirmPending;
+        if (pend && have >= pend.count) {
+          const probNow = Math.round(Laws().zhujiChanceEstimate(p, pend.count) * 1000) / 10;
+          return boxOpen + `<b style="color:#a63a2b;">确认闭死关冲击筑基？</b>
+            <div style="margin:6px 0;">即将服下 <b>${pend.count}</b> 粒筑基丹（按批次顺序扣减），静室闭关 <b>90 天</b>化开药力。综合预估成功率约 <b>${probNow}%</b>。若失败：元气大伤、丹毒上升，最多折损 1 层修为（不跌破炼气十层、不爆体亡命）。</div>
+            <div class="test-btns" style="gap:8px;margin-top:6px;">
+              <button class="btn-sm zhu-solid" data-fact="zhujiConfirm">确认服药，闭关三月（耗 ${pend.count} 粒）</button>
+              <button class="btn-ghost" data-fact="zhujiCancel">再想想，先不冲动</button>
+            </div></div>`;
+        }
+        const maxSel = Math.min(8, have);
+        const defCnt = have === 0 ? 1 : (p.rootKey === 'four' ? Math.min(8, have) : Math.min(2, have));
+        const opts = [];
+        for (let n = 1; n <= maxSel; n++) opts.push(`<option value="${n}" ${n === defCnt ? 'selected' : ''}>服 ${n} 粒（预估成功率约 ${Math.round(Laws().zhujiChanceEstimate(p, n) * 1000) / 10}%）</option>`);
+        const body = have > 0
+          ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;">
+               <select id="sel_zhuji_count" style="padding:6px 10px;border-radius:4px;border:1px solid #b9ab8d;background:#faf5ea;font-size:13px;">${opts.join('')}</select>
+               <button class="btn-sm zhu-solid" data-fact="zhujiAttempt">闭关三月冲击筑基（耗 ${defCnt} 粒起选）</button>
+             </div>`
+          : `<div style="margin-top:6px;"><button class="btn-sm" disabled>闭关三月冲击筑基（缺筑基丹）</button><div style="font-size:12.5px;color:#6e6253;margin-top:4px;">静室已备，只欠筑基丹（此类丹药坊市商号绝不挂牌，须宗门赐下或夺天地造化而得）。</div></div>`;
+        return boxOpen + `<b style="color:#a63a2b;">炼气后期 · 筑基冲关</b> <span style="font-size:12px;color:#6e6253;">当前持丹 ${have} 粒 · 四层墙后真正仙凡之关</span>
+          <div style="margin-top:4px;font-size:12px;color:#5b544a;">批次明账：${E(line)}</div>${body}</div>`;
       })()}
 
       <h4 style="margin:18px 0 8px;font-size:15px;color:#2f4f4f;">丹炉炼药（每炉耗时两日走真实时序 · 成丹技艺+4 / 废炉+2 · 附产丹渣肥 2 份）</h4>
@@ -1850,6 +1885,29 @@
     // 修炼炼丹
     if (fact === 'trySenseQi') { const r = Actions().trySenseQi(S); ctx.toast(r.msg); ctx.afterAdvance && ctx.afterAdvance(); ctx.refresh(); return; }
     if (fact === 'breakthrough') { const r = Actions().breakthrough(S); ctx.toast(r.msg); ctx.refresh(); return; }
+    if (fact === 'zhujiAttempt') {
+      const sel = document.getElementById('sel_zhuji_count');
+      const cnt = Math.max(1, Math.min(8, Number(sel ? sel.value : 1) || 1));
+      S.flags = S.flags || {}; S.flags.zhujiConfirmPending = { count: cnt, createdDay: S.day };
+      refreshDrawer(); return;
+    }
+    if (fact === 'zhujiCancel') {
+      if (S.flags) S.flags.zhujiConfirmPending = null;
+      refreshDrawer(); return;
+    }
+    if (fact === 'zhujiConfirm') {
+      const pend = S.flags && S.flags.zhujiConfirmPending;
+      const cnt = pend ? pend.count : 1;
+      const r = FRX.Engine.Laws.attemptZhuji(S, me(S), cnt);
+      S.flags.zhujiConfirmPending = null;
+      ctx.toast(r.msg);
+      if (r && r.ok) {
+        ctx.afterAdvance && ctx.afterAdvance();
+        auraFx('retreat');
+      }
+      ctx.refresh();
+      return;
+    }
     if (fact === 'cultDays') {
       const sel = document.getElementById('sel_cult_pill');
       const pid = sel ? sel.value : (S.flags.cultPillChoice || '');

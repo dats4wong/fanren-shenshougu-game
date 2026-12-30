@@ -98,7 +98,7 @@
       S.playerUid = cfg.uid;
       addLifeLog(S, cfg.uid, '越历六十四年秋，你年满十五岁。山间日子清苦，可你心里藏着从戏文和梦境外听来的话——这世上的仙家，是真的有。');
     }
-    return S;
+    return hydrateState(S);
   }
 
   // 民间模糊「根骨传闻」：乡野道听途说，不是测灵结论（无灵根也有 25% 被江湖相士哄骗的几率，不作真凭实据）
@@ -152,6 +152,7 @@
       dead: false, deathDay: null, deathCause: '', soulOwnerName: nm, imprintsLeft: [], notesRead: {}, bioTrace: ''
     };
     S.people[uid] = p;
+    ensurePersonFields(p);
     return p;
   }
 
@@ -164,7 +165,14 @@
     const itemsDef = FRX.Data.Items;
     if (id === 'item_shenxian_ling') throw new Error('升仙令必须通过 setShenxianOwner 唯一账本流转');
     if (id === 'item_bottle') throw new Error('小绿瓶必须通过 world.bottle.ownerUid 唯一实体流转');
-    const stackable = itemsDef[id] && itemsDef[id].cat !== 'book';
+    const stackable = itemsDef[id] && itemsDef[id].cat !== 'book' && itemsDef[id].cat !== 'fabao';
+    if (stackable && id === 'pill_zhuji') {
+      const b = (extra && extra.batch) || 'sect_grant';
+      const found = p.inv.find(x => x.id === id && (x.batch || 'sect_grant') === b);
+      if (found) { found.count += count; ensurePersonFields(p); syncZhujiBagLedger(p); return; }
+      p.inv.push({ id, count, batch: b });
+      ensurePersonFields(p); syncZhujiBagLedger(p); return;
+    }
     if (stackable && !extra) {
       const found = p.inv.find(x => x.id === id && !x.ageYears);
       if (found) { found.count += count; return; }
@@ -243,11 +251,183 @@
     };
     S.people[uid] = p;
     if (!opts.noTrack && S.lifeIndex) S.lifeIndex.push(uid);
+    ensurePersonFields(p);
     return p;
+  }
+
+
+  // ==================== v0.9.0 Person 六件套账本与筑基批次（纯字段幂等，绝不消耗 rng 主序列） ====================
+  const ZHUJI_BATCH_ORDER = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'];
+  function emptyZhujiLedger() {
+    const o = { attempts: 0, fails: 0 };
+    ZHUJI_BATCH_ORDER.forEach(b => { o[b] = { got: 0, used: 0 }; });
+    return o;
+  }
+  function ensureZhujiLedger(p) {
+    if (!p.zhujiLedger || typeof p.zhujiLedger !== 'object') p.zhujiLedger = emptyZhujiLedger();
+    ZHUJI_BATCH_ORDER.forEach(b => {
+      if (!p.zhujiLedger[b]) p.zhujiLedger[b] = { got: 0, used: 0 };
+    });
+    if (p.zhujiLedger.attempts == null) p.zhujiLedger.attempts = 0;
+    if (p.zhujiLedger.fails == null) p.zhujiLedger.fails = 0;
+    return p.zhujiLedger;
+  }
+  function ensurePersonFields(p) {
+    if (!p || typeof p !== 'object') return p;
+    if (!p.rel || typeof p.rel !== 'object') p.rel = { affinity: 0, trust: 0, debt: 0, grudge: 0 };
+    ['affinity', 'trust', 'debt', 'grudge'].forEach(k => { if (p.rel[k] == null) p.rel[k] = 0; });
+    if (p.rel.resentment != null && !p._resentMerged) {
+      if (!p.rel.grudge) p.rel.grudge = p.rel.resentment;
+      p._resentMerged = true;
+    }
+    const tr = (FRX.Data.NPC_TRAITS && FRX.Data.NPC_TRAITS[p.uid]) || null;
+    if (tr) {
+      if (!p.aliases) p.aliases = tr.aliases.slice();
+      if (p.fear == null) p.fear = tr.fear;
+      if (p.bottomLine == null) p.bottomLine = tr.bottomLine;
+      if (p.functionSlot == null) p.functionSlot = tr.functionSlot;
+      if (p.uniqueCore == null) p.uniqueCore = tr.uniqueCore;
+    }
+    if (!Array.isArray(p.aliases)) p.aliases = [];
+    if (p.fear == null) p.fear = '';
+    if (p.bottomLine == null) p.bottomLine = '';
+    if (p.functionSlot == null) p.functionSlot = p.role || '';
+    if (p.uniqueCore == null) p.uniqueCore = '';
+    if (!Array.isArray(p.lifeLedger)) p.lifeLedger = [];
+    if (!p.cognition || typeof p.cognition !== 'object') p.cognition = {};
+    if (!Array.isArray(p.locationTimeline)) p.locationTimeline = [];
+    if (p.travel === undefined) p.travel = null;
+    if (!Array.isArray(p.intents)) p.intents = [];
+    if (!p.intentCooldowns || typeof p.intentCooldowns !== 'object') p.intentCooldowns = {};
+    ensureZhujiLedger(p);
+    if (p.chouSui === undefined && p.uid === 'npc_lifeiyu') {
+      p.chouSui = { active: true, pain: 22, unrelievedMonths: 0 };
+    }
+    return p;
+  }
+
+  function hydrateState(S) {
+    if (!S || typeof S !== 'object') return S;
+    if (S.people && typeof S.people === 'object') {
+      Object.keys(S.people).forEach(k => ensurePersonFields(S.people[k]));
+    }
+    if (!S.world || typeof S.world !== 'object') S.world = {};
+    if (S.world.intentSeq == null) S.world.intentSeq = 1;
+    if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
+    if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];
+    if (!Array.isArray(S.graves)) S.graves = [];
+    return S;
+  }
+
+  function addLifeLedger(S, p, entry) {
+    if (!p) return;
+    ensurePersonFields(p);
+    const e = entry || {};
+    const rec = {
+      day: S.day,
+      age: Math.round(ageOf(p, S.day) * 10) / 10,
+      kind: e.kind || 'pre_363',
+      tag: e.tag || '日常',
+      text: String(e.text || '')
+    };
+    p.lifeLedger.unshift(rec);
+    if (p.lifeLedger.length > 80) p.lifeLedger.length = 80;
+    if (e.mirror !== false && FRX.Engine.State && FRX.Engine.State.addLifeLog) {
+      FRX.Engine.State.addLifeLog(S, p.uid, (e.tag ? '【' + e.tag + '】' : '') + rec.text);
+    }
+  }
+
+  function learnSecret(p, key, sourceUid, S, confidence) {
+    ensurePersonFields(p);
+    const c = p.cognition[key];
+    if (c && c.learnedDay <= S.day && !c.forgotten) return;
+    p.cognition[key] = { learnedDay: S.day, sourceUid: sourceUid || null, confidence: confidence == null ? 0.7 : confidence, forgotten: false };
+  }
+
+  // 通用唯一信物归属接口：内部复用 setShenxianOwner，保持 world.shenxianLing.ownerId 唯一真相源
+  function transferL1Item(S, itemId, toOwnerId, note) {
+    if (itemId === 'item_shenxian_ling') return setShenxianOwner(S, toOwnerId, note);
+    return { ok: false, msg: '未登记的 L1 唯一信物：' + itemId };
+  }
+
+  // 背包内各批次筑基丹真实数量对齐账本（got = used + 背包现存，恒等守恒不印钞）
+  function syncZhujiBagLedger(p) {
+    const z = ensureZhujiLedger(p);
+    ZHUJI_BATCH_ORDER.forEach(b => { z[b].got = z[b].used; });
+    (p.inv || []).forEach(it => {
+      if (it.id !== 'pill_zhuji') return;
+      const b = ZHUJI_BATCH_ORDER.indexOf(it.batch) >= 0 ? it.batch : 'sect_grant';
+      z[b].got += (it.count || 0);
+    });
+    return z;
+  }
+
+  function grantZhujiPill(S, p, count, batch) {
+    ensurePersonFields(p);
+    const b = ZHUJI_BATCH_ORDER.indexOf(batch) >= 0 ? batch : 'sect_grant';
+    const n = Math.max(0, Math.floor(count || 0));
+    if (!n) return { ok: false, msg: '粒数无效' };
+    const ex = p.inv.find(x => x.id === 'pill_zhuji' && (ZHUJI_BATCH_ORDER.indexOf(x.batch) >= 0 ? x.batch : 'sect_grant') === b);
+    if (ex) ex.count = (ex.count || 0) + n;
+    else p.inv.push({ id: 'pill_zhuji', count: n, batch: b });
+    syncZhujiBagLedger(p);
+    return { ok: true, msg: '入账筑基丹 ' + n + ' 粒（批次：' + b + '）' };
+  }
+
+  // 按批次顺序扣除筑基丹：loot_lu → sect_grant → self_refined → unknown_4th，并同步背包实物
+  function consumeZhujiBatch(p, count) {
+    const z = ensureZhujiLedger(p);
+    const n = Math.max(0, Math.floor(count || 0));
+    if (countItem(p, 'pill_zhuji') < n) return { ok: false, msg: '背包筑基丹不足' };
+    let rem = n;
+    const usedBatches = {};
+    for (const b of ZHUJI_BATCH_ORDER) {
+      if (rem <= 0) break;
+      let left = rem;
+      const stacks = p.inv.filter(x => x.id === 'pill_zhuji' && (ZHUJI_BATCH_ORDER.indexOf(x.batch) >= 0 ? x.batch : 'sect_grant') === b);
+      for (const st of stacks) {
+        if (left <= 0) break;
+        const take = Math.min(st.count || 0, left);
+        st.count -= take; left -= take; rem -= take;
+        if (take > 0) usedBatches[b] = (usedBatches[b] || 0) + take;
+      }
+    }
+    p.inv = p.inv.filter(x => !(x.id === 'pill_zhuji' && (x.count || 0) <= 0));
+    Object.keys(usedBatches).forEach(b => { z[b].used += usedBatches[b]; });
+    syncZhujiBagLedger(p);
+    return { ok: true, usedBatches };
+  }
+
+  // 非搜身时点遗物结算：将死者未被搜走的普通遗物归入墓碑 buriedItems，绝不碰小绿瓶与升仙令指针（除非已是归属目标）
+  function settleCorpseRemains(S, deadP, opts) {
+    if (!deadP || deadP._remainsSettled) return { ok: false, msg: '已结算或无此人' };
+    opts = opts || {};
+    if (!opts.ignoreActiveLoot && S.stage && (S.stage.deadUid === deadP.uid) && S.stage.type === 'combat') return { ok: false, msg: '搜身尚未结束' };
+    const grave = (S.graves || []).find(g => g.id === deadP.graveId || g.personUid === deadP.uid);
+    let moved = 0;
+    const remainSilver = Number(deadP.silver || 0);
+    if (remainSilver > 0) {
+      const dropSilver = +(remainSilver * 0.3).toFixed(2);
+      deadP.silver = +(remainSilver - dropSilver).toFixed(2);
+      if (grave) { grave.silverLeft = +(grave.silverLeft || 0) + dropSilver; }
+    }
+    if (Array.isArray(deadP.inv) && deadP.inv.length) {
+      const keep = [];
+      deadP.inv.forEach(it => {
+        if (it.id === 'item_shenxian_ling' || it.id === 'item_bottle' || it.id === 'book_sun_notes') { keep.push(it); return; }
+        if (grave) grave.buriedItems.push(Object.assign({}, it));
+        moved++;
+      });
+      deadP.inv = keep;
+    }
+    deadP._remainsSettled = true;
+    return { ok: true, moved };
   }
 
   FRX.Engine.State = {
     createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
-    ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay
+    ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay,
+    ensurePersonFields, hydrateState, addLifeLedger, learnSecret, transferL1Item,
+    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
