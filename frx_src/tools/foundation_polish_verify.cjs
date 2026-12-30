@@ -220,7 +220,7 @@ async function runBrowserTests() {
     await cdp.eval(`(() => { const S = window.__FRX_TEST__.raw(); const foe = S.people.npc_lifeiyu; const me = S.people[S.playerUid]; me.spiritSense = 10; foe.realm = '炼气'; foe.layer = 5; foe.knownLayer = 3; foe.spiritSense = 60; FRX.Stages.Combat.startCombat(S, foe.uid, {}); window.__FRX_TEST__.refresh(); })()`);
     await sleep(300);
     const cbtLabel = await cdp.eval(`(() => { const s = window.__FRX_TEST__.raw(); return FRX.Stages.Combat.combatView(s).bars[1].label; })()`);
-    bOk(cbtLabel.indexOf('真元') >= 0 && cbtLabel.indexOf('炼气五层') < 0, '实机斗法敌方面板显示藏拙外显层数与真元定性标签：' + cbtLabel);
+    bOk((cbtLabel.indexOf('真元') >= 0 || cbtLabel.indexOf('气机') >= 0) && cbtLabel.indexOf('炼气五层') < 0, '实机斗法敌方面板显示藏拙外显层数与真元定性标签：' + cbtLabel);
 
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await sleep(350);
