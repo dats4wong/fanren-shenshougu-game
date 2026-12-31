@@ -121,7 +121,7 @@
     lu.killedByUid = killer ? killer.uid : 'unknown';
     lu.fate = '死于' + (killer ? killer.name : '乱战仇杀') + '之手';
     lu.settledDay = S.day;
-    c.steps.e025 = true;
+    c.steps.e025 = true; c.steps.e025AwaitPlayer = false;
     const lootNames = lu.inv.map(r => (FRX.Data.Items[r.id] || {}).name || r.id);
     const zhujiGot = lu.inv.filter(r => r.id === 'pill_zhuji').reduce((s, r) => s + (r.count || 1), 0);
     if (killer) {
@@ -430,7 +430,7 @@
     }
     // 若玩家提前杀死陆师兄但 steps 未标（例如外部直接结算）：同步状态
     if (!c.luShixiong.alive && !c.steps.e025 && S.day >= T_E025) {
-      c.steps.e025 = true; c.steps.e025Day = S.day; c.steps.e025Won = false;
+      c.steps.e025 = true; c.steps.e025Day = S.day; c.steps.e025Won = false; c.steps.e025AwaitPlayer = false;
     }
 
     // 血色禁地归来（周期壳照开）：师门赐丹 1 粒 + 仅正史 E-025 得丹分支记原有第 4 粒待核 1 粒 + 三主药私域储备

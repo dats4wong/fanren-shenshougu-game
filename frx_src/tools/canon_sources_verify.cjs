@@ -294,6 +294,39 @@ S7b.flags.autopilotHanLi = true;
 runToDay(S7b, S7b.day + 3);
 ok(S7b.world.canonTrack.steps.e044 === true && !S7b.world.canonTrack.steps.e044AwaitPlayer, 'G5b-2 切回 autopilot 后 E-044 恢复自动结算一次并清挂起标记（结果=' + (S7b.world.canonTrack.steps.e044Branch || '') + '）');
 
+// G5c：外部 v0.9.4 复验指出的 P2 状态一致性——E-025 完成时两条路径均须清除 e025AwaitPlayer
+const S8 = newGame(12345);
+S8.mode = 'hanli'; S8.playerUid = 'npc_hanli'; S8.flags.autopilotHanLi = false;
+const p8 = S8.people.npc_hanli;
+runToDay(S8, CT.T_E025 + 2);
+ok(S8.world.canonTrack.steps.e025AwaitPlayer && !S8.world.canonTrack.steps.e025, 'G5c-1 手动跨过 E-025 窗口先进入 e025AwaitPlayer 挂起');
+S8.flags.autopilotHanLi = true;
+// 切回 autopilot 后由玩家亲手走正式结算接口斩杀陆师兄（settleLuShixiong 内部标 steps.e025）
+const killRes8 = CT.settleLuShixiong(S8, p8, { won: true });
+ok(killRes8.ok && S8.world.canonTrack.steps.e025 === true && !S8.world.canonTrack.steps.e025AwaitPlayer, 'G5c-2 挂起后走正式结算斩杀：steps.e025=true 且 e025AwaitPlayer 同步清零');
+
+const S8b = newGame(12345);
+S8b.mode = 'hanli'; S8b.playerUid = 'npc_hanli'; S8b.flags.autopilotHanLi = false;
+runToDay(S8b, CT.T_E025 + 2);
+ok(S8b.world.canonTrack.steps.e025AwaitPlayer && !S8b.world.canonTrack.steps.e025, 'G5c-3 另一局手动挂起 E-025 生效');
+// 外部未走 settleLuShixiong 的陆师兄死亡（例如其他模块直接结算），走 tickDaily 死亡同步分支
+S8b.world.canonTrack.luShixiong.alive = false;
+S8b.flags.autopilotHanLi = true;
+runToDay(S8b, S8b.day + 2);
+ok(S8b.world.canonTrack.steps.e025 === true && !S8b.world.canonTrack.steps.e025AwaitPlayer, 'G5c-4 切回 autopilot 走提前死亡同步分支：steps.e025=true 且 e025AwaitPlayer 清零（无矛盾待办状态）');
+
+// G5d：E-046 手动挂起→切回 autopilot 恢复结算测试（补齐 G5b 仅覆盖 E-044 的边界区别）
+const S8c = newGame(12345);
+S8c.mode = 'hanli'; S8c.playerUid = 'npc_hanli'; S8c.flags.autopilotHanLi = false;
+const p8c = S8c.people.npc_hanli;
+p8c.hp = p8c.maxHp;
+runToDay(S8c, CT.T_E046 + 2);
+ok(S8c.world.canonTrack.steps.e046AwaitPlayer && !S8c.world.canonTrack.steps.e046, 'G5d-1 手动模式跨过 E-046 仅挂起 e046AwaitPlayer、不标 steps.e046');
+S8c.flags.autopilotHanLi = true;
+p8c.hp = p8c.maxHp;
+runToDay(S8c, S8c.day + 3);
+ok(S8c.world.canonTrack.steps.e046 === true && !S8c.world.canonTrack.steps.e046AwaitPlayer, 'G5d-2 切回 autopilot 后 E-046 恢复结算一次并清挂起标记');
+
 // ==================== H. 旧档迁移 hydrateState 幂等补齐 ====================
 const rawOld = JSON.parse(JSON.stringify(S1));
 delete rawOld.world.canonTrack;
@@ -304,4 +337,4 @@ ok(hyd.world.canonTrack && hyd.world.canonTrack.luShixiong && hyd.world.canonTru
 ok(hyd.people.npc_hanli.zhujiLedger.loot_lu.got === S1.people.npc_hanli.zhujiLedger.loot_lu.got, 'H2 旧档既有筑基丹历史账本不被初始化覆盖');
 ok(hyd.world.canonTrack.luShixiong.alive || hyd.world.canonTrack.steps.e025, 'H3 补齐后的陆师兄库存与世界进度状态自洽');
 
-console.log(`[OK] v0.9.4 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);
+console.log(`[OK] v0.9.5 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);
