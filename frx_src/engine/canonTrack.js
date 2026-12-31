@@ -219,6 +219,7 @@
     const hl = S.people.npc_hanli;
     if (!hanLiHealthySoul(hl)) return { ok: false, msg: '韩立状态不满足自走条件' };
     if (isPlayerHanLiManual(S, hl)) { c.steps.e044AwaitPlayer = true; return { ok: false, awaitPlayer: true }; }
+    c.steps.e044AwaitPlayer = false;
     if (!hl.hasQuHun) {
       // 曲壳不在韩立手中（例如玩家提前用引魂铃收走铁奴）：暗手链前提消失，绿煌剑不凭空给韩立
       c.steps.e044 = true; c.steps.e044Day = S.day; c.steps.e044Branch = 'quhun_away';
@@ -284,6 +285,7 @@
     const hl = S.people.npc_hanli;
     if (!hanLiHealthySoul(hl)) return { ok: false, msg: '韩立状态不满足自走条件' };
     if (isPlayerHanLiManual(S, hl)) { c.steps.e046AwaitPlayer = true; return { ok: false, awaitPlayer: true }; }
+    c.steps.e046AwaitPlayer = false;
 
     c.nangongWan.falseIdentity = {
       active: true,
@@ -376,8 +378,10 @@
 
     // E-022：入谷配额 1 粒让给叶姓老者（只记让渡账，不进背包存量）
     if (!c.steps.e022 && S.day >= T_E022) {
-      c.steps.e022 = true; c.steps.e022Day = S.day;
-      if (!isPlayerHanLiManual(S, hl)) {
+      if (isPlayerHanLiManual(S, hl)) {
+        c.steps.e022AwaitPlayer = true; // 手动期间只挂起待办，绝不提前把未执行事件标成已完成
+      } else {
+        c.steps.e022 = true; c.steps.e022Day = S.day; c.steps.e022AwaitPlayer = false;
         hl.canonQuotas = { givenToYeLaozhe: 1, inBagFromQuota: 0 };
         hl.canonWhereabouts = { stage: '黄枫谷百药园（后台履历）', day: S.day };
         Sref().addLifeLedger(S, hl, {
@@ -405,7 +409,7 @@
     }
 
     // E-025：陆师兄伏诛窗口（个人 T2 可改：韩立按准备度结算，玩家手动韩立挂起）
-    if (!c.steps.e025 && !c.steps.e025AwaitPlayer && S.day >= T_E025) {
+    if (!c.steps.e025 && S.day >= T_E025) {
       if (isPlayerHanLiManual(S, hl)) {
         c.steps.e025AwaitPlayer = true;
       } else if (c.luShixiong.alive) {
@@ -414,7 +418,7 @@
         const prep = 30 + (hl.layer || 1) * 4 + (swordSeal ? 30 : 0) + (brick ? 15 : 0);
         const pWin = Math.min(0.95, prep / 100);
         const won = rndChance(S, pWin);
-        c.steps.e025 = true; c.steps.e025Day = S.day;
+        c.steps.e025 = true; c.steps.e025Day = S.day; c.steps.e025AwaitPlayer = false;
         const res = settleLuShixiong(S, hl, { won });
         c.steps.e025Won = !!res.won;
         if (!res.won) {
@@ -466,12 +470,12 @@
     }
 
     // E-044 曲魂异变与绿煌剑（在六派北撤大势前段触发）
-    if (!c.steps.e044 && !c.steps.e044AwaitPlayer && S.day >= T_E044) {
+    if (!c.steps.e044 && S.day >= T_E044) {
       resolveE044(S);
     }
 
     // E-046 归途遇「南宫屏」（在六派北撤之后、E-044 结算之后）
-    if (!c.steps.e046 && !c.steps.e046AwaitPlayer && S.day >= T_E046 && (c.steps.e044 || c.steps.e044AwaitPlayer || S.day >= T_E044)) {
+    if (!c.steps.e046 && S.day >= T_E046 && (c.steps.e044 || c.steps.e044AwaitPlayer || S.day >= T_E044)) {
       resolveE046(S);
     }
   }

@@ -597,7 +597,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.3 原著来源链打通（筑基丹批次实物流转·绿煌剑封存·南宫屏假名身份层）">v0.9.3</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.4 原著来源链打通（筑基丹批次实物流转·绿煌剑封存·南宫屏假名身份层）">v0.9.4</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

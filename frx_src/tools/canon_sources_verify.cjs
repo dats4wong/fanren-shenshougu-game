@@ -267,6 +267,33 @@ p6.hasQuHun = true;
 CT.tickDaily(S6);
 ok(p6.hasQuHun === true, 'G4 玩家本人即韩立且持有曲壳时，曲壳守恒互斥不误清其自身 hasQuHun');
 
+// G5：外部有条件通过唯一遗留项——E-022 手动跨过事件窗口不得静默标完成，切回 autopilot 恢复执行一次
+const S7 = newGame(12345);
+S7.mode = 'hanli'; S7.playerUid = 'npc_hanli'; S7.flags.autopilotHanLi = false;
+const p7 = S7.people.npc_hanli;
+const T_E022_TEST = 8 * 365;
+runToDay(S7, T_E022_TEST - 5); // 在窗口前 5 天即处于玩家手动操控韩立状态
+CT.tickDaily(S7);
+runToDay(S7, T_E022_TEST + 5); // 跨过 E-022 触发日
+ok(!S7.world.canonTrack.steps.e022 && S7.world.canonTrack.steps.e022AwaitPlayer && !p7.canonQuotas, 'G5-1 手动模式跨过 E-022 窗口：steps.e022 不置 true、改标 e022AwaitPlayer，不静默丢失也不代玩家入账');
+S7.flags.autopilotHanLi = true; // 切回 autopilot
+runToDay(S7, S7.day + 3);
+const quotaLogs1 = p7.lifeLedger.filter(x => x.tag === '入谷让配额').length;
+ok(S7.world.canonTrack.steps.e022 && !S7.world.canonTrack.steps.e022AwaitPlayer && p7.canonQuotas && p7.canonQuotas.givenToYeLaozhe === 1 && p7.canonQuotas.inBagFromQuota === 0 && quotaLogs1 === 1, 'G5-2 切回 autopilot 后 E-022 补执行一次：canonQuotas 记让渡 1 粒、存量 0、清挂起标记');
+runToDay(S7, S7.day + 5);
+ok(p7.lifeLedger.filter(x => x.tag === '入谷让配额').length === 1 && p7.canonQuotas.givenToYeLaozhe === 1, 'G5-3 再推进 5 天 E-022 不重复执行、让渡履历与配额账均不重复累加');
+ok(Sref.countItem(p7, 'pill_zhuji') === 0, 'G5-4 让渡给叶姓老者的配额丹补执行后仍 0 粒入韩立背包（让渡不入库铁则）');
+
+// G5b（同类盘查）：E-044 手动挂起后切回 autopilot 不再被 !e044AwaitPlayer 永久卡住，可正常补结算
+const S7b = newGame(12345);
+S7b.mode = 'hanli'; S7b.playerUid = 'npc_hanli'; S7b.flags.autopilotHanLi = false;
+S7b.people.npc_hanli.hasQuHun = true;
+runToDay(S7b, CT.T_E044 + 2);
+ok(S7b.world.canonTrack.steps.e044AwaitPlayer && !S7b.world.canonTrack.steps.e044, 'G5b-1 手动模式跨过 E-044 仅挂起 e044AwaitPlayer、不标 steps.e044');
+S7b.flags.autopilotHanLi = true;
+runToDay(S7b, S7b.day + 3);
+ok(S7b.world.canonTrack.steps.e044 === true && !S7b.world.canonTrack.steps.e044AwaitPlayer, 'G5b-2 切回 autopilot 后 E-044 恢复自动结算一次并清挂起标记（结果=' + (S7b.world.canonTrack.steps.e044Branch || '') + '）');
+
 // ==================== H. 旧档迁移 hydrateState 幂等补齐 ====================
 const rawOld = JSON.parse(JSON.stringify(S1));
 delete rawOld.world.canonTrack;
@@ -277,4 +304,4 @@ ok(hyd.world.canonTrack && hyd.world.canonTrack.luShixiong && hyd.world.canonTru
 ok(hyd.people.npc_hanli.zhujiLedger.loot_lu.got === S1.people.npc_hanli.zhujiLedger.loot_lu.got, 'H2 旧档既有筑基丹历史账本不被初始化覆盖');
 ok(hyd.world.canonTrack.luShixiong.alive || hyd.world.canonTrack.steps.e025, 'H3 补齐后的陆师兄库存与世界进度状态自洽');
 
-console.log(`[OK] v0.9.3 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);
+console.log(`[OK] v0.9.4 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);

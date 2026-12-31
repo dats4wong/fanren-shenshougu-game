@@ -1,4 +1,4 @@
-/* v0.9.3 原著来源链打通（loot_lu 实物批次 / 绿煌剑 L1 唯一封存 / 南宫屏假名层防剧透）Edge 实机专项
+/* v0.9.4 原著来源链打通（loot_lu 实物批次 / 绿煌剑 L1 唯一封存 / 南宫屏假名层防剧透）Edge 实机专项
  * 读取打包 HTML 实机渲染与点击；截图输出仓库外 ../shots_v092 不入库；test_hygiene 清理浏览器。
  */
 'use strict';
@@ -92,8 +92,8 @@ function assert(cond, msg) {
     await cdp.send('Page.navigate', { url: fileUrl });
     await sleep(1800);
 
-    const verOk = await cdp.eval(`document.documentElement.innerHTML.indexOf('v0.9.3') >= 0`);
-    assert(verOk, '打包页面版本标识为 v0.9.3');
+    const verOk = await cdp.eval(`document.documentElement.innerHTML.indexOf('v0.9.4') >= 0`);
+    assert(verOk, '打包页面版本标识为 v0.9.4');
 
     // 后台世界自走确定性推进三链（非手动韩立局）
     const chainRes = await cdp.eval(`(() => {
@@ -213,7 +213,7 @@ function assert(cond, msg) {
     await sleep(500);
     await cdp.shot('v092_04_mobile_zhuji_390.png');
 
-    assert(cdp.exceptions.length === 0 && cdp.consoleErrors.length === 0, 'v0.9.3 实机全程 0 未捕获异常、0 console.error（' + JSON.stringify({ e: cdp.exceptions, c: cdp.consoleErrors }) + '）');
+    assert(cdp.exceptions.length === 0 && cdp.consoleErrors.length === 0, 'v0.9.4 实机全程 0 未捕获异常、0 console.error（' + JSON.stringify({ e: cdp.exceptions, c: cdp.consoleErrors }) + '）');
     console.log(`\n[ALL CANON SOURCES UI VERIFY PASSED] 共 ${passCount} 项实机断言通过，截图目录：${SHOTS}`);
   } finally {
     cdp.close();
