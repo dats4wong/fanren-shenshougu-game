@@ -225,14 +225,47 @@ S5.stage = null;
 const S6 = newGame(12345);
 S6.mode = 'hanli'; S6.playerUid = 'npc_hanli'; S6.flags.autopilotHanLi = false;
 const p6 = S6.people.npc_hanli;
-// 为验证纯保护，直接把玩家韩立设到 25 岁且备好 8 粒丹
+// 外部复审指出的假准备根因修正：先真实把韩立设为炼气 13 层并用正式接口发 8 粒筑基丹，确保满足原自动冲关全部条件
+p6.realm = '炼气'; p6.layer = 13; p6.subStage = '圆满';
 runToDay(S6, T_ZHUJI_MIN_SAFE());
 function T_ZHUJI_MIN_SAFE() { return 15 * 365; }
+Sref.grantZhujiPill(S6, p6, 8, 'loot_lu');
+ok(Sref.countItem(p6, 'pill_zhuji') === 8 && p6.zhujiLedger.loot_lu.got === 8 && p6.layer === 13 && p6.realm === '炼气', 'G1-0 准备条件实核：手动玩家韩立确实持有 8 粒筑基丹且处于 25 岁窗口炼气 13 层（可触发原自动冲关）');
 const realmBefore = p6.realm, pillsBefore = Sref.countItem(p6, 'pill_zhuji');
-CT.tickDaily(S6);
-ok(p6.realm === realmBefore && Sref.countItem(p6, 'pill_zhuji') === pillsBefore, 'G1 玩家手动操控韩立时，到达筑基年龄也不被后台自动扣丹冲关');
+for (let i = 0; i < 5; i++) { S6.day += 1; CT.tickDaily(S6); }
+ok(!p6.canonRetreat && p6.zhujiLedger.attempts === 0 && p6.zhujiLedger.loot_lu.used === 0 && p6.realm === realmBefore && Sref.countItem(p6, 'pill_zhuji') === pillsBefore, 'G1（P1-01 路径A）备好 8 粒丹且处 25 岁窗口：玩家手动操控韩立不被后台自动扣丹、不启动 canonRetreat、不改境界');
 runToDay(S6, CT.T_E046 + 5);
 ok(S6.world.canonTrack.steps.e046AwaitPlayer && !S6.world.canonTrack.steps.e046 && !S6.world.canonTrack.nangongWan.falseIdentity && !(p6.cognition && p6.cognition.e046_met_cousin_nangongping), 'G2 玩家手动操控韩立时，E-046 跌境与假名事件不后台强改玩家角色（挂起待玩家际遇舞台）');
+
+// P1-02：血禁归来储备已满后切手动，后台自炼不得扣储备或给玩家发丹
+const c6 = S6.world.canonTrack;
+c6.zhujiHerbReserve = 120; c6.lastRefineDay = S6.day; c6.steps.returnTrial = true;
+const selfGotBefore = p6.zhujiLedger.self_refined.got, bagBeforeRefine = Sref.countItem(p6, 'pill_zhuji');
+for (let i = 0; i < 95; i++) { S6.day += 1; CT.tickDaily(S6); }
+ok(c6.zhujiHerbReserve === 120 && p6.zhujiLedger.self_refined.got === selfGotBefore && Sref.countItem(p6, 'pill_zhuji') === bagBeforeRefine, 'G1c（P1-02）血禁储备 120 下切手动推进 95 天：私域储备、self_refined 账本与背包筑基丹均不被后台自炼改动');
+
+// P1-01 路径B：后台闭关第 30 天切手动，超过原到期日不结算；切回 autopilot 按剩余天数顺延且不重复扣丹
+const S6b = newGame(12345);
+const p6b = S6b.people.npc_hanli;
+p6b.realm = '炼气'; p6b.layer = 13; p6b.subStage = '圆满';
+Sref.grantZhujiPill(S6b, p6b, 8, 'loot_lu');
+const r0 = CT.startNpcZhujiRetreat(S6b, p6b);
+ok(r0 && p6b.canonRetreat && Sref.countItem(p6b, 'pill_zhuji') === 0, 'G1b-0 前置：NPC 非手动模式正常启动闭关并一次性扣除 8 粒丹');
+runToDay(S6b, S6b.day + 30); // 闭关第 30 天
+S6b.mode = 'hanli'; S6b.playerUid = 'npc_hanli'; S6b.flags.autopilotHanLi = false;
+const usedAtPause = p6b.zhujiLedger.loot_lu.used;
+runToDay(S6b, r0.endDay + 25); // 超过原 endDay 25 天
+ok(p6b.canonRetreat && p6b.canonRetreat.pausedForManual && p6b.realm === '炼气' && p6b.zhujiLedger.loot_lu.used === usedAtPause, 'G1b（P1-01 路径B）闭关中途切手动后越过原到期日也不掷骰改玩家境界，闭关冻结挂起');
+S6b.flags.autopilotHanLi = true; // 切回 autopilot（玩家仍绑定韩立但开启自动）
+runToDay(S6b, S6b.day + 40); // 原剩余 60 天，恢复后仅过 40 天
+ok(p6b.canonRetreat && p6b.realm === '炼气', 'G1b-2 恢复 autopilot 顺延口径：剩余 60 天按暂停天数顺延，恢复后仅过 40 天不提前结算');
+runToDay(S6b, S6b.day + 30); // 恢复后累计 70 天 > 剩余 60 天
+ok(!p6b.canonRetreat && p6b.zhujiLedger.loot_lu.used === usedAtPause && p6b.zhujiLedger.attempts === 1, 'G1b-3 顺延满剩余天数后完成一次结算，不二次扣丹、attempts 不重复累加（结果=' + p6b.realm + '）');
+
+// 同类盘查：玩家本人即韩立（me===hl）持曲壳时，单实体互斥不得清掉玩家自己的曲壳
+p6.hasQuHun = true;
+CT.tickDaily(S6);
+ok(p6.hasQuHun === true, 'G4 玩家本人即韩立且持有曲壳时，曲壳守恒互斥不误清其自身 hasQuHun');
 
 // ==================== H. 旧档迁移 hydrateState 幂等补齐 ====================
 const rawOld = JSON.parse(JSON.stringify(S1));
@@ -244,4 +277,4 @@ ok(hyd.world.canonTrack && hyd.world.canonTrack.luShixiong && hyd.world.canonTru
 ok(hyd.people.npc_hanli.zhujiLedger.loot_lu.got === S1.people.npc_hanli.zhujiLedger.loot_lu.got, 'H2 旧档既有筑基丹历史账本不被初始化覆盖');
 ok(hyd.world.canonTrack.luShixiong.alive || hyd.world.canonTrack.steps.e025, 'H3 补齐后的陆师兄库存与世界进度状态自洽');
 
-console.log(`[OK] v0.9.2 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);
+console.log(`[OK] v0.9.3 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);

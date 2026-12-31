@@ -42,7 +42,7 @@ console.log('--- A1. 全源码禁用旧瓶名扫描 ---');
   }
   walk(SRC);
   ok(badFiles.length === 0, 'frx_src 全部源码与样式中「' + FORBIDDEN + '」0 残留（异常文件：' + badFiles.join(',') + '）');
-  ok(fs.readFileSync(HTML, 'utf8').includes('v0.9.2'), '打包 HTML 版本标签已为 v0.9.2（原著剧情来源链与实物守恒版）');
+  ok(fs.readFileSync(HTML, 'utf8').includes('v0.9.3'), '打包 HTML 版本标签已为 v0.9.3（原著剧情来源链与实物守恒版）');
 }
 
 console.log('--- A2. 夺舍三铁则与 15/16 岁时间链边界 ---');

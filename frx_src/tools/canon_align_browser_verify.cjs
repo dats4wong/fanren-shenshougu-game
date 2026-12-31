@@ -98,7 +98,7 @@ async function clickKey(cdp, key) {
     // 入自创角色局，布置炼气四层与剑符（通过正式开局接口）
     await cdp.eval(`(() => { window.__FRX_TEST__.startCustom({ name: '验剑人', rootKey: 'four', origin: 'jiayuan' }); })()`);
     await sleep(400);
-    assert(await cdp.eval(`document.documentElement.innerHTML.indexOf('v0.9.2') >= 0`), '开局后 HTML 版本标识为 v0.9.2');
+    assert(await cdp.eval(`document.documentElement.innerHTML.indexOf('v0.9.3') >= 0`), '开局后 HTML 版本标识为 v0.9.3');
     await cdp.eval(`(() => {
       const T = window.__FRX_TEST__, S = T.raw(), me = S.people[S.playerUid];
       me.location = 'jiayuan'; me.realm = '炼气'; me.layer = 4; me.maxMp = 140; me.mp = 140;

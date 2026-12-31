@@ -156,6 +156,7 @@
 
   // 韩立 NPC 后台冲筑基（不调用 Clock.advanceDays；90 天按世界自然日推进）
   function startNpcZhujiRetreat(S, hl) {
+    if (isPlayerHanLiManual(S, hl)) return null;
     const have = Sref().countItem(hl, 'pill_zhuji');
     if (have < 8 || hl.realm !== '炼气' || hl.layer < 10) return null;
     const prob = Laws().zhujiChanceEstimate(hl, 8);
@@ -170,6 +171,10 @@
   function tickNpcZhujiRetreat(S, hl) {
     const r = hl.canonRetreat;
     if (!r) return null;
+    if (isPlayerHanLiManual(S, hl)) {
+      if (!r.pausedForManual) { r.pausedForManual = true; r.pauseStartDay = S.day; }
+      return { pausedForManual: true };
+    }
     if (hl.dead) {
       hl.canonRetreat = null;
       Sref().addLifeLedger(S, hl, { tag: '冲关殒命', text: hl.name + '闭关冲筑基未满九十日，因外因或旧疾离世，所服筑基丹不返还。' });
@@ -334,12 +339,17 @@
     const hl = S.people.npc_hanli;
     if (hl && !hl.canonWhereabouts) hl.canonWhereabouts = { stage: '镜州游历与修炼（现状）', day: S.day };
 
-    // 0) 韩立后台筑基闭关优先按日推进（绝不额外推进世界时钟）
+    // 0) 韩立后台筑基闭关优先按日推进（绝不额外推进世界时钟）；中途切手动则冻结剩余天数，切回 autopilot 顺延结算日
+    if (hl && hl.canonRetreat && !isPlayerHanLiManual(S, hl) && hl.canonRetreat.pausedForManual) {
+      const r = hl.canonRetreat;
+      r.endDay += Math.max(0, S.day - (r.pauseStartDay || S.day));
+      r.pausedForManual = false; r.pauseStartDay = null;
+    }
     if (hl) tickNpcZhujiRetreat(S, hl);
 
     // 曲壳单实体实物守恒：全场铁奴曲壳仅一具（玩家用引魂铃收走则归玩家；无人收走时墨大夫死后韩立收殓）
     const me = S.people[S.playerUid];
-    if (me && me.hasQuHun && hl && hl.hasQuHun) hl.hasQuHun = false; // 实物在玩家处，禁止韩立重复变出第二具
+    if (me && hl && me.uid !== hl.uid && me.hasQuHun && hl.hasQuHun) hl.hasQuHun = false; // 实物在外部玩家处时禁止双具（玩家本人即韩立 me===hl 时绝不清其自身曲壳）
     const mo = S.people.npc_mo;
     if (me && me.hasQuHun) {
       c.quhun.holderUid = me.uid;
@@ -440,7 +450,7 @@
     }
 
     // 私域自炼：每 30 天耗 20 点三主药储备折算一炉，成炉得 self_refined 4 粒（储备守恒，不开玩家产线）
-    if (!hl.canonRetreat && S.day >= c.lastRefineDay + 30 && c.zhujiHerbReserve >= 20) {
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= c.lastRefineDay + 30 && c.zhujiHerbReserve >= 20) {
       c.lastRefineDay = S.day;
       c.zhujiHerbReserve -= 20;
       const made = rndChance(S, 0.85) ? 4 : 0;
@@ -449,7 +459,7 @@
     }
 
     // 韩立 25 岁起连服八粒冲筑基：真实概率掷骰、按批次扣丹、不推进世界时钟；失败静养 60 天再冲
-    if (!hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 10) {
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 10) {
       const attemptsLeft = (hl.zhujiLedger ? hl.zhujiLedger.attempts : 0) < 3;
       const cooled = !hl.canonZhujiCooldownUntil || S.day >= hl.canonZhujiCooldownUntil;
       if (attemptsLeft && cooled && Sref().countItem(hl, 'pill_zhuji') >= 8) startNpcZhujiRetreat(S, hl);
