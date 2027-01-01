@@ -1,4 +1,4 @@
-/* v0.9.7 地基加固与规则接线专项回归门禁（纯 Node，无浏览器依赖）
+/* v0.9.7～v0.9.8 地基加固与原著对齐专项回归门禁（纯 Node，无浏览器依赖）
  * 运行：node frx_src/tools/foundation_guard_verify.cjs
  * 覆盖：御风符纯计算与耗符收口、毒/眩晕归属与回合消费、推钟死亡守卫、曲壳/遗物单实体与防重复、
  *       夺舍 0.82 反噬与嘲讽窗口、掘/寻瓶落点校验、送礼 5 日冷却、loreLog/playerRumors 截断、
@@ -416,6 +416,195 @@ check('UI: main.js 不再引用不存在的 G.S.player，地图连线渲染无�
   assert.strictEqual(mainSrc.indexOf('G.S.player.location'), -1, 'main.js 不得再引用不存在的 G.S.player.location');
   assert.strictEqual(mainSrc.indexOf('const onPath = G.selectedNode && FRX.Data.findPath(p.location, G.selectedNode) &&'), -1, '地图连线死 onPath BFS 必须删除');
   // 图钉点击：用带 place 非节点名的传闻与真实点击委托验证不抛 TypeError（ui_smoke 全量覆盖）
+});
+
+// ==================== v0.9.8 原著对齐与冷账加固专项 ====================
+
+check('四层 pillHelp：未服丹为 0、背包有丹未服不加、非增元丹/超层失效丹不加、当日真服增元丹 +0.24、次日回落', () => {
+  const rootMap = { five: 0.1, four: 0.3, three: 0.5, two: 0.75, heaven: 1.0, mutant: 0.9 };
+  function mkL3(seed) {
+    const S = newW(seed), p = Sref.me(S);
+    p.realm = '炼气'; p.layer = 3; p.rootKey = 'three'; p.exp = 460;
+    p.tolerance = { pill_huanglong: 0, pill_jinsui: 0 }; p.danZha = 0; p.shenClarity = 80; p._btFails = 0;
+    return { S, p, expectedBase: 0.34 + (rootMap.three || 0.5) * 0.2 };
+  }
+  function probe(S, p) {
+    p.exp = 460; p.danZha = 0; p.shenClarity = 80; p._btFails = 0;
+    let captured = null;
+    const orig = FRX.Engine.rng.chance;
+    FRX.Engine.rng.chance = function (st, prob) { if (captured === null) captured = prob; return false; };
+    try { Laws.tryBreakthrough(S, p, 1); } finally { FRX.Engine.rng.chance = orig; }
+    assert(captured !== null, 'tryBreakthrough 应当发起一次成功率判定');
+    return captured;
+  }
+  // 1. 未服丹（即便抗药性为 0，旧逻辑此时白给 0.24）
+  const a = mkL3(301);
+  assert(Math.abs(probe(a.S, a.p) - a.expectedBase) < 1e-9, '四层未服丹时 pillHelp 必须为 0（旧逻辑 tolerance=0 白给 0.24）');
+  // 2. 背包塞满丹药但未服下，同样不得加成
+  Sref.addItem(a.p, 'pill_huanglong', 10);
+  assert(Math.abs(probe(a.S, a.p) - a.expectedBase) < 1e-9, '仅背包持有丹药未服时不得给四层外力');
+  // 3. 服非增元丹（辟谷丹）不给四层加成
+  const b = mkL3(302);
+  Sref.addItem(b.p, 'pill_bigu', 2);
+  Laws.takePill(b.S, b.p, 'pill_bigu');
+  assert(Math.abs(probe(b.S, b.p) - b.expectedBase) < 1e-9, '服非增元丹（辟谷丹）不得给四层外力');
+  // 4. 三层服超上限失效的引气散（maxLayer 2）不产药力，也不给加成
+  Sref.addItem(b.p, 'pill_yinqi', 2);
+  Laws.takePill(b.S, b.p, 'pill_yinqi');
+  assert(Math.abs(probe(b.S, b.p) - b.expectedBase) < 1e-9, '层位超限失效的引气散不得给四层外力');
+  // 5. 当日真服 1 粒黄龙丹 → 当日冲关精确 +0.24
+  const c = mkL3(303);
+  Sref.addItem(c.p, 'pill_huanglong', 3);
+  const tr = Laws.takePill(c.S, c.p, 'pill_huanglong');
+  assert.strictEqual(tr.ok, true, '服用黄龙丹应当成功');
+  assert.strictEqual(c.p._lastExpPillDay, c.S.day, '真服增元丹须记录当日标记 _lastExpPillDay');
+  assert(Math.abs(probe(c.S, c.p) - (c.expectedBase + 0.24)) < 1e-9, '当日服增元丹后四层外力应精确 +0.24');
+  // 6. 推到次日未再服丹 → 药力加成消失，不跨日残留
+  Clock.advanceDays(c.S, 1, {});
+  assert.strictEqual(c.p._lastExpPillDay, c.S.day - 1, 'advanceDays 1 天且不开闭关 autoPill 后标记应停在昨天');
+  assert(Math.abs(probe(c.S, c.p) - c.expectedBase) < 1e-9, '次日未再服丹时 pillHelp 必须回落为 0');
+});
+
+check('曲魂战斗定位：hasQuHunGuard 残留旗标不再触发每按钮回血；收服与助战文案按原著引魂钟口径', () => {
+  // 行为对照：同种子同行动，唯一差异为残留 hasQuHunGuard 旗标，回合后气血必须严格一致
+  const A1 = newW(311), B1 = newW(311);
+  [A1, B1].forEach(S => {
+    const me = Sref.me(S);
+    me.location = 'jiayuan'; me.hp = 80; me.maxHp = 120;
+    St.Combat.startCombat(S, 'npc_ouyang', { title: '对照测试', intent: 'kill', blocked: false, safeNode: 'jiayuan', intro: '试' });
+    me.hp = 80;
+  });
+  A1.stage.hasQuHunGuard = true;
+  St.choose(A1, 'guard');
+  St.choose(B1, 'guard');
+  assert.strictEqual(A1.people[A1.playerUid].hp, B1.people[B1.playerUid].hp, '残留 hasQuHunGuard 不得再造成任何额外回血差');
+
+  // 源码静态防复活：核心战斗与舞台链不再出现引魂铃、hasQuHunGuard 与挡刀护主虚构数值
+  ['stages/index.js', 'stages/worldStages.js', 'stages/combat.js', 'stages/moClash.js', 'ui/main.js'].forEach(rel => {
+    const txt = fs.readFileSync(path.join(SRC, rel), 'utf8');
+    assert.strictEqual(txt.indexOf('引魂铃'), -1, rel + ' 不得再出现误称“引魂铃”');
+    assert.strictEqual(txt.indexOf('hasQuHunGuard'), -1, rel + ' 不得再写入/读取 hasQuHunGuard 特例');
+  });
+  const combatSrc = fs.readFileSync(path.join(SRC, 'stages/combat.js'), 'utf8');
+  assert.strictEqual(combatSrc.indexOf('挡刀护主'), -1, 'combat.js 不得再承诺未实现的“挡刀护主”');
+
+  // 行为断言：loot 收服曲魂走原著引魂钟敲钟+血涂面流程且文案自洽
+  const S = newW(312), me = Sref.me(S);
+  S.people.npc_mo.hasQuHunCorpse = true; me.hasQuHun = false;
+  S.stage = { type: 'loot', deadUid: 'npc_mo', log: [] };
+  const r = St.Combat.lootChoose(S, 'take_quhun');
+  assert.strictEqual(r.ok, true);
+  const joined = (S.stage && S.stage.log ? S.stage.log.join('\n') : '') + '\n' + (S.loreLog || []).slice(0, 5).map(x => x.text || x).join('\n');
+  assert(joined.indexOf('引魂钟') >= 0, '收服曲魂叙事须出现原著黄铜小钟“引魂钟”');
+  assert(joined.indexOf('鲜血') >= 0, '收服曲魂叙事须含原著鲜血涂面认主环节');
+});
+
+check('冷账归档：满 30 天死者压缩流水保关键大事、幂等、不碰未结算/未满期/当前搜身/当前主角', () => {
+  const S = newW(321);
+  function makeDead(uid, deadDaysAgo, settled) {
+    const p = Sref.createFighter(S, { uid: uid, name: '镖师' + uid });
+    p.dead = true; p.deathDay = S.day - deadDaysAgo; p._remainsSettled = !!settled;
+    p.lifeLedger = [];
+    for (let i = 0; i < 80; i++) {
+      const key = (i >= 55 && i <= 57); // 关键大事刻意埋在深处，前 12 条最新记录全是日常流水
+      p.lifeLedger.push({ day: S.day - i - 1, tag: key ? '截杀护主' : '药铺进料', text: key ? '在七玄门山道拼死截住追兵护住镖队全身而退，由此名震越国西南道上' : '去谷口药铺核对当月的药材进料账目与送货脚钱，顺手记下今日阴晴与谷中风声' });
+    }
+    p.locationTimeline = [];
+    for (let j = 0; j < 60; j++) p.locationTimeline.push({ day: S.day - j, place: 'jiayuan', text: '在彩霞山附近当铺、茶馆与驿道间往返奔波打探江湖消息与药价行情记录' });
+    return p;
+  }
+  const d1 = makeDead('cold_1', 45, true);
+  const dFresh = makeDead('cold_fresh', 10, true);
+  const dUnsettled = makeDead('cold_uns', 40, false);
+  const dStage = makeDead('cold_stage', 40, true);
+  const sizeBefore = JSON.stringify(d1).length;
+  S.stage = { type: 'loot', deadUid: 'cold_stage', log: [] };
+  const n1 = Sref.archiveColdDead(S);
+  assert(n1 >= 1, '至少归档一名符合条件的冷死者');
+  assert.strictEqual(d1._coldArchived, true);
+  assert(d1.lifeLedger.length <= 14, '冷账生平账应压缩至 ≤14 条');
+  assert.strictEqual(d1.lifeLedger.filter(e => e.tag === '截杀护主').length, 3, '深处 3 条关键大事（非日常流水标签）必须全部保留，不得被最新流水挤掉');
+  assert(d1.locationTimeline.length <= 4, '冷账行踪应压缩至 ≤4 段');
+  assert(d1.lifeArchiveNote && d1.lifeArchiveNote.indexOf('80') >= 0, '应留下含原始条数摘要的 lifeArchiveNote');
+  const sizeAfter = JSON.stringify(d1).length;
+  assert(sizeAfter < sizeBefore * 0.3, '单死者体积应压缩至原 30% 以下（实测 ' + sizeBefore + ' → ' + sizeAfter + '）');
+  assert(!dFresh._coldArchived && !dUnsettled._coldArchived && !dStage._coldArchived, '未满30天/遗产未结算/正在搜身舞台上的死者不得提前归档');
+  S.stage = null;
+  Sref.archiveColdDead(S);
+  assert.strictEqual(dStage._coldArchived, true, '离开搜身舞台后该死者应可在下次归档中补归档');
+
+  // 当前玩家即便处于死亡状态也不得被冷账归档
+  const S2 = newW(322), me2 = Sref.me(S2);
+  me2.dead = true; me2.deathDay = S2.day - 100; me2._remainsSettled = true;
+  me2.lifeLedger = []; for (let i = 0; i < 30; i++) me2.lifeLedger.push({ day: i, tag: '游历', text: 'x'.repeat(60) });
+  Sref.archiveColdDead(S2);
+  assert.strictEqual(me2._coldArchived, undefined, '当前主角永不走 NPC 冷账归档');
+
+  // 幂等：所有可归档者均已归档后，二次运行严格不变
+  const snap = JSON.stringify(S);
+  Sref.archiveColdDead(S);
+  assert(JSON.stringify(S) === snap, '重复执行冷账归档必须严格幂等');
+});
+
+check('冷账归档接入推钟节奏，且 200 满账死者规模下 JSON 体积大幅降回安全线内', () => {
+  const S = newW(323);
+  S.day = 29;
+  const p = Sref.createFighter(S, { uid: 'clock_dead_1', name: '寿终镖头' });
+  p.dead = true; p.deathDay = -20; p._remainsSettled = true;
+  p.lifeLedger = []; for (let i = 0; i < 80; i++) p.lifeLedger.push({ day: i, tag: '日常', text: '行路吃饭睡觉寻常琐事流水账记录若干字用于占位压缩测试' });
+  Clock.stepOneDay(S, {});
+  assert.strictEqual(S.day, 30);
+  assert.strictEqual(p._coldArchived, true, '第 30 日推钟应自动触发满 30 天冷死者归档');
+
+  // 规模基准（与 v0.9.7 待议基线同构：200 个满 80 账本 + 60 行踪的死者）
+  const B = newW(324);
+  B.day = 100;
+  for (let i = 0; i < 200; i++) {
+    const dp = Sref.createFighter(B, { uid: 'bulk_dead_' + i, name: '死者' + i });
+    dp.dead = true; dp.deathDay = 10 + (i % 30); dp._remainsSettled = true;
+    dp.lifeLedger = []; for (let k = 0; k < 80; k++) dp.lifeLedger.push({ day: k, tag: k % 10 === 0 ? '冲关殒命' : '日常', text: '第' + k + '日于江湖奔波往返打探消息谋求生计记下一笔寻常流水账目' });
+    dp.locationTimeline = []; for (let k = 0; k < 60; k++) dp.locationTimeline.push({ day: k, place: 'jiayuan', text: '往返彩霞山周边各坊市镇子之间记录沿途风声与物价起伏' });
+  }
+  const beforeChars = JSON.stringify(B).length;
+  const beforeMiB = beforeChars * 2 / 1048576;
+  const archivedN = Sref.archiveColdDead(B);
+  const afterChars = JSON.stringify(B).length;
+  const afterMiB = afterChars * 2 / 1048576;
+  console.log('    [冷账200死者实测] 归档数=' + archivedN + '，JSON字符 ' + beforeChars + ' → ' + afterChars + '（UTF-16 体积 ' + beforeMiB.toFixed(2) + 'MiB → ' + afterMiB.toFixed(2) + 'MiB）');
+  assert.strictEqual(archivedN, 200);
+  assert(afterChars < beforeChars * 0.25, '200 满账死者规模下总 JSON 字符须压至原 25% 以下');
+  assert(afterMiB < 4.0, '归档后 UTF-16 估算体积须回落到 5MiB 配额红线之内');
+});
+
+check('lifeIndex 死数组：不再写入，旧档残留经 hydrateState 一次清除且幂等', () => {
+  const S = newW(331);
+  S.lifeIndex = ['legacy_a', 'legacy_b'];
+  Sref.hydrateState(S);
+  assert.strictEqual(S.lifeIndex, undefined, 'hydrateState 须删除旧 lifeIndex 死数组');
+  Sref.createFighter(S, { name: '新兵甲' });
+  Sref.createFighter(S, { name: '新兵乙' });
+  assert.strictEqual(S.lifeIndex, undefined, 'createFighter 不再往 lifeIndex 塞 uid');
+  const once = JSON.stringify(S);
+  Sref.hydrateState(S);
+  assert.strictEqual(JSON.stringify(S), once, '连续两次 hydrateState 结果严格一致');
+});
+
+check('UI: 三层修炼面板显示当日药力提示，藏宝阁抽屉墓碑提供可展开的生前大事年表', () => {
+  const S = uNewW(341), p = US.me(S);
+  p.realm = '炼气'; p.layer = 3; p.exp = 460; p._lastExpPillDay = S.day - 1;
+  const html1 = UFRX.UIScene.drawerContent(S, 'cultivate', {}, 'xiuxian');
+  assert(html1.indexOf('今日未服增元丹') >= 0, '未服丹日三层修炼面板须给出无药力外力提示');
+  p._lastExpPillDay = S.day;
+  const html2 = UFRX.UIScene.drawerContent(S, 'cultivate', {}, 'xiuxian');
+  assert(html2.indexOf('今日已服增元丹') >= 0, '当日服丹后修炼面板须显示药力正助冲关');
+
+  const dp = S.people[p.uid];
+  S.graves = [{ personUid: 'npc_dead_demo', name: '旧时友', deathDay: 100, ageText: 42, cause: '战乱殒命', node: p.location, epitaph: '一生行侠仗义。' }];
+  S.people.npc_dead_demo = { name: '旧时友', dead: true, deathDay: 100, lifeLedger: [{ day: 80, tag: '截杀护主', text: '曾于山道救过路人' }], lifeArchiveNote: '生前记有生平账 60 条，此处留其要事。' };
+  const stashHtml = UFRX.UIScene.drawerContent(S, 'stash', { node: p.location });
+  assert(stashHtml.indexOf('class="gd-ledger-fold"') >= 0 && stashHtml.indexOf('<summary') >= 0, '墓碑年表须用原生 details/summary 按需展开');
+  assert(stashHtml.indexOf('曾于山道救过路人') >= 0, '展开内容须展示保留的大事账本');
+  assert(stashHtml.indexOf('生前记有生平账 60 条') >= 0, '展开内容须展示冷账摘要');
 });
 
 console.log('\nfoundation_guard_verify 全部通过：' + passed + ' 组断言全绿。');

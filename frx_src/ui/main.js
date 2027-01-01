@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.7 地基加固与规则接线（推钟死亡守卫·墨遗物/曲壳单实体守恒·斗法毒与眩晕归属·御风符按需耗·夺舍反噬与嘲讽窗口·存档去双序列化·SVG与弹窗缓存稳定）">v0.9.7</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.8 原著对齐与冷账加固（引魂钟收服曲魂与混战空隙文案归一·四层冲壁当日真服丹才有药力·死者流水冷账归档与墓碑大事展开·lifeIndex 死数组清除）">v0.9.8</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -713,7 +713,7 @@
         </div>
         ${expBarHtml}
         <div class="rc-substats">神识 ${Math.round(p.spiritSense || 0)} · 丹毒 ${Math.round(p.danZha || 0)}${p.realm === '炼气' && p.layer ? ' · ' + E(Laws().realmLabel(p)) : ''}</div>
-        ${p.hasQuHun ? `<div class="rc-quhun-card" title="铁奴曲魂：替你挡刀护主的傀儡武仆"><div class="rc-qh-avatar">${FRX.UIArt.portraitSVG('quhun', 'normal')}</div><div><b>曲魂（铁奴）随身护主</b><p>高大沉默的武仆寸步不离。偶尔替他掸去肩上灰尘，总觉得他眉宇间有一丝说不出的熟悉……</p></div></div>` : ''}
+        ${p.hasQuHun ? `<div class="rc-quhun-card" title="铁奴曲魂：以引魂钟驱使的失魂铁奴，力大无穷、不知痛楚"><div class="rc-qh-avatar">${FRX.UIArt.portraitSVG('quhun', 'normal')}</div><div><b>曲魂（铁奴）听命随行</b><p>高大沉默的武仆寸步不离。偶尔替他掸去肩上灰尘，总觉得他眉宇间有一丝说不出的熟悉……</p></div></div>` : ''}
       </div>
       <div class="nav-menu">${navHtml}</div>
       <div class="place-box">

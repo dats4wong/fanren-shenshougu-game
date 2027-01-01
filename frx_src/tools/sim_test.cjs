@@ -241,7 +241,7 @@ function runHanLiSims(n) {
 
       // 种田 + 掌天瓶催熟 + 炼丹冲四层
       const need = Laws.LAYER_EXP[p.layer] || 999;
-      if (p.layer < 4 && p.exp >= need * 0.74) { A.breakthrough(S); continue; }
+      if (p.layer < 4 && p.exp >= need * 0.74) { if (p.layer === 3 && p._lastExpPillDay !== S.day) { const bp = Sref.countItem(p, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref.countItem(p, 'pill_jinsui') > 0 ? 'pill_jinsui' : null); if (bp) A.takePill(S, bp); } A.breakthrough(S); continue; }
 
       // 照料神手谷田：空地补种（三乌和黄龙轮种），浇水，收获药龄>=3年的
       p.location = 'shenshou';

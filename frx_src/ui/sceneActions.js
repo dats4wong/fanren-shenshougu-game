@@ -582,6 +582,7 @@
         </div>
         <div class="ir-btns">
           <button class="btn-sm zhu rsc-btn" data-fact="breakthrough" ${p.realm === '炼气' && p.exp >= expNeed * 0.85 ? '' : 'disabled'}>${p.realm === '筑基' ? '已入筑基初期' : '冲击下一层'}</button>
+          ${p.realm === '炼气' && p.layer === 3 ? `<div style="font-size:12px;color:#6b5d4f;line-height:1.6;">${p._lastExpPillDay === S.day ? '今日已服增元丹，药力正助冲击四层' : '四层墙：今日未服增元丹，纯靠真元硬冲较难（服一粒黄龙丹/金髓丸当日可借药力）'}</div>` : ''}
         </div>
       </div>
 
@@ -768,7 +769,7 @@
         ${marks.length ? marks.map(mk => `<div class="life-item"><div class="life-text">✎ ${E(mk.text)} <span style="font-size:11px;color:#a63a2b;">（第 ${mk.lifeNum} 世留下）</span></div></div>`).join('') : '<div style="font-size:13px;color:#8c8273;">此地还没有你的朱笔记号。</div>'}
         <div style="margin-top:10px;display:flex;gap:8px;"><input id="pm_text" placeholder="写一句给下一世自己的提示……" style="flex:1;padding:7px 10px;border:1px solid #b9ab8d;border-radius:4px;background:#faf5ea;font-family:inherit;"/><button class="btn-sm zhu" data-fact="addPrivateMark" data-node="${node}">写下私标</button></div>
         <h4 style="color:#2f4f4f;margin-top:18px;">附近荒冢碑林</h4>
-        ${S.graves.filter(g => g.node === node).length ? S.graves.filter(g => g.node === node).map(g => `<div class="item-row"><div><div class="ir-name">墓碑 · ${E(g.name)}</div><div class="ir-desc">卒于越历第 ${FRX.Engine.State.yearNumOfDay(g.deathDay)} 年（约 ${Math.round(g.ageText || 0)} 岁）。死因：${E(g.cause || '世事无常')}</div></div></div>`).join('') : '<div style="font-size:13px;color:#8c8273;">后山义冢方向很安静，还没有你认识的人葬在这里。</div>'}
+        ${S.graves.filter(g => g.node === node).length ? S.graves.filter(g => g.node === node).slice(0, 30).map(g => { const dp = S.people[g.personUid]; const led = dp && Array.isArray(dp.lifeLedger) ? dp.lifeLedger.slice(0, 12) : []; return `<div class="item-row" style="display:block;"><div><div class="ir-name">墓碑 · ${E(g.name)}</div><div class="ir-desc">卒于越历第 ${FRX.Engine.State.yearNumOfDay(g.deathDay)} 年（约 ${Math.round(g.ageText || 0)} 岁）。死因：${E(g.cause || '世事无常')}</div><details class="gd-ledger-fold" style="margin-top:4px;font-size:12px;"><summary style="cursor:pointer;color:#6b5a46;">展开生前大事年表</summary><div style="margin-top:4px;padding-left:6px;line-height:1.6;color:#5b544a;">${dp && dp.lifeArchiveNote ? `<div style="margin-bottom:3px;">${E(dp.lifeArchiveNote)}</div>` : ''}${led.length ? led.map(e => `<div>第 ${E(e.day)} 日 · ${E(e.text)}</div>`).join('') : `<div>${E(g.epitaph || '墓碑无名，旧踪已散入山野尘烟。')}</div>`}</div></details></div></div>`; }).join('') : '<div style="font-size:13px;color:#8c8273;">后山义冢方向很安静，还没有你认识的人葬在这里。</div>'}
       `;
     }
 

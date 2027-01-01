@@ -151,6 +151,7 @@
     if (FRX.Engine.Homestead && FRX.Engine.Homestead.prePlotsDaily) FRX.Engine.Homestead.prePlotsDaily(S);
     tickPlotsDaily(S);
     Object.values(S.people).forEach(person => tickPersonDaily(S, person));
+    if (S.day % 30 === 0 && Sref().archiveColdDead) Sref().archiveColdDead(S); // 每 30 日归档满 30 天的冷死者流水账，控制 JSON 体积
     if (FRX.Engine.Martial) FRX.Engine.Martial.dailyRecover(S);
     if (FRX.Engine.WorldTick) FRX.Engine.WorldTick.tickDaily(S, opts);
     if (FRX.Engine.Homestead && FRX.Engine.Homestead.postDayTick) FRX.Engine.Homestead.postDayTick(S, opts && opts.notes);

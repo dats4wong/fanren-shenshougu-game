@@ -221,7 +221,7 @@
     if (isPlayerHanLiManual(S, hl)) { c.steps.e044AwaitPlayer = true; return { ok: false, awaitPlayer: true }; }
     c.steps.e044AwaitPlayer = false;
     if (!hl.hasQuHun) {
-      // 曲壳不在韩立手中（例如玩家提前用引魂铃收走铁奴）：暗手链前提消失，绿煌剑不凭空给韩立
+      // 曲壳不在韩立手中（例如玩家提前用引魂钟收走铁奴）：暗手链前提消失，绿煌剑不凭空给韩立
       c.steps.e044 = true; c.steps.e044Day = S.day; c.steps.e044Branch = 'quhun_away';
       c.quhun.state = 'away_from_hanli';
       Sref().addLifeLedger(S, hl, { tag: '曲魂旧案分叉', text: '韩立早年在越国留下的铁奴曲魂躯壳如今不在自己身边；曲魂异变一案未曾找上他，他亦未凭空多出那件幽绿古剑战利品。' });
@@ -349,7 +349,7 @@
     }
     if (hl) tickNpcZhujiRetreat(S, hl);
 
-    // 曲壳单实体实物守恒：全场铁奴曲壳仅一具（玩家用引魂铃收走则归玩家；无人收走时墨大夫死后韩立收殓）
+    // 曲壳单实体实物守恒：全场铁奴曲壳仅一具（玩家用引魂钟收走则归玩家；无人收走时墨大夫死后韩立收殓）
     const me = S.people[S.playerUid];
     if (me && hl && me.uid !== hl.uid && me.hasQuHun && hl.hasQuHun) hl.hasQuHun = false; // 实物在外部玩家处时禁止双具（玩家本人即韩立 me===hl 时绝不清其自身曲壳）
     const mo = S.people.npc_mo;

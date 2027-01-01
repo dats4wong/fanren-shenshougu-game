@@ -132,6 +132,7 @@
       p.exp += gain;
       p.danZha += D.toxic;
       p.mp = Math.min(p.maxMp, p.mp + 16);
+      p._lastExpPillDay = S.day;
       return { ok: true, gain: gain, msg: '你吞下' + D.name + '，药力缓缓渗入丹田（修为 +' + Math.round(gain) + '，本次药效发挥 ' + Math.round(eff * 100) + '%，丹毒负担 +' + D.toxic + '）。' + (prev >= 0.32 ? '此丹你已连服多次，药力大不如前了，不妨换一种丹药交替服用。' : '') };
     }
     return { ok: false, msg: '服了下去，未见异样。' };
@@ -145,8 +146,8 @@
     if (p.exp < need * 0.72) return { ok: false, msg: '真元积累尚浅（' + Math.round(p.exp) + '/' + need + '），强行冲关只会徒伤经脉。' };
     let baseP = 0.72 - (p.layer * 0.03);
     if (p.layer === 3) {
-      // 四层壁垒：丹药辅助（未服或耐受低时）与灵根决定冲关概率；水磨工夫连败会磨松关隘
-      const pillHelp = (p.tolerance.pill_huanglong || 0) < 0.35 || (p.tolerance.pill_jinsui || 0) < 0.35 ? 0.24 : 0.08;
+      // 四层壁垒：仅当日真服增元丹借药力（与 clock.js atePillToday 同源，当日已服仍看耐受），未服丹无外力；连败水磨可磨松关隘
+      const pillHelp = p._lastExpPillDay !== S.day ? 0 : ((p.tolerance.pill_huanglong || 0) < 0.35 || (p.tolerance.pill_jinsui || 0) < 0.35 ? 0.24 : 0.08);
       const rootHelp = (ROOT_COEFF[p.rootKey] || 0.5) * 0.2;
       baseP = 0.34 + pillHelp + rootHelp + Math.min(0.28, (p._btFails || 0) * 0.08);
     }

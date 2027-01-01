@@ -175,7 +175,7 @@ ok(hl2b.zhujiLedger.loot_lu.got === 0 && hl2b.zhujiLedger.unknown_4th.got === 0 
 // ==================== D. 曲壳单实体守恒与曲壳在玩家处时 E-044 不白送绿煌剑 ====================
 const S3 = newGame(777);
 const me3 = S3.people[S3.playerUid], hl3 = S3.people.npc_hanli;
-me3.hasQuHun = true; // 模拟玩家先用引魂铃收走曲壳
+me3.hasQuHun = true; // 模拟玩家先用引魂钟收走曲壳
 hl3.hasQuHun = true; // 构造潜在的重复持有脏状态
 CT.tickDaily(S3);
 ok(hl3.hasQuHun === false && me3.hasQuHun === true, 'D1 曲壳单实体守卫：玩家持有曲壳时自动清除韩立重复持有标记');

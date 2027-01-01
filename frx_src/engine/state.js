@@ -254,7 +254,6 @@
       ambitions: opts.ambitions || '多挣一笔棺材本，活过今年的刀口。'
     };
     S.people[uid] = p;
-    if (!opts.noTrack && S.lifeIndex) S.lifeIndex.push(uid);
     ensurePersonFields(p);
     return p;
   }
@@ -310,6 +309,41 @@
     return p;
   }
 
+  // 死者冷账归档：死亡满 30 天且遗产已结算的非当前角色，压缩流水行程保留关键大事（不删实体、不耗 rng）
+  const ROUTINE_LEDGER_TAGS = { '日常': 1, '抵达': 1, '远行': 1, '月度行程': 1, '药铺进料': 1, '门内补给': 1, '购置丹药': 1, '山庄扩张': 1, '墨府守业': 1, '墨府暂安': 1, '求购作罢': 1, '碰壁改道': 1 };
+  function archiveColdDead(S) {
+    if (!S || !S.people) return 0;
+    let n = 0;
+    const st = S.stage || {};
+    Object.keys(S.people).forEach(uid => {
+      const p = S.people[uid];
+      if (!p || !p.dead || p._coldArchived || p.deathDay == null || S.day - p.deathDay < 30) return;
+      if (!p._remainsSettled || uid === S.playerUid) return;
+      if ((S.pendingRebirth && S.pendingRebirth.deadUid === uid) || st.deadUid === uid || st.npcUid === uid) return;
+      const list = Array.isArray(p.lifeLedger) ? p.lifeLedger : [];
+      const loc = Array.isArray(p.locationTimeline) ? p.locationTimeline : [];
+      if (list.length > 14 || loc.length > 4) {
+        const key = list.filter(e => !ROUTINE_LEDGER_TAGS[e.tag]).slice(0, 12);
+        const chosen = key.slice();
+        for (let i = 0; i < list.length && chosen.length < 14; i++) {
+          if (chosen.indexOf(list[i]) < 0) chosen.push(list[i]);
+        }
+        chosen.sort((a, b) => (b.day || 0) - (a.day || 0));
+        const places = [];
+        loc.forEach(x => {
+          const nm = (FRX.Data.Nodes && FRX.Data.Nodes[x.place] || {}).name || x.place;
+          if (nm && places.indexOf(nm) < 0 && places.length < 4) places.push(nm);
+        });
+        p.lifeLedger = chosen;
+        p.locationTimeline = loc.slice(0, 4);
+        p.lifeArchiveNote = '生前共录生平账 ' + list.length + ' 条、行踪 ' + loc.length + ' 段，此处留其要事 ' + chosen.length + ' 则' + (places.length ? '，足迹涉及' + places.join('、') : '') + '。';
+      }
+      p._coldArchived = true;
+      n++;
+    });
+    return n;
+  }
+
   function hydrateState(S) {
     if (!S || typeof S !== 'object') return S;
     if (S.people && typeof S.people === 'object') {
@@ -322,7 +356,7 @@
     if (!S.flags || typeof S.flags !== 'object') S.flags = {};
     if (S.world.intentSeq == null) S.world.intentSeq = 1;
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
-    if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];
+    if (S.lifeIndex !== undefined) delete S.lifeIndex; // 清理旧版只写不读的冗余 lifeIndex 数组
     if (!Array.isArray(S.graves)) S.graves = [];
     if (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.ensureCanonWorld) FRX.Engine.CanonTrack.ensureCanonWorld(S);
     return S;
@@ -436,7 +470,7 @@
   FRX.Engine.State = {
     createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
     ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay,
-    ensurePersonFields, hydrateState, addLifeLedger, learnSecret, transferL1Item,
+    ensurePersonFields, hydrateState, archiveColdDead, addLifeLedger, learnSecret, transferL1Item,
     ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

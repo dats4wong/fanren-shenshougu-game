@@ -57,6 +57,11 @@
       if (hl.exp >= need && !hl.inSeclusionForced && !(hl.canonDropGuardUntil > S.day)) {
         // 用与玩家相同的冲关判定但成功率高一点（准备充分），冲关后真实层数涨，knownLayer 藏拙
         const before = hl.layer;
+        // 原著借丹冲四层：冲三层关当日未服丹且囊中备有黄龙/金髓时，先服一粒借药力
+        if (hl.layer === 3 && hl._lastExpPillDay !== S.day) {
+          const bp = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
+          if (bp) Laws().takePill(S, hl, bp);
+        }
         Laws().tryBreakthrough(S, hl, envQi);
         if (hl.layer > before) hl.knownLayer = Math.max(3, Math.min(hl.layer - 1, hl.layer - 1)); // 对外只露低层
         // 玩家若是韩立本人但没开 autopilot 不会走这里

@@ -57,12 +57,12 @@ ok(FRX.Data.Items.item_feijian.itemTier === 'faqi', 'A5 精钢飞剑显式标注
     delete p.intents; delete p.intentCooldowns; delete p.zhujiLedger; delete p.chouSui; delete p.aliases;
     if (p.rel) delete p.rel.grudge;
   });
-  delete raw.lifeIndex; delete raw.world.intentSeq; delete raw.world.marketMonthly;
+  raw.lifeIndex = ['npc_legacy_dead_1']; delete raw.world.intentSeq; delete raw.world.marketMonthly;
   const parsed = Save.parseSaveText(JSON.stringify(raw));
   ok(parsed.ok === true, 'B1 旧结构 JSON 经 Save.parseSaveText 正常读入不崩');
   const meN = parsed.S.people[parsed.S.playerUid];
   ok(meN.silver === 123.4 && Array.isArray(meN.lifeLedger) && meN.rel.grudge === 0 && meN.zhujiLedger && Array.isArray(meN.intents), 'B2 hydrateState 补齐新字段且原银钱/进度未丢');
-  ok(parsed.S.lifeIndex && typeof parsed.S.lifeIndex === 'object' && Array.isArray(parsed.S.lifeIndex), 'B3 lifeIndex 已归一为数组');
+  ok(parsed.S.lifeIndex === undefined, 'B3 旧档残留的冗余 lifeIndex 死数组在 hydrate 时清除且不再重建');
   const once = JSON.stringify(Sref.hydrateState(parsed.S));
   const twice = JSON.stringify(Sref.hydrateState(parsed.S));
   ok(once === twice, 'B4 hydrateState 幂等：重复执行字段完全一致无叠加');

@@ -496,7 +496,7 @@
       acts.push({ key: 'loot_done', label: '收好所有缴获，离开此地', sub: '遗物已尽数点清' });
     }
     if (S.people[st.deadUid] && S.people[st.deadUid].hasQuHunCorpse && !me.hasQuHun && !st.tookQuHun) {
-      acts.push({ key: 'take_quhun', label: '用引魂铃收起铁奴曲魂', sub: '失神魂的武仆傀儡，收入囊中随身护卫自己' });
+      acts.push({ key: 'take_quhun', label: '以引魂钟收服铁奴曲魂', sub: '失魂的铁奴武仆躯壳，敲钟滴血认主后听命随行' });
     }
     return { title: st.title, art: st.art, npcUid: null, npcPose: 'dead', narration: st.log.slice(-5), actions: acts };
   }
@@ -568,8 +568,8 @@
       me.hasQuHun = true;
       deadP.hasQuHunCorpse = false;
       st.tookQuHun = true;
-      st.log.push('你取出墨大夫遗物里得来的引魂口诀与铃诀，对着呆立一旁的武仆轻轻一晃——失神魂的曲魂眼神一滞，随即迈开沉重的脚步，默默跟到了你身后。（曲魂从此随身护主！）');
-      Sref().addLifeLog(S, me.uid, '收服了失神魂的铁奴武仆曲魂，从此身边多了一尊替你挡刀护主的沉默傀儡护卫。');
+      st.log.push('你从墨大夫遗物里找出那只黄铜小钟「引魂钟」，依遗书所载用器物轻敲钟身「噹」的一响——呆立一旁的曲魂闻声浑身一震，跌撞着伏倒在你面前。你依遗书所述以自身鲜血涂抹其面，血珠缓缓渗入脸皮，他木然睁眼站起，目光里只剩纯粹的驯服。从今往后，这具没有神智的铁奴躯壳只凭你的口令行事。（收服铁奴曲魂！）');
+      Sref().addLifeLog(S, me.uid, '以引魂钟与滴血口诀收服了失神魂的铁奴曲魂，从此身边多了一尊力大无穷、不知痛楚、唯命是从的沉默炼尸护卫。');
       return { ok: true };
     }
     if (key === 'loot_done') {

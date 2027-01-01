@@ -34,15 +34,7 @@
       case 'mo_antidote': res = Stages.MoClash.antidoteChoose(S, key); break;
       case 'soulwar': res = Stages.MoClash.soulChoose(S, key); break;
       case 'mo_aftermath': res = Stages.MoClash.afterChoose(S, key); break;
-      case 'combat': {
-        res = Stages.Combat.combatChoose(S, key);
-        // 曲魂铁奴护主减伤：战斗每回合结算完成后若玩家受损且有曲魂，回弹部分伤害（已扣的还一点）
-        if (S.stage && S.stage.type === 'combat' && S.stage.hasQuHunGuard) {
-          const me = S.people[S.playerUid];
-          me.hp = Math.min(me.maxHp, me.hp + 5);
-        }
-        break;
-      }
+      case 'combat': res = Stages.Combat.combatChoose(S, key); break;
       case 'loot': res = Stages.Combat.lootChoose(S, key); break;
       case 'wolf_war': res = Stages.WorldStages.wolfChoose(S, key); break;
       case 'yan_talk': res = Stages.WorldStages.yanChoose(S, key); break;
