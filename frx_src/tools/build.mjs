@@ -23,6 +23,11 @@ const JS_ORDER = [
   // 模块顺序铁律：art.js（含 fastSrc/propIconHtml）→ portraitData.js / propData.js（纯数据）→ sceneActions.js → main.js
 ];
 
+// 版本号唯一来源：ui/main.js 顶栏 #versionTag，HTML <title> 打包时自动同步，禁止两处各写一份
+const verMatch = fs.readFileSync(path.join(SRC, 'ui/main.js'), 'utf8').match(/id="versionTag"[^>]*>([^<]+)<\/span>/);
+if (!verMatch || !/^v\d+\.\d+\.\d+$/.test(verMatch[1].trim())) throw new Error('无法从 ui/main.js 顶栏 #versionTag 解析有效版本号');
+const VERSION = verMatch[1].trim();
+
 const css = fs.readFileSync(path.join(SRC, 'styles/main.css'), 'utf8');
 const chunks = JS_ORDER.map(rel => {
   const code = fs.readFileSync(path.join(SRC, rel), 'utf8');
@@ -36,7 +41,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.9.0 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 ${VERSION} · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 ${css}
 </style>

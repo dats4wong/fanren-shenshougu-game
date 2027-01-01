@@ -42,7 +42,9 @@ console.log('--- A1. 全源码禁用旧瓶名扫描 ---');
   }
   walk(SRC);
   ok(badFiles.length === 0, 'frx_src 全部源码与样式中「' + FORBIDDEN + '」0 残留（异常文件：' + badFiles.join(',') + '）');
-  ok(fs.readFileSync(HTML, 'utf8').includes('v0.9.5'), '打包 HTML 版本标签已为 v0.9.5（原著剧情来源链与实物守恒版）');
+  const vTag = (fs.readFileSync(path.join(SRC, 'ui/main.js'), 'utf8').match(/id="versionTag"[^>]*>([^<]+)<\/span>/) || [])[1];
+  const builtHtml = fs.readFileSync(HTML, 'utf8');
+  ok(!!vTag && builtHtml.includes('>' + vTag + '</span>') && builtHtml.includes('<title>凡人修仙传 ' + vTag + ' ·'), '打包 HTML 顶栏版本标签与 <title> 均为当前版本 ' + vTag);
 }
 
 console.log('--- A2. 夺舍三铁则与 15/16 岁时间链边界 ---');

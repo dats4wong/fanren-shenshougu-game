@@ -131,12 +131,12 @@
     if (opts && opts.mode === 'cultivate' && p && !p.dead && p.realm === '炼气') {
       const envQi = (FRX.Data.Nodes[p.location] && FRX.Data.Nodes[p.location].qi) || 0.65;
       const every = opts.pillEveryDays || 12;
-      const hasBoost = (opts.autoPill !== false) && Sref().countItem(p, opts.pillId || 'pill_huanglong') > 0 && p.layer <= 10;
-      if (hasBoost && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
+      let atePillToday = false;
+      if ((opts.autoPill !== false) && p.layer <= 10 && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
         const tpRes = Laws().takePill(S, p, opts.pillId || 'pill_huanglong');
-        if (tpRes && tpRes.gain) { opts._pillGain = (opts._pillGain || 0) + tpRes.gain; opts._pillCount = (opts._pillCount || 0) + 1; }
+        if (tpRes && tpRes.gain) { atePillToday = true; opts._pillGain = (opts._pillGain || 0) + tpRes.gain; opts._pillCount = (opts._pillCount || 0) + 1; }
       }
-      p.exp += Laws().dailyCultivateExp(S, p, envQi, hasBoost);
+      p.exp += Laws().dailyCultivateExp(S, p, envQi, atePillToday);
     }
 
     const b = S.world.bottle;

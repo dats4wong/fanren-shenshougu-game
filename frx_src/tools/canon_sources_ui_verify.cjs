@@ -92,8 +92,9 @@ function assert(cond, msg) {
     await cdp.send('Page.navigate', { url: fileUrl });
     await sleep(1800);
 
-    const verOk = await cdp.eval(`document.documentElement.innerHTML.indexOf('v0.9.5') >= 0`);
-    assert(verOk, '打包页面版本标识为 v0.9.5');
+    const expVer = (fs.readFileSync(path.resolve(ROOT, 'frx_src/ui/main.js'), 'utf8').match(/id="versionTag"[^>]*>([^<]+)<\/span>/) || [])[1];
+    const verOk = await cdp.eval(`(document.querySelector('title') ? document.querySelector('title').textContent : '').indexOf('${expVer}') >= 0`);
+    assert(verOk, '打包页面 <title> 版本标识与顶栏一致（' + expVer + '）');
 
     // 后台世界自走确定性推进三链（非手动韩立局）
     const chainRes = await cdp.eval(`(() => {

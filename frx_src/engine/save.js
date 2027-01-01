@@ -24,6 +24,9 @@
       const raw = localStorage.getItem(k);
       if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
       const obj = JSON.parse(raw);
+      if (!obj || !obj.data) return { ok: false, msg: '卷匣内容格式不对，未读取。' };
+      const v = validateState(obj.data);
+      if (!v.ok) return { ok: false, msg: '卷匣已损坏或不完整，未读取：' + v.msg };
       const S = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(obj.data) : obj.data;
       return { ok: true, S, meta: obj.meta };
     } catch (e) {
@@ -52,6 +55,8 @@
     if (!S.people || typeof S.people !== 'object') return { ok: false, msg: '缺少人物账本（people），不是本游戏的存档。' };
     if (!S.playerUid || !S.people[S.playerUid]) return { ok: false, msg: '找不到主角人物数据（playerUid 对不上），存档可能已损坏。' };
     if (!S.world || typeof S.world !== 'object') return { ok: false, msg: '缺少世界时钟数据（world），存档不完整。' };
+    if (!S.world.bottle || typeof S.world.bottle !== 'object') return { ok: false, msg: '缺少小绿瓶世界账（world.bottle），存档不完整。' };
+    if (!S.world.shenxianLing || typeof S.world.shenxianLing !== 'object') return { ok: false, msg: '缺少升仙令流转账（world.shenxianLing），存档不完整。' };
     if (typeof S.day !== 'number' || !isFinite(S.day)) return { ok: false, msg: '存档日期数据异常。' };
     return { ok: true };
   }

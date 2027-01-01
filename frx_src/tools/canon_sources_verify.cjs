@@ -337,4 +337,64 @@ ok(hyd.world.canonTrack && hyd.world.canonTrack.luShixiong && hyd.world.canonTru
 ok(hyd.people.npc_hanli.zhujiLedger.loot_lu.got === S1.people.npc_hanli.zhujiLedger.loot_lu.got, 'H2 旧档既有筑基丹历史账本不被初始化覆盖');
 ok(hyd.world.canonTrack.luShixiong.alive || hyd.world.canonTrack.steps.e025, 'H3 补齐后的陆师兄库存与世界进度状态自洽');
 
-console.log(`[OK] v0.9.5 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言。`);
+// ==================== I. v0.9.6 稳定性补丁回归（ponytail-audit 发现的 4 处纯逻辑/边界漏洞） ====================
+// I1（Must 1）：第 3 层破壁「有药外力」必须只在当日真服丹时生效；背包还剩未服丹不能顶当日外力
+{
+  const mkCult = (seed, pills) => {
+    const s = newGame(seed); const p = s.people[s.playerUid];
+    p.realm = '炼气'; p.layer = 3; p.exp = 0; p.danZha = 0; p.shenClarity = 100;
+    p.location = 'jiayuan'; p.inv = [];
+    if (pills > 0) Sref.addItem(p, 'pill_huanglong', pills);
+    return { s, p, opts: { mode: 'cultivate', autoPill: true, pillEveryDays: 12 }, gains: [] };
+  };
+  const A = mkCult(77701, 2), B = mkCult(77701, 0);
+  for (let d = 0; d < 12; d++) {
+    const eA = A.p.exp, eB = B.p.exp;
+    Clock.stepOneDay(A.s, A.opts);
+    Clock.stepOneDay(B.s, B.opts);
+    A.gains.push(A.p.exp - eA); B.gains.push(B.p.exp - eB);
+  }
+  const restDaysMatch = A.gains.slice(1).every((g, i) => Math.abs(g - B.gains[i + 1]) < 1e-9);
+  ok(Sref.countItem(A.p, 'pill_huanglong') === 1 && A.gains[0] > B.gains[0] && restDaysMatch, 'I1 第3层带 2 粒丹静修 12 天：第1天服 1 粒（背包仍剩 1 粒），但第2~12天未服药日的破壁速率与零丹纯吐纳逐日严格一致（不按剩余库存白给外力）');
+}
+// I2（Must 2）：本地卷匣读档拦截残缺结构档；可安全补齐的旧档字段由 hydrateState 兜底且幂等
+{
+  const full = JSON.parse(JSON.stringify(newGame(55601)));
+  store.set(Save.KEYS[0], JSON.stringify({ meta: {}, data: { people: { u1: { uid: 'u1' } }, playerUid: 'u1', world: {}, day: 50 } }));
+  ok(Save.load(1).ok === false, 'I2-1 Save.load 拒绝缺少 world.bottle 的残缺槽位档（不再返回 ok:true 冲掉当前进度）');
+  delete full.journal; delete full.flags;
+  store.set(Save.KEYS[0], JSON.stringify({ meta: { day: full.day }, data: full }));
+  const lrOld = Save.load(1);
+  ok(lrOld.ok === true && Array.isArray(lrOld.S.journal.lifeEntries) && Array.isArray(lrOld.S.journal.metaLives) && lrOld.S.flags && typeof lrOld.S.flags === 'object', 'I2-2 缺 journal/flags 的完整旧档仍可正常读入并由 hydrateState 补齐');
+  ok(JSON.stringify(Sref.hydrateState(JSON.parse(JSON.stringify(lrOld.S)))) === JSON.stringify(lrOld.S), 'I2-3 hydrateState 补齐新兜底后保持幂等');
+}
+// I3（Should 4）：止痛药药效窗口统一 35 天，在途未成交不得花玩家赠药窗口买药刷新时间戳
+{
+  const si = newGame(66501), lf = si.people.npc_lifeiyu;
+  lf.location = 'caimen'; lf.silver = 20; lf.travel = null;
+  const it = FRX.Engine.Intent.makeIntent(si, lf, 'seek_painkiller', { targetNode: 'qingniu', budgetCap: 10, minCost: 3.5 });
+  FRX.Engine.Intent.pushIntent(lf, it);
+  FRX.Engine.Intent.startTravel(si, lf, 'qingniu', it, '求药');
+  ok(!!lf.travel, 'I3-0 前置成立：厉飞雨已启程在途前往青牛镇');
+  si.flags.lifeiLastPainDay = si.day; // 玩家刚赠送止痛散（共用药效时间戳）
+  const silver0 = lf.silver, day0 = si.day;
+  // 走真实日 tick 抵达链路：抵达当天清 travel 后触发 tryExecuteIntent，应由药效守卫拦下并标记返程
+  si.day = lf.travel.arriveDay;
+  FRX.Engine.Intent.tickDaily(si);
+  const arrivedAndBlocked = lf.location === 'qingniu' && it.state === 'resolved' && lf.intents.length === 0 && lf.silver === silver0 && si.flags.lifeiLastPainDay === day0 && lf.travel === null && lf._painTripDone === true;
+  si.day = day0 + 26;
+  const chk26 = FRX.Engine.Intent.checkTerminate(si, lf, FRX.Engine.Intent.makeIntent(si, lf, 'seek_painkiller', { targetNode: 'qingniu' }));
+  ok(arrivedAndBlocked && chk26.end === true && chk26.reason === 'need_satisfied', 'I3 玩家赠药 35 天窗口内厉飞雨抵达回春堂不再买药、不扣银、不覆盖药效时间戳（并标记返程），且第26天终止判定与35天窗口一致');
+}
+// I4（Should 5）：玩家韩立本人调用后台夺舍函数时，守卫必须在 simulateSoulWar 之前（0 随机序列消耗）
+{
+  const sd = newGame(88601); sd.mode = 'hanli'; sd.playerUid = 'npc_hanli'; sd.flags.autopilotHanLi = true;
+  const hl = sd.people.npc_hanli;
+  hl.realm = '炼气'; hl.layer = 3; hl.chongwan = { takenDay: sd.day - 350, deadlineDay: sd.day + 15 };
+  sd.people.npc_mo.dead = false;
+  const rs0 = sd.rngState;
+  FRX.Engine.WorldTick.runHanLiDuoSheResolution(sd, true);
+  ok(sd.rngState === rs0 && !!hl.chongwan, 'I4 玩家韩立本人后台夺舍守卫在模拟神战前拦截：S.rngState 零漂移、虫丸状态未被偷结算');
+}
+
+console.log(`[OK] v0.9.5 原著来源链（陆师兄 loot_lu 批次筑基丹 / 绿煌剑唯一实物与封存 / 南宫屏假名身份层）专项验收全部通过，共 ${passCount} 项断言（含 v0.9.6 稳定性补丁 I 组）。`);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.9.0 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.9.6 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -4135,6 +4135,10 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       Object.keys(S.people).forEach(k => ensurePersonFields(S.people[k]));
     }
     if (!S.world || typeof S.world !== 'object') S.world = {};
+    if (!S.journal || typeof S.journal !== 'object') S.journal = {};
+    if (!Array.isArray(S.journal.lifeEntries)) S.journal.lifeEntries = [];
+    if (!Array.isArray(S.journal.metaLives)) S.journal.metaLives = [];
+    if (!S.flags || typeof S.flags !== 'object') S.flags = {};
     if (S.world.intentSeq == null) S.world.intentSeq = 1;
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
     if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];
@@ -5629,12 +5633,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (opts && opts.mode === 'cultivate' && p && !p.dead && p.realm === '炼气') {
       const envQi = (FRX.Data.Nodes[p.location] && FRX.Data.Nodes[p.location].qi) || 0.65;
       const every = opts.pillEveryDays || 12;
-      const hasBoost = (opts.autoPill !== false) && Sref().countItem(p, opts.pillId || 'pill_huanglong') > 0 && p.layer <= 10;
-      if (hasBoost && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
+      let atePillToday = false;
+      if ((opts.autoPill !== false) && p.layer <= 10 && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
         const tpRes = Laws().takePill(S, p, opts.pillId || 'pill_huanglong');
-        if (tpRes && tpRes.gain) { opts._pillGain = (opts._pillGain || 0) + tpRes.gain; opts._pillCount = (opts._pillCount || 0) + 1; }
+        if (tpRes && tpRes.gain) { atePillToday = true; opts._pillGain = (opts._pillGain || 0) + tpRes.gain; opts._pillCount = (opts._pillCount || 0) + 1; }
       }
-      p.exp += Laws().dailyCultivateExp(S, p, envQi, hasBoost);
+      p.exp += Laws().dailyCultivateExp(S, p, envQi, atePillToday);
     }
 
     const b = S.world.bottle;
@@ -5886,12 +5890,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   function runHanLiDuoSheResolution(S, forcedEarly) {
     const hl = S.people.npc_hanli;
     if (!hl || hl.dead || !moAlive(S)) return;
+    const meUid = S.playerUid;
+    // 若玩家是韩立本人且正在自己玩，不替玩家结算（须在 simulateSoulWar 前拦截，避免空烧主随机序列）
+    if (meUid === 'npc_hanli' && S.mode === 'hanli') return;
     // 后台推演同样调用与玩家完全一样的 simulateSoulWar 引擎（零双标！）
     const arena = FRX.Engine.Duoshe.simulateSoulWar(S, 'npc_hanli');
     const mo = S.people.npc_mo;
-    const meUid = S.playerUid;
-    // 若玩家是韩立本人且正在自己玩，不替玩家结算（该分支在玩家自己的舞台中）
-    if (meUid === 'npc_hanli' && S.mode === 'hanli') return;
 
     if (arena.winnerUid === 'npc_hanli') {
       // 韩立反杀墨大夫：肉身死亡，余子童残魂被灭
@@ -6244,7 +6248,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const mAge = monthIndex(S) - it.createdMonth;
     if (it.type === 'seek_painkiller') {
       const lastDose = S.flags.lifeiLastPainDay;
-      if (lastDose != null && (S.day - lastDose) < 25) return { end: true, state: 'resolved', reason: 'need_satisfied' };
+      if (lastDose != null && (S.day - lastDose) <= INTENT_DEFAULTS.painLastDoseSuppressDays) return { end: true, state: 'resolved', reason: 'need_satisfied' };
     }
     if (mAge >= (it.expireMonths || 3)) return { end: true, state: 'aborted', reason: 'expired' };
     return { end: false };
@@ -6255,6 +6259,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (!it || it.state !== 'active' || p.dead || p.travel) return false;
     const Ss = Sref();
     if (it.type === 'seek_painkiller') {
+      const lastDose = S.flags.lifeiLastPainDay;
+      if (lastDose != null && (S.day - lastDose) <= INTENT_DEFAULTS.painLastDoseSuppressDays) {
+        if (p.travel && p.travel.purpose === it.intentId) p.travel = null; // 未抵达即无需继续赶路（位置未变）
+        else if (!p.travel && p.location === it.targetNode) p._painTripDone = true;
+        endIntent(S, p, it, 'resolved', 'need_satisfied');
+        return true;
+      }
       if (p.location !== it.targetNode) {
         if (startTravel(S, p, it.targetNode, it, '去回春堂自购止痛草药压骨痛')) { it.lastProgressDay = S.day; return true; }
       }
@@ -10557,6 +10568,9 @@ hanli: [
       const raw = localStorage.getItem(k);
       if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
       const obj = JSON.parse(raw);
+      if (!obj || !obj.data) return { ok: false, msg: '卷匣内容格式不对，未读取。' };
+      const v = validateState(obj.data);
+      if (!v.ok) return { ok: false, msg: '卷匣已损坏或不完整，未读取：' + v.msg };
       const S = (FRX.Engine.State && FRX.Engine.State.hydrateState) ? FRX.Engine.State.hydrateState(obj.data) : obj.data;
       return { ok: true, S, meta: obj.meta };
     } catch (e) {
@@ -10585,6 +10599,8 @@ hanli: [
     if (!S.people || typeof S.people !== 'object') return { ok: false, msg: '缺少人物账本（people），不是本游戏的存档。' };
     if (!S.playerUid || !S.people[S.playerUid]) return { ok: false, msg: '找不到主角人物数据（playerUid 对不上），存档可能已损坏。' };
     if (!S.world || typeof S.world !== 'object') return { ok: false, msg: '缺少世界时钟数据（world），存档不完整。' };
+    if (!S.world.bottle || typeof S.world.bottle !== 'object') return { ok: false, msg: '缺少小绿瓶世界账（world.bottle），存档不完整。' };
+    if (!S.world.shenxianLing || typeof S.world.shenxianLing !== 'object') return { ok: false, msg: '缺少升仙令流转账（world.shenxianLing），存档不完整。' };
     if (typeof S.day !== 'number' || !isFinite(S.day)) return { ok: false, msg: '存档日期数据异常。' };
     return { ok: true };
   }
@@ -16742,7 +16758,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.5 原著来源链打通（筑基丹批次实物流转·绿煌剑封存·南宫屏假名身份层）">v0.9.5</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.6 稳定性补丁（第3层破壁当日服药口径·卷匣坏档拦截·止痛药药效窗口统一·夺舍守卫前移）">v0.9.6</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -17940,7 +17956,7 @@ FRX.UIArt.STORY_ILLUS = {
       if (act === 'save') { if (G.S) saveQuick(slot); }
       if (act === 'load') {
         const r = FRX.Engine.Save.load(slot);
-        if (r.ok) { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); toast('已读入第 ' + slot + ' 号卷匣。'); render(); }
+        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
         else toast(r.msg);
       }
       if (act === 'delete') { confirmDeleteSlot(slot); }
@@ -18131,7 +18147,7 @@ FRX.UIArt.STORY_ILLUS = {
     if (cmd === 'load_slot') {
       const slot = Number(ub.getAttribute('data-slot'));
       const r = FRX.Engine.Save.load(slot);
-      if (r.ok) { G.S = r.S; G.rebirthIntro = null; render(); }
+      if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
       else toast(r.msg);
       return;
     }

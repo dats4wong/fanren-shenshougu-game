@@ -312,6 +312,10 @@
       Object.keys(S.people).forEach(k => ensurePersonFields(S.people[k]));
     }
     if (!S.world || typeof S.world !== 'object') S.world = {};
+    if (!S.journal || typeof S.journal !== 'object') S.journal = {};
+    if (!Array.isArray(S.journal.lifeEntries)) S.journal.lifeEntries = [];
+    if (!Array.isArray(S.journal.metaLives)) S.journal.metaLives = [];
+    if (!S.flags || typeof S.flags !== 'object') S.flags = {};
     if (S.world.intentSeq == null) S.world.intentSeq = 1;
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
     if (!Array.isArray(S.lifeIndex)) S.lifeIndex = [];

@@ -168,7 +168,7 @@
     const mAge = monthIndex(S) - it.createdMonth;
     if (it.type === 'seek_painkiller') {
       const lastDose = S.flags.lifeiLastPainDay;
-      if (lastDose != null && (S.day - lastDose) < 25) return { end: true, state: 'resolved', reason: 'need_satisfied' };
+      if (lastDose != null && (S.day - lastDose) <= INTENT_DEFAULTS.painLastDoseSuppressDays) return { end: true, state: 'resolved', reason: 'need_satisfied' };
     }
     if (mAge >= (it.expireMonths || 3)) return { end: true, state: 'aborted', reason: 'expired' };
     return { end: false };
@@ -179,6 +179,13 @@
     if (!it || it.state !== 'active' || p.dead || p.travel) return false;
     const Ss = Sref();
     if (it.type === 'seek_painkiller') {
+      const lastDose = S.flags.lifeiLastPainDay;
+      if (lastDose != null && (S.day - lastDose) <= INTENT_DEFAULTS.painLastDoseSuppressDays) {
+        if (p.travel && p.travel.purpose === it.intentId) p.travel = null; // 未抵达即无需继续赶路（位置未变）
+        else if (!p.travel && p.location === it.targetNode) p._painTripDone = true;
+        endIntent(S, p, it, 'resolved', 'need_satisfied');
+        return true;
+      }
       if (p.location !== it.targetNode) {
         if (startTravel(S, p, it.targetNode, it, '去回春堂自购止痛草药压骨痛')) { it.lastProgressDay = S.day; return true; }
       }

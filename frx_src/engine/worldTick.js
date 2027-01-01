@@ -135,12 +135,12 @@
   function runHanLiDuoSheResolution(S, forcedEarly) {
     const hl = S.people.npc_hanli;
     if (!hl || hl.dead || !moAlive(S)) return;
+    const meUid = S.playerUid;
+    // 若玩家是韩立本人且正在自己玩，不替玩家结算（须在 simulateSoulWar 前拦截，避免空烧主随机序列）
+    if (meUid === 'npc_hanli' && S.mode === 'hanli') return;
     // 后台推演同样调用与玩家完全一样的 simulateSoulWar 引擎（零双标！）
     const arena = FRX.Engine.Duoshe.simulateSoulWar(S, 'npc_hanli');
     const mo = S.people.npc_mo;
-    const meUid = S.playerUid;
-    // 若玩家是韩立本人且正在自己玩，不替玩家结算（该分支在玩家自己的舞台中）
-    if (meUid === 'npc_hanli' && S.mode === 'hanli') return;
 
     if (arena.winnerUid === 'npc_hanli') {
       // 韩立反杀墨大夫：肉身死亡，余子童残魂被灭

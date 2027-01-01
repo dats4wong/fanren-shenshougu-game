@@ -597,7 +597,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.5 原著来源链打通（筑基丹批次实物流转·绿煌剑封存·南宫屏假名身份层）">v0.9.5</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.6 稳定性补丁（第3层破壁当日服药口径·卷匣坏档拦截·止痛药药效窗口统一·夺舍守卫前移）">v0.9.6</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -1795,7 +1795,7 @@
       if (act === 'save') { if (G.S) saveQuick(slot); }
       if (act === 'load') {
         const r = FRX.Engine.Save.load(slot);
-        if (r.ok) { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); toast('已读入第 ' + slot + ' 号卷匣。'); render(); }
+        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
         else toast(r.msg);
       }
       if (act === 'delete') { confirmDeleteSlot(slot); }
@@ -1986,7 +1986,7 @@
     if (cmd === 'load_slot') {
       const slot = Number(ub.getAttribute('data-slot'));
       const r = FRX.Engine.Save.load(slot);
-      if (r.ok) { G.S = r.S; G.rebirthIntro = null; render(); }
+      if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
       else toast(r.msg);
       return;
     }
