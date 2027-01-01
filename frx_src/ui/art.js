@@ -58,7 +58,7 @@
 
   function sceneSVG(kind, opts) {
     opts = opts || {};
-    const id = (kind || 'valley') + '_' + Math.floor(Math.random() * 1000);
+    const id = (kind || 'valley') + (opts.variant ? '_' + opts.variant : '');
     const bg = (content, baseFill) => `<svg class="scene-svg" viewBox="0 0 960 456" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs(id)}<rect width="960" height="456" fill="${baseFill || ('url(#sky_' + id + ')')}"/>${content}</svg>`;
 
     switch (kind) {
@@ -410,8 +410,7 @@
       hairTop = `<path d="M56,138 Q50,58 100,52 Q150,58 144,138 L136,142 Q136,88 100,86 Q64,88 64,142Z" fill="${L.hair}"/><ellipse cx="100" cy="48" rx="28" ry="15" fill="${L.hair}"/><line x1="78" y1="48" x2="126" y2="44" stroke="#c9a45b" stroke-width="3"/><circle cx="126" cy="44" r="5" fill="#d8b65c"/>`;
     }
 
-    const seq = portraitSVG._seq = (portraitSVG._seq || 0) + 1;
-    const robeGid = 'robeG_' + shortKey + '_' + seq, haloGid = 'haloG_' + seq;
+    const robeGid = 'robeG_' + shortKey + '_' + (pose || 'normal'), haloGid = 'haloG_' + shortKey + '_' + (pose || 'normal');
     return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="${robeGid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${L.robe}"/><stop offset="100%" stop-color="${shade(L.robe, -22)}"/></linearGradient>

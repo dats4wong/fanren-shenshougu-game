@@ -117,7 +117,8 @@
     if (p && !p.dead) {
       const distOk = p.location === originNode || (originNode === 'shenshou' && p.location === 'caimen');
       if (distOk && rng().chance(S, 0.6)) {
-        if (!S.playerRumors.some(r => r.id === id)) S.playerRumors.unshift({ id, day: S.day, text, truthKnown: false, place: originNode });
+        if (!S.playerRumors.some(r => r.id === id)) S.playerRumors.unshift({ id, day: S.day, text, truthKnown: false, place: originNode, nodeId: originNode });
+        if (S.playerRumors.length > 80) S.playerRumors.length = 80;
       }
     }
   }
@@ -232,6 +233,7 @@
   function rebirthIntoNewLife(S, opts) {
     opts = opts || {};
     S.pendingRebirth = null;
+    S.stage = null;
     S.lifeNum += 1;
     const cfg = createRebornPerson(S, opts);
     S.playerUid = cfg.uid;

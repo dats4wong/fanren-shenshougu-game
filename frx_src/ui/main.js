@@ -97,7 +97,7 @@
     renderModalLayer();
     if (bindFn) bindFn(document.getElementById('modalBody'), closeModal);
   }
-  function closeModal() { G.modal = null; const l = document.getElementById('modalLayer'); if (l) l.innerHTML = ''; }
+  function closeModal() { G.modal = null; renderModalLayer(); }
 
   function queueBreakthroughMoment(fromL, toL) {
     const prevTo = G._btMoment ? G._btMoment.to : 0;
@@ -249,8 +249,9 @@
   }
   function renderModalLayer() {
     const l = document.getElementById('modalLayer');
-    if (!G.modal) { l.innerHTML = ''; return; }
-    l.innerHTML = `<div style="position:fixed;inset:0;background:rgba(28,25,20,0.5);z-index:65;display:flex;align-items:center;justify-content:center;padding:20px;">
+    if (!l) return;
+    if (!G.modal) { if (l._lastModalHtml) { l.innerHTML = ''; l._lastModalHtml = ''; } return; }
+    const html = `<div style="position:fixed;inset:0;background:rgba(28,25,20,0.5);z-index:65;display:flex;align-items:center;justify-content:center;padding:20px;">
       <div style="width:min(560px,94vw);max-height:88vh;background:#f3ecdc;border:1px solid rgba(83,71,52,0.5);border-radius:7px;box-shadow:0 22px 55px rgba(0,0,0,0.35);display:flex;flex-direction:column;">
         <div style="padding:15px 22px 11px;border-bottom:1px solid rgba(83,71,52,0.25);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
           <b style="font-size:18px;letter-spacing:2px;">${E(G.modal.title)}</b>
@@ -259,6 +260,7 @@
         <div id="modalBody" style="padding:18px 22px 20px;overflow-y:auto;flex:1 1 auto;min-height:0;">${G.modal.html || ''}</div>
       </div>
     </div>`;
+    if (l._lastModalHtml !== html) { l.innerHTML = html; l._lastModalHtml = html; }
   }
 
   // 在每次推进时间后统一调用：检查夺舍夜袭/墨寿终/野狼帮提示，并若有战场急报反馈
@@ -597,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.6 稳定性补丁（第3层破壁当日服药口径·卷匣坏档拦截·止痛药药效窗口统一·夺舍守卫前移）">v0.9.6</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.7 地基加固与规则接线（推钟死亡守卫·墨遗物/曲壳单实体守恒·斗法毒与眩晕归属·御风符按需耗·夺舍反噬与嘲讽窗口·存档去双序列化·SVG与弹窗缓存稳定）">v0.9.7</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -825,7 +827,6 @@
     const edges = FRX.Data.Links.map(lk => {
       const a = FRX.Data.Nodes[lk.a], b = FRX.Data.Nodes[lk.b];
       const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.08, my = (a.y + b.y) / 2 - 18;
-      const onPath = G.selectedNode && FRX.Data.findPath(p.location, G.selectedNode) && FRX.Data.findPath(p.location, G.selectedNode).nodes;
       return `<path d="M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}" stroke="#8f8168" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity="0.7"/>`;
     }).join('');
 
@@ -1774,7 +1775,7 @@
       const rr = G.S.playerRumors.find(x => String(x.id) === String(rid));
       if (rr) {
         rr.mapPinned = !rr.mapPinned;
-        rr.pinnedNode = rr.nodeId || (rr.place && rr.place.indexOf('神手谷') >= 0 ? 'shenshou' : rr.place && rr.place.indexOf('青牛') >= 0 ? 'qingniu' : G.S.player.location);
+        rr.pinnedNode = rr.nodeId || (FRX.Data.Nodes[rr.place] ? rr.place : (rr.place && rr.place.indexOf('神手谷') >= 0 ? 'shenshou' : rr.place && rr.place.indexOf('青牛') >= 0 ? 'qingniu' : rr.place && rr.place.indexOf('彩霞') >= 0 ? 'caimen' : ((Sref().me(G.S) || {}).location || 'shenshou')));
         toast(rr.mapPinned ? '已在山河舆图的相应方位落了一颗淡墨小点（切到「山河舆图」可见）。' : '已抹掉这条风声上的淡墨私注。');
       }
       renderDrawer(); render(); return;

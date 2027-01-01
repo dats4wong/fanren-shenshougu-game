@@ -204,7 +204,11 @@
     const old = S.world.bottle.ownerUid;
     S.world.bottle.ownerUid = newOwnerUid;
     S.world.bottle.spot = newOwnerUid ? 'on_person' : 'buried_soil';
-    if (old !== newOwnerUid) S.world.bottle.provenance.push({ ownerUid: newOwnerUid, day: S.day, reason: reason || '流转' });
+    if (old !== newOwnerUid) {
+      const prov = S.world.bottle.provenance;
+      prov.push({ ownerUid: newOwnerUid, day: S.day, reason: reason || '流转' });
+      if (prov.length > 120) prov.splice(0, prov.length - 120);
+    }
   }
 
   function addLifeLog(S, uid, text) {

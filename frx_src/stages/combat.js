@@ -37,10 +37,14 @@
       const takenSilver = loser.silver; loser.silver = 0;
       loser.hp = Math.round(loser.maxHp * 0.3);
       Clock().advanceDays(S, days, {});
-      // 苦役后趁夜雨逃脱
-      loser.location = loser.location === 'jiayuan' ? 'jiayuan' : 'qingniu';
-      loser.silver = 0.8; // 逃犯身上翻出的几枚铜钱
-      text = '你没有当场被杀——' + (winner ? winner.name + '打算把你留下挖矿服苦役、榨干最后一点用处' : '你被来人擒住成了苦力') + '。暗无天日的矿洞里挨了 ' + days + ' 天的鞭子与粗食，随身 ' + takenSilver.toFixed(1) + ' 两银子早被搜刮一空。昨夜一场暴雨冲塌了半段土墙，你咬着牙从尸堆里爬出来，逃回了' + (FRX.Data.Nodes[loser.location] || {}).name + '……（重伤被俘后逃生）';
+      if (loser.dead) {
+        text = '你被擒去服苦役，可伤病与劳役交加之下没能熬过这 ' + days + ' 天，至死都没能走出矿洞……（被俘后重伤不治）';
+      } else {
+        // 苦役后趁夜雨逃脱
+        loser.location = loser.location === 'jiayuan' ? 'jiayuan' : 'qingniu';
+        loser.silver = 0.8; // 逃犯身上翻出的几枚铜钱
+        text = '你没有当场被杀——' + (winner ? winner.name + '打算把你留下挖矿服苦役、榨干最后一点用处' : '你被来人擒住成了苦力') + '。暗无天日的矿洞里挨了 ' + days + ' 天的鞭子与粗食，随身 ' + takenSilver.toFixed(1) + ' 两银子早被搜刮一空。昨夜一场暴雨冲塌了半段土墙，你咬着牙从尸堆里爬出来，逃回了' + (FRX.Data.Nodes[loser.location] || {}).name + '……（重伤被俘后逃生）';
+      }
     } else if (r < killW + capW + fleeW) {
       tier = 'flee_wounded';
       const robbed = +(loser.silver * 0.85).toFixed(1);
@@ -54,6 +58,11 @@
       // 流落最近安全处（回青牛镇或五里沟养伤）
       loser.location = ctx.safeNode || 'qingniu';
       Clock().advanceDays(S, 20, {});
+      if (loser.dead) {
+        text = '你拼死借血遁逃入乱葬岗，可途中剧毒发作或死线已至，没能撑过这二十天，在逃亡途中咽下了最后一口气……（重伤逃遁后不治）';
+        Sref().addLifeLog(S, loser.uid, text);
+        return { tier, text };
+      }
       loser.hp = Math.round(loser.maxHp * 0.5);
       text = '眼看对方杀招已到头顶，你猛地咬破舌尖喷出一口精血，借血遁之力不顾一切地滚下山坡、扎进乱葬岗的泥水里！追兵骂骂咧咧搜了半晌被你提前撒的迷烟挡住——你丢下了约 ' + robbed.toFixed(1) + ' 两银子，' + layerDropText + '拖着半条命爬回' + FRX.Data.Nodes[loser.location].name + '躺了二十天，总算没死透。（重伤逃生）';
     } else {
@@ -63,6 +72,11 @@
       loser.hp = Math.max(10, Math.round(loser.maxHp * 0.4));
       loser.location = ctx.safeNode || loser.location || 'qingniu';
       Clock().advanceDays(S, 12, {});
+      if (loser.dead) {
+        text = '你丢银跪地求饶，可对方离去后你伤势过重又未能及时服药，十二天里没能熬过去……（破财求饶后伤重不治）';
+        Sref().addLifeLog(S, loser.uid, text);
+        return { tier, text };
+      }
       text = '你丢掉兵刃跪地服软，把腰间大半银钱（' + fee.toFixed(1) + ' 两）双手奉上。对方掂了掂钱袋，冷哼一声收剑入鞘：“滚吧，下次招子放亮点！”你在原地躺了十二天，勉强养好了能走动的气力。（破财免灾）';
     }
     Sref().addLifeLog(S, loser.uid, text);
@@ -180,22 +194,31 @@
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
 
-    // 玩家动作（真法宝非结丹强行催动拦截）
-    if (key === 'fabao' || key.indexOf('fabao:') === 0) {
+    // 玩家动作（真法宝非结丹强行催动拦截；乌头毒粉迷目跳过一次出手）
+    let meStunned = false;
+    if ((me._stunnedTurns || 0) > 0) {
+      me._stunnedTurns -= 1; meStunned = true; skipPlayerStrike = true;
+      logs.push('你被乌头毒粉呛得双目刺痛难睁，这一回合没能递出招式，只得先抹一把脸调匀气息！');
+    }
+    if (meStunned) {
+      // 毒烟迷目，本回合跳过出手
+    } else if (key === 'fabao' || key.indexOf('fabao:') === 0) {
       const fid = key.indexOf('fabao:') === 0 ? key.slice(6) : ((me.inv.find(x => (FRX.Data.Items[x.id] || {}).cat === 'fabao') || {}).id);
       const cu = Laws().canUseItem(S, me, fid || 'fabao_lvhuangjian', 'battle');
       if (!cu.ok) { logs.push(cu.msg); return { ok: false, msg: cu.msg, code: cu.code }; }
       logs.push('你试图催动法宝，却发现体内真元根本无法降伏它的器灵威压。');
       return { ok: false, msg: '法宝催动未成。' };
-    }
-    if (key === 'flee') {
+    } else if (key === 'flee') {
       const pFlee = Laws().escapeChance(S, me, foe, { terrain: 'valley_open', blocked: st.blocked });
+      if (Sref().countItem(me, 'talisman_yufeng') > 0) Sref().removeItem(me, 'talisman_yufeng', 1);
       if (rng().chance(S, pFlee)) {
         me.mp = Math.max(0, me.mp - 10);
         Clock().advanceDays(S, 1, {});
-        logs.push('你虚晃一招猛地转身，借着林深草密不顾一切地奔逃，身后咒骂声渐渐远了——总算甩掉了对方！');
-        apiNote(S, me, '你从与' + foe.name + '的厮杀中拼死突围逃了回来，心有余悸。');
         S.stage = null;
+        if (!me.dead && !S.pendingRebirth) {
+          logs.push('你虚晃一招猛地转身，借着林深草密不顾一切地奔逃，身后咒骂声渐渐远了——总算甩掉了对方！');
+          apiNote(S, me, '你从与' + foe.name + '的厮杀中拼死突围逃了回来，心有余悸。');
+        }
         return { ok: true, left: true };
       } else {
         logs.push('你转身欲逃，可对方早防着你这一手，一道劲风擦着你肩膀砸进土里，把你的去路死死封住！');
@@ -322,14 +345,20 @@
     // 把 foe.hp 的临时变化与 me 互相结算：写临时代理对象让 resolveStrike 扣 foe.hp
     const foeProxy = Object.assign({}, foe, { inv: foe.inv });
     const isHeavyRelease = st.foeWindup === 1;
-    const em = isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me);
-    if (em.kind === 'heal') {
+    const foeStunned = (foe._stunnedTurns || 0) > 0;
+    if (foeStunned) foe._stunnedTurns -= 1;
+    const em = foeStunned ? { kind: 'stunned' } : (isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me));
+    if (em.kind === 'stunned') {
+      if (st.foeWindup === 1) st.foeWindup = 0;
+      logs.push(foe.name + '被乌头毒粉迷得睁不开眼，这一回合没能出手！');
+    } else if (em.kind === 'heal') {
       // 从 foe.inv 找药
       const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing');
       if (hi >= 0) { foe.inv[hi].count -= 1; foe.hp = Math.min(foe.maxHp, foe.hp + 34); }
       logs.push(em.text);
     } else if (em.kind === 'flee') {
       const ef = Laws().escapeChance(S, foe, me, { terrain: 'valley_open', blocked: !!st.blocked });
+      if (Sref().countItem(foe, 'talisman_yufeng') > 0) Sref().removeItem(foe, 'talisman_yufeng', 1);
       if (rng().chance(S, ef)) {
         logs.push(foe.isHanLi ? '韩立低喝一声“风紧”，根本不跟你缠斗，扬手撒出一把毒砂挡住视线转身疾掠——他逃得干净利落！' : foe.name + '大叫一声“留得青山在！”，猛地撒出毒烟转身狂奔——他逃了！');
         st.escapedFoe = true;
@@ -363,15 +392,21 @@
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
+      me._poisoned = meProxy._poisoned || 0;
+      me._stunnedTurns = meProxy._stunnedTurns || 0;
       logs.push(mr.text + '（' + (totalHpLoss > 0 ? '你受到 ' + totalHpLoss + ' 伤害' : '你毫发无伤') + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
-      if (isHeavyRelease) st.foeWindup = 0;
+      if (isHeavyRelease && !foeStunned) st.foeWindup = 0;
     }
 
-    // 毒伤结算
+    // 毒伤结算（敌我同规则）
     if (foe._poisoned && foe._poisoned > 0 && foe.hp > 0) {
       foe.hp = Math.max(0, foe.hp - 5); foe._poisoned -= 3;
       logs.push('对方体内毒性发作，脸色微微发青（毒伤 -5）。');
       if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+    }
+    if (me._poisoned && me._poisoned > 0 && me.hp > 0) {
+      me.hp = Math.max(0, me.hp - 5); me._poisoned -= 3;
+      logs.push('你体内毒性发作，四肢一阵发冷（毒伤 -5）。');
     }
 
     // 回合末蓄势前摇：非刚释放重击、非刚被破招（破招后留 1 回合喘息）的奇数回合，敌方有余力则转入蓄势（下回合初亮出前摇提示）
@@ -478,6 +513,7 @@
       st.log.push('你抓起对方腰间的钱袋掂了掂，里面约有 ' + silverGot.toFixed(1) + ' 两银子。远处似乎传来了脚步声，你不敢久留，先把明面上的银钱收了——他衣襟内侧鼓鼓囊囊，似乎还缝着暗袋，但你已经没有时间细翻了。');
       // 特殊实体：若小瓶在他身上 outer_pack，留落现场；升仙令仍在 deadP 遗物上（不在你手里）
       Clock().advanceDays(S, 1, {});
+      if (me.dead || S.pendingRebirth) { S.stage = null; return { ok: false, died: true, msg: '你在搜检途中毒伤或旧疾发作倒下，没能离开……' }; }
       st.searchedDeep = false;
       st.lootStage = 'partial_left';
       st.log.push('（漏检了贴身暗袋：「升仙令」或贴身暗藏的宝物还留在对方尸身上。）');
@@ -489,6 +525,7 @@
     if (key === 'loot_deep') {
       st.searchedDeep = true; st.quickDone = false; st.lootStage = 'deep_done';
       Clock().advanceDays(S, 1, {});
+      if (me.dead || S.pendingRebirth) { S.stage = null; return { ok: false, died: true, msg: '你在搜检途中毒伤或旧疾发作倒下，没能离开……' }; }
       // 转移全部银两、丹药、武器与特殊令牌
       me.silver = +(me.silver + (deadP.silver || 0)).toFixed(2);
       deadP.silver = 0;

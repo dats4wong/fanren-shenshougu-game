@@ -675,14 +675,14 @@
     return out;
   }
 
-  // 求生逃跑判定（F4 遁速、封锁与退路）
+  // 求生逃跑概率纯计算（F4 遁速、封锁与退路；御风符 +0.35 的耗符由实际逃跑执行处扣减）
   function escapeChance(S, runner, chaser, ctx) {
     ctx = ctx || {};
     let c = 0.46 + ((runner.layer || 0) - (chaser.layer || 0)) * 0.06 + (runner.spiritSense - chaser.spiritSense) * 0.003;
     if (ctx.terrain === 'valley_open') c += 0.14;
     if (ctx.blocked) c -= 0.28;
     if (FRX.Engine.Martial) c += FRX.Engine.Martial.combatBonuses(runner).escapeBonus;
-    if (Sref().countItem(runner, 'talisman_yufeng') > 0) { Sref().removeItem(runner, 'talisman_yufeng', 1); c += 0.35; }
+    if (Sref().countItem(runner, 'talisman_yufeng') > 0) c += 0.35;
     return Math.max(0.06, Math.min(0.96, c));
   }
 

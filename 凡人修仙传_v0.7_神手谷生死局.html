@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.9.6 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.9.7 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -4027,7 +4027,11 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const old = S.world.bottle.ownerUid;
     S.world.bottle.ownerUid = newOwnerUid;
     S.world.bottle.spot = newOwnerUid ? 'on_person' : 'buried_soil';
-    if (old !== newOwnerUid) S.world.bottle.provenance.push({ ownerUid: newOwnerUid, day: S.day, reason: reason || '流转' });
+    if (old !== newOwnerUid) {
+      const prov = S.world.bottle.provenance;
+      prov.push({ ownerUid: newOwnerUid, day: S.day, reason: reason || '流转' });
+      if (prov.length > 120) prov.splice(0, prov.length - 120);
+    }
   }
 
   function addLifeLog(S, uid, text) {
@@ -4939,14 +4943,14 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     return out;
   }
 
-  // 求生逃跑判定（F4 遁速、封锁与退路）
+  // 求生逃跑概率纯计算（F4 遁速、封锁与退路；御风符 +0.35 的耗符由实际逃跑执行处扣减）
   function escapeChance(S, runner, chaser, ctx) {
     ctx = ctx || {};
     let c = 0.46 + ((runner.layer || 0) - (chaser.layer || 0)) * 0.06 + (runner.spiritSense - chaser.spiritSense) * 0.003;
     if (ctx.terrain === 'valley_open') c += 0.14;
     if (ctx.blocked) c -= 0.28;
     if (FRX.Engine.Martial) c += FRX.Engine.Martial.combatBonuses(runner).escapeBonus;
-    if (Sref().countItem(runner, 'talisman_yufeng') > 0) { Sref().removeItem(runner, 'talisman_yufeng', 1); c += 0.35; }
+    if (Sref().countItem(runner, 'talisman_yufeng') > 0) c += 0.35;
     return Math.max(0.06, Math.min(0.96, c));
   }
 
@@ -5239,6 +5243,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (hasHeal) {
       Sref().removeItem(p, 'pill_yangjing', 1);
       Clock().advanceDays(S, 1, {});
+      if (p.dead) return { ok: false, msg: '你死在了荒山野岭。' };
       const up = gainExp(p, 'luoyan', 56);
       msg = '你在后山沟底的荆棘林里挂满铁铃，手脚并用地钻进尖刺密网中穿行腾挪。纵使衣袍被勾成布条、脸颊手臂划出血道子，回来服下一粒【养精丹】——不到半日便止血结痂，翌日连疤印都淡得看不见了！（罗烟步经验大涨 56' + (up > 0 ? '，境界突破至「' + LV_NAMES[p.martial.skills.luoyan.lv] + '」' : '') + '，耗养精丹 1 粒）';
     } else {
@@ -5324,9 +5329,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const hostSoulMax = Math.round(24 + (host.layer || 1) * 9 + (host.spiritSense || 25) * 0.42 + (host.shenClarity || 80) * 0.1);
     // 墨居仁神魂在 58 岁枯朽身体与余子童秘法消耗下已经衰败，且每回合随死期逼近而流逝
     const moSoulMax = 40 + Math.floor(rng().rand(S) * 18); // 38~57 浮动：墨若临时服秘药强提元神则更难缠
+    const rules = checkDuoSheRules(S, mo, host);
+    const penalty = (rules.ok && rules.penalty) ? rules.penalty : 1;
     return {
       turn: 1,
       hostUid: host.uid,
+      penalty,
       feignBuff: false,
       talismanShield: 0,
       yuziAwake: false,
@@ -5334,7 +5342,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       finished: false,
       winnerUid: null,
       hostSoul: { key: 'host', name: host.name, hp: hostSoulMax, maxHp: hostSoulMax, atk: 11 + (host.layer || 1) * 2.2, guard: 0 },
-      moSoul: { key: 'mo', name: '墨居仁', hp: moSoulMax, maxHp: moSoulMax, atk: 14.5, decay: 2.1, rage: false },
+      moSoul: { key: 'mo', name: '墨居仁', hp: moSoulMax, maxHp: moSoulMax, atk: +(14.5 * penalty).toFixed(2), decay: 2.1, rage: false },
       yuziSoul: { key: 'yuzi', name: '余子童残魂', hp: 23, maxHp: 23, atk: 10.5, hidden: true }
     };
   }
@@ -5425,14 +5433,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       } else {
         logs.push({ text: '余子童残魂化作一缕阴风绕到你识海后方，趁你与墨居仁相持时阴恻恻地刺了一记冷针！' });
       }
-      arena._taunted = false;
     }
 
     // 3) 墨居仁主元神行动（若未被打散）
     if (m.hp > 0) {
       const low = m.hp < m.maxHp * 0.3;
       if (low && !m.rage && rng().chance(S, 0.5)) m.rage = true;
-      // 若余子童刚咬得他很痛，墨有 30% 回身反击余子童
+      // 若余子童刚咬得他很痛或本轮被挑拨激怒且重伤，墨有更高概率回身反击余子童
       if (arena.yuziAwake && y.hp > 0 && ((arena._taunted && m.hp < 20) || rng().chance(S, 0.22))) {
         const dmg = m.atk * 1.05 * (0.9 + rng().rand(S) * 0.2);
         y.hp = Math.max(0, y.hp - dmg);
@@ -5447,6 +5454,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       m.hp = Math.max(0, m.hp - m.decay);
       if (m.hp > 0 && m.hp < 4) { m.hp = 0; logs.push({ text: '墨居仁的元神因肉身亡故、魂力枯竭，在本能挣扎后轰然散作漫天灰雾……' }); }
     }
+    arena._taunted = false;
 
     arena.talismanShield = Math.max(0, arena.talismanShield - 1);
     arena.turn += 1;
@@ -5619,7 +5627,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (p && !p.dead) {
       const distOk = p.location === originNode || (originNode === 'shenshou' && p.location === 'caimen');
       if (distOk && rng().chance(S, 0.6)) {
-        if (!S.playerRumors.some(r => r.id === id)) S.playerRumors.unshift({ id, day: S.day, text, truthKnown: false, place: originNode });
+        if (!S.playerRumors.some(r => r.id === id)) S.playerRumors.unshift({ id, day: S.day, text, truthKnown: false, place: originNode, nodeId: originNode });
+        if (S.playerRumors.length > 80) S.playerRumors.length = 80;
       }
     }
   }
@@ -5734,6 +5743,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   function rebirthIntoNewLife(S, opts) {
     opts = opts || {};
     S.pendingRebirth = null;
+    S.stage = null;
     S.lifeNum += 1;
     const cfg = createRebornPerson(S, opts);
     S.playerUid = cfg.uid;
@@ -5764,6 +5774,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
   function moAlive(S) { return S.people.npc_mo && !S.people.npc_mo.dead; }
   function hanLiNpc(S) { return S.people.npc_hanli; }
+  function pushLore(S, entry) { S.loreLog.unshift(entry); if (S.loreLog.length > 220) S.loreLog.length = 220; }
 
   // 韩立 NPC 后台自主生活：凝液种田炼丹、藏拙修炼（玩家不选他时他自己也在过真实日子！）
   function tickHanLiLife(S, isBulk) {
@@ -5832,7 +5843,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       if (S.people[S.playerUid] && S.people[S.playerUid].location === 'shenshou') {
         FRX.Engine.Clock.pushWorldRumor(S, 'shenshou', '今日午后墨大夫把韩师弟独自叫进了后屋，半个时辰后韩师弟出来时脸色有些发白，手里紧紧攥着一个空瓷瓶。', true);
       }
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立服下了墨大夫赐下的“保身丹丸”（实为虫丸）。' });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立服下了墨大夫赐下的“保身丹丸”（实为虫丸）。' });
     }
 
     // 韩立服虫丸后约第 295~320 天：讨解药并引发夺舍
@@ -5844,7 +5855,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         w.hanliNpcAntidoteDay = S.day;
         // 夺舍在服解药后约 150~210 天内发动
         w.hanliNpcDuoDay = S.day + 165 + Math.floor(rng().rand(S) * 30);
-        S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立展露四层功力为质，从墨大夫处讨得解药服下，虫毒消解，暗染阴毒。' });
+        pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立展露四层功力为质，从墨大夫处讨得解药服下，虫毒消解，暗染阴毒。' });
       } else if ((S.day - hl.chongwan.takenDay) >= 345) {
         // 无四层功力，死线逼近冒险强抢或被杀
         runHanLiDuoSheResolution(S, true);
@@ -5931,7 +5942,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       }
       if (winner === '墨居仁') { mo.dead = true; mo.deathDay = S.day; } // 旧肉身亡
       FRX.Engine.Clock.pushWorldRumor(S, 'shenshou', '怪事了……神手谷的韩小子大病一场后像是换了个人，看人的眼神冷得很，连以前常走动的厉师兄都不大理了。', true);
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）夺舍之局终了，韩立神魂溃灭，其躯体被' + winner + '占据。' });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）夺舍之局终了，韩立神魂溃灭，其躯体被' + winner + '占据。' });
     }
   }
 
@@ -5978,7 +5989,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         FRX.Engine.Clock.pushWorldRumor(S, 'yueguo_far', r.text, r.truth);
         if (idx === 0 && S.worldRumors[0]) S.worldRumors[0].linkedBeat = b.id;
       });
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【时代变迁】' + b.textWorld });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【时代变迁】' + b.textWorld });
     });
   }
 
@@ -5991,7 +6002,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       S.world.regionState.qixuan.warLevel = 3;
       FRX.Engine.Clock.pushWorldRumor(S, 'caimen', '急报！野狼帮三千帮众昨夜攻破彩霞山外围三道寨门，黑压压直扑七玄门总坛！有人说阵前站着一个脚踩金光的道人，仙家法术凡人刀枪根本近不了身！', true);
       if (S.worldRumors[0]) S.worldRumors[0].priority = true;
-      if (meNearbyForWar(S)) S.playerRumors.unshift({ id: S.worldRumors[0] ? S.worldRumors[0].id : 'w_' + S.day, day: S.day, text: '急报！野狼帮三千帮众昨夜攻破彩霞山外围寨门！阵前有人脚踏金光，刀枪不入——七玄门危在旦夕！', truthKnown: false, place: '彩霞山' });
+      if (meNearbyForWar(S)) { S.playerRumors.unshift({ id: S.worldRumors[0] ? S.worldRumors[0].id : 'w_' + S.day, day: S.day, text: '急报！野狼帮三千帮众昨夜攻破彩霞山外围寨门！阵前有人脚踏金光，刀枪不入——七玄门危在旦夕！', truthKnown: false, place: '彩霞山', nodeId: 'caimen' }); if (S.playerRumors.length > 80) S.playerRumors.length = 80; }
       // 若玩家就在交战地，标记可进入情境舞台
       const me = S.people[S.playerUid];
       if (me && !me.dead && (me.location === 'caimen' || me.location === 'shenshou')) {
@@ -6019,7 +6030,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     const me = S.people[S.playerUid];
     const playerOwnsToken = S.world.shenxianLing.ownerId === me.uid;
     if (!playerOwnsToken && hl && !hl.dead && hl.soulOwnerName === '韩立' && rng().chance(S, 0.86)) {
-      FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮与七玄门大战中死于韩立的暗算与符火');
+      FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮攻山战中死于韩立的暗算与符火');
       S.world.shenxianLing.ownerId = 'npc_hanli';
       S.world.shenxianLing.holderNote = '韩立夺得金光上人遗物';
       ww.jinguangFate = '被韩立斩杀';
@@ -6037,14 +6048,17 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       // 令牌不在玩家手里而韩立又拿不到：金光上人死于乱军，令牌遗落现场或流散江湖
       S.world.shenxianLing.ownerId = 'field:caimen';
       S.world.shenxianLing.holderNote = '彩霞山战后废墟的某处尸骸旁（可前往后山废墟搜寻）';
-      S.people.npc_jinguang.dead = true;
+      if (!S.people.npc_jinguang.dead) FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮攻山战中死于乱军');
       ww.jinguangFate = '战死于乱军';
     } else {
       ww.jinguangFate = '被你（或他人）提前取走了升仙令，但其人仍卷入此战';
-      if (rng().chance(S, 0.45)) { S.people.npc_jinguang.dead = true; ww.jinguangFate = '虽无升仙令在身，仍在攻山战中重伤殒命'; }
+      if (rng().chance(S, 0.45)) {
+        if (!S.people.npc_jinguang.dead) FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '虽无升仙令在身，仍在攻山战中重伤殒命');
+        ww.jinguangFate = '虽无升仙令在身，仍在攻山战中重伤殒命';
+      }
     }
     FRX.Engine.Clock.pushWorldRumor(S, 'qingniu', '彩霞山那一仗打得天昏地暗，七玄门惨是惨胜，死伤遍地！听说野狼帮请来的那个会发金光的仙人也折在山上，被雷火劈得尸骨无存！', true);
-    S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【野狼帮大战落幕】七玄门惨胜守住彩霞山，江湖格局重划；金光上人' + ww.jinguangFate + '。' });
+    pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【野狼帮大战落幕】七玄门惨胜守住彩霞山，江湖格局重划；金光上人' + ww.jinguangFate + '。' });
   }
 
   function tickDaily(S, report) {
@@ -7609,8 +7623,12 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (b.ownerUid && b.ownerUid !== 'npc_hanli' && S.people[b.ownerUid] && !S.people[b.ownerUid].dead) {
       return { ok: false, msg: '那只小绿瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
     }
+    if (b.ownerUid == null && b.spot && b.spot.indexOf('dropped_at:') === 0 && b.spot !== 'dropped_at:shenshou') {
+      const dropNode = b.spot.slice('dropped_at:'.length);
+      return { ok: false, msg: '小绿瓶掉落的地方不在神手谷后山，而是在「' + ((Nodes()[dropNode] || {}).name || dropNode) + '」一带，得赶去那里寻回。' };
+    }
     const rep = api.advanceTime(S, 4, 'normal');
-    if (p.dead) return { ok: false, msg: '搜寻途中你遭遇不测。' };
+    if (!rep.ok || p.dead || S.pendingRebirth || S.stage) return { ok: false, msg: '搜寻途中突生变故或身体不支，掘土只得作罢。' };
     const clueBonus = S.flags.sawHanSecret || (S.world.deadDropBottle || S.world.duosheVictorText) ? 0.2 : 0;
     const pFind = 0.34 + clueBonus;
     if (FRX.Engine.rng.chance(S, pFind) || b.spot === 'buried_soil' && FRX.Engine.rng.chance(S, 0.2)) {
@@ -10554,8 +10572,7 @@ hanli: [
   function save(S, slot) {
     const k = KEYS[(slot || 1) - 1];
     try {
-      const copy = JSON.parse(JSON.stringify(S));
-      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: copy }));
+      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: S }));
       return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
     } catch (e) {
       return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };
@@ -10675,10 +10692,14 @@ hanli: [
       const takenSilver = loser.silver; loser.silver = 0;
       loser.hp = Math.round(loser.maxHp * 0.3);
       Clock().advanceDays(S, days, {});
-      // 苦役后趁夜雨逃脱
-      loser.location = loser.location === 'jiayuan' ? 'jiayuan' : 'qingniu';
-      loser.silver = 0.8; // 逃犯身上翻出的几枚铜钱
-      text = '你没有当场被杀——' + (winner ? winner.name + '打算把你留下挖矿服苦役、榨干最后一点用处' : '你被来人擒住成了苦力') + '。暗无天日的矿洞里挨了 ' + days + ' 天的鞭子与粗食，随身 ' + takenSilver.toFixed(1) + ' 两银子早被搜刮一空。昨夜一场暴雨冲塌了半段土墙，你咬着牙从尸堆里爬出来，逃回了' + (FRX.Data.Nodes[loser.location] || {}).name + '……（重伤被俘后逃生）';
+      if (loser.dead) {
+        text = '你被擒去服苦役，可伤病与劳役交加之下没能熬过这 ' + days + ' 天，至死都没能走出矿洞……（被俘后重伤不治）';
+      } else {
+        // 苦役后趁夜雨逃脱
+        loser.location = loser.location === 'jiayuan' ? 'jiayuan' : 'qingniu';
+        loser.silver = 0.8; // 逃犯身上翻出的几枚铜钱
+        text = '你没有当场被杀——' + (winner ? winner.name + '打算把你留下挖矿服苦役、榨干最后一点用处' : '你被来人擒住成了苦力') + '。暗无天日的矿洞里挨了 ' + days + ' 天的鞭子与粗食，随身 ' + takenSilver.toFixed(1) + ' 两银子早被搜刮一空。昨夜一场暴雨冲塌了半段土墙，你咬着牙从尸堆里爬出来，逃回了' + (FRX.Data.Nodes[loser.location] || {}).name + '……（重伤被俘后逃生）';
+      }
     } else if (r < killW + capW + fleeW) {
       tier = 'flee_wounded';
       const robbed = +(loser.silver * 0.85).toFixed(1);
@@ -10692,6 +10713,11 @@ hanli: [
       // 流落最近安全处（回青牛镇或五里沟养伤）
       loser.location = ctx.safeNode || 'qingniu';
       Clock().advanceDays(S, 20, {});
+      if (loser.dead) {
+        text = '你拼死借血遁逃入乱葬岗，可途中剧毒发作或死线已至，没能撑过这二十天，在逃亡途中咽下了最后一口气……（重伤逃遁后不治）';
+        Sref().addLifeLog(S, loser.uid, text);
+        return { tier, text };
+      }
       loser.hp = Math.round(loser.maxHp * 0.5);
       text = '眼看对方杀招已到头顶，你猛地咬破舌尖喷出一口精血，借血遁之力不顾一切地滚下山坡、扎进乱葬岗的泥水里！追兵骂骂咧咧搜了半晌被你提前撒的迷烟挡住——你丢下了约 ' + robbed.toFixed(1) + ' 两银子，' + layerDropText + '拖着半条命爬回' + FRX.Data.Nodes[loser.location].name + '躺了二十天，总算没死透。（重伤逃生）';
     } else {
@@ -10701,6 +10727,11 @@ hanli: [
       loser.hp = Math.max(10, Math.round(loser.maxHp * 0.4));
       loser.location = ctx.safeNode || loser.location || 'qingniu';
       Clock().advanceDays(S, 12, {});
+      if (loser.dead) {
+        text = '你丢银跪地求饶，可对方离去后你伤势过重又未能及时服药，十二天里没能熬过去……（破财求饶后伤重不治）';
+        Sref().addLifeLog(S, loser.uid, text);
+        return { tier, text };
+      }
       text = '你丢掉兵刃跪地服软，把腰间大半银钱（' + fee.toFixed(1) + ' 两）双手奉上。对方掂了掂钱袋，冷哼一声收剑入鞘：“滚吧，下次招子放亮点！”你在原地躺了十二天，勉强养好了能走动的气力。（破财免灾）';
     }
     Sref().addLifeLog(S, loser.uid, text);
@@ -10818,22 +10849,31 @@ hanli: [
     // 对手死亡或战斗已结束保护
     if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
 
-    // 玩家动作（真法宝非结丹强行催动拦截）
-    if (key === 'fabao' || key.indexOf('fabao:') === 0) {
+    // 玩家动作（真法宝非结丹强行催动拦截；乌头毒粉迷目跳过一次出手）
+    let meStunned = false;
+    if ((me._stunnedTurns || 0) > 0) {
+      me._stunnedTurns -= 1; meStunned = true; skipPlayerStrike = true;
+      logs.push('你被乌头毒粉呛得双目刺痛难睁，这一回合没能递出招式，只得先抹一把脸调匀气息！');
+    }
+    if (meStunned) {
+      // 毒烟迷目，本回合跳过出手
+    } else if (key === 'fabao' || key.indexOf('fabao:') === 0) {
       const fid = key.indexOf('fabao:') === 0 ? key.slice(6) : ((me.inv.find(x => (FRX.Data.Items[x.id] || {}).cat === 'fabao') || {}).id);
       const cu = Laws().canUseItem(S, me, fid || 'fabao_lvhuangjian', 'battle');
       if (!cu.ok) { logs.push(cu.msg); return { ok: false, msg: cu.msg, code: cu.code }; }
       logs.push('你试图催动法宝，却发现体内真元根本无法降伏它的器灵威压。');
       return { ok: false, msg: '法宝催动未成。' };
-    }
-    if (key === 'flee') {
+    } else if (key === 'flee') {
       const pFlee = Laws().escapeChance(S, me, foe, { terrain: 'valley_open', blocked: st.blocked });
+      if (Sref().countItem(me, 'talisman_yufeng') > 0) Sref().removeItem(me, 'talisman_yufeng', 1);
       if (rng().chance(S, pFlee)) {
         me.mp = Math.max(0, me.mp - 10);
         Clock().advanceDays(S, 1, {});
-        logs.push('你虚晃一招猛地转身，借着林深草密不顾一切地奔逃，身后咒骂声渐渐远了——总算甩掉了对方！');
-        apiNote(S, me, '你从与' + foe.name + '的厮杀中拼死突围逃了回来，心有余悸。');
         S.stage = null;
+        if (!me.dead && !S.pendingRebirth) {
+          logs.push('你虚晃一招猛地转身，借着林深草密不顾一切地奔逃，身后咒骂声渐渐远了——总算甩掉了对方！');
+          apiNote(S, me, '你从与' + foe.name + '的厮杀中拼死突围逃了回来，心有余悸。');
+        }
         return { ok: true, left: true };
       } else {
         logs.push('你转身欲逃，可对方早防着你这一手，一道劲风擦着你肩膀砸进土里，把你的去路死死封住！');
@@ -10960,14 +11000,20 @@ hanli: [
     // 把 foe.hp 的临时变化与 me 互相结算：写临时代理对象让 resolveStrike 扣 foe.hp
     const foeProxy = Object.assign({}, foe, { inv: foe.inv });
     const isHeavyRelease = st.foeWindup === 1;
-    const em = isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me);
-    if (em.kind === 'heal') {
+    const foeStunned = (foe._stunnedTurns || 0) > 0;
+    if (foeStunned) foe._stunnedTurns -= 1;
+    const em = foeStunned ? { kind: 'stunned' } : (isHeavyRelease ? { kind: 'strike' } : Laws().chooseNpcMove(S, foeProxy, me));
+    if (em.kind === 'stunned') {
+      if (st.foeWindup === 1) st.foeWindup = 0;
+      logs.push(foe.name + '被乌头毒粉迷得睁不开眼，这一回合没能出手！');
+    } else if (em.kind === 'heal') {
       // 从 foe.inv 找药
       const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing');
       if (hi >= 0) { foe.inv[hi].count -= 1; foe.hp = Math.min(foe.maxHp, foe.hp + 34); }
       logs.push(em.text);
     } else if (em.kind === 'flee') {
       const ef = Laws().escapeChance(S, foe, me, { terrain: 'valley_open', blocked: !!st.blocked });
+      if (Sref().countItem(foe, 'talisman_yufeng') > 0) Sref().removeItem(foe, 'talisman_yufeng', 1);
       if (rng().chance(S, ef)) {
         logs.push(foe.isHanLi ? '韩立低喝一声“风紧”，根本不跟你缠斗，扬手撒出一把毒砂挡住视线转身疾掠——他逃得干净利落！' : foe.name + '大叫一声“留得青山在！”，猛地撒出毒烟转身狂奔——他逃了！');
         st.escapedFoe = true;
@@ -11001,15 +11047,21 @@ hanli: [
       foe._guardShield = foeProxy._guardShield || 0;
       me._guardShield = meProxy._guardShield || 0;
       me._jinShield = meProxy._jinShield || 0;
+      me._poisoned = meProxy._poisoned || 0;
+      me._stunnedTurns = meProxy._stunnedTurns || 0;
       logs.push(mr.text + '（' + (totalHpLoss > 0 ? '你受到 ' + totalHpLoss + ' 伤害' : '你毫发无伤') + (totalAbsorbed > 0 ? '，护体盾替你吸去 ' + totalAbsorbed + ' 点' : '') + '）');
-      if (isHeavyRelease) st.foeWindup = 0;
+      if (isHeavyRelease && !foeStunned) st.foeWindup = 0;
     }
 
-    // 毒伤结算
+    // 毒伤结算（敌我同规则）
     if (foe._poisoned && foe._poisoned > 0 && foe.hp > 0) {
       foe.hp = Math.max(0, foe.hp - 5); foe._poisoned -= 3;
       logs.push('对方体内毒性发作，脸色微微发青（毒伤 -5）。');
       if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+    }
+    if (me._poisoned && me._poisoned > 0 && me.hp > 0) {
+      me.hp = Math.max(0, me.hp - 5); me._poisoned -= 3;
+      logs.push('你体内毒性发作，四肢一阵发冷（毒伤 -5）。');
     }
 
     // 回合末蓄势前摇：非刚释放重击、非刚被破招（破招后留 1 回合喘息）的奇数回合，敌方有余力则转入蓄势（下回合初亮出前摇提示）
@@ -11116,6 +11168,7 @@ hanli: [
       st.log.push('你抓起对方腰间的钱袋掂了掂，里面约有 ' + silverGot.toFixed(1) + ' 两银子。远处似乎传来了脚步声，你不敢久留，先把明面上的银钱收了——他衣襟内侧鼓鼓囊囊，似乎还缝着暗袋，但你已经没有时间细翻了。');
       // 特殊实体：若小瓶在他身上 outer_pack，留落现场；升仙令仍在 deadP 遗物上（不在你手里）
       Clock().advanceDays(S, 1, {});
+      if (me.dead || S.pendingRebirth) { S.stage = null; return { ok: false, died: true, msg: '你在搜检途中毒伤或旧疾发作倒下，没能离开……' }; }
       st.searchedDeep = false;
       st.lootStage = 'partial_left';
       st.log.push('（漏检了贴身暗袋：「升仙令」或贴身暗藏的宝物还留在对方尸身上。）');
@@ -11127,6 +11180,7 @@ hanli: [
     if (key === 'loot_deep') {
       st.searchedDeep = true; st.quickDone = false; st.lootStage = 'deep_done';
       Clock().advanceDays(S, 1, {});
+      if (me.dead || S.pendingRebirth) { S.stage = null; return { ok: false, died: true, msg: '你在搜检途中毒伤或旧疾发作倒下，没能离开……' }; }
       // 转移全部银两、丹药、武器与特殊令牌
       me.silver = +(me.silver + (deadP.silver || 0)).toFixed(2);
       deadP.silver = 0;
@@ -11652,7 +11706,9 @@ hanli: [
       return { ok: true };
     }
     if (key === 'loot') {
+      if (st.looted || S.world.moLootedByOther) { st.looted = true; return { ok: false, msg: '墨大夫的床底暗格与遗物已经收走了。' }; }
       st.looted = true;
+      S.world.moLootedByOther = true;
       const m = mo(S);
       const silverGain = Math.round(m.silver);
       me.silver = +(me.silver + silverGain).toFixed(1);
@@ -11660,21 +11716,31 @@ hanli: [
       const invNames = [];
       m.inv.slice().forEach(it => {
         if ((it.count || 1) <= 0) return;
-        // 留下的黑解药/其它药全部转移
-        Sref().addItem(me, it.id, it.count || 1);
+        // 留下的黑解药/其它药全部转移（保留能量池、批次与封存等实例属性）
+        const extraMeta = {};
+        if (it.ageYears) extraMeta.ageYears = it.ageYears;
+        if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        if (it.batch) extraMeta.batch = it.batch;
+        if (it.sealed != null) extraMeta.sealed = it.sealed;
+        Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         invNames.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });
       m.inv = [];
-      Sref().addItem(me, 'token_mo_letter', 1);
-      Sref().addItem(me, 'book_mo_notes', 1);
+      if (!Sref().countItem(me, 'token_mo_letter')) Sref().addItem(me, 'token_mo_letter', 1);
+      if (!Sref().countItem(me, 'book_mo_notes')) Sref().addItem(me, 'book_mo_notes', 1);
       if (!S.flags.moLootTal) { Sref().addItem(me, 'talisman_dingshen', 1); S.flags.moLootTal = true; }
-      // 小瓶若还在原处与墨无关；曲魂可领走
+      // 小瓶若还在原处与墨无关；曲魂依现场尸身标记单实体领走并清尸身标记
+      let quhunTakenNow = false;
       if (!st.tookQuHun) {
-        me.hasQuHun = true; st.tookQuHun = true;
+        if (m.hasQuHunCorpse && !me.hasQuHun) { me.hasQuHun = true; quhunTakenNow = true; }
+        if (m.hasQuHunCorpse) m.hasQuHunCorpse = false;
+        st.tookQuHun = true;
       }
       st.log.push(
         '你翻开他床底那块松动的青砖，下面藏着一只木匣：里面是约 ' + silverGain + ' 两压箱底的银票与碎银，还有几瓶丹药、药散' + (invNames.length ? '（' + invNames.join('、') + '）' : '') + '，以及他的私印、一册《青囊医方残卷》和一封封了口的亲笔信。',
-        '门外那具叫“曲魂”（铁奴）的高大武仆因为失去了神魂主人，正呆呆地站在廊下像一截木桩——凭着从余子童或墨大夫手札里看来的引魂口诀，你晃动手边的引魂铃，他顺从地跟在了你身后。'
+        quhunTakenNow
+          ? '门外那具叫“曲魂”（铁奴）的高大武仆因为失去了神魂主人，正呆呆地站在廊下像一截木桩——凭着从余子童或墨大夫手札里看来的引魂口诀，你晃动手边的引魂铃，他顺从地跟在了你身后。'
+          : (me.hasQuHun ? '那具叫“曲魂”（铁奴）的武仆躯壳本就老老实实跟在你身后，方才也替你守着院门，没人能趁乱摸进暗格。' : '门外空荡荡的——那具叫“曲魂”的铁奴武仆躯壳此刻并不在原地。')
       );
       return { ok: true };
     }
@@ -12407,9 +12473,13 @@ hanli: [
 
     if (n) {
       const invHas = (id) => Sref().countItem(me, id) > 0;
+      const giftLeft = (k) => Math.max(0, 5 - (S.day - ((S.flags.giftLastDay || {})[k] != null ? S.flags.giftLastDay[k] : -99)));
       // 因人而异的个性化交换，而不是三键服务模板！
       if (n.uid === 'npc_lifeiyu') {
-        if (invHas('pill_jinsui')) acts.push({ key: 'give_jinsui', label: '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒）' });
+        if (invHas('pill_jinsui')) {
+          const jLeft = giftLeft('jinsui');
+          acts.push({ key: 'give_jinsui', disabled: jLeft > 0 || Sref().countItem(me, 'pill_jinsui') < 2, label: jLeft > 0 ? `金髓丸刚送过一回（还需静候 ${jLeft} 日）` : '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: jLeft > 0 ? '大丹药力过补，5 日内不宜连送（可先陪他切磋或深谈）' : (Sref().countItem(me, 'pill_jinsui') < 2 ? '囊中不足 2 粒金髓丸，凑不齐一份礼' : '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒，5 日一送）') });
+        }
         const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
         const hpSoftCap = 120 + (me.layer || 0) * 20;
         acts.push({ key: 'spar', disabled: spLeft > 0, label: spLeft > 0 ? `刚与厉飞雨切磋完，正在养伤（还需静候 ${spLeft} 日）` : '跟他讨教几招近身搏击与刀法（每 4 日可切磋一回）', sub: spLeft > 0 ? `切磋留下的筋骨伤还没养利索，剩 ${spLeft} 日再切磋——可先打坐修炼或打理药田` : ('彼此切磋锤炼实战身手：4 日一回（当前气血上限 ' + me.maxHp + '，切磋锤炼软顶 ' + hpSoftCap + '，超顶后只涨实战心得；好感每 10 日首次切磋 +3）') });
@@ -12517,7 +12587,10 @@ hanli: [
           }
         }
       } else if (n.uid === 'npc_hanli') {
-        if (invHas('pill_bigu')) acts.push({ key: 'give_bigu', label: '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒）' });
+        if (invHas('pill_bigu')) {
+        const bLeft = giftLeft('bigu');
+        acts.push({ key: 'give_bigu', disabled: bLeft > 0, label: bLeft > 0 ? `辟谷丹刚送过一回（还需静候 ${bLeft} 日）` : '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: bLeft > 0 ? '同一丹药 5 日内送一次即可，人情贵在长久往来' : '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒，5 日一送）' });
+      }
         acts.push({ key: 'probe_han', label: '话里话外试探他《长春功》练到了第几层', sub: '韩立嘴极严，想套出他的真实底牌几乎不可能，还可能惹他起疑' });
         if (me.layer >= 2) acts.push({ key: 'spar_han', label: '邀他过两招印证修炼心得', sub: '看他敢不敢接招——或者他有没有别的防身本事' });
       } else if (n.uid === 'npc_mo') {
@@ -12624,6 +12697,7 @@ hanli: [
     } else {
       const days = (r && r.daysCost) ? r.daysCost : 1;
       Clock().advanceDays(S, days, {});
+      if (me.dead || S.pendingRebirth || S.stage !== st) return r;
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
       st.costNote = `本次登门叙话已过 ${days} 日（现值 ${Sref().formatDay(S.day)}）`;
     }
@@ -12687,15 +12761,23 @@ hanli: [
         }
         return { ok: true };
       }
-      case 'give_jinsui':
-        if (Sref().removeItem(me, 'pill_jinsui', 2)) {
+      case 'give_jinsui': {
+        S.flags.giftLastDay = S.flags.giftLastDay || {};
+        const gLeft = Math.max(0, 5 - (S.day - (S.flags.giftLastDay.jinsui != null ? S.flags.giftLastDay.jinsui : -99)));
+        if (gLeft > 0) {
+          st.log.push('厉飞雨摆手笑道：“上回那两颗金髓丸药劲还没化干净，再这么猛补身子要受不了啦！”隔 ' + gLeft + ' 日再送。（送礼冷却中，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        if (Sref().countItem(me, 'pill_jinsui') >= 2 && Sref().removeItem(me, 'pill_jinsui', 2)) {
+          S.flags.giftLastDay.jinsui = S.day;
           n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 22);
           n.rel.trust = Math.min(100, (n.rel.trust || 0) + 12);
           n.hp = n.maxHp; n._jinGain = true;
           st.log.push('厉飞雨接过那两颗色泽温润的丹丸，先是一愣，闻了闻顿时倒吸一口凉气：“好霸道的药力！兄弟，这……这怎么好意思！”他当场服下一粒，脸上血色肉眼可见地红润起来。他重重拍着你的肩膀：“从今往后，七玄门里谁跟你过不去，先问问我厉飞雨手里的刀！”');
           return { ok: true };
         }
-        st.log.push('你摸遍袖口也没凑出两粒金髓丸，只得讪讪作罢。'); return { ok: true };
+        st.log.push('你摸遍袖口也没凑出两粒金髓丸，只得讪讪作罢。'); return { ok: false, noTime: true };
+      }
       case 'spar': {
         const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
         if (spLeft > 0) {
@@ -12841,13 +12923,21 @@ hanli: [
         }
         return { ok: true };
       }
-      case 'give_bigu':
+      case 'give_bigu': {
+        S.flags.giftLastDay = S.flags.giftLastDay || {};
+        const gLeft = Math.max(0, 5 - (S.day - (S.flags.giftLastDay.bigu != null ? S.flags.giftLastDay.bigu : -99)));
+        if (gLeft > 0) {
+          st.log.push('韩立轻声道：“辟谷丸药效温和，但我这几日腹中还胀着，隔几日再吃罢。”隔 ' + gLeft + ' 日再送。（送礼冷却中，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
         if (Sref().removeItem(me, 'pill_bigu', 1)) {
+          S.flags.giftLastDay.bigu = S.day;
           n.rel.trust = Math.min(100, n.rel.trust + 8); n.rel.affinity = Math.min(100, n.rel.affinity + 8);
           st.log.push('韩立接过那粒温热的辟谷丹看了看，指尖微微收紧，低声说了句：“谢了。”他没有多话，但你走后他把它小心收进了贴身的袋子里。');
           return { ok: true };
         }
-        st.log.push('你翻了翻口袋发现辟谷丹已经吃完了，只好作罢。'); return { ok: true };
+        st.log.push('你翻了翻口袋发现辟谷丹已经吃完了，只好作罢。'); return { ok: false, noTime: true };
+      }
       case 'probe_han':
         n.rel.trust = Math.max(0, n.rel.trust - 3);
         st.log.push('韩立眼睛都没抬，手上松土的动作稳得很：“跟你差不多，刚摸到三层门槛，进境慢得很，让兄台见笑了。”——他嘴上说得云淡风轻，可你总觉得他说得太滑溜，反而滴水不漏。');
@@ -13359,7 +13449,7 @@ hanli: [
 
   function sceneSVG(kind, opts) {
     opts = opts || {};
-    const id = (kind || 'valley') + '_' + Math.floor(Math.random() * 1000);
+    const id = (kind || 'valley') + (opts.variant ? '_' + opts.variant : '');
     const bg = (content, baseFill) => `<svg class="scene-svg" viewBox="0 0 960 456" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${defs(id)}<rect width="960" height="456" fill="${baseFill || ('url(#sky_' + id + ')')}"/>${content}</svg>`;
 
     switch (kind) {
@@ -13711,8 +13801,7 @@ hanli: [
       hairTop = `<path d="M56,138 Q50,58 100,52 Q150,58 144,138 L136,142 Q136,88 100,86 Q64,88 64,142Z" fill="${L.hair}"/><ellipse cx="100" cy="48" rx="28" ry="15" fill="${L.hair}"/><line x1="78" y1="48" x2="126" y2="44" stroke="#c9a45b" stroke-width="3"/><circle cx="126" cy="44" r="5" fill="#d8b65c"/>`;
     }
 
-    const seq = portraitSVG._seq = (portraitSVG._seq || 0) + 1;
-    const robeGid = 'robeG_' + shortKey + '_' + seq, haloGid = 'haloG_' + seq;
+    const robeGid = 'robeG_' + shortKey + '_' + (pose || 'normal'), haloGid = 'haloG_' + shortKey + '_' + (pose || 'normal');
     return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="${robeGid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${L.robe}"/><stop offset="100%" stop-color="${shade(L.robe, -22)}"/></linearGradient>
@@ -14790,10 +14879,10 @@ FRX.UIArt.STORY_ILLUS = {
 
     if (type === 'stash') {
       const node = data.node || p.location;
-      const stashes = S.stashes.filter(x => x.node === node);
+      const stashes = S.stashes.filter(x => x.node === node && !x.opened);
       const marks = S.privateMarks.filter(x => x.node === node);
       return `<div style="font-size:13.5px;color:#5b544a;line-height:1.85;margin-bottom:12px;">你人在<b>${E((FRX.Data.Nodes[node] || {}).name)}</b>。埋在土里的白玉盒只有手上有<b>白玉盒（铁匠铺 16 两一只）</b>才能封新物；挖旧盒不限位置只要人站在这里。</div>
-        ${stashes.map(st => `<div class="item-row"><div><div class="ir-name">白玉盒 · ${E(st.byName)}埋于${st.buriedDay}天（距今 ${((S.day - st.buriedDay) / 365).toFixed(1)} 年）</div><div class="ir-desc">${st.opened ? '已开启过（空土坑）' : E(st.note)}</div></div>${!st.opened ? `<button class="btn-sm zhu" data-fact="digStash" data-sid="${st.id}">动手挖回</button>` : ''}</div>`).join('')}
+        ${stashes.length ? stashes.map(st => `<div class="item-row"><div><div class="ir-name">白玉盒 · ${E(st.byName)}埋于${st.buriedDay}天（距今 ${((S.day - st.buriedDay) / 365).toFixed(1)} 年）</div><div class="ir-desc">${E(st.note)}</div></div><button class="btn-sm zhu" data-fact="digStash" data-sid="${st.id}">动手挖回</button></div>`).join('') : `<div style="font-size:13px;color:#7a7064;margin-bottom:8px;">此处眼下没有尚未挖出的白玉盒（已挖过的土坑不再重复列出）。</div>`}
         <div class="item-row" style="border-style:dashed;">
           <div><div class="ir-name">封一只新的白玉盒埋在此处</div><div class="ir-desc">从身上挑一件物品封进白玉盒（先自动耗 1 只白玉盒道具），并自动在舆图留下朱笔私标</div></div>
           <button class="btn-sm" data-fact="openBuryPicker">挑选物品埋入</button>
@@ -14831,7 +14920,7 @@ FRX.UIArt.STORY_ILLUS = {
     if (type === 'moRoomAfter') {
       return `<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px;">墨大夫身故后的后屋门窗半掩，屋里还残留着浓重的苦药与霉味。几件旧家具蒙着薄尘，床底似乎有砖块松动的痕迹。</div>
       <div class="test-btns" style="flex-direction:column;align-items:stretch;">
-        <button class="act-card" data-fact="searchDeadMo"><span class="ac-title">翻检后屋床底暗格与墨居仁遗物</span><span class="ac-sub">找出他的私印、银钱、《青囊医方残卷》与那封未寄出的家书（解开阴毒谜团的关键线索）</span></button>
+        ${S.world.moLootedByOther ? '<div style="font-size:13.5px;color:#7a7064;padding:10px 12px;border:1px dashed rgba(83,71,52,0.35);border-radius:6px;">床底暗格已被翻空，只剩些朽木屑和灰土，没什么可再搜的了。</div>' : '<button class="act-card" data-fact="searchDeadMo"><span class="ac-title">翻检后屋床底暗格与墨居仁遗物</span><span class="ac-sub">找出他的私印、银钱、《青囊医方残卷》与那封未寄出的家书（解开阴毒谜团的关键线索）</span></button>'}
       </div>`;
     }
 
@@ -16012,18 +16101,19 @@ FRX.UIArt.STORY_ILLUS = {
 
     // 后山与暗事
     if (fact === 'forage') {
-      Actions().advanceTime(S, 5, 'normal');
-      if (p.dead) { ctx.refresh(); return; }
+      const repF = Actions().advanceTime(S, 5, 'normal');
+      if (!repF.ok || p.dead || S.pendingRebirth || S.stage) { ctx.refresh(); return; }
       const picks = ['herb_sanwu', 'herb_ku', 'herb_huanglong', 'herb_wangyou'];
-      const hid = picks[Math.floor(Math.random() * picks.length)];
-      Sref().addItem(p, hid, 3, { ageYears: +(3 + Math.random() * 8).toFixed(1) });
+      const hid = picks[Math.floor(FRX.Engine.rng.rand(S) * picks.length)];
+      Sref().addItem(p, hid, 3, { ageYears: +(3 + FRX.Engine.rng.rand(S) * 8).toFixed(1) });
       me(S).hp = Math.max(10, me(S).hp - 5);
       ctx.toast('你在山林里钻了五天，裤腿划破了好几道口子，总算采回三株约 3~11 年药龄的' + FRX.Data.Items[hid].name + '（擦伤气血微损）。');
       ctx.refresh(); return;
     }
     if (fact === 'openDrawerStash') { ctx.openDrawer('stash', { node: p.location }); return; }
     if (fact === 'scoutHan') {
-      Actions().advanceTime(S, 3, 'normal');
+      const repScout = Actions().advanceTime(S, 3, 'normal');
+      if (!repScout.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('蹲守途中突生变故，只得先行抽身。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       if (!han.dead && FRX.Engine.rng.chance(S, 0.48)) {
         S.flags.sawHanSecret = true;
@@ -16036,7 +16126,8 @@ FRX.UIArt.STORY_ILLUS = {
     }
     if (fact === 'stealHan') {
       const han = S.people.npc_hanli;
-      Actions().advanceTime(S, 1, 'normal');
+      const repSteal = Actions().advanceTime(S, 1, 'normal');
+      if (!repSteal.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('偷药途中突生变故，你只得先抽身作罢。'); ctx.refresh(); return; }
       const caught = FRX.Engine.rng.chance(S, 0.58);
       Sref().addItem(p, 'herb_huanglong', 2, { ageYears: FRX.Engine.rng.int(S, 70, 115) });
       if (caught && !han.dead) {
@@ -16066,9 +16157,10 @@ FRX.UIArt.STORY_ILLUS = {
     if (fact === 'digBottle') { const r = Actions().digBottle(S); ctx.toast(r.msg); ctx.refresh(); return; }
     if (fact === 'findBottle') {
       if (S.world.bottle.ownerUid === p.uid) { ctx.toast('小绿瓶就在你身上呢。'); refreshDrawer(); return; }
-      Actions().advanceTime(S, 2, 'normal');
-      if (S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') {
-        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回小绿瓶');
+      const repFind = Actions().advanceTime(S, 2, 'normal');
+      if (!repFind.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('寻瓶途中突生变故，只得先行作罢。'); ctx.refresh(); return; }
+      const bSpot = S.world.bottle.spot || '';
+      if ((S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') && !(bSpot.indexOf('dropped_at:') === 0 && bSpot !== 'dropped_at:shenshou')) {
         ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——小绿瓶又回到了你的手里！');
       } else {
         ctx.toast('你把乱石坡翻了个底朝天也没找到——小绿瓶已经有主人了（在' + (S.people[S.world.bottle.ownerUid] ? S.people[S.world.bottle.ownerUid].name : '他人') + '身上），想拿到它，就得找那活着的主人讨要了。');
@@ -16092,16 +16184,17 @@ FRX.UIArt.STORY_ILLUS = {
     if (fact === 'openNpcDialogue') { ctx.closeDrawer(); Stages().LifeNpc.openDialogue(S, el.dataset.uid); ctx.refresh(); return; }
     if (fact === 'nightSnoopMo') {
       const pSteal = 0.34 + me(S).layer * 0.08;
-      if (Math.random() < pSteal) {
+      if (FRX.Engine.rng.chance(S, pSteal)) {
         const m = S.people.npc_mo;
         const jy = Sref().removeItem(m, 'pill_jieyao', 1);
         if (jy) Sref().addItem(p, 'pill_jieyao', 1);
-        Sref().addItem(p, 'book_mo_notes', 1);
+        const gotBook = !S.flags.snoopedBook && Sref().countItem(p, 'book_mo_notes') === 0;
+        if (gotBook) { Sref().addItem(p, 'book_mo_notes', 1); S.flags.snoopedBook = true; }
         if (!S.flags.snoopedTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.snoopedTal = true; }
-        ctx.toast('你在他枕头夹层里摸到了一只银瓶（倒出一粒辛腥药丸——药力邪门，是否虫丸的解药还要你自己判断！）和一册医方残卷！趁还没人发现赶紧溜了出来。');
+        ctx.toast(gotBook ? '你在他枕头夹层里摸到了一只银瓶（倒出一粒辛腥药丸——药力邪门，是否虫丸的解药还要你自己判断！）和一册医方残卷！趁还没人发现赶紧溜了出来。' : '你摸进他屋里，只在一本旧账册夹层里找到一只小银瓶（倒出一粒辛腥药丸），医方残卷此前已经到手，不再多拿。趁没人发现赶紧溜了出来。');
       } else {
         Stages().MoClash.enterMoWorm(S);
-        S.stage.log.unshift('你刚摸到多宝架前，油灯“啪”地一声被人点亮！墨大夫披衣站在屏风后，一双鹰眼直勾勾钉在你身上：“深更半夜，你不在药田睡觉，跑老夫屋里找什么？……罢了，既然来了，就先把这杯茶喝了吧。”');
+        if (S.stage && S.stage.log) S.stage.log.unshift('你刚摸到多宝架前，油灯“啪”地一声被人点亮！墨大夫披衣站在屏风后，一双鹰眼直勾勾钉在你身上：“深更半夜，你不在药田睡觉，跑老夫屋里找什么？……罢了，既然来了，就先把这杯茶喝了吧。”');
       }
       ctx.closeDrawer(); ctx.refresh(); return;
     }
@@ -16109,12 +16202,22 @@ FRX.UIArt.STORY_ILLUS = {
       if (S.world.moLootedByOther) { ctx.toast('床底暗格早已翻空了，只剩些朽木屑和灰土。'); refreshDrawer(); return; }
       const m = S.people.npc_mo;
       const silverGain = Math.round(m.silver); p.silver = +(p.silver + silverGain).toFixed(1); m.silver = 0;
-      m.inv.slice().forEach(it => { if ((it.count || 1) > 0) Sref().addItem(p, it.id, it.count || 1); });
+      m.inv.slice().forEach(it => {
+        if ((it.count || 1) <= 0) return;
+        const extraMeta = {};
+        if (it.ageYears) extraMeta.ageYears = it.ageYears;
+        if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        if (it.batch) extraMeta.batch = it.batch;
+        if (it.sealed != null) extraMeta.sealed = it.sealed;
+        Sref().addItem(p, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
+      });
       m.inv = [];
-      Sref().addItem(p, 'token_mo_letter', 1);
-      Sref().addItem(p, 'book_mo_notes', 1);
+      if (Sref().countItem(p, 'token_mo_letter') === 0) Sref().addItem(p, 'token_mo_letter', 1);
+      if (Sref().countItem(p, 'book_mo_notes') === 0) { Sref().addItem(p, 'book_mo_notes', 1); S.flags.snoopedBook = true; }
       if (!S.flags.moLootTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.moLootTal = true; }
-      if (!p.hasQuHun) p.hasQuHun = true;
+      // 曲魂全场仅此一具：若韩立或其他修士已持魂印躯壳则不强抢（对应“玩家未持时韩立可于第30天领走”正典）
+      const holderExists = Object.keys(S.people).some(uid => S.people[uid] && S.people[uid].hasQuHun);
+      if (!holderExists) { p.hasQuHun = true; m.hasQuHunCorpse = false; }
       S.world.moLootedByOther = true;
       ctx.toast('你在床底暗格里翻出了 ' + silverGain + ' 两银子、墨居仁私印、医方残卷，以及一封写给嘉元城严氏的未寄家书！（已收入行藏，可在「功法术艺/书信」中拆开细读——快去行囊里拆开这封信！）');
       ctx.refresh(); return;
@@ -16258,7 +16361,7 @@ FRX.UIArt.STORY_ILLUS = {
     renderModalLayer();
     if (bindFn) bindFn(document.getElementById('modalBody'), closeModal);
   }
-  function closeModal() { G.modal = null; const l = document.getElementById('modalLayer'); if (l) l.innerHTML = ''; }
+  function closeModal() { G.modal = null; renderModalLayer(); }
 
   function queueBreakthroughMoment(fromL, toL) {
     const prevTo = G._btMoment ? G._btMoment.to : 0;
@@ -16410,8 +16513,9 @@ FRX.UIArt.STORY_ILLUS = {
   }
   function renderModalLayer() {
     const l = document.getElementById('modalLayer');
-    if (!G.modal) { l.innerHTML = ''; return; }
-    l.innerHTML = `<div style="position:fixed;inset:0;background:rgba(28,25,20,0.5);z-index:65;display:flex;align-items:center;justify-content:center;padding:20px;">
+    if (!l) return;
+    if (!G.modal) { if (l._lastModalHtml) { l.innerHTML = ''; l._lastModalHtml = ''; } return; }
+    const html = `<div style="position:fixed;inset:0;background:rgba(28,25,20,0.5);z-index:65;display:flex;align-items:center;justify-content:center;padding:20px;">
       <div style="width:min(560px,94vw);max-height:88vh;background:#f3ecdc;border:1px solid rgba(83,71,52,0.5);border-radius:7px;box-shadow:0 22px 55px rgba(0,0,0,0.35);display:flex;flex-direction:column;">
         <div style="padding:15px 22px 11px;border-bottom:1px solid rgba(83,71,52,0.25);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
           <b style="font-size:18px;letter-spacing:2px;">${E(G.modal.title)}</b>
@@ -16420,6 +16524,7 @@ FRX.UIArt.STORY_ILLUS = {
         <div id="modalBody" style="padding:18px 22px 20px;overflow-y:auto;flex:1 1 auto;min-height:0;">${G.modal.html || ''}</div>
       </div>
     </div>`;
+    if (l._lastModalHtml !== html) { l.innerHTML = html; l._lastModalHtml = html; }
   }
 
   // 在每次推进时间后统一调用：检查夺舍夜袭/墨寿终/野狼帮提示，并若有战场急报反馈
@@ -16758,7 +16863,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.6 稳定性补丁（第3层破壁当日服药口径·卷匣坏档拦截·止痛药药效窗口统一·夺舍守卫前移）">v0.9.6</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.7 地基加固与规则接线（推钟死亡守卫·墨遗物/曲壳单实体守恒·斗法毒与眩晕归属·御风符按需耗·夺舍反噬与嘲讽窗口·存档去双序列化·SVG与弹窗缓存稳定）">v0.9.7</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -16986,7 +17091,6 @@ FRX.UIArt.STORY_ILLUS = {
     const edges = FRX.Data.Links.map(lk => {
       const a = FRX.Data.Nodes[lk.a], b = FRX.Data.Nodes[lk.b];
       const mx = (a.x + b.x) / 2 + (a.y - b.y) * 0.08, my = (a.y + b.y) / 2 - 18;
-      const onPath = G.selectedNode && FRX.Data.findPath(p.location, G.selectedNode) && FRX.Data.findPath(p.location, G.selectedNode).nodes;
       return `<path d="M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}" stroke="#8f8168" stroke-width="2.2" stroke-dasharray="5 4" fill="none" opacity="0.7"/>`;
     }).join('');
 
@@ -17935,7 +18039,7 @@ FRX.UIArt.STORY_ILLUS = {
       const rr = G.S.playerRumors.find(x => String(x.id) === String(rid));
       if (rr) {
         rr.mapPinned = !rr.mapPinned;
-        rr.pinnedNode = rr.nodeId || (rr.place && rr.place.indexOf('神手谷') >= 0 ? 'shenshou' : rr.place && rr.place.indexOf('青牛') >= 0 ? 'qingniu' : G.S.player.location);
+        rr.pinnedNode = rr.nodeId || (FRX.Data.Nodes[rr.place] ? rr.place : (rr.place && rr.place.indexOf('神手谷') >= 0 ? 'shenshou' : rr.place && rr.place.indexOf('青牛') >= 0 ? 'qingniu' : rr.place && rr.place.indexOf('彩霞') >= 0 ? 'caimen' : ((Sref().me(G.S) || {}).location || 'shenshou')));
         toast(rr.mapPinned ? '已在山河舆图的相应方位落了一颗淡墨小点（切到「山河舆图」可见）。' : '已抹掉这条风声上的淡墨私注。');
       }
       renderDrawer(); render(); return;

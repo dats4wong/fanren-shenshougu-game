@@ -9,6 +9,7 @@
 
   function moAlive(S) { return S.people.npc_mo && !S.people.npc_mo.dead; }
   function hanLiNpc(S) { return S.people.npc_hanli; }
+  function pushLore(S, entry) { S.loreLog.unshift(entry); if (S.loreLog.length > 220) S.loreLog.length = 220; }
 
   // 韩立 NPC 后台自主生活：凝液种田炼丹、藏拙修炼（玩家不选他时他自己也在过真实日子！）
   function tickHanLiLife(S, isBulk) {
@@ -77,7 +78,7 @@
       if (S.people[S.playerUid] && S.people[S.playerUid].location === 'shenshou') {
         FRX.Engine.Clock.pushWorldRumor(S, 'shenshou', '今日午后墨大夫把韩师弟独自叫进了后屋，半个时辰后韩师弟出来时脸色有些发白，手里紧紧攥着一个空瓷瓶。', true);
       }
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立服下了墨大夫赐下的“保身丹丸”（实为虫丸）。' });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立服下了墨大夫赐下的“保身丹丸”（实为虫丸）。' });
     }
 
     // 韩立服虫丸后约第 295~320 天：讨解药并引发夺舍
@@ -89,7 +90,7 @@
         w.hanliNpcAntidoteDay = S.day;
         // 夺舍在服解药后约 150~210 天内发动
         w.hanliNpcDuoDay = S.day + 165 + Math.floor(rng().rand(S) * 30);
-        S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立展露四层功力为质，从墨大夫处讨得解药服下，虫毒消解，暗染阴毒。' });
+        pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）韩立展露四层功力为质，从墨大夫处讨得解药服下，虫毒消解，暗染阴毒。' });
       } else if ((S.day - hl.chongwan.takenDay) >= 345) {
         // 无四层功力，死线逼近冒险强抢或被杀
         runHanLiDuoSheResolution(S, true);
@@ -176,7 +177,7 @@
       }
       if (winner === '墨居仁') { mo.dead = true; mo.deathDay = S.day; } // 旧肉身亡
       FRX.Engine.Clock.pushWorldRumor(S, 'shenshou', '怪事了……神手谷的韩小子大病一场后像是换了个人，看人的眼神冷得很，连以前常走动的厉师兄都不大理了。', true);
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）夺舍之局终了，韩立神魂溃灭，其躯体被' + winner + '占据。' });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'npc_hanli', text: '（后台）夺舍之局终了，韩立神魂溃灭，其躯体被' + winner + '占据。' });
     }
   }
 
@@ -223,7 +224,7 @@
         FRX.Engine.Clock.pushWorldRumor(S, 'yueguo_far', r.text, r.truth);
         if (idx === 0 && S.worldRumors[0]) S.worldRumors[0].linkedBeat = b.id;
       });
-      S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【时代变迁】' + b.textWorld });
+      pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【时代变迁】' + b.textWorld });
     });
   }
 
@@ -236,7 +237,7 @@
       S.world.regionState.qixuan.warLevel = 3;
       FRX.Engine.Clock.pushWorldRumor(S, 'caimen', '急报！野狼帮三千帮众昨夜攻破彩霞山外围三道寨门，黑压压直扑七玄门总坛！有人说阵前站着一个脚踩金光的道人，仙家法术凡人刀枪根本近不了身！', true);
       if (S.worldRumors[0]) S.worldRumors[0].priority = true;
-      if (meNearbyForWar(S)) S.playerRumors.unshift({ id: S.worldRumors[0] ? S.worldRumors[0].id : 'w_' + S.day, day: S.day, text: '急报！野狼帮三千帮众昨夜攻破彩霞山外围寨门！阵前有人脚踏金光，刀枪不入——七玄门危在旦夕！', truthKnown: false, place: '彩霞山' });
+      if (meNearbyForWar(S)) { S.playerRumors.unshift({ id: S.worldRumors[0] ? S.worldRumors[0].id : 'w_' + S.day, day: S.day, text: '急报！野狼帮三千帮众昨夜攻破彩霞山外围寨门！阵前有人脚踏金光，刀枪不入——七玄门危在旦夕！', truthKnown: false, place: '彩霞山', nodeId: 'caimen' }); if (S.playerRumors.length > 80) S.playerRumors.length = 80; }
       // 若玩家就在交战地，标记可进入情境舞台
       const me = S.people[S.playerUid];
       if (me && !me.dead && (me.location === 'caimen' || me.location === 'shenshou')) {
@@ -264,7 +265,7 @@
     const me = S.people[S.playerUid];
     const playerOwnsToken = S.world.shenxianLing.ownerId === me.uid;
     if (!playerOwnsToken && hl && !hl.dead && hl.soulOwnerName === '韩立' && rng().chance(S, 0.86)) {
-      FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮与七玄门大战中死于韩立的暗算与符火');
+      FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮攻山战中死于韩立的暗算与符火');
       S.world.shenxianLing.ownerId = 'npc_hanli';
       S.world.shenxianLing.holderNote = '韩立夺得金光上人遗物';
       ww.jinguangFate = '被韩立斩杀';
@@ -282,14 +283,17 @@
       // 令牌不在玩家手里而韩立又拿不到：金光上人死于乱军，令牌遗落现场或流散江湖
       S.world.shenxianLing.ownerId = 'field:caimen';
       S.world.shenxianLing.holderNote = '彩霞山战后废墟的某处尸骸旁（可前往后山废墟搜寻）';
-      S.people.npc_jinguang.dead = true;
+      if (!S.people.npc_jinguang.dead) FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '野狼帮攻山战中死于乱军');
       ww.jinguangFate = '战死于乱军';
     } else {
       ww.jinguangFate = '被你（或他人）提前取走了升仙令，但其人仍卷入此战';
-      if (rng().chance(S, 0.45)) { S.people.npc_jinguang.dead = true; ww.jinguangFate = '虽无升仙令在身，仍在攻山战中重伤殒命'; }
+      if (rng().chance(S, 0.45)) {
+        if (!S.people.npc_jinguang.dead) FRX.Engine.Clock.killPerson(S, S.people.npc_jinguang, '虽无升仙令在身，仍在攻山战中重伤殒命');
+        ww.jinguangFate = '虽无升仙令在身，仍在攻山战中重伤殒命';
+      }
     }
     FRX.Engine.Clock.pushWorldRumor(S, 'qingniu', '彩霞山那一仗打得天昏地暗，七玄门惨是惨胜，死伤遍地！听说野狼帮请来的那个会发金光的仙人也折在山上，被雷火劈得尸骨无存！', true);
-    S.loreLog.unshift({ day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【野狼帮大战落幕】七玄门惨胜守住彩霞山，江湖格局重划；金光上人' + ww.jinguangFate + '。' });
+    pushLore(S, { day: S.day, yearLabel: Sref().formatDay(S.day), uid: 'world', text: '【野狼帮大战落幕】七玄门惨胜守住彩霞山，江湖格局重划；金光上人' + ww.jinguangFate + '。' });
   }
 
   function tickDaily(S, report) {

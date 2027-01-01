@@ -19,9 +19,12 @@
     const hostSoulMax = Math.round(24 + (host.layer || 1) * 9 + (host.spiritSense || 25) * 0.42 + (host.shenClarity || 80) * 0.1);
     // 墨居仁神魂在 58 岁枯朽身体与余子童秘法消耗下已经衰败，且每回合随死期逼近而流逝
     const moSoulMax = 40 + Math.floor(rng().rand(S) * 18); // 38~57 浮动：墨若临时服秘药强提元神则更难缠
+    const rules = checkDuoSheRules(S, mo, host);
+    const penalty = (rules.ok && rules.penalty) ? rules.penalty : 1;
     return {
       turn: 1,
       hostUid: host.uid,
+      penalty,
       feignBuff: false,
       talismanShield: 0,
       yuziAwake: false,
@@ -29,7 +32,7 @@
       finished: false,
       winnerUid: null,
       hostSoul: { key: 'host', name: host.name, hp: hostSoulMax, maxHp: hostSoulMax, atk: 11 + (host.layer || 1) * 2.2, guard: 0 },
-      moSoul: { key: 'mo', name: '墨居仁', hp: moSoulMax, maxHp: moSoulMax, atk: 14.5, decay: 2.1, rage: false },
+      moSoul: { key: 'mo', name: '墨居仁', hp: moSoulMax, maxHp: moSoulMax, atk: +(14.5 * penalty).toFixed(2), decay: 2.1, rage: false },
       yuziSoul: { key: 'yuzi', name: '余子童残魂', hp: 23, maxHp: 23, atk: 10.5, hidden: true }
     };
   }
@@ -120,14 +123,13 @@
       } else {
         logs.push({ text: '余子童残魂化作一缕阴风绕到你识海后方，趁你与墨居仁相持时阴恻恻地刺了一记冷针！' });
       }
-      arena._taunted = false;
     }
 
     // 3) 墨居仁主元神行动（若未被打散）
     if (m.hp > 0) {
       const low = m.hp < m.maxHp * 0.3;
       if (low && !m.rage && rng().chance(S, 0.5)) m.rage = true;
-      // 若余子童刚咬得他很痛，墨有 30% 回身反击余子童
+      // 若余子童刚咬得他很痛或本轮被挑拨激怒且重伤，墨有更高概率回身反击余子童
       if (arena.yuziAwake && y.hp > 0 && ((arena._taunted && m.hp < 20) || rng().chance(S, 0.22))) {
         const dmg = m.atk * 1.05 * (0.9 + rng().rand(S) * 0.2);
         y.hp = Math.max(0, y.hp - dmg);
@@ -142,6 +144,7 @@
       m.hp = Math.max(0, m.hp - m.decay);
       if (m.hp > 0 && m.hp < 4) { m.hp = 0; logs.push({ text: '墨居仁的元神因肉身亡故、魂力枯竭，在本能挣扎后轰然散作漫天灰雾……' }); }
     }
+    arena._taunted = false;
 
     arena.talismanShield = Math.max(0, arena.talismanShield - 1);
     arena.turn += 1;

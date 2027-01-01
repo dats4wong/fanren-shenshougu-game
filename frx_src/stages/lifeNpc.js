@@ -239,9 +239,13 @@
 
     if (n) {
       const invHas = (id) => Sref().countItem(me, id) > 0;
+      const giftLeft = (k) => Math.max(0, 5 - (S.day - ((S.flags.giftLastDay || {})[k] != null ? S.flags.giftLastDay[k] : -99)));
       // 因人而异的个性化交换，而不是三键服务模板！
       if (n.uid === 'npc_lifeiyu') {
-        if (invHas('pill_jinsui')) acts.push({ key: 'give_jinsui', label: '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒）' });
+        if (invHas('pill_jinsui')) {
+          const jLeft = giftLeft('jinsui');
+          acts.push({ key: 'give_jinsui', disabled: jLeft > 0 || Sref().countItem(me, 'pill_jinsui') < 2, label: jLeft > 0 ? `金髓丸刚送过一回（还需静候 ${jLeft} 日）` : '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: jLeft > 0 ? '大丹药力过补，5 日内不宜连送（可先陪他切磋或深谈）' : (Sref().countItem(me, 'pill_jinsui') < 2 ? '囊中不足 2 粒金髓丸，凑不齐一份礼' : '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒，5 日一送）') });
+        }
         const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
         const hpSoftCap = 120 + (me.layer || 0) * 20;
         acts.push({ key: 'spar', disabled: spLeft > 0, label: spLeft > 0 ? `刚与厉飞雨切磋完，正在养伤（还需静候 ${spLeft} 日）` : '跟他讨教几招近身搏击与刀法（每 4 日可切磋一回）', sub: spLeft > 0 ? `切磋留下的筋骨伤还没养利索，剩 ${spLeft} 日再切磋——可先打坐修炼或打理药田` : ('彼此切磋锤炼实战身手：4 日一回（当前气血上限 ' + me.maxHp + '，切磋锤炼软顶 ' + hpSoftCap + '，超顶后只涨实战心得；好感每 10 日首次切磋 +3）') });
@@ -349,7 +353,10 @@
           }
         }
       } else if (n.uid === 'npc_hanli') {
-        if (invHas('pill_bigu')) acts.push({ key: 'give_bigu', label: '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒）' });
+        if (invHas('pill_bigu')) {
+        const bLeft = giftLeft('bigu');
+        acts.push({ key: 'give_bigu', disabled: bLeft > 0, label: bLeft > 0 ? `辟谷丹刚送过一回（还需静候 ${bLeft} 日）` : '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: bLeft > 0 ? '同一丹药 5 日内送一次即可，人情贵在长久往来' : '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒，5 日一送）' });
+      }
         acts.push({ key: 'probe_han', label: '话里话外试探他《长春功》练到了第几层', sub: '韩立嘴极严，想套出他的真实底牌几乎不可能，还可能惹他起疑' });
         if (me.layer >= 2) acts.push({ key: 'spar_han', label: '邀他过两招印证修炼心得', sub: '看他敢不敢接招——或者他有没有别的防身本事' });
       } else if (n.uid === 'npc_mo') {
@@ -456,6 +463,7 @@
     } else {
       const days = (r && r.daysCost) ? r.daysCost : 1;
       Clock().advanceDays(S, days, {});
+      if (me.dead || S.pendingRebirth || S.stage !== st) return r;
       st.log = st.log.filter(x => typeof x !== 'string' || x.indexOf('（登门叙话耗去一日') !== 0);
       st.costNote = `本次登门叙话已过 ${days} 日（现值 ${Sref().formatDay(S.day)}）`;
     }
@@ -519,15 +527,23 @@
         }
         return { ok: true };
       }
-      case 'give_jinsui':
-        if (Sref().removeItem(me, 'pill_jinsui', 2)) {
+      case 'give_jinsui': {
+        S.flags.giftLastDay = S.flags.giftLastDay || {};
+        const gLeft = Math.max(0, 5 - (S.day - (S.flags.giftLastDay.jinsui != null ? S.flags.giftLastDay.jinsui : -99)));
+        if (gLeft > 0) {
+          st.log.push('厉飞雨摆手笑道：“上回那两颗金髓丸药劲还没化干净，再这么猛补身子要受不了啦！”隔 ' + gLeft + ' 日再送。（送礼冷却中，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
+        if (Sref().countItem(me, 'pill_jinsui') >= 2 && Sref().removeItem(me, 'pill_jinsui', 2)) {
+          S.flags.giftLastDay.jinsui = S.day;
           n.rel.affinity = Math.min(100, (n.rel.affinity || 0) + 22);
           n.rel.trust = Math.min(100, (n.rel.trust || 0) + 12);
           n.hp = n.maxHp; n._jinGain = true;
           st.log.push('厉飞雨接过那两颗色泽温润的丹丸，先是一愣，闻了闻顿时倒吸一口凉气：“好霸道的药力！兄弟，这……这怎么好意思！”他当场服下一粒，脸上血色肉眼可见地红润起来。他重重拍着你的肩膀：“从今往后，七玄门里谁跟你过不去，先问问我厉飞雨手里的刀！”');
           return { ok: true };
         }
-        st.log.push('你摸遍袖口也没凑出两粒金髓丸，只得讪讪作罢。'); return { ok: true };
+        st.log.push('你摸遍袖口也没凑出两粒金髓丸，只得讪讪作罢。'); return { ok: false, noTime: true };
+      }
       case 'spar': {
         const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
         if (spLeft > 0) {
@@ -673,13 +689,21 @@
         }
         return { ok: true };
       }
-      case 'give_bigu':
+      case 'give_bigu': {
+        S.flags.giftLastDay = S.flags.giftLastDay || {};
+        const gLeft = Math.max(0, 5 - (S.day - (S.flags.giftLastDay.bigu != null ? S.flags.giftLastDay.bigu : -99)));
+        if (gLeft > 0) {
+          st.log.push('韩立轻声道：“辟谷丸药效温和，但我这几日腹中还胀着，隔几日再吃罢。”隔 ' + gLeft + ' 日再送。（送礼冷却中，未耗去时日。）');
+          return { ok: false, noTime: true };
+        }
         if (Sref().removeItem(me, 'pill_bigu', 1)) {
+          S.flags.giftLastDay.bigu = S.day;
           n.rel.trust = Math.min(100, n.rel.trust + 8); n.rel.affinity = Math.min(100, n.rel.affinity + 8);
           st.log.push('韩立接过那粒温热的辟谷丹看了看，指尖微微收紧，低声说了句：“谢了。”他没有多话，但你走后他把它小心收进了贴身的袋子里。');
           return { ok: true };
         }
-        st.log.push('你翻了翻口袋发现辟谷丹已经吃完了，只好作罢。'); return { ok: true };
+        st.log.push('你翻了翻口袋发现辟谷丹已经吃完了，只好作罢。'); return { ok: false, noTime: true };
+      }
       case 'probe_han':
         n.rel.trust = Math.max(0, n.rel.trust - 3);
         st.log.push('韩立眼睛都没抬，手上松土的动作稳得很：“跟你差不多，刚摸到三层门槛，进境慢得很，让兄台见笑了。”——他嘴上说得云淡风轻，可你总觉得他说得太滑溜，反而滴水不漏。');

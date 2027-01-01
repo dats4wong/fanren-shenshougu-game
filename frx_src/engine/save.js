@@ -10,8 +10,7 @@
   function save(S, slot) {
     const k = KEYS[(slot || 1) - 1];
     try {
-      const copy = JSON.parse(JSON.stringify(S));
-      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: copy }));
+      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: S }));
       return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
     } catch (e) {
       return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };

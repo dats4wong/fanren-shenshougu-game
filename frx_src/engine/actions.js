@@ -614,8 +614,12 @@
     if (b.ownerUid && b.ownerUid !== 'npc_hanli' && S.people[b.ownerUid] && !S.people[b.ownerUid].dead) {
       return { ok: false, msg: '那只小绿瓶眼下在活人「' + S.people[b.ownerUid].name + '」身上，不在土里埋着。' };
     }
+    if (b.ownerUid == null && b.spot && b.spot.indexOf('dropped_at:') === 0 && b.spot !== 'dropped_at:shenshou') {
+      const dropNode = b.spot.slice('dropped_at:'.length);
+      return { ok: false, msg: '小绿瓶掉落的地方不在神手谷后山，而是在「' + ((Nodes()[dropNode] || {}).name || dropNode) + '」一带，得赶去那里寻回。' };
+    }
     const rep = api.advanceTime(S, 4, 'normal');
-    if (p.dead) return { ok: false, msg: '搜寻途中你遭遇不测。' };
+    if (!rep.ok || p.dead || S.pendingRebirth || S.stage) return { ok: false, msg: '搜寻途中突生变故或身体不支，掘土只得作罢。' };
     const clueBonus = S.flags.sawHanSecret || (S.world.deadDropBottle || S.world.duosheVictorText) ? 0.2 : 0;
     const pFind = 0.34 + clueBonus;
     if (FRX.Engine.rng.chance(S, pFind) || b.spot === 'buried_soil' && FRX.Engine.rng.chance(S, 0.2)) {

@@ -143,6 +143,7 @@
     if (hasHeal) {
       Sref().removeItem(p, 'pill_yangjing', 1);
       Clock().advanceDays(S, 1, {});
+      if (p.dead) return { ok: false, msg: '你死在了荒山野岭。' };
       const up = gainExp(p, 'luoyan', 56);
       msg = '你在后山沟底的荆棘林里挂满铁铃，手脚并用地钻进尖刺密网中穿行腾挪。纵使衣袍被勾成布条、脸颊手臂划出血道子，回来服下一粒【养精丹】——不到半日便止血结痂，翌日连疤印都淡得看不见了！（罗烟步经验大涨 56' + (up > 0 ? '，境界突破至「' + LV_NAMES[p.martial.skills.luoyan.lv] + '」' : '') + '，耗养精丹 1 粒）';
     } else {

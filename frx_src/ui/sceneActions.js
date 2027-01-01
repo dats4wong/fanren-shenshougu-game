@@ -755,10 +755,10 @@
 
     if (type === 'stash') {
       const node = data.node || p.location;
-      const stashes = S.stashes.filter(x => x.node === node);
+      const stashes = S.stashes.filter(x => x.node === node && !x.opened);
       const marks = S.privateMarks.filter(x => x.node === node);
       return `<div style="font-size:13.5px;color:#5b544a;line-height:1.85;margin-bottom:12px;">你人在<b>${E((FRX.Data.Nodes[node] || {}).name)}</b>。埋在土里的白玉盒只有手上有<b>白玉盒（铁匠铺 16 两一只）</b>才能封新物；挖旧盒不限位置只要人站在这里。</div>
-        ${stashes.map(st => `<div class="item-row"><div><div class="ir-name">白玉盒 · ${E(st.byName)}埋于${st.buriedDay}天（距今 ${((S.day - st.buriedDay) / 365).toFixed(1)} 年）</div><div class="ir-desc">${st.opened ? '已开启过（空土坑）' : E(st.note)}</div></div>${!st.opened ? `<button class="btn-sm zhu" data-fact="digStash" data-sid="${st.id}">动手挖回</button>` : ''}</div>`).join('')}
+        ${stashes.length ? stashes.map(st => `<div class="item-row"><div><div class="ir-name">白玉盒 · ${E(st.byName)}埋于${st.buriedDay}天（距今 ${((S.day - st.buriedDay) / 365).toFixed(1)} 年）</div><div class="ir-desc">${E(st.note)}</div></div><button class="btn-sm zhu" data-fact="digStash" data-sid="${st.id}">动手挖回</button></div>`).join('') : `<div style="font-size:13px;color:#7a7064;margin-bottom:8px;">此处眼下没有尚未挖出的白玉盒（已挖过的土坑不再重复列出）。</div>`}
         <div class="item-row" style="border-style:dashed;">
           <div><div class="ir-name">封一只新的白玉盒埋在此处</div><div class="ir-desc">从身上挑一件物品封进白玉盒（先自动耗 1 只白玉盒道具），并自动在舆图留下朱笔私标</div></div>
           <button class="btn-sm" data-fact="openBuryPicker">挑选物品埋入</button>
@@ -796,7 +796,7 @@
     if (type === 'moRoomAfter') {
       return `<div style="font-size:14.5px;line-height:1.9;margin-bottom:12px;">墨大夫身故后的后屋门窗半掩，屋里还残留着浓重的苦药与霉味。几件旧家具蒙着薄尘，床底似乎有砖块松动的痕迹。</div>
       <div class="test-btns" style="flex-direction:column;align-items:stretch;">
-        <button class="act-card" data-fact="searchDeadMo"><span class="ac-title">翻检后屋床底暗格与墨居仁遗物</span><span class="ac-sub">找出他的私印、银钱、《青囊医方残卷》与那封未寄出的家书（解开阴毒谜团的关键线索）</span></button>
+        ${S.world.moLootedByOther ? '<div style="font-size:13.5px;color:#7a7064;padding:10px 12px;border:1px dashed rgba(83,71,52,0.35);border-radius:6px;">床底暗格已被翻空，只剩些朽木屑和灰土，没什么可再搜的了。</div>' : '<button class="act-card" data-fact="searchDeadMo"><span class="ac-title">翻检后屋床底暗格与墨居仁遗物</span><span class="ac-sub">找出他的私印、银钱、《青囊医方残卷》与那封未寄出的家书（解开阴毒谜团的关键线索）</span></button>'}
       </div>`;
     }
 
@@ -1977,18 +1977,19 @@
 
     // 后山与暗事
     if (fact === 'forage') {
-      Actions().advanceTime(S, 5, 'normal');
-      if (p.dead) { ctx.refresh(); return; }
+      const repF = Actions().advanceTime(S, 5, 'normal');
+      if (!repF.ok || p.dead || S.pendingRebirth || S.stage) { ctx.refresh(); return; }
       const picks = ['herb_sanwu', 'herb_ku', 'herb_huanglong', 'herb_wangyou'];
-      const hid = picks[Math.floor(Math.random() * picks.length)];
-      Sref().addItem(p, hid, 3, { ageYears: +(3 + Math.random() * 8).toFixed(1) });
+      const hid = picks[Math.floor(FRX.Engine.rng.rand(S) * picks.length)];
+      Sref().addItem(p, hid, 3, { ageYears: +(3 + FRX.Engine.rng.rand(S) * 8).toFixed(1) });
       me(S).hp = Math.max(10, me(S).hp - 5);
       ctx.toast('你在山林里钻了五天，裤腿划破了好几道口子，总算采回三株约 3~11 年药龄的' + FRX.Data.Items[hid].name + '（擦伤气血微损）。');
       ctx.refresh(); return;
     }
     if (fact === 'openDrawerStash') { ctx.openDrawer('stash', { node: p.location }); return; }
     if (fact === 'scoutHan') {
-      Actions().advanceTime(S, 3, 'normal');
+      const repScout = Actions().advanceTime(S, 3, 'normal');
+      if (!repScout.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('蹲守途中突生变故，只得先行抽身。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       if (!han.dead && FRX.Engine.rng.chance(S, 0.48)) {
         S.flags.sawHanSecret = true;
@@ -2001,7 +2002,8 @@
     }
     if (fact === 'stealHan') {
       const han = S.people.npc_hanli;
-      Actions().advanceTime(S, 1, 'normal');
+      const repSteal = Actions().advanceTime(S, 1, 'normal');
+      if (!repSteal.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('偷药途中突生变故，你只得先抽身作罢。'); ctx.refresh(); return; }
       const caught = FRX.Engine.rng.chance(S, 0.58);
       Sref().addItem(p, 'herb_huanglong', 2, { ageYears: FRX.Engine.rng.int(S, 70, 115) });
       if (caught && !han.dead) {
@@ -2031,9 +2033,10 @@
     if (fact === 'digBottle') { const r = Actions().digBottle(S); ctx.toast(r.msg); ctx.refresh(); return; }
     if (fact === 'findBottle') {
       if (S.world.bottle.ownerUid === p.uid) { ctx.toast('小绿瓶就在你身上呢。'); refreshDrawer(); return; }
-      Actions().advanceTime(S, 2, 'normal');
-      if (S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') {
-        Sref().transferBottle(S, p.uid, '在后山乱石坡依记忆寻回小绿瓶');
+      const repFind = Actions().advanceTime(S, 2, 'normal');
+      if (!repFind.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('寻瓶途中突生变故，只得先行作罢。'); ctx.refresh(); return; }
+      const bSpot = S.world.bottle.spot || '';
+      if ((S.world.bottle.ownerUid == null || S.world.bottle.ownerUid === 'hidden:earth') && !(bSpot.indexOf('dropped_at:') === 0 && bSpot !== 'dropped_at:shenshou')) {
         ctx.toast('你扒开长满青苔的乱石，那只巴掌大、毫不起眼的青色小瓶正静静躺在泥坑里——小绿瓶又回到了你的手里！');
       } else {
         ctx.toast('你把乱石坡翻了个底朝天也没找到——小绿瓶已经有主人了（在' + (S.people[S.world.bottle.ownerUid] ? S.people[S.world.bottle.ownerUid].name : '他人') + '身上），想拿到它，就得找那活着的主人讨要了。');
@@ -2057,16 +2060,17 @@
     if (fact === 'openNpcDialogue') { ctx.closeDrawer(); Stages().LifeNpc.openDialogue(S, el.dataset.uid); ctx.refresh(); return; }
     if (fact === 'nightSnoopMo') {
       const pSteal = 0.34 + me(S).layer * 0.08;
-      if (Math.random() < pSteal) {
+      if (FRX.Engine.rng.chance(S, pSteal)) {
         const m = S.people.npc_mo;
         const jy = Sref().removeItem(m, 'pill_jieyao', 1);
         if (jy) Sref().addItem(p, 'pill_jieyao', 1);
-        Sref().addItem(p, 'book_mo_notes', 1);
+        const gotBook = !S.flags.snoopedBook && Sref().countItem(p, 'book_mo_notes') === 0;
+        if (gotBook) { Sref().addItem(p, 'book_mo_notes', 1); S.flags.snoopedBook = true; }
         if (!S.flags.snoopedTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.snoopedTal = true; }
-        ctx.toast('你在他枕头夹层里摸到了一只银瓶（倒出一粒辛腥药丸——药力邪门，是否虫丸的解药还要你自己判断！）和一册医方残卷！趁还没人发现赶紧溜了出来。');
+        ctx.toast(gotBook ? '你在他枕头夹层里摸到了一只银瓶（倒出一粒辛腥药丸——药力邪门，是否虫丸的解药还要你自己判断！）和一册医方残卷！趁还没人发现赶紧溜了出来。' : '你摸进他屋里，只在一本旧账册夹层里找到一只小银瓶（倒出一粒辛腥药丸），医方残卷此前已经到手，不再多拿。趁没人发现赶紧溜了出来。');
       } else {
         Stages().MoClash.enterMoWorm(S);
-        S.stage.log.unshift('你刚摸到多宝架前，油灯“啪”地一声被人点亮！墨大夫披衣站在屏风后，一双鹰眼直勾勾钉在你身上：“深更半夜，你不在药田睡觉，跑老夫屋里找什么？……罢了，既然来了，就先把这杯茶喝了吧。”');
+        if (S.stage && S.stage.log) S.stage.log.unshift('你刚摸到多宝架前，油灯“啪”地一声被人点亮！墨大夫披衣站在屏风后，一双鹰眼直勾勾钉在你身上：“深更半夜，你不在药田睡觉，跑老夫屋里找什么？……罢了，既然来了，就先把这杯茶喝了吧。”');
       }
       ctx.closeDrawer(); ctx.refresh(); return;
     }
@@ -2074,12 +2078,22 @@
       if (S.world.moLootedByOther) { ctx.toast('床底暗格早已翻空了，只剩些朽木屑和灰土。'); refreshDrawer(); return; }
       const m = S.people.npc_mo;
       const silverGain = Math.round(m.silver); p.silver = +(p.silver + silverGain).toFixed(1); m.silver = 0;
-      m.inv.slice().forEach(it => { if ((it.count || 1) > 0) Sref().addItem(p, it.id, it.count || 1); });
+      m.inv.slice().forEach(it => {
+        if ((it.count || 1) <= 0) return;
+        const extraMeta = {};
+        if (it.ageYears) extraMeta.ageYears = it.ageYears;
+        if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
+        if (it.batch) extraMeta.batch = it.batch;
+        if (it.sealed != null) extraMeta.sealed = it.sealed;
+        Sref().addItem(p, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
+      });
       m.inv = [];
-      Sref().addItem(p, 'token_mo_letter', 1);
-      Sref().addItem(p, 'book_mo_notes', 1);
+      if (Sref().countItem(p, 'token_mo_letter') === 0) Sref().addItem(p, 'token_mo_letter', 1);
+      if (Sref().countItem(p, 'book_mo_notes') === 0) { Sref().addItem(p, 'book_mo_notes', 1); S.flags.snoopedBook = true; }
       if (!S.flags.moLootTal) { Sref().addItem(p, 'talisman_dingshen', 1); S.flags.moLootTal = true; }
-      if (!p.hasQuHun) p.hasQuHun = true;
+      // 曲魂全场仅此一具：若韩立或其他修士已持魂印躯壳则不强抢（对应“玩家未持时韩立可于第30天领走”正典）
+      const holderExists = Object.keys(S.people).some(uid => S.people[uid] && S.people[uid].hasQuHun);
+      if (!holderExists) { p.hasQuHun = true; m.hasQuHunCorpse = false; }
       S.world.moLootedByOther = true;
       ctx.toast('你在床底暗格里翻出了 ' + silverGain + ' 两银子、墨居仁私印、医方残卷，以及一封写给嘉元城严氏的未寄家书！（已收入行藏，可在「功法术艺/书信」中拆开细读——快去行囊里拆开这封信！）');
       ctx.refresh(); return;
