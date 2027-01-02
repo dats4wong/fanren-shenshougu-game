@@ -36,7 +36,8 @@
       let growMult = 1;
       if (pl.moisture < 22 || pl.nutrient < 18) growMult = 0.15;
       else if (pl.moisture > 45 && pl.nutrient > 40) growMult = 1.25;
-      pl.ageDays += growMult * (FRX.Engine.Homestead ? FRX.Engine.Homestead.plotGrowMult(S, pl) : 1) * ab.growMult;
+      const s3CaveB = (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S3) ? FRX.Engine.CanonTrack.S3.caveHerbGrowBonus(S, pl) : 1;
+      pl.ageDays += growMult * (FRX.Engine.Homestead ? FRX.Engine.Homestead.plotGrowMult(S, pl) : 1) * ab.growMult * s3CaveB;
       if (pl.moisture === 0 && rng().chance(S, 0.05)) pl.wilt = true;
     });
   }
@@ -129,15 +130,20 @@
     S.weather = rng().chance(S, 0.3) ? 'rain' : (rng().chance(S, 0.35) ? 'cloud' : 'sunny');
     const p = S.people[S.playerUid];
 
-    if (opts && opts.mode === 'cultivate' && p && !p.dead && p.realm === '炼气') {
-      const envQi = (FRX.Data.Nodes[p.location] && FRX.Data.Nodes[p.location].qi) || 0.65;
+    if (opts && opts.mode === 'cultivate' && p && !p.dead && (p.realm === '炼气' || p.realm === '筑基')) {
+      const envQi = opts.envQi || (FRX.Data.Nodes[p.location] && FRX.Data.Nodes[p.location].qi) || 0.65;
       const every = opts.pillEveryDays || 12;
       let atePillToday = false;
-      if ((opts.autoPill !== false) && p.layer <= 10 && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
+      if (p.realm === '炼气' && (opts.autoPill !== false) && p.layer <= 10 && (opts._dayCounter || (opts._dayCounter = 0), opts._dayCounter++ % every === 0) && p.layer < 11) {
         const tpRes = Laws().takePill(S, p, opts.pillId || 'pill_huanglong');
         if (tpRes && tpRes.gain) { atePillToday = true; opts._pillGain = (opts._pillGain || 0) + tpRes.gain; opts._pillCount = (opts._pillCount || 0) + 1; }
       }
-      p.exp += Laws().dailyCultivateExp(S, p, envQi, atePillToday);
+      if (p.realm === '筑基') {
+        // 筑基液化真元温养：不冲炼气层数、不自动吃炼气丹；灵泉静修吃 opts.envQi，三转压缩心得微增益
+        p.exp = (p.exp || 0) + Laws().dailyCultivateExp(S, p, envQi, false) * 1.5 * (p.sanZhuanInsight ? 1.08 : 1);
+      } else {
+        p.exp += Laws().dailyCultivateExp(S, p, envQi, atePillToday);
+      }
     }
 
     const b = S.world.bottle;

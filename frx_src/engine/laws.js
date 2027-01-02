@@ -100,6 +100,19 @@
       p.hungerDays = 0; p.danZha += 0.5;
       return { ok: true, msg: '嚼碎一粒辟谷丹，腹中的饥饿感顿时消了。' };
     }
+    if (D.pillType === 'peiyuan') {
+      const prevT = p.tolerance[pillId] || 0;
+      p.tolerance[pillId] = Math.min(0.8, prevT + 0.07);
+      if (p.realm !== '筑基') {
+        p.danZha = (p.danZha || 0) + 10;
+        return { ok: true, gain: 0, msg: '你尚未踏入筑基境，丹田气旋承不住这般醇厚的液化药力——半成药力散在经脉里只换来几分暖意，丹渣反倒添了十余分（此丹为筑基期古方温养丹）。' };
+      }
+      const gain = 290 * Math.max(0.2, 1 - prevT);
+      p.exp = (p.exp || 0) + gain;
+      p.danZha = Math.max(0, (p.danZha || 0) - 7) + (D.toxic || 4) * 0.4;
+      p.mp = Math.min(p.maxMp, (p.mp || 0) + 120);
+      return { ok: true, gain, msg: '你服下雷氏培元古丹，醇厚药力如春泉化开，把筑基液化真元温养得更圆融（真元 +' + Math.round(gain) + '，淤积的丹渣疏通减了 7 分）。' };
+    }
     if (D.pillType === 'exp') {
       if (p.realm === '凡人') {
         // 凡人误服黄龙丹等暴殄物：低灵根难纳，强行冲脉受伤；引气散可试引气
@@ -544,8 +557,18 @@
   }
 
   // F4 唯一交锋函数：玩家与 NPC、前台与后台全部走这里（零双标）
+  function effCombatLayer(p) {
+    if (!p) return 0;
+    if (p.realm === '炼气') return p.layer || 0;
+    if (p.realm === '筑基') {
+      const st = String(p.subStage || '');
+      return st.indexOf('中期') >= 0 ? 15 : (st.indexOf('后期') >= 0 ? 17 : 13);
+    }
+    if (p.realm === '结丹' || p.realm === '元婴' || p.realm === '化神') return 22;
+    return 0;
+  }
   function combatPowerBase(p) {
-    const layerPart = (p.realm === '炼气' ? p.layer * 23 + (p.mp || 0) * 0.22 : 0);
+    const layerPart = (p.realm === '炼气' ? p.layer * 23 + (p.mp || 0) * 0.22 : (p.realm === '筑基' ? effCombatLayer(p) * 26 + (p.mp || 0) * 0.16 : 0));
     const bodyPart = (p.maxHp || 100) * 0.22;
     let wpn = (p._equipAtk || 0);
     if (p.inv) {
@@ -558,8 +581,8 @@
     move = move || 'strike';
     const out = { move, dmg: 0, absorbed: 0, mpUsed: 0, text: '', special: null, destroyed: null };
     const jitter = 0.88 + rng().rand(S) * 0.24;
-    const attLayer = att.realm === '炼气' ? att.layer : 0;
-    const defLayer = def.realm === '炼气' ? def.layer : 0;
+    const attLayer = effCombatLayer(att);
+    const defLayer = effCombatLayer(def);
 
     if (move === 'guard') {
       att.mp = Math.min(att.maxMp, (att.mp || 0) + 12);
@@ -592,7 +615,7 @@
       att.mp = Math.max(0, (att.mp || 0) - costMp);
       att.shenClarity = Math.max(5, (att.shenClarity || 100) - 18);
       // 炼气修士只能激发符宝十分之一二威能，若真元不足威力再打折（金光砖公式数值保持不变）
-      const mpScale = costMp >= 30 ? 1 : 0.6;
+      const mpScale = att.realm === '筑基' ? 1.45 : (costMp >= 30 ? 1 : 0.6);
       const fBase = isGoldBrick ? 158 : (fbDef.power || 152);
       out.dmg = Math.round(fBase * 0.16 * mpScale * jitter + attLayer * 6);
       out.special = 'fubao';
@@ -614,7 +637,7 @@
     } else if (move === 'artifact' && Sref().countItem(att, 'item_feijian') > 0) {
       const cost = Math.min(att.mp || 0, 14);
       att.mp -= cost; out.mpUsed = cost;
-      out.dmg = Math.round((44 + attLayer * 5) * jitter);
+      out.dmg = att.realm === '炼气' ? Math.round((44 + attLayer * 5) * jitter) : Math.round((50 + attLayer * 6) * jitter);
       out.text = att.name + '并指一引，腰间飞剑“锵”然出鞘化作一道流光直取要害！';
     } else if (move === 'poison') {
       if (Sref().countItem(att, 'wpn_dutie') > 0) {
@@ -633,11 +656,15 @@
         out.text = att.name + '想掏暗器毒粉，摸遍腰袋却发现没带在身上！只能胡乱打出一掌。';
       }
     } else {
-      // 普通法术或武技：炼气有四层可用火弹术（F3 长春功包含火弹术）
+      // 普通法术或武技：炼气二层以上火弹术；筑基期以雄厚液化真元施展青元剑光/真火诀
       if (att.realm === '炼气' && att.layer >= 2 && (att.mp || 0) >= 7) {
         att.mp -= 7; out.mpUsed = 7;
         out.dmg = Math.round((18 + att.layer * 8.5) * jitter);
         out.text = att.name + '掐诀念咒，掌心喷出一道尺许长的赤红火蛇直噬过去！';
+      } else if (att.realm === '筑基' && (att.mp || 0) >= 14) {
+        att.mp -= 14; out.mpUsed = 14;
+        out.dmg = Math.round((30 + attLayer * 7.2) * jitter);
+        out.text = att.name + '并指一引，丹田液化真元化作数道清冷青芒破空激射，直取对方周身要害！';
       } else {
         const pwr = (att.realm === '炼气' ? 14 + att.layer * 6 : (att.isOuyang ? 34 : (att.isMo ? 30 : 22)));
         const mb = FRX.Engine.Martial ? FRX.Engine.Martial.combatBonuses(att) : { meleeDmg: 0 };

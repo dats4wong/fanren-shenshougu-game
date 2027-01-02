@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.12 血色禁地与筑基立道（五年一届名额博弈与散修替补风险·五天禁地生存与古圃有限灵药·封岳生死与战利品因果·出禁清点与岳麓殿自炼筑基丹·大功兑丹与师门召见）">v0.9.12</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.13 灵眼之泉洞府与齐辛五年之约 · 前版：v0.9.12 血色禁地与筑基立道（五年一届名额博弈与散修替补风险·五天禁地生存与古圃有限灵药·封岳生死与战利品因果·出禁清点与岳麓殿自炼筑基丹·大功兑丹与师门召见）">v0.9.13</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -1222,7 +1222,11 @@
 
     // 2. 标题、页签、底部接力条：仅内容真的变化时才写入对应小容器，外壳纹丝不动
     const h3 = layer.querySelector('.drawer-head h3');
-    const titleStr = DRAWER_TITLES[G.drawer] || '行藏';
+    let titleStr = DRAWER_TITLES[G.drawer] || '行藏';
+    if (G.drawer === 'sectLife' && G.drawerData) {
+      if (G.drawerData.tab === 'tianxing') titleStr = '天星宗坊市 · 秘店与齐氏';
+      else if (G.drawerData.tab === 'estate') titleStr = '灵眼之泉 · 洞府灵田';
+    } else if (G.drawer === 'farm' && G.drawerData && G.drawerData.scope === 'cave') titleStr = '灵眼之泉 · 洞府灵田';
     if (h3 && h3.textContent !== titleStr) h3.textContent = titleStr;
 
     const tabHost = layer.querySelector('.drawer-tabs');

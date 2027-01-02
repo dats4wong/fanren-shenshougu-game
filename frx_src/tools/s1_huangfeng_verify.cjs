@@ -103,7 +103,7 @@ function clearStage(S) { S.stage = null; }
 // ==================== A. 地理、舆图行程与凡人飞行铁则 ====================
 ok(!!FRX.Data.Nodes.taiNan && !!FRX.Data.Nodes.huangfeng, 'A1 舆图存在太南谷与黄枫谷两新节点');
 ok(FRX.Data.Nodes.taiNan.x > 0 && FRX.Data.Nodes.taiNan.x < 1000 && FRX.Data.Nodes.huangfeng.x < 1000, 'A2 新节点坐标在舆图 viewBox 内');
-ok(Object.keys(FRX.Data.Nodes).length === 7, 'A3 地图节点总数精确为 7（原 5 + 新 2）');
+ok(Object.keys(FRX.Data.Nodes).length === 8, 'A3 地图节点总数精确为 8（原 5 + S1 新 2 + S3 天星宗 1）');
 
 const origFormulas = [['shenshou', 'qingniu'], ['qingniu', 'caimen'], ['caimen', 'jiayuan'], ['jiayuan', 'wuli']];
 for (const [from, to] of origFormulas) {
@@ -639,3 +639,4 @@ const drHF = Lnpc.openDialogue(Saway, 'npc_hanli');
 ok((drHF && (drHF.type === 'dialogue' || drHF.ok !== false)) || (Saway.stage && Saway.stage.type === 'dialogue'), 'I9 在黄枫谷可正常打开韩立对话（含专属晾药/黄枫谷线）');
 
 console.log(`\n[OK] S1「太南小会 → 黄枫谷」专项门禁全部通过：共 ${passCount} 项断言全绿！`);
+

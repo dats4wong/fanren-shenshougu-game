@@ -298,36 +298,14 @@
       add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
     }
 
-    if (loc === 'taiNan') {
-      add('s1_tn_market', '逛太南小会灵石坊市', '火弹符、飞剑法器、丹药瓷瓶与旧货破布——灵石说话；也能把药材折价换灵石、与银楼兑银', { special: true, meta: ['灵石交易', '小会行情'] });
-      add('s1_tn_tea', '去溪畔茶肆喝茶交游', '万小山灵根之说、苦桑大师制符课、偷技风波与热心过头的青纹……人心的两面都在茶里泡着', { meta: ['灵根常识', '两面人心'] });
-      add('s1_tn_fair', '探听升仙大会与入派门路', '越国七派收录榜文、升仙令引荐门路，或无令散修去搏外围资格擂台', { meta: ['七派门路', '入派选择'] });
-      add('cultivate', '在太南山麓僻静处修炼吐纳', '吐纳增长真元，或开炉炼制黄龙丹、金髓丸积攒灵丹', { meta: ['吐纳增真元', '炼丹'] });
+    if (loc === 'tianxing') {
+      add('s3_tx_secret', '天星宗炼器长街与深巷秘店', '买机关傀儡兽、铁精与紫桂花老桩；深巷秘店有一套无人识货的残阵在等有缘人', { special: true, meta: ['傀儡灵材', '秘店残阵'] });
+      add('s3_tx_qi', '齐氏炼器铺面 · 拜访齐云霄', '结识天星宗齐氏炼器子弟，立五年之约托付残阵改良，听他提起辛姑娘的病', { meta: ['齐云霄', '五年之约'] });
+      add('s3_tx_lin', '外街傀儡匠茶摊 · 千竹教风声', '满手老茧的老傀儡匠知道内乱的秘密；林少主的夺舍局也在暗中张开', { danger: true, meta: ['千竹教傀儡', '大衍决线索'] });
+      add('cultivate', '在元武国坊市会馆静室修炼', '炼气或筑基吐纳真元、温养法力', { meta: ['筑基真元', '吐纳温养'] });
     }
-
-    if (loc === 'huangfeng') {
-      add('s1_hf_overview', '执事殿差事与宗门告示栏', '核对弟子名籍、领取月例灵石、交差攒贡献，读宗门告示与坊间风声', { special: true, meta: ['仙门名籍', '月例差事'] });
-      add('s1_baiyao_farm', '去百药园照管灵田', '在百药园种灵草、向马园主交公药换贡献与好感（马园主非七玄门马副门主）', { meta: ['百药园', '灵草种植'] });
-      add('s1_hf_yuelu', '岳麓殿借地肺之火炼丹', '翻查许老藏室典籍，租精纯地火催炉炼丹（每炉成丹率+12%）', { meta: ['地肺之火', '许老典籍'] });
-      add('s1_hf_wanbao', '逛万宝楼 · 看镇楼金光砖', '灵石货架买灵籽符箓飞剑；也可筹备两株千年灵药与田卜离换镇楼金光砖符宝（仅此一件）', { meta: ['田卜离', '金光砖符宝'] });
-      add('s1_hf_wild', '查谷外归途山林风声', '密林深处近来不太平——若修为已至炼气十一层，可在那里做出不同的抉择', { danger: true, meta: ['林道风声', '量力而行'] });
-      add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
-    }
-
-    if (loc === 'taiNan') {
-      add('s1_tn_market', '逛太南小会灵石坊市', '火弹符、飞剑法器、丹药瓷瓶与旧货破布——灵石说话；也能把药材折价换灵石、与银楼兑银', { special: true, meta: ['灵石交易', '小会行情'] });
-      add('s1_tn_tea', '去溪畔茶肆喝茶交游', '万小山灵根之说、苦桑大师制符课、偷技风波与热心过头的青纹……人心的两面都在茶里泡着', { meta: ['灵根常识', '两面人心'] });
-      add('s1_tn_fair', '探听升仙大会与入派门路', '越国七派收录榜文、升仙令引荐门路，或无令散修去搏外围资格擂台', { meta: ['七派门路', '入派选择'] });
-      add('cultivate', '在太南山麓僻静处修炼吐纳', '吐纳增长真元，或开炉炼制黄龙丹、金髓丸积攒灵丹', { meta: ['吐纳增真元', '炼丹'] });
-    }
-
-    if (loc === 'huangfeng') {
-      add('s1_hf_overview', '执事殿差事与宗门告示栏', '核对弟子名籍、领取月例灵石、交差攒贡献，读宗门告示与坊间风声', { special: true, meta: ['仙门名籍', '月例差事'] });
-      add('s1_baiyao_farm', '去百药园照管灵田', '在百药园种灵草、向马园主交公药换贡献与好感（马园主非七玄门马副门主）', { meta: ['百药园', '灵草种植'] });
-      add('s1_hf_yuelu', '岳麓殿借地肺之火炼丹', '翻查许老藏室典籍，租精纯地火催炉炼丹（每炉成丹率+12%）', { meta: ['地肺之火', '许老典籍'] });
-      add('s1_hf_wanbao', '逛万宝楼 · 看镇楼金光砖', '灵石货架买灵籽符箓飞剑；也可筹备两株千年灵药与田卜离换镇楼金光砖符宝（仅此一件）', { meta: ['田卜离', '金光砖符宝'] });
-      add('s1_hf_wild', '查谷外归途山林风声', '密林深处近来不太平——若修为已至炼气十一层，可在那里做出不同的抉择', { danger: true, meta: ['林道风声', '量力而行'] });
-      add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
+    if (loc === 'huangfeng' && p.realm === '筑基') {
+      cards.splice(Math.min(2, cards.length), 0, { key: 's3_hf_estate', title: '灵眼之泉洞府 · 田亩布阵与古方', sub: '开辟或经营你的筑基根基：灵泉闭关、私田种药催千年紫桂、布颠倒五行阵与参解古篆', meta: ['灵泉闭关', '洞府灵田'] });
     }
 
     // 全局紧急特殊行动（不论在哪都顶到最前）
@@ -417,6 +395,10 @@
       case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
       case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
       case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
+      case 's3_tx_secret': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
+      case 's3_tx_qi': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
+      case 's3_tx_lin': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
+      case 's3_hf_estate': ctx.openDrawer('sectLife', { tab: 'estate' }); return;
       case 'open_map': ctx.switchTab('map'); return;
       default:
         if (key.indexOf('npc:') === 0) { Stages().LifeNpc.openDialogue(S, key.slice(4)); ctx.refresh(); }
@@ -512,12 +494,12 @@
               <button class="btn-sm" data-fact="fertZha" data-idx="${idx}">撒丹渣肥</button>
               <button class="btn-sm" data-fact="flushPlot" data-idx="${idx}">冲水洗田</button>
               ${hasB && bMastered && pl.herbId ? `<button class="btn-sm ${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? 'zhu plot-pure-rec' : ''}" data-fact="pureDrop" data-idx="${idx}" data-rec="${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '1' : '0'}">${(p.layer < 4 && scope === 'shenshou' && window.__frxFarmNeedHid === pl.herbId && (bottle.drops || 0) > 0) ? '★ ' : ''}纯滴绿液(+100年)</button>` : ''}
-              ${pl.herbId ? `<button class="btn-sm ${ageY >= 3 ? 'zhu harvest-btn' : 'harvest-btn'}" data-fact="harvestPlot" data-idx="${idx}" title="${ageY >= 3 ? '药龄达3年，既可炼丹也可交公账' : '嫩苗未到3年炼丹线，但可收去交公账换赏银'}">${ageY >= 3 ? '收获炼丹药材' : '收嫩苗交公账'}</button>` : `<button class="btn-sm harvest-btn" data-fact="openSowPicker" data-idx="${idx}">下种 ▾</button>`}
+              ${pl.herbId ? `<button class="btn-sm ${ageY >= 3 ? 'zhu harvest-btn' : 'harvest-btn'}" data-fact="harvestPlot" data-idx="${idx}" title="${ageY >= 3 ? '药龄达3年，既可炼丹也可交公账' : '嫩苗未到3年炼丹线，但可收去交公账换赏银'}">${ageY >= 3 ? (scope === 'cave' ? '收获入篓炼丹' : '收获炼丹药材') : (scope === 'cave' ? '收嫩苗入篓' : '收嫩苗交公账')}</button>` : `<button class="btn-sm harvest-btn" data-fact="openSowPicker" data-idx="${idx}">下种 ▾</button>`}
             </div>
           </div>
         </div>
         ${data.sowIdx === idx ? `<div style="margin-top:8px;border-top:1px dashed #cbbda3;padding-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
-          ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : ('<span style="font-size:12px;color:#8c8273;">' + (scope === 'baiyao' ? '身上没有灵草籽，去万宝楼买几包青灵草籽吧' : '身上没有药种，去回春堂买几包吧') + '</span>')}
+          ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : ('<span style="font-size:12px;color:#8c8273;">' + (scope === 'baiyao' ? '身上没有灵草籽，去万宝楼买几包青灵草籽吧' : (scope === 'cave' ? '身上没有药种——去天星宗炼器长街买「紫桂花老桩」，或用千年灵草换丹时顺带置办' : '身上没有药种，去回春堂买几包吧')) + '</span>')}
         </div>` : ''}
       </div>`;
     }).join('');
@@ -531,7 +513,7 @@
         ${hasB ? `<button class="btn-sm" data-fact="drinkLiquid">莽撞直饮一滴绿液……（已知剧毒，切莫尝试）</button>` : ''}
       </div>
     </div>` : '');
-    const hmFoot = (scope !== 'baiyao' && FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
+    const hmFoot = (scope !== 'baiyao' && scope !== 'cave' && FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
     return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: bottleBanner + hmFoot + extraBar, plotList: plots };
     
   }
@@ -630,7 +612,7 @@
   function s1TabBarHtml(type, active) {
     const tabs = type === 'taiNan'
       ? [['market', '坊市灵石摊位'], ['tea', '溪畔茶肆交游'], ['fair', '升仙大会门路']]
-      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林'], ['blood', '血色禁地']];
+      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林'], ['blood', '血色禁地'], ['tianxing', '天星宗与秘店'], ['estate', '灵眼之泉洞府']];
     return `<div class="cult-dtab-bar" style="margin-bottom:8px;"><div class="cult-dtabs" style="flex-wrap:wrap;gap:4px 10px;">${tabs.map(t => `<button class="dtab ${active === t[0] ? 'active' : ''}" data-fact="s1Tab" data-dt="${type}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
   }
 
@@ -792,6 +774,7 @@
     const stone = Math.round((p.spiritStone || 0) * 100) / 100;
     if (tab === 'wild' || tab === 'overview') CT.S1.syncLuState(S);
     if (tab === 'blood' && CT.S2) CT.S2.syncTrial(S);
+    if ((tab === 'tianxing' || tab === 'estate') && CT.S3) CT.S3.sync(S);
     const c = CT.ensureCanonWorld(S);
     const isSect = p.sectId === 'huangfeng';
     const here = p.location === 'huangfeng';
@@ -961,6 +944,9 @@
     } else if (tab === 'blood') {
       body += bloodTrialTabHtml(S);
     }
+    if (tab === 'tianxing') return s3TianxingHeadHtml(S) + s1TabBarHtml('sectLife', 'tianxing') + `<div class="s1-body">${s3TianxingTabHtml(S)}</div>`;
+    if (tab === 'estate') return s3EstateHeadHtml(S) + s1TabBarHtml('sectLife', 'estate') + `<div class="s1-body">${s3EstateTabHtml(S)}</div>`;
+    if (tab === 'overview' || !tab) body += s3OverviewStripHtml(S);
     return warn + head + s1TabBarHtml('sectLife', tab || 'overview') + `<div class="s1-body">${body}</div>`;
   }
 
@@ -975,10 +961,14 @@
     if (type === 'farm') {
       const fp = farmParts(S, data || {});
       const isBY = data.scope === 'baiyao';
+      const isCave = data.scope === 'cave';
       const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.farm) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
-      const farmBanner = bannerUrl ? `<div class="p-banner farm-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">${isBY ? '黄枫谷 · 百药园灵田' : '神手谷 · 百草园药圃'}</span><b>${isBY ? '灵苗承露，园事在心' : '晨露润四畦，锄草见药香'}</b></div><span class="pb-foot">${isBY ? '园例15天一交 · 灵草3年可收炼丹 · 向马园主交公药得贡献' : '点药畦「浇水」不花时日 · 药龄三年可炼丹交账'}</span></div>` : `<div class="card" style="margin:8px 0;padding:10px 14px;font-size:13px;color:#5a4c34;">${isBY ? '黄枫谷 · 百药园灵田 ｜ 灵苗承露，园事在心（园例15天一交，向马园主交公药得贡献）' : '神手谷 · 百草园药圃 ｜ 晨露润四畦，锄草见药香'}</div>`;
+      const farmBanner = bannerUrl ? `<div class="p-banner farm-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">${isBY ? '黄枫谷 · 百药园灵田' : (isCave ? '灵眼之泉 · 私人洞府灵田' : '神手谷 · 百草园药圃')}</span><b>${isBY ? '灵苗承露，园事在心' : (isCave ? '泉雾润灵苗，药龄自己攒' : '晨露润四畦，锄草见药香')}</b></div><span class="pb-foot">${isBY ? '园例15天一交 · 灵草3年可收炼丹 · 向马园主交公药得贡献' : (isCave ? '收成尽归自己 · 种「紫桂花老桩」后用绿液纯滴可催千年灵药' : '点药畦「浇水」不花时日 · 药龄三年可炼丹交账')}</span></div>` : `<div class="card" style="margin:8px 0;padding:10px 14px;font-size:13px;color:#5a4c34;">${isBY ? '黄枫谷 · 百药园灵田 ｜ 灵苗承露，园事在心（园例15天一交，向马园主交公药得贡献）' : (isCave ? '灵眼之泉 · 私人洞府灵田 ｜ 收成尽归自己，紫桂花老桩可用绿液催千年' : '神手谷 · 百草园药圃 ｜ 晨露润四畦，锄草见药香')}</div>`;
       const byEmpty = (isBY && !fp.plotList.length) ? `<div class="card" style="margin:10px 0 14px;padding:14px 16px;border:1px solid #c9b88f;background:#faf6ec;"><div class="sec-title">百药园分派灵田尚未拨到你名下</div><p style="font-size:13px;line-height:1.8;color:#4a443c;margin:6px 0 10px;">百药园由黄枫谷<b>马园主</b>执掌（黄枫谷灵植园园主，与七玄门马副门主不是同一人）。应下百药园药徒差事后，可分得两垄专属灵田、领灵草种，日常照看灵草、交公药换月例与贡献。</p><button class="btn zhu" data-fact="s1BaiyaoApply">应募百药园药徒差事 · 领田籍</button></div>` : '';
-      return byEmpty + `<div class="farm-head-slot">${isBY && !fp.plotList.length ? '' : fp.headHtml}</div>${isBY && !fp.plotList.length ? '' : farmBanner}<div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
+      const s3c = (FRX.Engine.CanonTrack.S3 && FRX.Engine.CanonTrack.S3.caveInfo(S)) || { opened: false };
+      const caveEmpty = (isCave && (!s3c.opened || !s3c.isMine)) ? `<div class="card" style="margin:10px 0 14px;padding:14px 16px;border:1px solid #c9b88f;background:#faf6ec;"><div class="sec-title">洞府灵田须先开辟灵眼之泉洞府</div><p style="font-size:13px;line-height:1.8;color:#4a443c;margin:6px 0 10px;">黄枫谷筑基弟子可向李化元师门献药会谈领后脉泉地帖，散修也可去天星宗城外购地引泉开辟。洞府落成自带两畦灵田，只归你一人所有。</p><button class="btn zhu" data-fact="s3OpenCaveTab">去开辟 / 查看洞府</button></div>` : '';
+      const caveTip = (isCave && s3c.opened && s3c.isMine) ? `<div class="card" style="margin:0 0 10px;padding:10px 14px;border:1px solid #b9d3c8;background:#f2f9f5;font-size:12.5px;line-height:1.8;color:#24463c;">灵泉地脉滋润药苗：田中药草每日自然增长年限比寻常田垄更快。想换秘店或万宝楼的「千年灵药」门槛？在此种下<b>紫桂花老桩</b>，掌握小绿瓶脾气后点「纯滴绿液」（一滴添百年药龄）浇灌十滴，再收获即得足千年药龄的灵花！${s3c.atCave ? '' : ' <span style="color:#a63a2b;">（浇水收药可远程查看，但灵泉闭关与布阵扩建须身回洞府地界）</span>'}</div><div style="margin-bottom:8px;"><button class="btn-sm" data-fact="s3OpenCaveTab">返回洞府总览 ›</button></div>` : '';
+      return caveEmpty + (isCave && caveEmpty ? '' : caveTip) + `<div class="farm-head-slot">${(isBY && !fp.plotList.length) || (isCave && caveEmpty) ? '' : fp.headHtml}</div>${(isBY && !fp.plotList.length) || (isCave && caveEmpty) ? '' : farmBanner}<div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
     }
 
     if (type === 'cultivate') {
@@ -1308,7 +1298,7 @@
   }
   FRX.UIScene.featureIntroHtml = featureIntroHtml;
   FRX.UIScene.drawerContent = function (S, type, data, activeTab) {
-    return topIntroHtml(S, type) + drawerContentRaw(S, type, data, activeTab);
+    return (type === 'farm' && data && data.scope === 'cave' ? '' : topIntroHtml(S, type)) + drawerContentRaw(S, type, data, activeTab);
   };
 
   // ==================== 任务指引与差事榜（韩立原著求生手册 + 宗门坊市委托） ====================
@@ -1567,6 +1557,11 @@
       case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
       case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
       case 's2_blood_open': ctx.openDrawer('sectLife', { tab: 'blood' }); break;
+      case 's3_cave_open':
+      case 's3_estate_open': ctx.openDrawer('sectLife', { tab: 'estate' }); break;
+      case 's3_tianxing_open': ctx.openDrawer('sectLife', { tab: 'tianxing' }); break;
+      case 's3_cave_farm_open': ctx.openDrawer('farm', { scope: 'cave' }); break;
+      case 's3_tianxing_map': goMapNode(ctx, 'tianxing'); break;
       case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
       case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
       case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
@@ -2182,6 +2177,7 @@
     }
     if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
     if (fact && fact.indexOf('s2') === 0) { handleS2Fact(S, fact, el, ctx); return; }
+    if (fact && fact.indexOf('s3') === 0) { handleS3Fact(S, fact, el, ctx); return; }
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
@@ -2999,10 +2995,456 @@
   }
 
 
+
+  // ==================== S3 表层：天星宗秘店与齐辛五年之约 / 灵眼之泉洞府（E-032～E-034，第219～244章） ====================
+  function s3HeadShellHtml(S, title, sub, rightHtml, bg) {
+    const p = me(S);
+    const stone = Math.round((p.spiritStone || 0) * 100) / 100;
+    return `<div class="card" style="margin-bottom:10px;padding:12px 14px;background:${bg};border:1px solid #c6d8ce;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;align-items:center;">
+        <b style="color:#23423b;">${title}</b>
+        <span style="font-size:12.5px;">灵石 <b style="color:#8b5a1b;">${stone}</b> 块${rightHtml ? ' · ' + rightHtml : ''}</span>
+      </div>
+      <div style="margin-top:6px;font-size:12.5px;color:#3d4a44;line-height:1.7;">${sub}</div>
+    </div>`;
+  }
+
+  function s3OverviewStripHtml(S) {
+    const p = me(S);
+    const s3 = FRX.Engine.CanonTrack.S3.ensure(S);
+    const info = FRX.Engine.CanonTrack.S3.caveInfo(S);
+    const later = S.day >= FRX.Engine.CanonTrack.S3.T_E032 - 365 || p.realm === '筑基' || info.opened;
+    const label = later ? '筑基之后去处 · 洞府与远行之约已开放' : '筑基之后去处 · 灵眼之泉与五年之约（越历十五年前后渐起）';
+    return `<div class="card" style="padding:11px 14px;margin-top:12px;border:1px dashed #b8a87e;background:#fbf8f0;">
+      <div style="font-size:13px;font-weight:700;color:#4a3f2a;">${label}</div>
+      <div style="font-size:12px;color:#6b5e47;margin:4px 0 8px;line-height:1.7;">
+        ${info.opened && info.isMine ? '你的灵眼洞府已开辟（' + esc(info.nodeName) + '），可随时回去闭关、种田或布设阵法。' : '筑基之后可向李化元师门领泉地帖或赴天星宗购地开府；元武国天星宗坊市的秘店残阵与齐云霄的「五年之约」，也在越历十五年前后开了局。'}
+        ${s3.promiseOwnerUid === p.uid && !s3.arrayReturned ? ' <b style="color:#2f5d50;">你与齐云霄的五年之约正在进行中（见「手札手书 → 信物与承诺」中的「江湖承诺与心誓」）。</b>' : ''}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="estate">打开灵眼之泉洞府 ›</button>
+        <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="tianxing">去天星宗坊市与秘店看看 ›</button>
+      </div>
+    </div>`;
+  }
+
+  function s3TianxingHeadHtml(S) {
+    const p = me(S);
+    const here = p.location === 'tianxing';
+    return s3HeadShellHtml(S,
+      '元武国 · 天星宗坊市（外州第一大炼器坊市）',
+      (here ? '你正身处天星宗坊市长街，店铺货架、深巷秘会与齐氏铺面皆可当面走动。' : '<span style="color:#a63a2b;">此处是天星宗事务面板——货架购买、秘店举牌与赴约交割都须亲至天星宗坊市。</span><div style="margin-top:6px;"><button class="btn-sm zhu" data-fact="s3GoTravelTX">摊开舆图启程去天星宗 ›</button></div>'),
+      '年份：越历 ' + (Math.round(S.day / 365 * 10) / 10) + ' 年',
+      here ? '#edf5f0' : '#f7f2ea');
+  }
+
+  function s3EstateHeadHtml(S) {
+    const p = me(S);
+    const info = FRX.Engine.CanonTrack.S3.caveInfo(S);
+    const sub = info.opened && info.isMine
+      ? '洞府地界：' + esc(info.nodeName) + ' · 格局第 ' + info.expandLv + ' 级' + (info.atCave ? ' · <b style="color:#2f6d3f;">你正在自家洞府中</b>' : ' · <span style="color:#a63a2b;">你眼下不在自家洞府地界（布阵、闭关、扩建、派驻须回洞府所在处）</span>')
+      : '尚未开辟洞府 · 筑基之后可选择受师门赐泉，或在天星宗城外自购灵眼泉地开辟私密根基';
+    return s3HeadShellHtml(S, '灵眼之泉洞府 · 私田布阵与古篆参解', sub, '当前境界：' + esc(p.realm) + (p.realm === '筑基' ? ' ' + ['初期', '中期', '后期'][Math.max(0, Math.min(2, (p.layer || 1) - 1))] : ' ' + p.layer + ' 层'), '#eef5f2');
+  }
+
+  function s3TianxingTabHtml(S) {
+    const E = esc, S3 = FRX.Engine.CanonTrack.S3;
+    const s3 = S3.ensure(S), p = me(S);
+    S3.sync(S);
+    const here = p.location === 'tianxing';
+    const stone = Math.round((p.spiritStone || 0) * 100) / 100;
+
+    // 1. 炼器长街货架
+    const goods = [
+      ['puppet_beast', '机关傀儡兽', 18, '铜甲灵核驱动，既可为洞府守阵，也能随身分神驱使迎敌（完好度独立记录）'],
+      ['mat_tiejing', '铁精（精炼灵材）', 3.5, '修补受损傀儡、扩建洞府石门与傀儡机枢房必用的灵材'],
+      ['seed_zigui', '紫桂花老桩（灵树种）', 6, '紫桂花灵木老桩，栽入灵田后用绿液催至千年药龄，可换秘店与万宝楼重宝'],
+      ['talisman_dingshen', '定神符', 9, '护住灵台神识——与千竹教傀儡邪修交手前备好一张，可抵对方摄魂迷识偷袭'],
+      ['talisman_huodan', '火弹符', 2.5, '常用的中低阶火弹符箓，多备几张防身总不吃亏']
+    ];
+    const marketHtml = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><b style="font-size:14.5px;">炼器长街货架 · 灵石明码标价</b><span style="font-size:12px;color:#7a6f60;">月有补货 · 只卖常货不卖唯一古物</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;">
+        ${goods.map(([id, label, pr, desc]) => {
+          const stock = s3.marketStock[id] || 0;
+          return `<div style="padding:10px 11px;border:1px solid #e4dac4;border-radius:6px;background:#fffdf8;">
+            <div style="font-size:13px;font-weight:700;color:#3b3428;">${label}</div>
+            <div style="font-size:12px;color:#8b5a1b;margin:3px 0;">单价 ${pr} 灵石 · 铺存 <b>${stock}</b></div>
+            <div style="font-size:11.5px;color:#6e6253;line-height:1.6;margin-bottom:7px;">${desc}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn-sm ${stock >= 1 && stone >= pr && here ? 'zhu' : ''}" data-fact="s3BuyTX" data-id="${id}" data-qty="1" ${here ? '' : 'disabled title="须人在天星宗坊市"'}>买 1 份</button>
+              <button class="btn-sm" data-fact="s3BuyTX" data-id="${id}" data-qty="2" ${here ? '' : 'disabled title="须人在天星宗坊市"'}>买 2 份</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+    // 2. 深巷秘店竞卖会（残缺颠倒五行阵）
+    let bidStatus = '';
+    const arrHeldByMe = Sref().countItem(p, 'array_wuxing') > 0 || Sref().countItem(p, 'array_wuxing_v2') > 0 || !!(s3.cave && s3.cave.placedArrayId);
+    const arrPromisedByMe = !!(s3.qiPromiseDay && s3.promiseOwnerUid === p.uid);
+    if (arrHeldByMe || (arrPromisedByMe && !s3.arrayReturned)) {
+      bidStatus = `<div style="font-size:13px;color:#2f6d3f;font-weight:700;">这套秘店残阵已经归你所有（${arrHeldByMe ? '正在你手中或已布设洞府' : '已交托齐云霄闭坊改良，满五年后可登门取回'}）。同一套阵法不必再换第二次。</div>`;
+    } else if (s3.arrayTradeDone) {
+      const byMeOnce = (s3.arrayTradeBy === 'player' || s3.arrayTradeBy === p.uid || s3.promiseOwnerUid === p.uid);
+      bidStatus = `<div style="padding:10px 12px;border-radius:6px;background:#f4f0e8;border:1px solid #d9d0bd;color:#5b544a;font-size:13px;line-height:1.8;">
+        ${byMeOnce ? '这套残缺颠倒五行阵早年曾由你亲手换得，如今已不再你囊中。' : `这套残缺颠倒五行阵已名花有主——据坊间传闻，是被<b>${(s3.arrayTradeBy === 'hanli' || s3.arrayTradeBy === 'npc_hanli') ? '黄枫谷一位年轻修士（韩立）' : '另一位同道'}</b>以千年灵药换走的。`}<b>天下秘店残阵只有这一箱，永不重刷。</b>你仍可结识齐云霄叙交情，只是手里没有残阵就不能托他改良。</div>`;
+    } else {
+      const qz = s3HerbCountClient(p, 1000, 'herb_zigui');
+      const openWin = S.day >= S3.T_E032 - 180 && S.day <= S3.T_E032 + 3 * 365;
+      bidStatus = `
+        <p style="margin:7px 0;font-size:13px;line-height:1.8;color:#4a443c;">秘店后堂摆着一箱落满灰的「古阵图与成套阵旗阵盘」——店主当它是普通残次品，只有懂阵的行家看得出这是可困强敌的<b>颠倒五行阵</b>底胚（可惜阵眼与一角阵旗有残缺，须经炼器宗师亲手改良才能圆满）。这箱残具在世间<b>仅此一套</b>。若你不来换，正史中的韩立也会择机以药换走。</p>
+        <div style="font-size:12.5px;margin:6px 0;color:${openWin ? '#2f5d50' : '#a63a2b'};">${openWin ? '深巷秘会眼下正开：残阵尚未售出，随时可以出手。' : '秘店掌柜去外地收货了，定期大拍在越历十五年前后（前后一年）开场，眼下尚未挂牌。'}</div>
+        <div style="font-size:12.5px;color:#5b544a;margin-bottom:8px;">囊中灵石 <b>${stone}</b> 块 · 背包中足千年药龄的紫桂花 <b>${qz}</b> 株（普通灵草药龄不够千年不能作数）</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s3BidArray" data-mode="herb" ${here && openWin && qz >= 1 && stone >= 30 ? '' : 'disabled'}>以千年紫桂花 1 株 + 灵石 30 块换残阵</button>
+          <button class="btn-sm" data-fact="s3BidArray" data-mode="cash" ${here && openWin && stone >= 160 ? '' : 'disabled'}>纯出灵石 160 块溢价换购</button>
+        </div>`;
+    }
+    const bidHtml = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1.5px solid #c39b45;background:#fdf9ec;">
+      <b style="font-size:14.5px;color:#5c4517;">深巷秘店 · 唯一一套「残缺颠倒五行阵」</b>
+      ${bidStatus}
+    </div>`;
+
+    // 3. 齐氏炼器铺面 · 五年之约
+    const qi = S.people.npc_qi_yunxiao;
+    let qiBody = '';
+    if (!s3.qiMet) {
+      qiBody = `<p style="margin:7px 0;font-size:13px;line-height:1.8;">齐氏是天星宗一带颇有名气的炼器世家，铺后炉火常年不熄。当家少掌柜<b>齐云霄</b>年约三十，修为炼气圆满却一手阵法炼器功夫极精，为人豪阔重义，只是近来眉间常锁着一层愁。</p>
+        <button class="btn-sm zhu" data-fact="s3QiVisit" ${here ? '' : 'disabled'}>登门拜访齐云霄 · 结个交情（耗 1 日）</button>`;
+    } else {
+      const inPromise = s3.qiPromiseDay && s3.promiseOwnerUid === p.uid && !s3.arrayReturned;
+      const leftDays = s3.qiPromiseDueDay ? Math.ceil(s3.qiPromiseDueDay - S.day) : 0;
+      qiBody = `<p style="margin:6px 0;font-size:13px;line-height:1.8;color:#3d4a44;">齐云霄为人爽直，在炼器炉旁给你斟了杯灵茶。言谈间他吐露心事：他有一位姓辛的红颜知己身怀罕见的<b>「龙吟之体」</b>——资质极盛却福薄命短，若不寻到续命灵药或古方，恐怕熬不过而立之年。他这些年拼命开炉赚钱、四处求方，大半都是为了替辛姑娘续命。</p>
+        <div style="font-size:11.5px;color:#7a6f60;margin-bottom:8px;">（你们之间谈及的辛姑娘只属齐氏交情线：她知道秘辛、通医理，但你与她尚无深交，也无须替她立什么远期药炉之约。）</div>`;
+      if (inPromise) {
+        const ready = S.day >= s3.qiPromiseDueDay;
+        qiBody += `<div style="padding:10px 12px;border-radius:6px;background:${ready ? '#eaf5ee' : '#fbf6ea'};border:1px solid ${ready ? '#9ec9ae' : '#dfc896'};margin-bottom:8px;">
+          <b style="color:${ready ? '#235a3a' : '#7a5518'};">五年之约已立 · ${ready ? '约期已满，改进阵已炼成！' : '尚余约 ' + leftDays + ' 日满五年之期'}</b>
+          <div style="font-size:12px;color:#5b544a;margin:5px 0;">立约之日：越历第 ${Math.floor(s3.qiPromiseDay / 365)} 年（第 ${s3.qiPromiseDay} 天） · 心誓已记入「手札手书 → 信物与承诺」的「江湖承诺与心誓」</div>
+          <button class="btn ${ready ? 'zhu' : ''}" data-fact="s3QiCollect" ${here ? '' : 'disabled'}>${ready ? '赴齐氏铺面践约取阵（耗 2 日）' : '登门询问改阵进度（不足五年不可取成品）'}</button>
+        </div>`;
+      } else if (s3.arrayReturned && s3.arrayReturnedDay != null) {
+        qiBody += `<div style="padding:9px 12px;border-radius:6px;background:#eaf5ee;border:1px solid #a7d1b7;font-size:12.5px;color:#235a3a;margin-bottom:8px;">【已践诺】你与齐云霄的五年之约已经了结，改进后的颠倒五行阵早已到手。齐氏铺面的人情一直还在。</div>`;
+      } else {
+        const hasRaw = Sref().countItem(p, 'array_wuxing') > 0;
+        qiBody += `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          ${hasRaw ? '<button class="btn zhu" data-fact="s3QiEntrust" ' + (here ? '' : 'disabled') + '>将残阵托付齐云霄改良 · 立五年之约（耗 2 日）</button>' : '<span style="font-size:12.5px;color:#7a5b2a;background:#faf3df;border:1px solid #e6d3a4;padding:7px 10px;border-radius:5px;">五年之约须以一套「残缺颠倒五行阵」作底托他改良（先去上方秘店换得残阵再来立约）</span>'}
+          ${s3.qiHerbHelped ? '<span style="font-size:12px;color:#2f6d3f;padding:7px 4px;">✓ 你赠药帮过他寻药的燃眉之急，齐云霄记你这份人情</span>' : '<button class="btn-sm" data-fact="s3QiHerb" ' + (here ? '' : 'disabled') + '>赠 1 株八十年以上灵草解他的燃眉之急（耗 1 日）</button>'}
+        </div>`;
+      }
+    }
+    const qiHtml = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #b9d2c7;background:#f7fbf9;">
+      <b style="font-size:14.5px;color:#23423b;">齐氏炼器铺面 · 齐云霄与「五年之约」</b>
+      ${qiBody}
+    </div>`;
+
+    // 4. 外街傀儡匠茶摊 · 千竹教风声（林少主与大衍决）
+    let linHtmlInner = '';
+    if (s3.linStep === 0) {
+      const soon = S.day >= s3.T_E033 - 120;
+      linHtmlInner = `<p style="margin:6px 0;font-size:13px;line-height:1.8;">坊市西角旧茶摊上坐着位满手老茧的独臂傀儡匠，喝高了就念叨「千竹教内乱、前任教主留下的《大衍决》分神御傀秘典」。看茶摊眼色，那位元武国傀儡一脉的大少「林少主」（林师兄，并非什么叶姓散修）正带着灵石在暗中物色年轻修士的躯壳与傀儡。</p>
+        <button class="btn-sm ${soon ? 'zhu' : ''}" data-fact="s3LinIntro" ${here ? '' : 'disabled'}>${soon ? '请老傀儡匠喝一壶灵茶，细问千竹教内情（耗 1 日）' : '与老傀儡匠攀谈千竹教渊源（耗 1 日 · 核心风声尚未到爆发期）'}</button>`;
+    } else if (!s3.linKilled) {
+      const cool = s3.linCooldownUntil && S.day < s3.linCooldownUntil;
+      const maxP = S3.maxPuppets(S), owned = (p.inv || []).filter(it => it.id === 'puppet_beast' && (it.durability == null ? 100 : it.durability) >= 25).length;
+      const useP = Math.min(s3.battlePuppets || 0, maxP);
+      const dsCount = Sref().countItem(p, 'talisman_dingshen');
+      linHtmlInner = `<p style="margin:6px 0;font-size:13px;line-height:1.8;">千竹教内情已经摸清：前任教主嫡子<b>林少主</b>（筑基初期，随身一具主力傀儡与傀儡兽群，最擅在交手中<b>强行侵入神识、行夺舍夺躯之实</b>，不是叶姓路人）借「传授傀儡秘法」之名广邀修士赴城外废庄。</p>
+        <div style="font-size:12.5px;line-height:1.75;color:#4a443c;background:#fffdf8;border:1px solid #e4dac4;padding:8px 10px;border-radius:5px;margin:7px 0;">
+          你的分神驱傀上限：<b>${maxP}</b> 具（${p.dayanJue && p.dayanJue.intro ? '已通《大衍决》分神御傀心法' : '未修《大衍决》前神识只够精细驱动 1 具'}，受神识 ${p.spiritSense || 0} 影响） · 背包可出战完好傀儡 <b>${owned}</b> 具<br>
+          本次出战携带：<b style="color:#a63a2b;">${useP}</b> 具（每具驱动耗灵石 2 块，战后机关磨损折损耐久） · 定神符护神：<b>${dsCount > 0 ? '有 ' + dsCount + ' 张，赴局自动扣 1 张护住识海' : '无（遭遇摄魂迷识会吃暗亏）'}</b>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center;">
+          <span style="font-size:12px;color:#5b544a;">出战带傀儡：</span>
+          ${[0, 1, 2, 3].map(n => `<button class="btn-sm ${n === useP ? 'zhu' : ''}" data-fact="s3LinSetPuppets" data-n="${n}">${n} 具${n > maxP ? '（超上限不可选）' : ''}</button>`).join('')}
+          <button class="btn-sm" data-fact="s3RepairPuppets" data-back="tianxing" style="margin-left:4px;">修补受损傀儡（耗铁精灵石）</button>
+        </div>
+        ${cool ? `<div style="font-size:12.5px;color:#a63a2b;margin-bottom:6px;">刚交过手各自退走，林少主伤势未愈躲在暗处（尚余约 ${Math.ceil(s3.linCooldownUntil - S.day)} 日可再查其踪迹）。</div>` : `<div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn zhu" data-fact="s3LinGo" data-mode="careful" ${here ? '' : 'disabled'}>约在城外松林开阔处赴局 · 稳扎稳打（生死斗）</button>
+          <button class="btn-sm" data-fact="s3LinGo" data-mode="trap" ${here ? '' : 'disabled'}>直入废庄探其老巢 · 凶险自担（开局易陷迷魂阵）</button>
+        </div>`}`;
+    } else {
+      const l = S.people.npc_lin_shaozhu;
+      const left20 = Math.max(0, 20 - (S.day - (s3.linDeathDay || S.day)));
+      const stillOnRemains = (l && Sref().countItem(l, 'book_dayan') > 0) || (S.graves || []).some(g => g.personUid === 'npc_lin_shaozhu' && (g.buriedItems || []).some(x => x.id === 'book_dayan'));
+      linHtmlInner = `<div style="font-size:13px;color:#235a3a;font-weight:700;margin-bottom:6px;">城外一战已了 · 林少主伏诛（千竹教夺舍邪局告破）</div>`;
+      if (!Sref().countItem(p, 'book_dayan') && s3.dayanLost) {
+        linHtmlInner += `<p style="font-size:12.5px;color:#8a3a2b;line-height:1.8;">当年未能在二十日之内细搜玄铁暗袋，古玉简灵纹已随遗骸阴湿磨灭散佚于世间——这一世再无缘得《大衍决》原篇，不可重来。</p>`;
+      } else if (!Sref().countItem(p, 'book_dayan') && stillOnRemains && S.day - (s3.linDeathDay || S.day) <= 20) {
+        linHtmlInner += `<div style="padding:9px 11px;border:1px solid #d59a86;background:#fdf3ef;border-radius:6px;margin-bottom:8px;">
+          <b style="font-size:13px;color:#9c2f22;">贴身玄铁暗袋还没搜净！（剩余约 ${left20} 日）</b>
+          <p style="font-size:12px;color:#6b4a3d;margin:4px 0 7px;line-height:1.7;">林少主真正的命根子《大衍决》古玉简缝在贴身内衬夹层里。若方才只拿了明面腰包或匆忙离场，二十日之内赶回天星宗废庄还能取回；拖过二十日，玉简将彻底散佚。</p>
+          <button class="btn zhu" data-fact="s3RecoverDayan" ${here ? '' : 'disabled'}>立即重返废庄搜取《大衍决》（耗 1 日）</button>
+        </div>`;
+      }
+    }
+    const linCard = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid ${s3.linKilled ? '#b7d5c4' : '#dfb5a8'};background:${s3.linKilled ? '#f5faf7' : '#fffaf7'};">
+      <b style="font-size:14.5px;color:${s3.linKilled ? '#235a3a' : '#7a2e22'};">外街傀儡匠茶摊 · 千竹教与《大衍决》</b>
+      <div style="margin-top:4px;">${linHtmlInner}</div>
+    </div>`;
+
+    // 5. 大衍决参研与副本誊抄（持有玉简或已入门才显示）
+    let dayanCard = '';
+    const hasOrig = Sref().countItem(p, 'book_dayan') > 0, hasCopy = Sref().countItem(p, 'book_dayan_copy') > 0;
+    if (hasOrig || hasCopy || (p.dayanJue && p.dayanJue.intro)) {
+      const reviews = s3.dayanReviews || 0;
+      dayanCard = `<div class="card" style="padding:13px 14px;margin-bottom:6px;border:1px solid #c2ceda;background:#f7fafd;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><b style="font-size:14.5px;color:#243b53;">《大衍决》玉简 · 分神御傀参研</b><span style="font-size:12px;color:#4b6584;">当前神识 ${p.spiritSense || 0} · 可驱傀儡上限 ${S3.maxPuppets(S)} 具</span></div>
+        <p style="font-size:12.5px;line-height:1.8;color:#4a5568;margin:6px 0;">原玉简内烙有前人神识行功韵律，首次参悟耗 8 日（手抄副本无烙印须苦推 14 日）；入门后温习最多再精磨 3 次（每次 4 日、神识 +1）。神识达到 44 即可同驭 3 具傀儡。抄一份副本耗灵石 4 块、12 日功夫——副本可留作传家或赠人，但<b>副本不能再拿来做母本复印</b>。</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sm ${(hasOrig || hasCopy) ? 'zhu' : ''}" data-fact="s3StudyDayan">参研 / 温习分神御傀法门</button>
+          ${hasOrig ? '<button class="btn-sm" data-fact="s3CopyDayan">誊抄一份《大衍决》副本（耗 4 灵石、12 日）</button>' : ''}
+        </div>
+      </div>`;
+    }
+    return marketHtml + bidHtml + qiHtml + linCard + dayanCard;
+  }
+
+  function s3HerbCountClient(p, minAge, idFilter) {
+    let n = 0;
+    (p.inv || []).forEach(it => {
+      const def = FRX.Data.Items[it.id];
+      if (!def || def.cat !== 'herb') return;
+      if (idFilter && it.id !== idFilter) return;
+      if ((it.ageYears || 0) >= minAge) n += (it.count || 1);
+    });
+    return n;
+  }
+
+  function s3EstateTabHtml(S) {
+    const E = esc, S3 = FRX.Engine.CanonTrack.S3, s3 = S3.ensure(S), p = me(S);
+    S3.sync(S);
+    const info = S3.caveInfo(S);
+    const isHF = p.sectId === 'huangfeng';
+
+    if (!info.opened || !info.isMine) {
+      return `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #c9b88f;background:#fbf8ef;">
+        <b style="font-size:15px;color:#4a3b20;">第一条路：师门受赐（黄枫谷后脉灵眼泉）</b>
+        <p style="font-size:13px;line-height:1.8;color:#4a443c;margin:7px 0;">原著韩立筑基后与李化元正式坐谈，孝敬两株灵草给师娘调养治病，定下师徒名分，受赐后脉一处灵眼之泉开辟洞府——顺带结下师娘治病的人情（日后求金页有大用）。</p>
+        <div style="font-size:12.5px;color:#5b544a;margin-bottom:8px;">状态：${s3.liTalkDone ? '<b style="color:#2f6d3f;">已与李化元谈过师徒名分</b>' : '尚未正式会谈'} · 师娘救命恩情：<b>${s3.madamFavor >= 1 ? '已结下（师娘记你一份人情）' : '未结'}</b> · 当前位置：${E((FRX.Data.Nodes[p.location] || {}).name || p.location)}</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          ${!s3.liTalkDone ? `<button class="btn-sm zhu" data-fact="s3LiTalk" data-offer="1" ${p.location === 'huangfeng' ? '' : 'disabled'}>携两株 3～60 年灵草孝敬师娘 · 会谈领名分（耗 2 日）</button>
+          <button class="btn-sm" data-fact="s3LiTalk" data-offer="0" ${p.location === 'huangfeng' ? '' : 'disabled'}>不献药，只按门规叙师徒名分（耗 2 日）</button>` : ''}
+          ${s3.liTalkDone && isHF ? `<button class="btn zhu" data-fact="s3OpenCave" data-mode="grant" ${p.location === 'huangfeng' && p.realm === '筑基' ? '' : 'disabled'}>受师门赐泉 · 在太岳后脉开府（须筑基，耗 7 日）</button>` : ''}
+        </div>
+      </div>
+      <div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #c6d8ce;background:#f5faf8;">
+        <b style="font-size:15px;color:#23423b;">第二条路：天星宗城外自购灵眼泉地（散修或别派筑基皆可）</b>
+        <p style="font-size:13px;line-height:1.8;color:#4a443c;margin:7px 0;">天星宗牙行在元武国城郊挂牌出售一处小灵眼泉山场。价格灵石 <b>110 块</b>（另含开山引泉杂费），开辟后自带<b>两畦私人灵田</b>，初始灵气 2.0（后脉师门赐泉初始灵气 2.1）。</p>
+        <button class="btn zhu" data-fact="s3OpenCave" data-mode="buy" ${p.location === 'tianxing' && p.realm === '筑基' ? '' : 'disabled'}>在天星宗购地开辟（须人在天星宗且已筑基，耗 7 日）</button>
+        ${p.location !== 'tianxing' ? '<div style="margin-top:8px;"><button class="btn-sm" data-fact="s3GoTravelTX">摊开舆图去天星宗 ›</button></div>' : ''}
+      </div>`;
+    }
+
+    const atCave = info.atCave;
+    const c = s3.cave;
+    const nextLvCost = c.expandLv === 1 ? '灵石 30 块 + 铁精 4 块' : (c.expandLv === 2 ? '灵石 55 块 + 铁精 8 块' : '已满级');
+    const cavePlots = S.plots.map((pl, i) => ({ pl, i })).filter(x => x.pl.where === 'cave');
+    const fieldSummary = cavePlots.map(({ pl }) => {
+      const h = pl.herbId ? FRX.Data.Items[pl.herbId] : null;
+      return `<span style="display:inline-block;margin:2px 8px 2px 0;padding:3px 9px;border-radius:4px;background:${h ? '#e8f3ec' : '#f0ece3'};font-size:12px;">${E(pl.name)}：${h ? E(h.name) + ' · 约 ' + (Math.floor((pl.ageDays || 0) / 36.5) / 10) + ' 年药龄' : '空畦待种'}</span>`;
+    }).join('');
+
+    const cultCard = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #b9d2c7;background:#f7fbf9;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"><b style="font-size:14.5px;color:#23423b;">灵泉静修与洞府田亩</b><span style="font-size:12.5px;color:#4a6256;">灵气浓度 <b>${info.qi}</b> · 隐蔽 <b>${info.secrecy}</b>/${info.secrecyCap} · 护府防御 <b>${info.defense}</b></span></div>
+      <div style="font-size:12.5px;color:#4a443c;margin:7px 0;line-height:1.8;">筑基修士吐纳重在温养液化真元（非炼气期冲层丹药可替代），灵眼之泉聚来的灵气浓度远高于寻常客房，闭关涨真元更快。目前可扩充灵田至 <b>${info.maxPlots}</b> 畦（上限 4 畦）。</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="btn-sm zhu" data-fact="s3CaveCult" data-days="7" ${atCave ? '' : 'disabled'}>灵泉闭关 7 日</button>
+        <button class="btn-sm zhu" data-fact="s3CaveCult" data-days="30" ${atCave ? '' : 'disabled'}>灵泉闭关 1 月（30 日）</button>
+        <button class="btn-sm" data-fact="s3CaveCult" data-days="90" ${atCave ? '' : 'disabled'}>闭关 3 月（90 日）</button>
+        <button class="btn-sm" data-fact="s3CaveCult" data-days="365" ${atCave ? '' : 'disabled'}>闭关一年（365 日）</button>
+      </div>
+      <div style="margin-bottom:6px;">${fieldSummary}</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;">
+        <button class="btn-sm zhu" data-fact="s3OpenCaveFarm">进洞府灵田下种 / 浇水 / 滴绿液 ›</button>
+        ${info.expandLv < 3 ? `<button class="btn-sm" data-fact="s3CaveExpand" ${atCave ? '' : 'disabled'}>扩建洞府至第 ${c.expandLv + 1} 级（${nextLvCost}，耗 5 日）</button>` : '<span style="font-size:12px;color:#2f6d3f;">洞府格局已臻圆满（含炼丹静室与傀儡机枢房）</span>'}
+        <button class="btn-sm" data-fact="s3CaveTune" ${atCave ? '' : 'disabled'}>疏浚泉脉提灵气（灵石 8 块，耗 3 日）</button>
+        <button class="btn-sm" data-fact="s3CaveFortify" ${atCave ? '' : 'disabled'}>加固外围禁制提隐蔽（灵石 6 块，耗 3 日）</button>
+      </div>
+    </div>`;
+
+    // 护洞阵法与傀儡
+    const hasRaw = Sref().countItem(p, 'array_wuxing') > 0, hasV2 = Sref().countItem(p, 'array_wuxing_v2') > 0;
+    const puppetBag = (p.inv || []).filter(it => it.id === 'puppet_beast' && (it.durability == null || it.durability >= 25)).length;
+    const canFixHere = p.location === 'tianxing' || (atCave && c.expandLv >= 3);
+    const arrayCard = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;">
+      <b style="font-size:14.5px;">护洞阵法与守府傀儡</b>
+      <p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">阵具须<b>布设在洞府阵基</b>才能激发八门迷雾与护山禁制（防御 +45 / 改进阵 +75），收在背包里只是几箱法器；搬家迁洞时也得花 2 日拆阵收起，不可瞬移搬走。</p>
+      <div style="font-size:12.5px;margin:6px 0;color:#5b544a;">
+        当前阵基状态：${info.arrayImproved ? '<b style="color:#2f6d3f;">已布设【改进后的颠倒五行阵】</b>' : (info.arrayPlaced ? '<b>已布设【残缺颠倒五行阵】</b>' : '尚未布设大阵')} · 背包持有：残阵 ${hasRaw ? '1' : '0'} 件、改进阵 ${hasV2 ? '1' : '0'} 件 · 派驻守府傀儡 <b>${info.garrisonCount}</b> 具 / 行囊可出战傀儡 ${puppetBag} 具
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm zhu" data-fact="s3ArrayPlace" data-place="1" ${atCave && (hasRaw || hasV2) && !info.arrayPlaced ? '' : 'disabled'}>布设大阵护洞（耗阵眼灵石与 3 日）</button>
+        <button class="btn-sm" data-fact="s3ArrayPlace" data-place="0" ${atCave && info.arrayPlaced ? '' : 'disabled'}>拆阵收起回背包（耗 2 日）</button>
+        <button class="btn-sm" data-fact="s3Garrison" data-add="1" ${atCave && puppetBag > 0 ? '' : 'disabled'}>派 1 具傀儡守洞（不耗日常灵石）</button>
+        <button class="btn-sm" data-fact="s3Garrison" data-add="0" ${atCave && info.garrisonCount > 0 ? '' : 'disabled'}>撤回 1 具守府傀儡</button>
+        ${canFixHere ? '<button class="btn-sm" data-fact="s3RepairPuppets" data-back="estate">修补受损傀儡</button>' : ''}
+      </div>
+      <div style="font-size:11.5px;color:#7a6f60;margin-top:7px;">提示：千年灵药、大衍决副本与古方都能让洞府更富足；多备几具傀儡可去「天星宗与秘店」页签炼器长街。</div>
+    </div>`;
+
+    // 雷万鹤古方与于坤交游
+    let leiInner = '';
+    if (!s3.leiFormulaKnown) {
+      leiInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">${S.day >= S3.T_E034_OPEN ? '越历十六年春后，结丹修士<b>雷万鹤</b>在天星宗外一处山泽别院落脚采药（如今正在天星宗地界，可前往拜会）' : '越历十六年春后，结丹修士<b>雷万鹤</b>会在天星宗外山泽一带云游落脚（眼下尚未到现身年份，还须静候时日）'}。他手里有一张古丹方「培元古丹」——专补筑基期液化真元，远胜寻常养气丹药。雷万鹤脾气古怪，不要银钱，只认<b>一贴六十年以上的好灵草</b>（或厚礼灵石）。</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s3LeiTrade" data-mode="herb" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>献 1 株六十年以上灵草求古方（耗 4 日）</button>
+          <button class="btn-sm" data-fact="s3LeiTrade" data-mode="stone" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>厚备灵石 28 块求购古方（耗 3 日）</button>
+        </div>
+        ${S.day < S3.T_E034_OPEN || p.location !== 'tianxing' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:6px;">开启条件：越历十六年春之后且人在天星宗坊市（可先在洞府修炼或远行前往）。</div>' : ''}`;
+    } else {
+      const lsNow = Sref().countItem(p, 'pill_peiyuan');
+      const herbs60 = s3HerbCountClient(p, 3, null);
+      leiInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">雷万鹤的培元古方已在你手（他给的方子分量苛刻，只在你自家洞府引灵泉水温火慢炼才压得住药性；这门独门古方单开一炉，不占岳麓殿三味基础丹方炉位）。</p>
+        <div style="font-size:12px;color:#5b544a;margin-bottom:7px;">背包：培元古丹 <b>${lsNow}</b> 粒 · ≥3 年灵草约 ${herbs60} 株（一炉需 2 株 ≥3 年灵草 + 灵石 2 块）</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s3BrewPeiyuan" ${atCave ? '' : 'disabled'}>洞府开炉炼一炉培元古丹（耗 2 日）</button>
+          ${lsNow > 0 ? `<button class="btn-sm" data-fact="s3TakePeiyuan">服 1 粒培元古丹温养真元</button>` : ''}
+        </div>`;
+    }
+    const yuHere = p.location === 'huangfeng';
+    const yuInner = `<div style="border-top:1px dashed #d8ccb4;margin-top:10px;padding-top:9px;">
+      <b style="font-size:13px;color:#4a3f2a;">同门交游 · 于坤（黄枫谷画符好手）</b>
+      <p style="font-size:12px;line-height:1.75;color:#5b544a;margin:5px 0;">于坤与李化元同脉相熟，最擅成批绘制火弹符。与他交好论道能听闻李师娘与李化元藏室书页的掌故；若你在黄枫谷山门，也可以请他教你走笔成批制符。</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="btn-sm" data-fact="s3YuKun" data-mode="talk" ${yuHere ? '' : 'disabled'}>回黄枫谷与于坤论道叙话（耗 1 日）</button>
+        <button class="btn-sm" data-fact="s3YuKun" data-mode="talisman" ${yuHere ? '' : 'disabled'}>在于坤指点下成批制符（耗灵石 3 块、1 日）</button>
+      </div>
+      ${yuHere ? '' : '<div style="font-size:11.5px;color:#8a6a3a;margin-top:4px;">于坤在黄枫谷山门，须人回黄枫谷才能相见。</div>'}
+    </div>`;
+
+    // 金页与三转重元功
+    const goldInBag = Sref().countItem(p, 'item_jinshu') > 0;
+    const yinInBag = Sref().countItem(p, 'item_yinshu') > 0;
+    const sz = p.sanZhuan || null;
+    let goldInner = '';
+    if (!s3.goldPageObtained && !goldInBag) {
+      goldInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">你想起早年在血色禁地接触过一页古篆银页残纸。李化元藏室第三格还锁着一张配套的<b>金色书页</b>——但李师伯极护内室，非正式师门名分与对师娘的救命恩情不肯轻易示人。金银两页以灵火煅合互证，才解得开上面那篇神妙的剑诀古篆。</p>
+        <div style="font-size:12px;color:#5b544a;margin-bottom:7px;">条件核对：正式会谈名分 <b>${s3.liTalkDone ? '✓' : '✗'}</b> · 师娘治病恩情 <b>${s3.madamFavor >= 1 ? '✓（已结）' : '✗（未结，须献 2 株十年以上灵草补人情）'}</b> · 金页开启年份 <b>${S.day >= S3.T_E034_OPEN ? '✓ 已到' : '未至（越历十六年春后）'}</b></div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          ${s3.madamFavor < 1 && s3.liTalkDone ? `<button class="btn-sm zhu" data-fact="s3GoldPage" data-extra="1" ${p.location === 'huangfeng' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>补献 2 株十年灵草结师娘人情并求金页（耗 2 日）</button>` : `<button class="btn zhu" data-fact="s3GoldPage" data-extra="0" ${p.location === 'huangfeng' && s3.liTalkDone && s3.madamFavor >= 1 && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>向李化元求入藏室取金色书页（耗 2 日）</button>`}
+        </div>
+        ${p.location !== 'huangfeng' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:5px;">李化元藏室在黄枫谷，须回山门求见。</div>' : ''}`;
+    } else if (!sz || !sz.known) {
+      goldInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">金色书页已归你所有。眼下背包中：金色书页 <b>${goldInBag ? '✓ 有' : '✗ 不在身上'}</b> · 银色书页 <b>${yinInBag ? '✓ 有' : '✗ 不在身上'}</b>（银页早年出自血色禁地古禁秘宝，若当年没拿到，须查清去向寻回）。</p>
+        <button class="btn zhu" data-fact="s3MergeJinYin" ${goldInBag && yinInBag ? '' : 'disabled'}>以灵火煅银页、金银对照解古篆（须两页俱在背包，耗 5 日）</button>`;
+    } else {
+      goldInner = `<div style="font-size:13px;color:#235a3a;font-weight:700;margin-bottom:5px;">《三转重元功》古篆口诀已解明（功法已参透 · 尚未散功重修）</div>
+        <p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">金银两页合璧后露出的古篆名篇正是<b>三转重元功</b>：散功重修、压缩真元以换结丹大道更近一步的霸道法门——但文中「先自散一身修为、重修三轮」的代价凶险万分。你如今好不容易才踏上筑基路，只把这门功诀牢牢记在心中（或日后到后期再图），眼下参研透它的利弊，<b>绝不会当场自废功力跌境</b>。</p>
+        <div style="font-size:12.5px;color:${sz.intent ? '#2f5d50' : '#7a5518'};margin-bottom:7px;">当前状态：${sz.intent ? '已参透功法利害与关窍，暗存将来重修之意（真元温养效率微有增益）' : '口诀已明，尚未专门闭关推演其中凶险'}</div>
+        ${sz.intent ? '' : `<button class="btn-sm zhu" data-fact="s3PonderSanZhuan" ${atCave ? '' : 'disabled'}>在灵泉静室推演十日益处与凶险（耗 10 日 · 不散功）</button>`}
+        ${sz.intent && !atCave ? '<div style="font-size:11.5px;color:#5b544a;">（参研已完成，不限制地点；未参研前的闭关推演须回洞府静室。）</div>' : ''}`;
+    }
+    const goldCard = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #cbbd93;background:#fdfaf1;">
+      <b style="font-size:14.5px;color:#54421b;">藏室古篆 · 金色书页与「三转重元功」</b>
+      ${goldInner}
+    </div>`;
+
+    const bottomBar = !atCave ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;"><button class="btn-sm zhu" data-fact="s3GoToOwnCave">点我摊舆图回洞府地界 ›</button></div>` : '';
+    return cultCard + arrayCard + `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;">${leiInner}${yuInner}</div>` + goldCard + bottomBar;
+  }
+
+  function finishS3Result(S, r, ctx, reopenTab) {
+    if (!r) return;
+    if (r.combat) {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      if (ctx.refresh) ctx.refresh();
+      return;
+    }
+    if (r.ok && r.days > 0) {
+      const p0 = me(S);
+      const expBefore = p0 ? (p0.exp || 0) : 0;
+      if (r.cultEnvQi) Clock().advanceDays(S, r.days, { mode: 'cultivate', envQi: r.cultEnvQi, autoPill: false });
+      else Clock().advanceDays(S, r.days, {});
+      if (FRX.Engine.CanonTrack.S3.afterTimePass) FRX.Engine.CanonTrack.S3.afterTimePass(S);
+      let extra = '';
+      if (r.cultEnvQi) {
+        const gain = Math.max(0, (me(S).exp || 0) - expBefore);
+        extra = '（本次吐纳真元 +' + Math.round(gain) + '）';
+      }
+      if (ctx.toast) ctx.toast((r.msg || '已办妥。') + extra);
+      if (ctx.afterAdvance) ctx.afterAdvance();
+    } else if (ctx.toast) {
+      ctx.toast(r.msg || '眼下办不成此事。');
+    }
+    if (reopenTab && ctx.openDrawer) ctx.openDrawer('sectLife', { tab: reopenTab });
+    else if (ctx.refreshDrawer) ctx.refreshDrawer();
+    if (ctx.refresh) ctx.refresh();
+  }
+
+  function handleS3Fact(S, fact, el, ctx) {
+    const S3 = FRX.Engine.CanonTrack.S3;
+    if (!S3) return;
+    const ds = (el && el.dataset) || {};
+    if (fact === 's3GoTravelTX') {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      if (ctx.switchTab) ctx.switchTab('map');
+      if (ctx.toast) ctx.toast('已为你摊开山河舆图——点选「天星宗坊市」节点，即可选御器乘风（筑基可乘器疾行）或陆路跨州前往。');
+      if (ctx.refresh) ctx.refresh();
+      return;
+    }
+    if (fact === 's3GoToOwnCave') {
+      const info = S3.caveInfo(S);
+      const nodeId = info && info.node ? info.node : 'huangfeng';
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      goMapNode(ctx, nodeId);
+      if (ctx.toast) ctx.toast('已在舆图上为你标出洞府所在节点，点选节点即可择路返程。');
+      return;
+    }
+    if (fact === 's3OpenCaveFarm' || fact === 's3OpenCaveTab') {
+      if (fact === 's3OpenCaveFarm') { if (ctx.openDrawer) ctx.openDrawer('farm', { scope: 'cave' }); return; }
+      if (ctx.openDrawer) ctx.openDrawer('sectLife', { tab: 'estate' });
+      return;
+    }
+    let r = null, tab = 'tianxing';
+    switch (fact) {
+      case 's3BuyTX': r = S3.buyTX(S, ds.id || '', Number(ds.qty || 1)); tab = 'tianxing'; break;
+      case 's3BidArray': r = S3.bidSecretArray(S, ds.mode || 'cash'); tab = 'tianxing'; break;
+      case 's3QiVisit': r = S3.qiVisit(S); tab = 'tianxing'; break;
+      case 's3QiEntrust': r = S3.qiEntrust(S); tab = 'tianxing'; break;
+      case 's3QiCollect': r = S3.qiCollect(S); tab = 'tianxing'; break;
+      case 's3QiHerb': r = S3.qiGiveHerb(S); tab = 'tianxing'; break;
+      case 's3LinIntro': r = S3.smithIntro(S); tab = 'tianxing'; break;
+      case 's3LinSetPuppets': r = S3.linSetPuppets(S, Number(ds.n || 0)); tab = 'tianxing'; break;
+      case 's3LinGo': r = S3.linFight(S, ds.mode || 'careful'); tab = 'tianxing'; break;
+      case 's3RecoverDayan': r = S3.recoverDayan(S); tab = 'tianxing'; break;
+      case 's3StudyDayan': r = S3.studyDayan(S); tab = 'tianxing'; break;
+      case 's3CopyDayan': r = S3.copyDayan(S); tab = 'tianxing'; break;
+      case 's3LiTalk': r = S3.liTalk(S, ds.offer !== '0'); tab = 'estate'; break;
+      case 's3OpenCave': r = S3.openLingCave(S, ds.mode || 'grant'); tab = 'estate'; break;
+      case 's3CaveExpand': r = S3.expandCave(S); tab = 'estate'; break;
+      case 's3CaveTune': r = S3.tuneSpring(S); tab = 'estate'; break;
+      case 's3CaveFortify': r = S3.fortifyCave(S); tab = 'estate'; break;
+      case 's3CaveCult': r = S3.caveMeditate(S, Number(ds.days || 30)); tab = 'estate'; break;
+      case 's3ArrayPlace': r = S3.arrayPlace(S, ds.place !== '0'); tab = 'estate'; break;
+      case 's3Garrison': r = S3.garrisonPuppet(S, ds.add !== '0'); tab = 'estate'; break;
+      case 's3RepairPuppets': r = S3.repairPuppets(S); tab = ds.back === 'estate' ? 'estate' : 'tianxing'; break;
+      case 's3LeiTrade': r = S3.leiTrade(S, ds.mode || 'herb'); tab = 'estate'; break;
+      case 's3BrewPeiyuan': r = S3.brewPeiyuan(S); tab = 'estate'; break;
+      case 's3TakePeiyuan': {
+        const tp = Laws().takePill(S, me(S), 'pill_peiyuan');
+        finishS3Result(S, tp, ctx, 'estate');
+        return;
+      }
+      case 's3YuKun': r = S3.yuKunInteract(S, ds.mode || 'talk'); tab = 'estate'; break;
+      case 's3GoldPage': r = S3.requestGoldPage(S, ds.extra === '1'); tab = 'estate'; break;
+      case 's3MergeJinYin': r = S3.mergeJinYin(S); tab = 'estate'; break;
+      case 's3PonderSanZhuan': r = S3.ponderSanZhuan(S); tab = 'estate'; break;
+      default:
+        if (ctx.toast) ctx.toast('这处规矩眼下还没谱。');
+        return;
+    }
+    finishS3Result(S, r, ctx, tab);
+  }
+
   FRX.UIScene.offerAscendAvailable = function (S) {
     const mp = me(S);
     const holdsTok = !!(S.world.shenxianLing && S.world.shenxianLing.ownerId === mp.uid);
     return !!((S.flags.shenxianClearedForAscend || holdsTok) && !mp.dead && mp.sectId !== 'huangfeng');
   };
   FRX.UIScene.goMapNode = goMapNode;
+  FRX.UIScene.s3TianxingTabHtml = s3TianxingTabHtml;
+  FRX.UIScene.s3EstateTabHtml = s3EstateTabHtml;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -143,7 +143,7 @@
     const isWindup = st.foeWindup === 1;
     const fbItem = FRX.Engine.Laws.findFubao(me);
     const actions = [
-      { key: 'strike', label: me.layer >= 2 ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏') },
+      { key: 'strike', label: (me.layer >= 2 || me.realm === '筑基') ? '施展法术/功法抢攻' : '挥动兵刃近身抢攻', sub: isWindup ? '【抢攻打断】趁其气机汇聚未稳全力猛攻，伤害越高越容易打断他的杀招' : (me.realm === '筑基' ? '耗少量液化真元催发青元剑芒（约14点）' : (me.layer >= 2 ? '消耗少量真元激发火弹术' : '凭武技与短兵贴身相搏')) },
       { key: 'martial', label: '近身搏杀 · 施展所学武艺', sub: isWindup ? '【贴身破势】刀剑拳脚贴身抢攻，武艺路数利于打断对方蓄势' : '耗体力不耗真元：刀剑拳脚直取破绽，若练过眨眼剑法/缠丝手/罗烟步各有奇效' },
       { key: 'poison', label: '暗器毒粉招呼', sub: '耗背包里的透骨针/袖箭或毒粉，可迷眼阻敌' },
       isWindup
@@ -557,6 +557,7 @@
         if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
         if (it.batch) extraMeta.batch = it.batch;
         if (it.sealed != null) extraMeta.sealed = it.sealed;
+        if (it.durability != null) extraMeta.durability = it.durability;
         Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
         names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
       });

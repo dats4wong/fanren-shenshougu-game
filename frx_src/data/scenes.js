@@ -40,6 +40,11 @@
       id: 'huangfeng', name: '黄枫谷', sub: '建州西部太岳山脉 · 越国七派', x: 878, y: 146, qi: 1.38,
       faction: '黄枫谷', region: 'jianzhou', kind: 'sect',
       desc: '建州太岳山脉深处的仙家福地，牌楼高耸入云，山腰殿阁错落。谷内岳麓殿藏典籍丹方、地肺之火常年不熄，百药园梯田灵药成片；谷外坊市万宝楼与归途山林亦人来人往。'
+    },
+    tianxing: {
+      id: 'tianxing', name: '天星宗坊市', sub: '元武国南境 · 炼器傀儡与秘店', x: 235, y: 96, qi: 1.35,
+      faction: '天星宗仙门治下坊城', shortFaction: '天星宗坊市', region: 'yuanwu', kind: 'town',
+      desc: '元武国南境依附天星宗而生的繁华仙坊，炼器作坊与机关傀儡铺子沿街林立，古方符箓、奇虫灵材一应俱全；深巷秘店时不时有罕见古物竞卖。'
     }
   };
 
@@ -53,7 +58,9 @@
     // 跨州商道：镜州—岚州商队单程约 12 天、盘缠约 40 两；岚州境内嘉元城往太南约 4 天；举荐队伍太南赴建州黄枫谷约 18 天
     { a: 'caimen', b: 'taiNan', walkDays: 12, longHaul: true, cartDays: 12, cartCoin: 40, walkCoin: 24, flyDays: 4, flyCoin: 3 },
     { a: 'taiNan', b: 'huangfeng', walkDays: 18, longHaul: true, cartDays: 18, cartCoin: 40, walkCoin: 32, flyDays: 6, flyCoin: 3 },
-    { a: 'jiayuan', b: 'taiNan', walkDays: 4, cartDays: 4, cartCoin: 12 }
+    { a: 'jiayuan', b: 'taiNan', walkDays: 4, cartDays: 4, cartCoin: 12 },
+    { a: 'huangfeng', b: 'tianxing', walkDays: 26, longHaul: true, cartDays: 26, cartCoin: 45, walkCoin: 30, flyDays: 7, flyCoin: 4 },
+    { a: 'taiNan', b: 'tianxing', walkDays: 22, longHaul: true, cartDays: 22, cartCoin: 40, walkCoin: 26, flyDays: 6, flyCoin: 3 }
   ];
 
   function findPath(fromId, toId) {
@@ -154,6 +161,21 @@
     battlefield: { title: '彩霞山山门 · 战火纷飞', art: 'war', hotspots: [] },
     manor_night: { title: '墨府后园 · 刀光夜影', art: 'night', hotspots: [] }
   };
+
+  SCENES.tianxing = {
+    title: '天星宗坊市 · 炼器长街与秘店', art: 'town',
+    desc: '元武国南境依附天星宗而生的坊市大城，炼器作坊与傀儡铺子林立。城西深巷里时有不挂牌的秘店开竞卖会，城中齐氏炼器世家也在此经营铺面。',
+    hotspots: [
+      { id: 'tx_street', label: '炼器长街与机关兽铺', x: 24, y: 34, action: 'openSectLife', data: 'tianxing', hint: '傀儡机关兽 · 铁精 · 紫桂花老桩 · 符箓' },
+      { id: 'tx_secret', label: '深巷秘店竞卖门廊', x: 58, y: 28, action: 'openSectLife', data: 'tianxing', hint: '古阵残器竞卖会 · 以药换药或灵石竞得' },
+      { id: 'tx_qi', label: '齐氏炼器铺面', x: 80, y: 52, action: 'openSectLife', data: 'tianxing', hint: '结识齐云霄 · 五年改阵之约 · 千竹教风声' },
+      { id: 'tx_cave_dir', label: '城外灵眼山场', x: 34, y: 74, action: 'openSectLife', data: 'estate', hint: '散修筑基后购地开辟灵泉洞府的去处' },
+      { id: 'tx_road', label: '城外御器与驿道高台', x: 88, y: 84, action: 'openTravelFromHere', hint: '御器乘风或陆路跨州远行' }
+    ]
+  };
+  if (SCENES.huangfeng && !SCENES.huangfeng.hotspots.some(h => h.id === 'hf_cave')) {
+    SCENES.huangfeng.hotspots.push({ id: 'hf_cave', label: '后脉灵眼之泉洞府', x: 21, y: 56, action: 'openSectLife', data: 'estate', hint: '灵眼泉开辟洞府 · 灵泉药田 · 护府阵法与金页参研' });
+  }
 
   FRX.Data.Nodes = NODES;
   FRX.Data.Links = LINKS;

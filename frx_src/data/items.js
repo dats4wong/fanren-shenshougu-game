@@ -67,10 +67,23 @@
     book_mo_notes: { name: '墨门《青囊医方残卷》', cat: 'book', priceS: 8, desc: '墨大夫收录的医方心得，内有二十余种凡药配伍。闲暇研读可精进药理。' },
     book_sun_notes: { name: '孙药师手批《炮炙札记》', cat: 'book', priceS: 0, unsellable: true, traceItem: true, desc: '边角写满小楷批注的旧册子：“丙申秋试此法，火急三分废两炉，改温火慢煨方成，徒儿切记……”研读后成丹率提升 8%，亦可传予后人。' },
     token_mo_letter: { name: '墨大夫随身私印与亲笔信', cat: 'token', priceS: 0, desc: '墨居仁生前所用的铜私印与一封早年手书，笔迹可证。拿去嘉元城墨府，严氏认得的。' },
-    item_warm_jade: { name: '暖阳宝玉', cat: 'treasure', priceS: 0, unsellable: true, desc: '一块鸽卵大小、触手温热如暖阳初照的羊脂古玉。严氏命根嫁妆，相传唯此至阳宝玉可化尽墨门阴毒。' }
+    item_warm_jade: { name: '暖阳宝玉', cat: 'treasure', priceS: 0, unsellable: true, desc: '一块鸽卵大小、触手温热如暖阳初照的羊脂古玉。严氏命根嫁妆，相传唯此至阳宝玉可化尽墨门阴毒。' },
+  // ---- v0.9.13 灵眼之泉洞府与齐辛五年之约（E-032～E-034）实物 ----
+  puppet_beast: { name: '机关傀儡兽', cat: 'tool', priceLS: 18, desc: '天星宗炼器铺出品的兽形机关傀儡，以灵石驱动（出战每具耗灵石 2 块），受分神御傀上限约束。受损后需铁精与灵石修补；未学《大衍决》时最多稳定驱策 1 具。' },
+  mat_tiejing: { name: '铁精', cat: 'tool', priceLS: 3.5, desc: '百炼精铁凝出的铁精锭，机关傀儡修补、洞府石室扩建与护府禁制固基都离不开它。' },
+  seed_zigui: { name: '紫桂花老桩', cat: 'seed', priceLS: 6, herbId: 'herb_zigui', isSpirit: true, growBaseYears: 30, desc: '结灵紫桂花的数十年老桩苗，须栽在灵田之中。药龄随岁月增长；若以小绿瓶绿液浇灌，催满千年药龄后可作秘店换药重礼。' },
+  herb_zigui: { name: '紫桂花', cat: 'herb', priceS: 0, priceLS: 9, isSpirit: true, noShop: true, desc: '紫花成串、异香凝而不散的灵药，药性醇厚温和，是炼制高阶灵丹与古方的上选佐药。满千年药龄者更是罕见难求。' },
+  array_wuxing: { name: '残缺颠倒五行阵', cat: 'tool', priceS: 0, priceLS: 0, unsellable: true, noShop: true, fireproof: true, desc: '残缺的上古五行大阵阵图、阵旗与阵盘一箱。绝非随身携带的护身符：须在固定洞府地界花灵石布阵眼，八门生克尚缺一角。元武国齐云霄或可补其残缺。' },
+  array_wuxing_v2: { name: '改进后的颠倒五行阵', cat: 'tool', priceS: 0, priceLS: 0, unsellable: true, noShop: true, fireproof: true, desc: '经齐云霄五年精研补齐生克残缺的颠倒五行大阵。仍属布地型阵法：布在洞府可大幅提升护府防御与藏形之能，搬迁须拆阵重布。' },
+  book_dayan: { name: '《大衍决》古玉简', cat: 'book', priceS: 0, priceLS: 0, unsellable: true, noShop: true, fireproof: true, desc: '千竹教分神御傀核心功法《大衍决》的古玉简，烙有原著传承神识韵律。世间仅此一枚（贴身玄铁匣封存，雷火难毁）。研读可练成分神御傀法门。' },
+  book_dayan_copy: { name: '《大衍决》手抄副本', cat: 'book', priceLS: 40, noShop: true, fireproof: true, desc: '依原玉简逐字摹写的手抄副本（不含原玉简的神识烙印，参悟入门须多花一倍时日）。抄本不能再辗转复印。' },
+  item_jinshu: { name: '金色书页', cat: 'book', priceS: 0, priceLS: 0, unsellable: true, noShop: true, fireproof: true, desc: '一页金光隐隐的古篆薄页，出自李化元藏室，与血色禁地的银色书页本是一套上下篇。非金非玉，世间仅此一页。' },
+  pill_peiyuan: { name: '培元古丹', cat: 'pill', pillType: 'peiyuan', priceLS: 0, priceS: 0, unsellable: true, noShop: true, toxic: 4, desc: '雷万鹤所授非传于坊市的古方炼成，专为筑基修士温养液化真元、疏通丹渣淤结。炼气小辈服用恐难消受猛力。' },
   };
 
   // 丹方（配比与最低年份门槛，黄紫天三主药本圈禁售凡田无种）
+
+
   const RECIPES = {
     pill_huanglong: {
       name: '黄龙丹', herbIds: ['herb_sanwu', 'herb_huanglong'], minYears: [3, 3], count: 2,
@@ -96,6 +109,9 @@
     if (!it) return String(id);
     if (id.startsWith('herb_') && entry && typeof entry.ageYears === 'number') {
       return it.name + '（' + Math.floor(entry.ageYears) + '年药龄）';
+    }
+    if (id === 'puppet_beast' && entry && typeof entry.durability === 'number') {
+      return it.name + '（完好度 ' + Math.round(entry.durability) + '%）';
     }
     return it.name;
   };

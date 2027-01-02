@@ -419,6 +419,20 @@
     // 防刷铁则：已研读通透的手批册子再次翻阅只作温习，不重复耗 6 日、不重复叠加药理属性
     if (itemId === 'book_sun_notes' && (p.alchNotesBonus || 0) >= 0.08) return { ok: false, msg: '这本《炮炙札记》你已逐页吃透，再翻也难添新得（成丹心得已记牢，无须再耗六日）。' };
     if (itemId === 'book_mo_notes' && p.hasMoBook) return { ok: false, msg: '《青囊医方残卷》里的字句你早已烂熟于心，再读只是温习，不必再耗六日。' };
+    if (itemId === 'book_dayan') {
+      const s3 = FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S3;
+      if (!s3) return { ok: false, msg: '玉简传承法门尚未整备妥当。' };
+      const r = s3.studyDayan(S);
+      if (r.ok && r.days > 0) Clock().advanceDays(S, r.days, {});
+      return { ok: r.ok, msg: r.msg };
+    }
+    if (itemId === 'item_yinshu' || itemId === 'item_jinshu') {
+      return { ok: false, msg: '这枚古篆薄页不是普通书册，不能翻两页便读懂：请到「岳麓殿地火静室」研读银色书页，或开辟灵眼洞府后到「古篆参解」处对照金银两页参研（此次翻看不耗六日）。' };
+    }
+    if (itemId !== 'book_sun_notes' && itemId !== 'book_mo_notes') {
+      const hint = itemId === 'book_qingxi' ? '《青溪笔录》可在太南谷坊市手札处摊开对照舆图细看，无须按普通医方册研读。' : '这本册子眼下只能收着作凭证参考，从字里行间读不出能立刻长进的法门（未耗你六日光阴）。';
+      return { ok: false, msg: hint };
+    }
     Clock().advanceDays(S, 6, {});
     p._lastReadBookDay = S.day;
     if (itemId === 'book_sun_notes') {
