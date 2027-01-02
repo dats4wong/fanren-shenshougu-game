@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.9 大存档与离场结算加固（超配额自动溢出 IndexedDB 大容量卷匣并支持异步读档·统一离场钩子按舞台原生结算押金/搜尸/墨宽限·清理死账本与死代码·Edge测试共享动态端口CDP底座）">v0.9.9</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.10 S0正典年历与真随机加固（修canonTrack假随机退化为阈值开关·E-046未筑基跌境公式·韩立官方年历与丹毒自律/分批自炼/13层圆满冲关·离谷行踪与在场名单一致·正典底表短码内嵌·清生僻农字与工程审计腔文案）">v0.9.10</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -938,7 +938,7 @@
             <button class="btn-ink btn-zhu" data-ui="start_travel" data-to="${sel.id}" style="padding:9px 20px;font-size:15px;">启程赶路（耗 ${calc.days} 日）</button>
           </div>`;
         })()}
-      </div>` : `<div class="scene-prose map-empty-prose">在舆图上<b>点选一处地名</b>即可查看路程、盘缠与启程方式。地图上闪烁红光的地方是正在打仗的是非之地；旗角小朱标与金圆点是你前世或此生埋下的秘密。<br><span style="color:#7d7264;font-size:13px;">当前七大仙门格局（正典）：掩月宗、黄枫谷、灵兽山、清虚门、化刀坞、天阙堡、巨剑门——它们远在越国腹地，不是你今天走两天就能摸到的门槛。魔道六宗（魔焰门、天煞宗、合欢宗、御灵宗、鬼灵门、千幻宗）则在更远的远方虎视眈眈。</span></div>`}
+      </div>` : `<div class="scene-prose map-empty-prose">在舆图上<b>点选一处地名</b>即可查看路程、盘缠与启程方式。地图上闪烁红光的地方是正在打仗的是非之地；旗角小朱标与金圆点是你前世或此生埋下的秘密。<br><span style="color:#7d7264;font-size:13px;">当前越国七大仙门格局：掩月宗、黄枫谷、灵兽山、清虚门、化刀坞、天阙堡、巨剑门——它们远在越国腹地，不是你今天走两天就能摸到的门槛。魔道六宗（魔焰门、天煞宗、合欢宗、御灵宗、鬼灵门、千幻宗）则在更远的远方虎视眈眈。</span></div>`}
     `;
   }
 
@@ -1268,7 +1268,7 @@
   function pillBatchText(S, p) {
     const z = (FRX.Engine.State && FRX.Engine.State.ensureZhujiLedger) ? FRX.Engine.State.ensureZhujiLedger(p) : null;
     if (!z) return '暂无批次记录';
-    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '待核第4粒' };
+    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '来历未明' };
     return ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => `${names[b]}余${z[b].got - z[b].used}/耗${z[b].used}`).join(' · ');
   }
   function canUseTip(S, p, itemId) {

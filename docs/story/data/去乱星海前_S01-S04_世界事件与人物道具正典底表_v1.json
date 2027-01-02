@@ -26,6 +26,7 @@
       "乌靴（起点第190章《乌靴》正名，URL https://www.qidian.com/chapter/107580/20886338/）＝道具定稿旧别称「踏云靴」，同物映射"
     ],
     "field_usage_note_2026_12_30": "执行与读取规则：引擎与新机制只读取本表结构化字段及 world_event / personal_track / npcs_ledger_note / items_flow_and_fix_note；old_detail_raw_reference_only、lock_class_old_note 与 items_ledger 中未更新的历史注记仅作旧稿回溯存档，其中可能保留已被推翻的旧句（如陈巧倩忘尘丹、凭绿煌剑、孤身遁往），严禁当作正典执行。",
+    "lock_code_short_rule": "三短码字段供引擎与内嵌表机器直读：world_lock_code（T0=纯大势锁段；normal=大势照常自走、本段非独立T0剧变锁段）、regional_lock_code（bg=背景常态无特殊区域锁窗；T1=区域事件窗/制度壳/撤离开放窗口，结果跑准备度账本）、personal_lock_code（全46段恒为 T2=个人际遇可改）。由原长句机械映射，长句保留原文不改。",
     "lock_fields_rule": "三字段独立读取：world_event_lock_class 管天下大势方向与周期壳；regional_event_lock_class 管区域事件窗开启；personal_track_lock_class 管个人际遇可改度（T2 不因大势 T0 锁死个人必死/必成）。lock_class_corrected 仅作旧标签兼容摘要。"
   },
   "official_anchors": [
@@ -270,7 +271,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-002",
@@ -292,7 +296,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-003",
@@ -314,7 +321,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-004",
@@ -336,7 +346,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-005",
@@ -358,7 +371,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-006",
@@ -380,7 +396,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-007",
@@ -402,7 +421,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-008",
@@ -424,7 +446,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-009",
@@ -446,7 +471,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-010",
@@ -468,7 +496,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-011",
@@ -490,7 +521,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-012",
@@ -512,7 +546,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-013",
@@ -534,7 +571,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-014",
@@ -556,7 +596,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-015",
@@ -578,7 +621,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-016",
@@ -600,7 +646,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-017",
@@ -622,7 +671,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-018",
@@ -644,7 +696,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-019",
@@ -666,7 +721,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-020",
@@ -688,7 +746,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-021",
@@ -710,7 +771,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-022",
@@ -732,7 +796,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-023",
@@ -754,7 +821,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-024",
@@ -776,7 +846,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-025",
@@ -798,7 +871,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-026",
@@ -820,7 +896,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "T0",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-027",
@@ -842,7 +921,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-028",
@@ -864,7 +946,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-029",
@@ -886,7 +971,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（本段默认执行主体为韩立，菡云芝半日遗忘为原著基准结果，玩家干预可改）"
+      "personal_track_lock_class": "T2-个人际遇可改（本段默认执行主体为韩立，菡云芝半日遗忘为原著基准结果，玩家干预可改）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-030",
@@ -908,7 +996,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-031",
@@ -930,7 +1021,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-032",
@@ -952,7 +1046,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-033",
@@ -974,7 +1071,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-034",
@@ -996,7 +1096,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-035",
@@ -1018,7 +1121,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-036",
@@ -1040,7 +1146,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "T0",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-037",
@@ -1062,7 +1171,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-038",
@@ -1084,7 +1196,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-039",
@@ -1106,7 +1221,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-040",
@@ -1128,7 +1246,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-041",
@@ -1150,7 +1271,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-042",
@@ -1172,7 +1296,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-区域事件窗/制度壳开启（结果跑准备度账本）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-043",
@@ -1194,7 +1321,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-044",
@@ -1216,7 +1346,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0-大势照常自走（本段非独立 T0 剧变锁段）",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "normal",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-045",
@@ -1238,7 +1371,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0",
       "regional_event_lock_class": "T1-背景常态（无特殊区域锁窗）",
-      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）"
+      "personal_track_lock_class": "T2-个人际遇可改（由准备度账本与玩家干预决定，不因大势 T0 锁死）",
+      "world_lock_code": "T0",
+      "regional_lock_code": "bg",
+      "personal_lock_code": "T2"
     },
     {
       "id": "E-046",
@@ -1260,7 +1396,10 @@
       "old_tier_tier_note": "lock_class_corrected 仅作旧标签摘要；世界分层执行以 world_event_lock_class / regional_event_lock_class / personal_track_lock_class 三字段为准。old_detail_raw_reference_only 为未校正旧摘要存档，仅供回溯严禁执行。",
       "world_event_lock_class": "T0（魔道入侵定局、七派北撤与越国易主方向锁定）",
       "regional_event_lock_class": "T1（撤离开放窗口与白池山/星尘阁/古阵地点舞台开放，结果跑准备度账本）",
-      "personal_track_lock_class": "T2（韩立是否路过救人、被吸程度、是否接受灵石补偿、是否携曲魂按时启动古阵均可由玩家干预改变）"
+      "personal_track_lock_class": "T2（韩立是否路过救人、被吸程度、是否接受灵石补偿、是否携曲魂按时启动古阵均可由玩家干预改变）",
+      "world_lock_code": "T0",
+      "regional_lock_code": "T1",
+      "personal_lock_code": "T2"
     }
   ],
   "items_ledger": [

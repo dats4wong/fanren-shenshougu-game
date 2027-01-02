@@ -113,7 +113,7 @@ function assert(cond, msg) {
       box.scrollIntoView({ block: 'center' });
       return { found: true, text: box.innerText };
     })()`);
-    assert(zhujiUi.found && zhujiUi.text.indexOf('陆师兄缴获') >= 0 && zhujiUi.text.indexOf('正典待核第4粒') >= 0, '修炼抽屉筑基明账展示「陆师兄缴获」批次与「正典待核第4粒」来源标注');
+    assert(zhujiUi.found && zhujiUi.text.indexOf('陆师兄缴获') >= 0 && zhujiUi.text.indexOf('来历未明') >= 0, '修炼抽屉筑基明账展示「陆师兄缴获」批次与「来历未明」来源标注');
     await cdp.shot('v092_01_zhuji_loot_lu_batches.png');
 
     await cdp.eval(`(() => {

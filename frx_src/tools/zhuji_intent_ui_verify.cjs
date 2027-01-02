@@ -90,7 +90,7 @@ function assert(cond, msg) {
       return { txt: box.innerText, optCount: sel ? sel.options.length : 0, selectedOpt, selVal: sel ? sel.value : null };
     })()`);
     assert(st2.optCount === 8 && st2.selVal === '8' && st2.selectedOpt.indexOf('66.9%') >= 0, '有丹时显示 1～8 粒下拉选择且默认推荐 8 粒（概率预览 66.9%）');
-    assert(st2.txt.indexOf('陆师兄缴获') >= 0 && st2.txt.indexOf('宗门/师门赐丹') >= 0 && st2.txt.indexOf('正典待核第4粒') >= 0, '修炼抽屉展示四批次明账且第 4 粒来源标注「正典待核」');
+    assert(st2.txt.indexOf('陆师兄缴获') >= 0 && st2.txt.indexOf('宗门/师门赐丹') >= 0 && st2.txt.indexOf('来历未明') >= 0, '修炼抽屉展示四批次明账且第 4 粒来源标注「来历未明」');
     await cdp.shot('v090_02_zhuji_batches_preview.png');
 
     // 3) 点「闭关三月冲击筑基」→ 出内联二次确认 → 先取消验证不扣丹
@@ -173,7 +173,7 @@ function assert(cond, msg) {
       };
     })()`);
     assert(bagSt.fFound && bagSt.disabled && bagSt.tip.indexOf('筑基期尚无炼化法宝之能，只可封存') >= 0, '行囊绿煌剑显示 disabled「封存待结丹」按钮与原典权限提示');
-    assert(bagSt.zFound && bagSt.hasGo && bagSt.zTxt.indexOf('待核第4粒') >= 0, '行囊筑基丹显示批次账（含待核第4粒）与「去静室冲关」入口');
+    assert(bagSt.zFound && bagSt.hasGo && bagSt.zTxt.indexOf('来历未明') >= 0, '行囊筑基丹显示批次账（含来历未明第4粒）与「去静室冲关」入口');
     await sleep(600);
     await cdp.shot('v090_05_bag_fabao_sealed_and_zhuji.png');
 

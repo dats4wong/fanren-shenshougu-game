@@ -20,11 +20,10 @@
 
   function Sref() { return FRX.Engine.State; }
   function Laws() { return FRX.Engine.Laws; }
-  function rng() { return FRX.Engine.Rng || FRX.Engine.RNG || null; }
+  function rng() { return FRX.Engine.rng; } // 引擎导出在小写 rng（engine/rng.js），旧读 Rng/RNG 恒 undefined 致 rndChance 退化为 p>=0.5 假随机
   function rndChance(S, p) {
-    const R = rng();
-    if (R && R.chance) return R.chance(S, p);
-    return p >= 0.5;
+    // 直接走真实随机引擎 chance(S,p)，消耗并持久化 S.rngState（读档防 SL）；引擎缺失时宁可抛错暴露也不静默退化为阈值开关
+    return rng().chance(S, p);
   }
 
   const DAY = 365;
@@ -128,7 +127,7 @@
       moveLuInventoryTo(lu, killer);
       Sref().addLifeLedger(S, killer, {
         tag: '陆师兄伏诛',
-        text: killer.name + '于黄枫谷外归途山林与陆师兄恶斗三阶段将其斩杀，缴获其本有的配额筑基丹 ' + zhujiGot + ' 粒（批次 loot_lu）、青蛟旗与符箓灵石等战利品。'
+        text: killer.name + '于黄枫谷外归途山林与陆师兄恶斗三阶段将其斩杀，缴获其本有的配额筑基丹 ' + zhujiGot + ' 粒、青蛟旗与符箓灵石等战利品。'
       });
     }
     if (killer && hl && killer.uid === hl.uid && !opts.fromPlayerOtherKiller) {
@@ -158,7 +157,7 @@
   function startNpcZhujiRetreat(S, hl) {
     if (isPlayerHanLiManual(S, hl)) return null;
     const have = Sref().countItem(hl, 'pill_zhuji');
-    if (have < 8 || hl.realm !== '炼气' || hl.layer < 10) return null;
+    if (have < 8 || hl.realm !== '炼气' || hl.layer < 13) return null; // 炼气十三层圆满方连服八粒冲筑基
     const prob = Laws().zhujiChanceEstimate(hl, 8);
     Sref().consumeZhujiBatch(hl, 8);
     Sref().ensureZhujiLedger(hl);
@@ -257,7 +256,7 @@
       if (killer.uid === hl.uid) hl.quhunBianshen = true; // 曲壳炼为身外化身随身；hasQuHun 护主机制保留
       Sref().addLifeLedger(S, killer, {
         tag: '曲魂异变反杀',
-        text: killer.name + '遭逢曲魂躯壳被御灵宗结丹修士秘法夺占之劫，一度逼供受挫，终凭预布阵法杠杆、符宝法器与多重底牌反杀占据曲魂身躯的夺舍者（非凭绿煌剑——绿煌剑乃战后缴获的无主真法宝），战后缴获绿煌剑与《天下奇虫》线索等战利品。绿煌剑内嵌原主烙印，筑基期不可炼化亦不可驱使，只能封存待结丹。曲魂躯壳已夺回并炼为随身身外化身，张铁原主意识早已泯灭不再恢复。'
+        text: killer.name + '遭逢曲魂躯壳被御灵宗结丹修士秘法夺占之劫，一度逼供受挫，终凭预布阵法、符宝法器与多重底牌反杀占据曲魂身躯的夺舍者（非凭绿煌剑——绿煌剑乃战后缴获的无主真法宝），战后缴获绿煌剑与《天下奇虫》线索等战利品。绿煌剑内嵌原主烙印，筑基期不可炼化亦不可驱使，只能封存待结丹。曲魂躯壳已夺回并炼为随身身外化身，其神魂意识依旧一片空白，未曾复醒。'
       });
       Sref().addItem(killer, 'book_qichong', 1);
       if (!c.rumorsFired.e044) {
@@ -307,8 +306,8 @@
       hl.knownLayer = 3; hl.hasHiddenLayer = false;
       // zhujiLedger（历史 got/used/attempts/fails）与背包剩余丹全部保留，不清历史账
     } else {
-      // 分叉：若尚未筑基亦被吸真元，只按炼气真实气海折损，不反向拔高到 3 层
-      hl.layer = Math.max(1, Math.min(3, (hl.layer || 3) - 2));
+      // 分叉：若尚未筑基亦被吸真元，按真实层数跌 2 层（最低保 1 层），既不反向拔高到 3 层也不把高阶炼气压到 3 层
+      hl.layer = Math.max(1, (hl.layer || 3) - 2);
       hl.subStage = subStageOf(hl.layer); hl.exp = 0;
       hl.mp = Math.min(hl.mp || 20, hl.maxMp || 60);
     }
@@ -322,7 +321,7 @@
     // 公开人生账本严格写韩立当场的假名认知，绝不点破真实身份
     Sref().addLifeLedger(S, hl, {
       tag: '归途遇险与跌境',
-      text: hl.name + '在归途卷入一场围杀，出手救下一位易容改貌、自称「南宫屏」并自称是南宫婉堂妹的女修；救治接触间被其《素女轮回功》体系下秘术《轮回真诀》吸去真元（用于补足她施展秘术后的真元亏损），修为' + (wasZhuji ? '自筑基跌回炼气三层（原著约三～四层区间，精确原句待核，本局按三层基准结算）' : '受损跌回炼气 ' + hl.layer + ' 层（非正史筑基分支，按真实层数结算）') + '。对方给出随她去掩月宗或领灵石自便的选择，韩立领了 ' + compStone + ' 块灵石补偿并未随行；此后萌生以三转重元功恢复修为之意，但尚未正式开练便先筹备抢修古传送阵。'
+      text: hl.name + '在归途卷入一场围杀，出手救下一位易容改貌、自称「南宫屏」并自称是南宫婉堂妹的女修；救治接触间被其《素女轮回功》体系下秘术《轮回真诀》吸去真元（用于补足她施展秘术后的真元亏损），修为' + (wasZhuji ? '自筑基跌回炼气三层' : '受损跌回炼气 ' + hl.layer + ' 层（气海真元亏空，修为受损）') + '。对方给出随她去掩月宗或领灵石自便的选择，韩立领了 ' + compStone + ' 块灵石补偿并未随行；此后萌生以三转重元功恢复修为之意，但尚未正式开练便先筹备抢修古传送阵。'
     });
     // 后台真相档案：仅作数据封存，UI 与公开日志不读取，直至 post_363_archive 解锁
     S.world.canonTruth.e046_nangong_screen = {
@@ -383,7 +382,7 @@
       } else {
         c.steps.e022 = true; c.steps.e022Day = S.day; c.steps.e022AwaitPlayer = false;
         hl.canonQuotas = { givenToYeLaozhe: 1, inBagFromQuota: 0 };
-        hl.canonWhereabouts = { stage: '黄枫谷百药园（后台履历）', day: S.day };
+        hl.canonWhereabouts = { stage: '黄枫谷百药园', day: S.day };
         Sref().addLifeLedger(S, hl, {
           tag: '入谷让配额',
           text: hl.name + '凭升仙令入黄枫谷，测灵时如实勘得炼气 ' + hl.layer + ' 层根底；升仙令附带的一粒筑基丹配额让给叶姓老者，换得看管百药园的差事（该配额丹未入手、不计手中筑基丹存量）。'
@@ -401,9 +400,9 @@
           c.wanbaoLou.tradedWithHanLi = true;
           c.wanbaoLou.receivedMillenniumHerbs += 2;
           Sref().addItem(hl, 'fubao_jingguangzhuan', 1, { energyPool: 100 });
-          Sref().addLifeLedger(S, hl, { tag: '坊市换符宝', text: hl.name + '赴坊市万宝楼购置试炼前保命装备，以私域培育的两株千年灵草作价，向田掌柜换得镇楼符宝「金光砖」（带 100 威能池；炼气期仅能发挥部分威能，威能耗尽即作废）。' });
+          Sref().addLifeLedger(S, hl, { tag: '坊市换符宝', text: hl.name + '赴坊市万宝楼购置试炼前保命装备，以自己暗中培育的两株千年灵草作价，向田掌柜换得镇楼符宝「金光砖」（带 100 威能池；炼气期仅能发挥部分威能，威能耗尽即作废）。' });
         } else {
-          Sref().addLifeLedger(S, hl, { tag: '坊市换符未成', text: '万宝楼田掌柜镇楼金光砖或以灵草易物条件未凑齐（灵草储备不足或符宝已流出），韩立未能换得金光砖符宝（轨迹如实分叉，不凭空赠送）。' });
+          Sref().addLifeLedger(S, hl, { tag: '坊市换符未成', text: '万宝楼镇楼符宝金光砖向来只以千年灵药易物，韩立或因囊中灵草储备不足、或因符宝已有归属，终究未能换得金光砖符宝。' });
         }
       }
     }
@@ -424,7 +423,7 @@
         if (!res.won) {
           // 韩立重伤未胜：陆师兄仍活、2 粒 loot_lu 仍留在陆师兄库存里，不补发
           hl.hp = Math.max(1, Math.round(hl.maxHp * 0.4));
-          Sref().addLifeLedger(S, hl, { tag: '恶斗未胜', text: '韩立在黄枫谷外归途遭遇陆师兄恶斗，鏖战后未能将其斩杀、重伤遁走；陆师兄本有的两粒配额筑基丹仍留在陆师兄处，韩立未获此批战利丹（实物守恒）。' });
+          Sref().addLifeLedger(S, hl, { tag: '恶斗未胜', text: '韩立在黄枫谷外归途遭遇陆师兄恶斗，鏖战后未能将其斩杀、重伤遁走；陆师兄本有的两粒配额筑基丹仍留在陆师兄处，韩立未能分得战利丹。' });
         }
       }
     }
@@ -438,7 +437,7 @@
       if (!isPlayerHanLiManual(S, hl)) {
         c.steps.returnTrial = true; c.steps.returnTrialDay = S.day;
         hl.canonBloodTrialDone = true;
-        hl.canonWhereabouts = { stage: '黄枫谷试炼归来（后台履历）', day: S.day };
+        hl.canonWhereabouts = { stage: '黄枫谷试炼归来', day: S.day };
         c.zhujiHerbReserve = 120; // 禁地采得玉髓芝/紫猴花/天灵果三主药私域储备（供后续折算自炼，不建玩家丹方）
         Sref().grantZhujiPill(S, hl, 1, 'sect_grant'); // 师门赐丹批次 ≥1 粒（按 1 粒保守入账）
         if (c.steps.e025Won && hl.zhujiLedger && hl.zhujiLedger.loot_lu.got >= 2) {
@@ -448,22 +447,22 @@
         Sref().syncZhujiBagLedger(hl);
         Sref().addLifeLedger(S, hl, {
           tag: '血禁归来赐丹',
-          text: hl.name + '自血色禁地五日期限归来（此行为禁地限定炼气弟子，韩立此番以炼气 ' + hl.layer + ' 层之身出禁，采获三主药灵材入账），拜入李化元门线获师门赐丹批次筑基丹 1 粒' + (c.steps.e025Won ? '，连同早前缴获的配额丹与一粒来源尚待核的原丹，原有基数齐备' : '') + '；此后筹划借地肺之火自行开炉炼丹攒聚冲关丹药。'
+          text: hl.name + '自血色禁地五日期限归来（此行为禁地限定炼气弟子，韩立此番以炼气 ' + hl.layer + ' 层之身出禁，采获三主药灵材入账），拜入李化元门下获师门赐丹筑基丹 1 粒' + (c.steps.e025Won ? '，连同早前缴获的配额丹与一粒来历未明的原丹，原有基数齐备' : '') + '；此后筹划借地肺之火自行开炉炼丹攒聚冲关丹药。'
         });
       }
     }
 
-    // 私域自炼：每 30 天耗 20 点三主药储备折算一炉，成炉得 self_refined 4 粒（储备守恒，不开玩家产线）
-    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= c.lastRefineDay + 30 && c.zhujiHerbReserve >= 20) {
+    // 分批自炼：每 90 天开一炉耗 20 点三主药储备折算（约一年半炼完，不在半年内清仓），成炉得 self_refined 4 粒（耗储备、不开玩家产线）
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= c.lastRefineDay + 90 && c.zhujiHerbReserve >= 20) {
       c.lastRefineDay = S.day;
       c.zhujiHerbReserve -= 20;
       const made = rndChance(S, 0.85) ? 4 : 0;
       if (made > 0) Sref().grantZhujiPill(S, hl, made, 'self_refined');
-      Sref().addLifeLedger(S, hl, { tag: made ? '自炼筑基丹' : '炼丹废炉', text: made ? ('韩立借地肺之火以血禁带回的三主药开炉自炼，得筑基丹 4 粒（批次 self_refined，耗用私域主药储备；累计自炼入账 ' + (hl.zhujiLedger.self_refined.got) + ' 粒）。') : '韩立开炉炼制筑基丹一炉火候失控废炉，主药材折算储备损耗，未出成丹（自炼成败亦按概率走账）。' });
+      Sref().addLifeLedger(S, hl, { tag: made ? '自炼筑基丹' : '炼丹废炉', text: made ? ('韩立借地肺之火以血禁带回的三主药开炉自炼，得筑基丹 4 粒（耗用血禁带回的灵草储备，至今累计自炼得丹 ' + (hl.zhujiLedger.self_refined.got) + ' 粒）。') : '韩立开炉炼制筑基丹一炉火候失控废炉，一份主药材就此损耗，未出成丹（炼丹火候须慢慢摸索）。' });
     }
 
     // 韩立 25 岁起连服八粒冲筑基：真实概率掷骰、按批次扣丹、不推进世界时钟；失败静养 60 天再冲
-    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 10) {
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 13) {
       const attemptsLeft = (hl.zhujiLedger ? hl.zhujiLedger.attempts : 0) < 3;
       const cooled = !hl.canonZhujiCooldownUntil || S.day >= hl.canonZhujiCooldownUntil;
       if (attemptsLeft && cooled && Sref().countItem(hl, 'pill_zhuji') >= 8) startNpcZhujiRetreat(S, hl);
@@ -480,7 +479,59 @@
     }
   }
 
+  // CANON_EVENTS_GENERATED_BEGIN（由 frx_src/tools/gen_canon_events.cjs 从正典底表 JSON 自动生成，勿手改；build.mjs 前置 --check 防漂移）
+  const CANON_EVENTS = [
+    {"id":"E-001","startCh":1,"endCh":5,"ageLabel":"10岁【P1】","region":"越国·山边小村／青牛镇／七玄门","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-002","startCh":6,"endCh":10,"ageLabel":"10～11岁【P1】","region":"七玄门神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-003","startCh":11,"endCh":14,"ageLabel":"约11～13岁【P2】","region":"七玄门后山／神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-004","startCh":15,"endCh":20,"ageLabel":"14岁【P1】","region":"七玄门神手谷／门派地盘","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-005","startCh":21,"endCh":27,"ageLabel":"14～15岁【P2】","region":"七玄门神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-006","startCh":28,"endCh":33,"ageLabel":"15～16岁【P2】","region":"神手谷／七玄门","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-007","startCh":34,"endCh":41,"ageLabel":"15～16岁【P2】","region":"神手谷／藏书与夜行线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-008","startCh":42,"endCh":45,"ageLabel":"16岁前后【P1】","region":"神手谷外围山林","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-009","startCh":46,"endCh":51,"ageLabel":"16岁【P1】","region":"神手谷决战之地","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-010","startCh":52,"endCh":57,"ageLabel":"16岁【P1】","region":"神手谷石屋／神识空间","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-011","startCh":58,"endCh":64,"ageLabel":"16岁【P1】","region":"神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-012","startCh":65,"endCh":73,"ageLabel":"16～18岁【P2】","region":"七玄门神手谷／门派外堂","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-013","startCh":74,"endCh":80,"ageLabel":"18岁前后【P1】","region":"七玄门山道／野狼帮战线","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-014","startCh":81,"endCh":86,"ageLabel":"18岁【P1】","region":"七玄门总坛／落日峰一带","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-015","startCh":87,"endCh":94,"ageLabel":"18岁【P1】","region":"七玄门落日峰决战阵","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-016","startCh":95,"endCh":99,"ageLabel":"18岁【P1】","region":"七玄门／韩立家乡小村","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-017","startCh":100,"endCh":105,"ageLabel":"18岁【P1】","region":"越国·嘉元城","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-018","startCh":106,"endCh":114,"ageLabel":"18岁【P1】","region":"嘉元城墨府","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-019","startCh":115,"endCh":125,"ageLabel":"18岁【P1】","region":"嘉元城墨府／潇湘院／独霸山庄线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-020","startCh":126,"endCh":133,"ageLabel":"18岁【P1】","region":"越国·太南山／太南谷／太南小会","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-021","startCh":134,"endCh":141,"ageLabel":"18岁【P1】","region":"太南小会／升仙大会外围","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-022","startCh":142,"endCh":151,"ageLabel":"18～19岁【P2】","region":"赴黄枫谷途中／黄枫谷","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-023","startCh":152,"endCh":160,"ageLabel":"约19～21岁【P2】","region":"黄枫谷岳麓殿／地肺之火／药园","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-024","startCh":161,"endCh":166,"ageLabel":"21岁【P1】","region":"黄枫谷坊市／万宝楼","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-025","startCh":167,"endCh":172,"ageLabel":"21岁【P1】","region":"黄枫谷外归途山林","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-026","startCh":173,"endCh":179,"ageLabel":"21岁【P1】","region":"黄枫谷集合点／清虚门等七派营地／血色禁地入口","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-027","startCh":180,"endCh":186,"ageLabel":"21岁【P1】","region":"血色禁地·乌龙潭等区域","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-028","startCh":187,"endCh":193,"ageLabel":"21岁【P1】","region":"血色禁地·密林与水域","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-029","startCh":194,"endCh":203,"ageLabel":"21岁【P1】","region":"血色禁地深处／中心区外围","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-030","startCh":204,"endCh":212,"ageLabel":"21岁【P1】","region":"血色禁地·石殿地道与深处","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-031","startCh":213,"endCh":218,"ageLabel":"24～25岁【P1】","region":"黄枫谷地火之屋","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-032","startCh":219,"endCh":226,"ageLabel":"25岁前后【P2】","region":"黄枫谷／灵眼之泉洞府／天星宗坊市秘店","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-033","startCh":227,"endCh":232,"ageLabel":"25～26岁【P2】","region":"韩立洞府外围／元武国边界线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-034","startCh":233,"endCh":244,"ageLabel":"25～28岁【P2】","region":"黄枫谷／雷万鹤洞府线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-035","startCh":245,"endCh":252,"ageLabel":"28～29岁【P1】","region":"越国与燕家堡（燕翎堡）路途／夺宝大会","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-036","startCh":253,"endCh":262,"ageLabel":"29岁【P1】","region":"燕家堡／燕家秘境血祭之地","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-037","startCh":263,"endCh":271,"ageLabel":"29岁【P1】","region":"越国灵矿（燕翎堡归途矿脉）／地下古传送阵","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-038","startCh":272,"endCh":278,"ageLabel":"约29～30岁【P2】","region":"越国／元武国齐云霄辛如音居所","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-039","startCh":279,"endCh":285,"ageLabel":"约30～31岁【P1】","region":"越京·大富秦宅","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-040","startCh":286,"endCh":296,"ageLabel":"31岁前后【P1】","region":"越京王府／萧家","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-041","startCh":297,"endCh":313,"ageLabel":"31岁【P1】","region":"越京／黑煞教据点","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-042","startCh":314,"endCh":330,"ageLabel":"31岁【P1】","region":"越京皇宫／黑煞教总坛","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-043","startCh":331,"endCh":336,"ageLabel":"31岁【P1】","region":"嘉元城旧地","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-044","startCh":337,"endCh":344,"ageLabel":"31岁【P1】","region":"嘉元城／曲魂异变现场","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-045","startCh":345,"endCh":352,"ageLabel":"31岁【P1】","region":"越国七派撤离线／元武国齐云霄辛如音居处","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-046","startCh":353,"endCh":363,"ageLabel":"31岁【P1】","region":"元武国星尘阁／白池山／无边海方向／越国古传送阵→乱星海","worldLock":"T0","regionalLock":"T1","personalLock":"T2"}
+  ];
+  // CANON_EVENTS_GENERATED_END
+
   FRX.Engine.CanonTrack = {
+    CANON_EVENTS,
     ensureCanonWorld, tickDaily, settleLuShixiong, startNpcZhujiRetreat, resolveE044, resolveE046,
     T_E025, T_RETURN, T_ZHUJI_MIN, T_E044, T_E046
   };

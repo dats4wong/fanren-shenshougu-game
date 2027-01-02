@@ -468,10 +468,22 @@
     return { ok: true, moved };
   }
 
+  // NPC 韩立离谷后的公开行踪（不改 hl.location 内部挂载点，只供玩家可见的在场名单、对话拦截与故人去向读取）
+  // 对齐 P2 官方年历：越历 8 年（S.day = 8*365，韩立 18 岁）离开七玄门入黄枫谷
+  function hanLiWhereabouts(S) {
+    const hl = S.people && S.people.npc_hanli;
+    if (!hl || hl.dead || S.playerUid === 'npc_hanli') return { away: false, publicText: '' };
+    if (S.day < 8 * 365) return { away: false, publicText: '' };
+    const publicText = S.day < 11 * 365
+      ? '已离神手谷赴越国仙门，据传闻拜入了黄枫谷'
+      : (S.day < 21 * 365 ? '在越国仙门潜心修行，多年未曾踏足镜州' : '早已离开镜州故土二十余载，只余故人偶尔提起');
+    return { away: true, publicText };
+  }
+
   FRX.Engine.State = {
     createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
     ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay,
     ensurePersonFields, hydrateState, archiveColdDead, addLifeLedger, learnSecret, transferL1Item,
-    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains
+    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains, hanLiWhereabouts
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

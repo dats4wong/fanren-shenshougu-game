@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.9.9 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.9.10 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -4291,11 +4291,23 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     return { ok: true, moved };
   }
 
+  // NPC 韩立离谷后的公开行踪（不改 hl.location 内部挂载点，只供玩家可见的在场名单、对话拦截与故人去向读取）
+  // 对齐 P2 官方年历：越历 8 年（S.day = 8*365，韩立 18 岁）离开七玄门入黄枫谷
+  function hanLiWhereabouts(S) {
+    const hl = S.people && S.people.npc_hanli;
+    if (!hl || hl.dead || S.playerUid === 'npc_hanli') return { away: false, publicText: '' };
+    if (S.day < 8 * 365) return { away: false, publicText: '' };
+    const publicText = S.day < 11 * 365
+      ? '已离神手谷赴越国仙门，据传闻拜入了黄枫谷'
+      : (S.day < 21 * 365 ? '在越国仙门潜心修行，多年未曾踏足镜州' : '早已离开镜州故土二十余载，只余故人偶尔提起');
+    return { away: true, publicText };
+  }
+
   FRX.Engine.State = {
     createWorld, makePersonFromTemplate, createCustomCharacter, rootRumorFor, uidGen, createFighter,
     ageOf, me, addItem, countItem, removeItem, setShenxianOwner, transferBottle, addLifeLog, formatDay, yearNumOfDay,
     ensurePersonFields, hydrateState, archiveColdDead, addLifeLedger, learnSecret, transferL1Item,
-    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains
+    ZHUJI_BATCH_ORDER, ensureZhujiLedger, grantZhujiPill, consumeZhujiBatch, syncZhujiBagLedger, settleCorpseRemains, hanLiWhereabouts
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -5841,7 +5853,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         hl._privateHerbAge = (hl._privateHerbAge || 5) + 100; // 催肥的一批草药
       }
     }
-    if (S.day % 40 === 0 && (hl._privateHerbAge || 0) >= 20) {
+    if (hl.layer < 11 && S.day % 40 === 0 && (hl._privateHerbAge || 0) >= 20) {
       // 用 20 年积压药龄折算炼一炉丹（他自己的手艺，不用玩家配方弹窗）
       hl._privateHerbAge -= 20;
       if (rng().chance(S, 0.8)) Sref().addItem(hl, 'pill_huanglong', 2);
@@ -5850,10 +5862,25 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     // 2) 韩立日常修炼（有丹吃药冲层，四层墙对他有丹突破）
     if (hl.realm === '炼气' && hl.layer < 13) {
       const envQi = (FRX.Data.Nodes[hl.location] && FRX.Data.Nodes[hl.location].qi) || 0.6;
-      const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
-      const canEat = pId && (S.day % 14 === 0);
-      if (canEat) Laws().takePill(S, hl, pId);
-      hl.exp += Laws().dailyCultivateExp(S, hl, envQi, !!canEat) * 1.15; // 韩立天生神识与心志坚毅微调
+      // 对齐 P2 官方年历（16六层/18九层/21十一层/25筑基）的 NPC 自走工程参数（不硬写层数，全程走真实吐纳/服丹/冲关账本）：
+      // ① 丹毒自律：丹渣 <28 且距上次服丹 >=30 日才服黄龙/金髓，避免 0.16/日衰减下丹渣顶满 100 拖慢修炼与冲关；
+      // ② 11 层起黄龙/金髓过 maxLayer 失效，停炼黄龙丹，改耗私域高年份灵药药龄炼化灵力助 11～12 层圆满 13 层（不开新丹方、不印物品）；
+      // ③ 18 岁入黄枫谷后按仙门灵地灵气浓度 1.7 结算；当层真元盈满即冲关不空攒跨层真元，消除经验囤积连跳。
+      const ageNow = Sref().ageOf(hl, S.day);
+      const effEnvQi = ageNow >= 18 ? 1.7 : envQi;
+      let canEat = false;
+      if (hl.layer <= 10 && (hl.danZha || 0) < 28 && (S.day - (hl._hlPillDay || -999)) >= 30) {
+        const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
+        if (pId) { const tp = Laws().takePill(S, hl, pId); if (tp && tp.gain) { canEat = true; hl._hlPillDay = S.day; } }
+      }
+      const cultMult = ageNow < 18 ? (hl.layer <= 6 ? 0.42 : 0.85) : (ageNow >= 21 && hl.layer >= 11 ? 1.65 : 1.25);
+      const curNeedDaily = Laws().LAYER_EXP[hl.layer] || 500;
+      hl.exp = Math.min(curNeedDaily, hl.exp + Laws().dailyCultivateExp(S, hl, effEnvQi, canEat) * cultMult);
+      if (hl.layer >= 11 && hl.layer < 13 && hasB && S.day % 20 === 0 && (hl._privateHerbAge || 0) >= 20) {
+        hl._privateHerbAge -= 20;
+        const curNeedHerb = Laws().LAYER_EXP[hl.layer] || 2560;
+        hl.exp = Math.min(curNeedHerb, hl.exp + 140);
+      }
       // 韩立自己知道藏拙：升了层 knownLayer 保持在玩家/墨大夫探查时的层数
       const need = Laws().LAYER_EXP[hl.layer] || 500;
       if (hl.exp >= need && !hl.inSeclusionForced && !(hl.canonDropGuardUntil > S.day)) {
@@ -5864,7 +5891,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           const bp = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
           if (bp) Laws().takePill(S, hl, bp);
         }
-        Laws().tryBreakthrough(S, hl, envQi);
+        Laws().tryBreakthrough(S, hl, effEnvQi);
         if (hl.layer > before) hl.knownLayer = Math.max(3, Math.min(hl.layer - 1, hl.layer - 1)); // 对外只露低层
         // 玩家若是韩立本人但没开 autopilot 不会走这里
         if (hl.layer >= 4) hl.hasHiddenLayer = true;
@@ -6569,11 +6596,10 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
   function Sref() { return FRX.Engine.State; }
   function Laws() { return FRX.Engine.Laws; }
-  function rng() { return FRX.Engine.Rng || FRX.Engine.RNG || null; }
+  function rng() { return FRX.Engine.rng; } // 引擎导出在小写 rng（engine/rng.js），旧读 Rng/RNG 恒 undefined 致 rndChance 退化为 p>=0.5 假随机
   function rndChance(S, p) {
-    const R = rng();
-    if (R && R.chance) return R.chance(S, p);
-    return p >= 0.5;
+    // 直接走真实随机引擎 chance(S,p)，消耗并持久化 S.rngState（读档防 SL）；引擎缺失时宁可抛错暴露也不静默退化为阈值开关
+    return rng().chance(S, p);
   }
 
   const DAY = 365;
@@ -6677,7 +6703,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       moveLuInventoryTo(lu, killer);
       Sref().addLifeLedger(S, killer, {
         tag: '陆师兄伏诛',
-        text: killer.name + '于黄枫谷外归途山林与陆师兄恶斗三阶段将其斩杀，缴获其本有的配额筑基丹 ' + zhujiGot + ' 粒（批次 loot_lu）、青蛟旗与符箓灵石等战利品。'
+        text: killer.name + '于黄枫谷外归途山林与陆师兄恶斗三阶段将其斩杀，缴获其本有的配额筑基丹 ' + zhujiGot + ' 粒、青蛟旗与符箓灵石等战利品。'
       });
     }
     if (killer && hl && killer.uid === hl.uid && !opts.fromPlayerOtherKiller) {
@@ -6707,7 +6733,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   function startNpcZhujiRetreat(S, hl) {
     if (isPlayerHanLiManual(S, hl)) return null;
     const have = Sref().countItem(hl, 'pill_zhuji');
-    if (have < 8 || hl.realm !== '炼气' || hl.layer < 10) return null;
+    if (have < 8 || hl.realm !== '炼气' || hl.layer < 13) return null; // 炼气十三层圆满方连服八粒冲筑基
     const prob = Laws().zhujiChanceEstimate(hl, 8);
     Sref().consumeZhujiBatch(hl, 8);
     Sref().ensureZhujiLedger(hl);
@@ -6806,7 +6832,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       if (killer.uid === hl.uid) hl.quhunBianshen = true; // 曲壳炼为身外化身随身；hasQuHun 护主机制保留
       Sref().addLifeLedger(S, killer, {
         tag: '曲魂异变反杀',
-        text: killer.name + '遭逢曲魂躯壳被御灵宗结丹修士秘法夺占之劫，一度逼供受挫，终凭预布阵法杠杆、符宝法器与多重底牌反杀占据曲魂身躯的夺舍者（非凭绿煌剑——绿煌剑乃战后缴获的无主真法宝），战后缴获绿煌剑与《天下奇虫》线索等战利品。绿煌剑内嵌原主烙印，筑基期不可炼化亦不可驱使，只能封存待结丹。曲魂躯壳已夺回并炼为随身身外化身，张铁原主意识早已泯灭不再恢复。'
+        text: killer.name + '遭逢曲魂躯壳被御灵宗结丹修士秘法夺占之劫，一度逼供受挫，终凭预布阵法、符宝法器与多重底牌反杀占据曲魂身躯的夺舍者（非凭绿煌剑——绿煌剑乃战后缴获的无主真法宝），战后缴获绿煌剑与《天下奇虫》线索等战利品。绿煌剑内嵌原主烙印，筑基期不可炼化亦不可驱使，只能封存待结丹。曲魂躯壳已夺回并炼为随身身外化身，其神魂意识依旧一片空白，未曾复醒。'
       });
       Sref().addItem(killer, 'book_qichong', 1);
       if (!c.rumorsFired.e044) {
@@ -6856,8 +6882,8 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       hl.knownLayer = 3; hl.hasHiddenLayer = false;
       // zhujiLedger（历史 got/used/attempts/fails）与背包剩余丹全部保留，不清历史账
     } else {
-      // 分叉：若尚未筑基亦被吸真元，只按炼气真实气海折损，不反向拔高到 3 层
-      hl.layer = Math.max(1, Math.min(3, (hl.layer || 3) - 2));
+      // 分叉：若尚未筑基亦被吸真元，按真实层数跌 2 层（最低保 1 层），既不反向拔高到 3 层也不把高阶炼气压到 3 层
+      hl.layer = Math.max(1, (hl.layer || 3) - 2);
       hl.subStage = subStageOf(hl.layer); hl.exp = 0;
       hl.mp = Math.min(hl.mp || 20, hl.maxMp || 60);
     }
@@ -6871,7 +6897,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     // 公开人生账本严格写韩立当场的假名认知，绝不点破真实身份
     Sref().addLifeLedger(S, hl, {
       tag: '归途遇险与跌境',
-      text: hl.name + '在归途卷入一场围杀，出手救下一位易容改貌、自称「南宫屏」并自称是南宫婉堂妹的女修；救治接触间被其《素女轮回功》体系下秘术《轮回真诀》吸去真元（用于补足她施展秘术后的真元亏损），修为' + (wasZhuji ? '自筑基跌回炼气三层（原著约三～四层区间，精确原句待核，本局按三层基准结算）' : '受损跌回炼气 ' + hl.layer + ' 层（非正史筑基分支，按真实层数结算）') + '。对方给出随她去掩月宗或领灵石自便的选择，韩立领了 ' + compStone + ' 块灵石补偿并未随行；此后萌生以三转重元功恢复修为之意，但尚未正式开练便先筹备抢修古传送阵。'
+      text: hl.name + '在归途卷入一场围杀，出手救下一位易容改貌、自称「南宫屏」并自称是南宫婉堂妹的女修；救治接触间被其《素女轮回功》体系下秘术《轮回真诀》吸去真元（用于补足她施展秘术后的真元亏损），修为' + (wasZhuji ? '自筑基跌回炼气三层' : '受损跌回炼气 ' + hl.layer + ' 层（气海真元亏空，修为受损）') + '。对方给出随她去掩月宗或领灵石自便的选择，韩立领了 ' + compStone + ' 块灵石补偿并未随行；此后萌生以三转重元功恢复修为之意，但尚未正式开练便先筹备抢修古传送阵。'
     });
     // 后台真相档案：仅作数据封存，UI 与公开日志不读取，直至 post_363_archive 解锁
     S.world.canonTruth.e046_nangong_screen = {
@@ -6932,7 +6958,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       } else {
         c.steps.e022 = true; c.steps.e022Day = S.day; c.steps.e022AwaitPlayer = false;
         hl.canonQuotas = { givenToYeLaozhe: 1, inBagFromQuota: 0 };
-        hl.canonWhereabouts = { stage: '黄枫谷百药园（后台履历）', day: S.day };
+        hl.canonWhereabouts = { stage: '黄枫谷百药园', day: S.day };
         Sref().addLifeLedger(S, hl, {
           tag: '入谷让配额',
           text: hl.name + '凭升仙令入黄枫谷，测灵时如实勘得炼气 ' + hl.layer + ' 层根底；升仙令附带的一粒筑基丹配额让给叶姓老者，换得看管百药园的差事（该配额丹未入手、不计手中筑基丹存量）。'
@@ -6950,9 +6976,9 @@ button:active:not(:disabled) { filter: brightness(0.96); }
           c.wanbaoLou.tradedWithHanLi = true;
           c.wanbaoLou.receivedMillenniumHerbs += 2;
           Sref().addItem(hl, 'fubao_jingguangzhuan', 1, { energyPool: 100 });
-          Sref().addLifeLedger(S, hl, { tag: '坊市换符宝', text: hl.name + '赴坊市万宝楼购置试炼前保命装备，以私域培育的两株千年灵草作价，向田掌柜换得镇楼符宝「金光砖」（带 100 威能池；炼气期仅能发挥部分威能，威能耗尽即作废）。' });
+          Sref().addLifeLedger(S, hl, { tag: '坊市换符宝', text: hl.name + '赴坊市万宝楼购置试炼前保命装备，以自己暗中培育的两株千年灵草作价，向田掌柜换得镇楼符宝「金光砖」（带 100 威能池；炼气期仅能发挥部分威能，威能耗尽即作废）。' });
         } else {
-          Sref().addLifeLedger(S, hl, { tag: '坊市换符未成', text: '万宝楼田掌柜镇楼金光砖或以灵草易物条件未凑齐（灵草储备不足或符宝已流出），韩立未能换得金光砖符宝（轨迹如实分叉，不凭空赠送）。' });
+          Sref().addLifeLedger(S, hl, { tag: '坊市换符未成', text: '万宝楼镇楼符宝金光砖向来只以千年灵药易物，韩立或因囊中灵草储备不足、或因符宝已有归属，终究未能换得金光砖符宝。' });
         }
       }
     }
@@ -6973,7 +6999,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         if (!res.won) {
           // 韩立重伤未胜：陆师兄仍活、2 粒 loot_lu 仍留在陆师兄库存里，不补发
           hl.hp = Math.max(1, Math.round(hl.maxHp * 0.4));
-          Sref().addLifeLedger(S, hl, { tag: '恶斗未胜', text: '韩立在黄枫谷外归途遭遇陆师兄恶斗，鏖战后未能将其斩杀、重伤遁走；陆师兄本有的两粒配额筑基丹仍留在陆师兄处，韩立未获此批战利丹（实物守恒）。' });
+          Sref().addLifeLedger(S, hl, { tag: '恶斗未胜', text: '韩立在黄枫谷外归途遭遇陆师兄恶斗，鏖战后未能将其斩杀、重伤遁走；陆师兄本有的两粒配额筑基丹仍留在陆师兄处，韩立未能分得战利丹。' });
         }
       }
     }
@@ -6987,7 +7013,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       if (!isPlayerHanLiManual(S, hl)) {
         c.steps.returnTrial = true; c.steps.returnTrialDay = S.day;
         hl.canonBloodTrialDone = true;
-        hl.canonWhereabouts = { stage: '黄枫谷试炼归来（后台履历）', day: S.day };
+        hl.canonWhereabouts = { stage: '黄枫谷试炼归来', day: S.day };
         c.zhujiHerbReserve = 120; // 禁地采得玉髓芝/紫猴花/天灵果三主药私域储备（供后续折算自炼，不建玩家丹方）
         Sref().grantZhujiPill(S, hl, 1, 'sect_grant'); // 师门赐丹批次 ≥1 粒（按 1 粒保守入账）
         if (c.steps.e025Won && hl.zhujiLedger && hl.zhujiLedger.loot_lu.got >= 2) {
@@ -6997,22 +7023,22 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         Sref().syncZhujiBagLedger(hl);
         Sref().addLifeLedger(S, hl, {
           tag: '血禁归来赐丹',
-          text: hl.name + '自血色禁地五日期限归来（此行为禁地限定炼气弟子，韩立此番以炼气 ' + hl.layer + ' 层之身出禁，采获三主药灵材入账），拜入李化元门线获师门赐丹批次筑基丹 1 粒' + (c.steps.e025Won ? '，连同早前缴获的配额丹与一粒来源尚待核的原丹，原有基数齐备' : '') + '；此后筹划借地肺之火自行开炉炼丹攒聚冲关丹药。'
+          text: hl.name + '自血色禁地五日期限归来（此行为禁地限定炼气弟子，韩立此番以炼气 ' + hl.layer + ' 层之身出禁，采获三主药灵材入账），拜入李化元门下获师门赐丹筑基丹 1 粒' + (c.steps.e025Won ? '，连同早前缴获的配额丹与一粒来历未明的原丹，原有基数齐备' : '') + '；此后筹划借地肺之火自行开炉炼丹攒聚冲关丹药。'
         });
       }
     }
 
-    // 私域自炼：每 30 天耗 20 点三主药储备折算一炉，成炉得 self_refined 4 粒（储备守恒，不开玩家产线）
-    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= c.lastRefineDay + 30 && c.zhujiHerbReserve >= 20) {
+    // 分批自炼：每 90 天开一炉耗 20 点三主药储备折算（约一年半炼完，不在半年内清仓），成炉得 self_refined 4 粒（耗储备、不开玩家产线）
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= c.lastRefineDay + 90 && c.zhujiHerbReserve >= 20) {
       c.lastRefineDay = S.day;
       c.zhujiHerbReserve -= 20;
       const made = rndChance(S, 0.85) ? 4 : 0;
       if (made > 0) Sref().grantZhujiPill(S, hl, made, 'self_refined');
-      Sref().addLifeLedger(S, hl, { tag: made ? '自炼筑基丹' : '炼丹废炉', text: made ? ('韩立借地肺之火以血禁带回的三主药开炉自炼，得筑基丹 4 粒（批次 self_refined，耗用私域主药储备；累计自炼入账 ' + (hl.zhujiLedger.self_refined.got) + ' 粒）。') : '韩立开炉炼制筑基丹一炉火候失控废炉，主药材折算储备损耗，未出成丹（自炼成败亦按概率走账）。' });
+      Sref().addLifeLedger(S, hl, { tag: made ? '自炼筑基丹' : '炼丹废炉', text: made ? ('韩立借地肺之火以血禁带回的三主药开炉自炼，得筑基丹 4 粒（耗用血禁带回的灵草储备，至今累计自炼得丹 ' + (hl.zhujiLedger.self_refined.got) + ' 粒）。') : '韩立开炉炼制筑基丹一炉火候失控废炉，一份主药材就此损耗，未出成丹（炼丹火候须慢慢摸索）。' });
     }
 
     // 韩立 25 岁起连服八粒冲筑基：真实概率掷骰、按批次扣丹、不推进世界时钟；失败静养 60 天再冲
-    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 10) {
+    if (!isPlayerHanLiManual(S, hl) && !hl.canonRetreat && S.day >= T_ZHUJI_MIN && S.day < T_ZHUJI_MAX && hl.realm === '炼气' && hl.layer >= 13) {
       const attemptsLeft = (hl.zhujiLedger ? hl.zhujiLedger.attempts : 0) < 3;
       const cooled = !hl.canonZhujiCooldownUntil || S.day >= hl.canonZhujiCooldownUntil;
       if (attemptsLeft && cooled && Sref().countItem(hl, 'pill_zhuji') >= 8) startNpcZhujiRetreat(S, hl);
@@ -7029,7 +7055,59 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     }
   }
 
+  // CANON_EVENTS_GENERATED_BEGIN（由 frx_src/tools/gen_canon_events.cjs 从正典底表 JSON 自动生成，勿手改；build.mjs 前置 --check 防漂移）
+  const CANON_EVENTS = [
+    {"id":"E-001","startCh":1,"endCh":5,"ageLabel":"10岁【P1】","region":"越国·山边小村／青牛镇／七玄门","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-002","startCh":6,"endCh":10,"ageLabel":"10～11岁【P1】","region":"七玄门神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-003","startCh":11,"endCh":14,"ageLabel":"约11～13岁【P2】","region":"七玄门后山／神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-004","startCh":15,"endCh":20,"ageLabel":"14岁【P1】","region":"七玄门神手谷／门派地盘","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-005","startCh":21,"endCh":27,"ageLabel":"14～15岁【P2】","region":"七玄门神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-006","startCh":28,"endCh":33,"ageLabel":"15～16岁【P2】","region":"神手谷／七玄门","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-007","startCh":34,"endCh":41,"ageLabel":"15～16岁【P2】","region":"神手谷／藏书与夜行线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-008","startCh":42,"endCh":45,"ageLabel":"16岁前后【P1】","region":"神手谷外围山林","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-009","startCh":46,"endCh":51,"ageLabel":"16岁【P1】","region":"神手谷决战之地","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-010","startCh":52,"endCh":57,"ageLabel":"16岁【P1】","region":"神手谷石屋／神识空间","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-011","startCh":58,"endCh":64,"ageLabel":"16岁【P1】","region":"神手谷","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-012","startCh":65,"endCh":73,"ageLabel":"16～18岁【P2】","region":"七玄门神手谷／门派外堂","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-013","startCh":74,"endCh":80,"ageLabel":"18岁前后【P1】","region":"七玄门山道／野狼帮战线","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-014","startCh":81,"endCh":86,"ageLabel":"18岁【P1】","region":"七玄门总坛／落日峰一带","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-015","startCh":87,"endCh":94,"ageLabel":"18岁【P1】","region":"七玄门落日峰决战阵","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-016","startCh":95,"endCh":99,"ageLabel":"18岁【P1】","region":"七玄门／韩立家乡小村","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-017","startCh":100,"endCh":105,"ageLabel":"18岁【P1】","region":"越国·嘉元城","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-018","startCh":106,"endCh":114,"ageLabel":"18岁【P1】","region":"嘉元城墨府","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-019","startCh":115,"endCh":125,"ageLabel":"18岁【P1】","region":"嘉元城墨府／潇湘院／独霸山庄线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-020","startCh":126,"endCh":133,"ageLabel":"18岁【P1】","region":"越国·太南山／太南谷／太南小会","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-021","startCh":134,"endCh":141,"ageLabel":"18岁【P1】","region":"太南小会／升仙大会外围","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-022","startCh":142,"endCh":151,"ageLabel":"18～19岁【P2】","region":"赴黄枫谷途中／黄枫谷","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-023","startCh":152,"endCh":160,"ageLabel":"约19～21岁【P2】","region":"黄枫谷岳麓殿／地肺之火／药园","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-024","startCh":161,"endCh":166,"ageLabel":"21岁【P1】","region":"黄枫谷坊市／万宝楼","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-025","startCh":167,"endCh":172,"ageLabel":"21岁【P1】","region":"黄枫谷外归途山林","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-026","startCh":173,"endCh":179,"ageLabel":"21岁【P1】","region":"黄枫谷集合点／清虚门等七派营地／血色禁地入口","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-027","startCh":180,"endCh":186,"ageLabel":"21岁【P1】","region":"血色禁地·乌龙潭等区域","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-028","startCh":187,"endCh":193,"ageLabel":"21岁【P1】","region":"血色禁地·密林与水域","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-029","startCh":194,"endCh":203,"ageLabel":"21岁【P1】","region":"血色禁地深处／中心区外围","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-030","startCh":204,"endCh":212,"ageLabel":"21岁【P1】","region":"血色禁地·石殿地道与深处","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-031","startCh":213,"endCh":218,"ageLabel":"24～25岁【P1】","region":"黄枫谷地火之屋","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-032","startCh":219,"endCh":226,"ageLabel":"25岁前后【P2】","region":"黄枫谷／灵眼之泉洞府／天星宗坊市秘店","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-033","startCh":227,"endCh":232,"ageLabel":"25～26岁【P2】","region":"韩立洞府外围／元武国边界线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-034","startCh":233,"endCh":244,"ageLabel":"25～28岁【P2】","region":"黄枫谷／雷万鹤洞府线","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-035","startCh":245,"endCh":252,"ageLabel":"28～29岁【P1】","region":"越国与燕家堡（燕翎堡）路途／夺宝大会","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-036","startCh":253,"endCh":262,"ageLabel":"29岁【P1】","region":"燕家堡／燕家秘境血祭之地","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-037","startCh":263,"endCh":271,"ageLabel":"29岁【P1】","region":"越国灵矿（燕翎堡归途矿脉）／地下古传送阵","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-038","startCh":272,"endCh":278,"ageLabel":"约29～30岁【P2】","region":"越国／元武国齐云霄辛如音居所","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-039","startCh":279,"endCh":285,"ageLabel":"约30～31岁【P1】","region":"越京·大富秦宅","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-040","startCh":286,"endCh":296,"ageLabel":"31岁前后【P1】","region":"越京王府／萧家","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-041","startCh":297,"endCh":313,"ageLabel":"31岁【P1】","region":"越京／黑煞教据点","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-042","startCh":314,"endCh":330,"ageLabel":"31岁【P1】","region":"越京皇宫／黑煞教总坛","worldLock":"normal","regionalLock":"T1","personalLock":"T2"},
+    {"id":"E-043","startCh":331,"endCh":336,"ageLabel":"31岁【P1】","region":"嘉元城旧地","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-044","startCh":337,"endCh":344,"ageLabel":"31岁【P1】","region":"嘉元城／曲魂异变现场","worldLock":"normal","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-045","startCh":345,"endCh":352,"ageLabel":"31岁【P1】","region":"越国七派撤离线／元武国齐云霄辛如音居处","worldLock":"T0","regionalLock":"bg","personalLock":"T2"},
+    {"id":"E-046","startCh":353,"endCh":363,"ageLabel":"31岁【P1】","region":"元武国星尘阁／白池山／无边海方向／越国古传送阵→乱星海","worldLock":"T0","regionalLock":"T1","personalLock":"T2"}
+  ];
+  // CANON_EVENTS_GENERATED_END
+
   FRX.Engine.CanonTrack = {
+    CANON_EVENTS,
     ensureCanonWorld, tickDaily, settleLuShixiong, startNpcZhujiRetreat, resolveE044, resolveE046,
     T_E025, T_RETURN, T_ZHUJI_MIN, T_E044, T_E046
   };
@@ -9233,7 +9311,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         '平时多看一眼底部/顶栏的银钱数，出门去镇上前确保盘缠够，别空手求人。'
       ],
       ledger: '翻看背包不耗时、零成本 → 能随时掌握自己有几张底牌（丹药、武器、毒药、信物），避免临到关头才发现东西早吃光了或放忘了。',
-      pitfall: '垃圾丹毒丸或来路不明的古怪药丸（比如气味辛腥刺鼻的）别乱往嘴里塞——这世界里很多药吃错了不是拉肚子那么简单。',
+      pitfall: '杂丹劣药或来路不明的古怪药丸（比如气味辛腥刺鼻的）别乱往嘴里塞——这世界里很多药吃错了不是拉肚子那么简单。',
       act: 'open_bag', actLabel: '打开我的背包'
     },
     people: {
@@ -12445,6 +12523,7 @@ hanli: [
     Object.keys(S.people).forEach(uid => {
       const n = S.people[uid];
       if (n.dead || uid === S.playerUid) return;
+      if (uid === 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) return; // 韩立离谷入黄枫谷后不再常驻神手谷/彩霞山
       // 韩立、厉飞雨、金光等不在特定固定位置标签上时按 location 判定（韩立生活范围：神手谷/七玄门一带）
       let nloc = n.location || 'shenshou';
       if (uid === 'npc_hanli' && (nloc === 'shenshou' || nloc === 'caimen')) {
@@ -12464,6 +12543,9 @@ hanli: [
     opts = opts || {};
     const p = S.people[S.playerUid];
     const target = S.people[uid];
+    if (target && uid === 'npc_hanli' && p.uid !== 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) {
+      return { ok: false, msg: '你逢人打听了一圈也没寻到韩立——他' + FRX.Engine.State.hanLiWhereabouts(S).publicText + '。' };
+    }
     let title, sub, portrait, opening;
 
     if (target) {
@@ -12719,9 +12801,9 @@ hanli: [
           if (!w2.lfConflictChoice && !w2.lfConflictMissed && preTeaWindow(S, me) && d15 >= 60) {
             const cfMoneyOk = (me.silver || 0) >= 5;
             const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
-            acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种参与方式一次性互斥，选定一种后其余不再开启：实扣 5 两银、耗 1 日；不改变正史冲突结果，但他受伤后有现成伤药' });
+            acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种相助方式只能择一，选定一种后其余不再开启：实扣 5 两银、耗 1 日；江湖风波照样发生，但他受伤后能立刻用上伤药' });
             acts.push({ key: 'lf_prep_attend', disabled: false, label: '【助拳·陪同】亲自到场陪他走一趟、在旁边替他压阵帮腔', sub: '耗 2 日，难免沾上些推搡皮外伤；情分增长更明显，但你只能在乱局里护他几分周全，改不了门内正史风波走向' });
-            acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '一次性互斥三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；正史冲突照常发生' });
+            acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；那场冲突仍会发生' });
           } else if (w2.lfConflictChoice) {
             const names = { money: '出钱备伤药', attend: '到场陪同压阵', warn: '提前提醒送药' };
             acts.push({ key: 'lf_conflict_done', disabled: true, label: '门内那场风波已过去：你已以「' + (names[w2.lfConflictChoice] || '') + '」相助厉飞雨', sub: '一次性正史事件只选一种主要参与方式，其他方式不会再开启，也不可回头叠加奖励；正史冲突结果照旧推进' });
@@ -13181,7 +13263,7 @@ hanli: [
               me.moDoubt = Math.min(100, me.moDoubt + 8);
               st.log.push('你把赏银收进怀里正要退下，墨大夫像是随口一问：“对了，最近那《长春功》，气感可还顺？为师瞧你近来气息比上回沉实了些……”你心头一凛，答说略有长进，他摩挲茶盖的手停了停，眼里掠过一丝精光，随即又温声笑道：“有长进是好事，说明我没白教你——只是千万别贪快，师父盼着你能早日出息。”（功力进境被他看在眼里，「起疑」+8）');
             } else {
-              st.log.push('你正要退下，墨大夫只多问了一句田里墒情与夜里睡得可好，见你日日守着药畦、神色本分，便笑着摆摆手：“行了，回去罢，功要练，觉也要睡足。”（修为进境平缓，师父未见异样，本次未涨起疑）');
+              st.log.push('你正要退下，墨大夫只多问了一句田里药苗长势与夜里睡得可好，见你日日守着药畦、神色本分，便笑着摆摆手：“行了，回去罢，功要练，觉也要睡足。”（修为进境平缓，师父未见异样，本次未涨起疑）');
             }
           }
         }
@@ -13242,7 +13324,7 @@ hanli: [
         return { ok: true };
       }
       case 'tea_listen_stage':
-        if (me.silver < 0.2) { st.log.push('茶钱不够，茶博士给你倒了碗白开水：白嫖的话本可不兴听啊。'); return { ok: true }; }
+        if (me.silver < 0.2) { st.log.push('茶钱不够，茶博士给你倒了碗白开水：想白听的话本可不兴讲啊。'); return { ok: true }; }
         st.log.push('茶博士一拍醒木开讲：“话说越国仙门七大宗，黄枫谷里剑修多如狗，掩月宗内女仙美如画……”台上讲得热闹，台下几个佩刀汉子低声议论的却是南边黑煞教的邪性传闻。这些真真假假的话，你都默默收进了《听闻录》。');
         S.people[me.uid] && FRX.Engine.Actions.pushRumorToPlayer(S, '茶博士讲古：越国七大宗门各有镇派绝学，散修想进仙门难于登天；黑煞教近来在越国各地暗中招兵买马。', false, '青牛镇茶棚');
         return { ok: true };
@@ -13288,7 +13370,7 @@ hanli: [
       case 'lf_prep_warn': {
         const w2 = w2f(S);
         if (me.uid !== 'npc_hanli' || !n || n.dead) { st.log.push('此刻你不便以这种方式插手厉飞雨的同门恩怨。（未耗去时日）'); return { ok: false, noTime: true }; }
-        if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（一次性互斥锁拦截，未耗去时日）'); return { ok: false, noTime: true }; }
+        if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（此事前因已定，不再另生枝节，未耗去时日）'); return { ok: false, noTime: true }; }
         if (!preTeaWindow(S, me) || daysUntil15(S, me) < 60) { st.log.push('如今时辰与局势已过，那场风波的时机不等人，你再想插手也插不进去了。（正史时间窗已过，未耗去时日）'); return { ok: false, noTime: true }; }
         const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
         if (key === 'lf_prep_money' && (me.silver || 0) < 5) { st.log.push('你数了数钱袋里的碎银还不够 5 两，买药的事一时办不下来，只得讪讪作罢。（成本不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }
@@ -14453,7 +14535,7 @@ FRX.UIArt.STORY_ILLUS = {
         ${pl.herbId && pl.moisture < 25 ? `<g transform="translate(196,22)"><rect x="-20" y="-10" width="40" height="17" rx="3" fill="#b54836"/><text x="0" y="2" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">缺水</text></g>` : ''}
       </svg>
       <div class="farm-age-tag ${isCent ? 'is-centenarian' : ''}">${pl.herbId ? (isCent ? '百年灵药 · ' + Math.floor(ageY) + '年' : '药龄 ' + (Math.round(ageY * 10) / 10) + ' 年') : '空畦待种'}</div>
-      <div class="farm-moist-tag">${pl.kind === 'spirit' ? '灵田' : '凡田'} · 墒情 ${Math.round(pl.moisture)}%</div>
+      <div class="farm-moist-tag">${pl.kind === 'spirit' ? '灵田' : '凡田'} · 土润 ${Math.round(pl.moisture)}%</div>
       ${fxLayerHtml}
     </div>`;
   }
@@ -14947,7 +15029,7 @@ FRX.UIArt.STORY_ILLUS = {
         if (p.realm === '炼气' && p.layer < 10) return '';
         const z = Sref().ensureZhujiLedger(p);
         const have = Sref().countItem(p, 'pill_zhuji');
-        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自炼批次', unknown_4th: '来源未明（正典待核第4粒）' };
+        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自行炼制', unknown_4th: '来历未明' };
         const line = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => bNames[b] + '：余 ' + (z[b].got - z[b].used) + ' / 耗 ' + z[b].used).join(' · ');
         const boxOpen = '<div class="zhuji-stage-box" data-testid="zhujiBox" style="margin:16px 0;padding:12px 14px;border-radius:6px;background:rgba(166,58,43,0.05);border:1px solid rgba(166,58,43,0.22);font-size:13px;line-height:1.8;color:#4a4237;">';
         if (p.realm === '筑基') {
@@ -15048,17 +15130,19 @@ FRX.UIArt.STORY_ILLUS = {
 
     if (type === 'backHill') {
       const isHan = p.uid === 'npc_hanli';
+      const hanW = Sref().hanLiWhereabouts(S);
       const hereStashes = S.stashes.filter(st => st.node === p.location && !st.opened);
       return `<div style="font-size:14px;line-height:1.9;color:#5b544a;margin-bottom:12px;">后山古木参天、落叶没膝，是七玄门后山最僻静的去处。这里没有门规约束，只有你的胆子与手脚。</div>
         <div class="test-btns" style="flex-direction:column;align-items:stretch;gap:10px;">
           <button class="act-card" data-fact="forage"><span class="ac-title">入林采药寻山参（耗五日）</span><span class="ac-sub">采些寻常药材与山珍，或卖给药铺换盘缠，或留着炼丹</span></button>
           <button class="act-card" data-fact="openDrawerStash"><span class="ac-title">寻个背阴土坡埋白玉盒</span><span class="ac-sub">把不能随身带去下一世的东西封进白玉盒埋在此地（会在舆图留朱笔私标）</span></button>
           ${hereStashes.length ? `<button class="act-card special" data-fact="openDrawerStash"><span class="ac-title">挖掘此地埋着的玉盒（共 ${hereStashes.length} 只）</span><span class="ac-sub">土下埋着${hereStashes.map(s => E(s.byName + '于' + (Math.round((S.day - s.buriedDay) / 365) + '年前')) + '埋的盒子').join('；')}</span></button>` : ''}
-          ${!isHan && !S.people.npc_hanli.dead ? `
+          ${!isHan && !S.people.npc_hanli.dead && !hanW.away ? `
             <button class="act-card" data-fact="scoutHan"><span class="ac-title">【暗中观察】蹲守韩立那几亩古怪药田（耗三日）</span><span class="ac-sub">那少年种的药为什么长得那么快？或许你能亲眼撞见他藏着什么秘密……</span></button>
             <button class="act-card danger" data-fact="stealHan"><span class="ac-title">【摸黑偷药】潜入他的秘密药圃盗挖百年药草</span><span class="ac-sub">一旦得手就是几十年甚至百年老药！但若被韩立撞见……他绝不会善罢甘休</span></button>
             <button class="act-card danger" data-fact="robHan"><span class="ac-title">【谋财害命】趁夜色对韩立下杀手，图谋他的身家宝物</span><span class="ac-sub">若传闻为真，他身上那件逆天之物足以让任何修士疯狂——但他极难杀，反杀风险极高！</span></button>
           ` : ''}
+          ${!isHan && hanW.away && !S.people.npc_hanli.dead ? `<div class="item-row" style="display:block;font-size:13px;color:#5b544a;"><b>故人去向 · 韩立</b>：那几亩他当年侍弄过的药田已交还门中。他${E(hanW.publicText)}，后山旧圃如今再无当日的身影。</div>` : ''}
           ${!isHan && S.world.bottle.ownerUid !== p.uid && (S.world.bottle.spot === 'buried_soil' || S.people.npc_hanli.dead || !S.people.npc_hanli) ? `<button class="act-card special" data-fact="digBottle"><span class="ac-title">【掘土寻瓶】在后山药田与乱石坡翻土寻找埋藏的瓶子（耗四日）</span><span class="ac-sub">韩立为人极苟，从不把最要紧的东西随身带。若他死了或跑了，小瓶多半还在土里！</span></button>` : ''}
           ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">小绿瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
         </div>`;
@@ -15124,7 +15208,9 @@ FRX.UIArt.STORY_ILLUS = {
 
     if (type === 'nearbyPeople') {
       const list = Stages().LifeNpc.availableNpcsAt(S, p.location);
+      const hanW = Sref().hanLiWhereabouts(S);
       return `<div style="font-size:13.5px;color:#5b544a;margin-bottom:12px;">看看此刻谁就在这左近，登门去打个照面吧（每次登门照面花一天时间）。对修行中人可先不花时日、以神识远探其气机深浅（藏拙与否一观便知）。</div>
+        ${hanW.away && (p.location === 'shenshou' || p.location === 'caimen') && !S.people.npc_hanli.dead ? `<div class="item-row" style="display:block;font-size:13px;color:#5b544a;margin-bottom:10px;"><b>故人去向 · 韩立</b>：他${E(hanW.publicText)}，此处已寻不见他的人影。</div>` : ''}
         ${list.length ? list.map(n => {
           const uid = n.folk ? n.folk.id : n.uid;
           const note = (!n.folk && S.flags && S.flags.probeNotes && S.flags.probeNotes[uid]) ? S.flags.probeNotes[uid] : null;
@@ -16299,6 +16385,8 @@ FRX.UIArt.STORY_ILLUS = {
     }
     if (fact === 'openDrawerStash') { ctx.openDrawer('stash', { node: p.location }); return; }
     if (fact === 'scoutHan') {
+      const hanW = Sref().hanLiWhereabouts(S);
+      if (hanW.away) { ctx.toast('韩立早已不在神手谷——他' + hanW.publicText + '，你蹲守三日扑了个空。'); ctx.refresh(); return; }
       const repScout = Actions().advanceTime(S, 3, 'normal');
       if (!repScout.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('蹲守途中突生变故，只得先行抽身。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
@@ -16312,6 +16400,8 @@ FRX.UIArt.STORY_ILLUS = {
       ctx.refresh(); return;
     }
     if (fact === 'stealHan') {
+      const hanW = Sref().hanLiWhereabouts(S);
+      if (hanW.away) { ctx.toast('韩立早已不在神手谷——他' + hanW.publicText + '，药圃已交还门中，无从盗挖。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       const repSteal = Actions().advanceTime(S, 1, 'normal');
       if (!repSteal.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('偷药途中突生变故，你只得先抽身作罢。'); ctx.refresh(); return; }
@@ -16333,6 +16423,8 @@ FRX.UIArt.STORY_ILLUS = {
     }
     if (fact === 'robHan') {
       if (S.people.npc_hanli.dead) { ctx.toast('韩立已经死了。'); return; }
+      const hanWAway = Sref().hanLiWhereabouts(S);
+      if (hanWAway.away) { ctx.toast('韩立早已不在神手谷——他' + hanWAway.publicText + '，根本不在此处，无从下手。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, han.uid, {
@@ -17050,7 +17142,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.9 大存档与离场结算加固（超配额自动溢出 IndexedDB 大容量卷匣并支持异步读档·统一离场钩子按舞台原生结算押金/搜尸/墨宽限·清理死账本与死代码·Edge测试共享动态端口CDP底座）">v0.9.9</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.10 S0正典年历与真随机加固（修canonTrack假随机退化为阈值开关·E-046未筑基跌境公式·韩立官方年历与丹毒自律/分批自炼/13层圆满冲关·离谷行踪与在场名单一致·正典底表短码内嵌·清生僻农字与工程审计腔文案）">v0.9.10</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -17389,7 +17481,7 @@ FRX.UIArt.STORY_ILLUS = {
             <button class="btn-ink btn-zhu" data-ui="start_travel" data-to="${sel.id}" style="padding:9px 20px;font-size:15px;">启程赶路（耗 ${calc.days} 日）</button>
           </div>`;
         })()}
-      </div>` : `<div class="scene-prose map-empty-prose">在舆图上<b>点选一处地名</b>即可查看路程、盘缠与启程方式。地图上闪烁红光的地方是正在打仗的是非之地；旗角小朱标与金圆点是你前世或此生埋下的秘密。<br><span style="color:#7d7264;font-size:13px;">当前七大仙门格局（正典）：掩月宗、黄枫谷、灵兽山、清虚门、化刀坞、天阙堡、巨剑门——它们远在越国腹地，不是你今天走两天就能摸到的门槛。魔道六宗（魔焰门、天煞宗、合欢宗、御灵宗、鬼灵门、千幻宗）则在更远的远方虎视眈眈。</span></div>`}
+      </div>` : `<div class="scene-prose map-empty-prose">在舆图上<b>点选一处地名</b>即可查看路程、盘缠与启程方式。地图上闪烁红光的地方是正在打仗的是非之地；旗角小朱标与金圆点是你前世或此生埋下的秘密。<br><span style="color:#7d7264;font-size:13px;">当前越国七大仙门格局：掩月宗、黄枫谷、灵兽山、清虚门、化刀坞、天阙堡、巨剑门——它们远在越国腹地，不是你今天走两天就能摸到的门槛。魔道六宗（魔焰门、天煞宗、合欢宗、御灵宗、鬼灵门、千幻宗）则在更远的远方虎视眈眈。</span></div>`}
     `;
   }
 
@@ -17719,7 +17811,7 @@ FRX.UIArt.STORY_ILLUS = {
   function pillBatchText(S, p) {
     const z = (FRX.Engine.State && FRX.Engine.State.ensureZhujiLedger) ? FRX.Engine.State.ensureZhujiLedger(p) : null;
     if (!z) return '暂无批次记录';
-    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '待核第4粒' };
+    const names = { loot_lu: '陆师兄缴获', sect_grant: '宗门赐丹', self_refined: '自炼', unknown_4th: '来历未明' };
     return ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => `${names[b]}余${z[b].got - z[b].used}/耗${z[b].used}`).join(' · ');
   }
   function canUseTip(S, p, itemId) {

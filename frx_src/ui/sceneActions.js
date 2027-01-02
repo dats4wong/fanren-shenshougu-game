@@ -143,7 +143,7 @@
         ${pl.herbId && pl.moisture < 25 ? `<g transform="translate(196,22)"><rect x="-20" y="-10" width="40" height="17" rx="3" fill="#b54836"/><text x="0" y="2" text-anchor="middle" font-size="10" fill="#fff" font-family="sans-serif">缺水</text></g>` : ''}
       </svg>
       <div class="farm-age-tag ${isCent ? 'is-centenarian' : ''}">${pl.herbId ? (isCent ? '百年灵药 · ' + Math.floor(ageY) + '年' : '药龄 ' + (Math.round(ageY * 10) / 10) + ' 年') : '空畦待种'}</div>
-      <div class="farm-moist-tag">${pl.kind === 'spirit' ? '灵田' : '凡田'} · 墒情 ${Math.round(pl.moisture)}%</div>
+      <div class="farm-moist-tag">${pl.kind === 'spirit' ? '灵田' : '凡田'} · 土润 ${Math.round(pl.moisture)}%</div>
       ${fxLayerHtml}
     </div>`;
   }
@@ -637,7 +637,7 @@
         if (p.realm === '炼气' && p.layer < 10) return '';
         const z = Sref().ensureZhujiLedger(p);
         const have = Sref().countItem(p, 'pill_zhuji');
-        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自炼批次', unknown_4th: '来源未明（正典待核第4粒）' };
+        const bNames = { loot_lu: '陆师兄缴获', sect_grant: '宗门/师门赐丹', self_refined: '自行炼制', unknown_4th: '来历未明' };
         const line = ['loot_lu', 'sect_grant', 'self_refined', 'unknown_4th'].map(b => bNames[b] + '：余 ' + (z[b].got - z[b].used) + ' / 耗 ' + z[b].used).join(' · ');
         const boxOpen = '<div class="zhuji-stage-box" data-testid="zhujiBox" style="margin:16px 0;padding:12px 14px;border-radius:6px;background:rgba(166,58,43,0.05);border:1px solid rgba(166,58,43,0.22);font-size:13px;line-height:1.8;color:#4a4237;">';
         if (p.realm === '筑基') {
@@ -738,17 +738,19 @@
 
     if (type === 'backHill') {
       const isHan = p.uid === 'npc_hanli';
+      const hanW = Sref().hanLiWhereabouts(S);
       const hereStashes = S.stashes.filter(st => st.node === p.location && !st.opened);
       return `<div style="font-size:14px;line-height:1.9;color:#5b544a;margin-bottom:12px;">后山古木参天、落叶没膝，是七玄门后山最僻静的去处。这里没有门规约束，只有你的胆子与手脚。</div>
         <div class="test-btns" style="flex-direction:column;align-items:stretch;gap:10px;">
           <button class="act-card" data-fact="forage"><span class="ac-title">入林采药寻山参（耗五日）</span><span class="ac-sub">采些寻常药材与山珍，或卖给药铺换盘缠，或留着炼丹</span></button>
           <button class="act-card" data-fact="openDrawerStash"><span class="ac-title">寻个背阴土坡埋白玉盒</span><span class="ac-sub">把不能随身带去下一世的东西封进白玉盒埋在此地（会在舆图留朱笔私标）</span></button>
           ${hereStashes.length ? `<button class="act-card special" data-fact="openDrawerStash"><span class="ac-title">挖掘此地埋着的玉盒（共 ${hereStashes.length} 只）</span><span class="ac-sub">土下埋着${hereStashes.map(s => E(s.byName + '于' + (Math.round((S.day - s.buriedDay) / 365) + '年前')) + '埋的盒子').join('；')}</span></button>` : ''}
-          ${!isHan && !S.people.npc_hanli.dead ? `
+          ${!isHan && !S.people.npc_hanli.dead && !hanW.away ? `
             <button class="act-card" data-fact="scoutHan"><span class="ac-title">【暗中观察】蹲守韩立那几亩古怪药田（耗三日）</span><span class="ac-sub">那少年种的药为什么长得那么快？或许你能亲眼撞见他藏着什么秘密……</span></button>
             <button class="act-card danger" data-fact="stealHan"><span class="ac-title">【摸黑偷药】潜入他的秘密药圃盗挖百年药草</span><span class="ac-sub">一旦得手就是几十年甚至百年老药！但若被韩立撞见……他绝不会善罢甘休</span></button>
             <button class="act-card danger" data-fact="robHan"><span class="ac-title">【谋财害命】趁夜色对韩立下杀手，图谋他的身家宝物</span><span class="ac-sub">若传闻为真，他身上那件逆天之物足以让任何修士疯狂——但他极难杀，反杀风险极高！</span></button>
           ` : ''}
+          ${!isHan && hanW.away && !S.people.npc_hanli.dead ? `<div class="item-row" style="display:block;font-size:13px;color:#5b544a;"><b>故人去向 · 韩立</b>：那几亩他当年侍弄过的药田已交还门中。他${E(hanW.publicText)}，后山旧圃如今再无当日的身影。</div>` : ''}
           ${!isHan && S.world.bottle.ownerUid !== p.uid && (S.world.bottle.spot === 'buried_soil' || S.people.npc_hanli.dead || !S.people.npc_hanli) ? `<button class="act-card special" data-fact="digBottle"><span class="ac-title">【掘土寻瓶】在后山药田与乱石坡翻土寻找埋藏的瓶子（耗四日）</span><span class="ac-sub">韩立为人极苟，从不把最要紧的东西随身带。若他死了或跑了，小瓶多半还在土里！</span></button>` : ''}
           ${isHan && S.world.bottle.ownerUid !== p.uid ? `<button class="act-card special" data-fact="findBottle"><span class="ac-title">循着记忆去乱石坡寻找当年拾得的小绿瓶</span><span class="ac-sub">小绿瓶现在不在你身上，你若不去找，它迟早会落到别人手里！</span></button>` : ''}
         </div>`;
@@ -814,7 +816,9 @@
 
     if (type === 'nearbyPeople') {
       const list = Stages().LifeNpc.availableNpcsAt(S, p.location);
+      const hanW = Sref().hanLiWhereabouts(S);
       return `<div style="font-size:13.5px;color:#5b544a;margin-bottom:12px;">看看此刻谁就在这左近，登门去打个照面吧（每次登门照面花一天时间）。对修行中人可先不花时日、以神识远探其气机深浅（藏拙与否一观便知）。</div>
+        ${hanW.away && (p.location === 'shenshou' || p.location === 'caimen') && !S.people.npc_hanli.dead ? `<div class="item-row" style="display:block;font-size:13px;color:#5b544a;margin-bottom:10px;"><b>故人去向 · 韩立</b>：他${E(hanW.publicText)}，此处已寻不见他的人影。</div>` : ''}
         ${list.length ? list.map(n => {
           const uid = n.folk ? n.folk.id : n.uid;
           const note = (!n.folk && S.flags && S.flags.probeNotes && S.flags.probeNotes[uid]) ? S.flags.probeNotes[uid] : null;
@@ -1989,6 +1993,8 @@
     }
     if (fact === 'openDrawerStash') { ctx.openDrawer('stash', { node: p.location }); return; }
     if (fact === 'scoutHan') {
+      const hanW = Sref().hanLiWhereabouts(S);
+      if (hanW.away) { ctx.toast('韩立早已不在神手谷——他' + hanW.publicText + '，你蹲守三日扑了个空。'); ctx.refresh(); return; }
       const repScout = Actions().advanceTime(S, 3, 'normal');
       if (!repScout.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('蹲守途中突生变故，只得先行抽身。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
@@ -2002,6 +2008,8 @@
       ctx.refresh(); return;
     }
     if (fact === 'stealHan') {
+      const hanW = Sref().hanLiWhereabouts(S);
+      if (hanW.away) { ctx.toast('韩立早已不在神手谷——他' + hanW.publicText + '，药圃已交还门中，无从盗挖。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       const repSteal = Actions().advanceTime(S, 1, 'normal');
       if (!repSteal.ok || p.dead || S.pendingRebirth || S.stage) { ctx.toast('偷药途中突生变故，你只得先抽身作罢。'); ctx.refresh(); return; }
@@ -2023,6 +2031,8 @@
     }
     if (fact === 'robHan') {
       if (S.people.npc_hanli.dead) { ctx.toast('韩立已经死了。'); return; }
+      const hanWAway = Sref().hanLiWhereabouts(S);
+      if (hanWAway.away) { ctx.toast('韩立早已不在神手谷——他' + hanWAway.publicText + '，根本不在此处，无从下手。'); ctx.refresh(); return; }
       const han = S.people.npc_hanli;
       S.stage = null;
       FRX.Stages.Combat.startCombat(S, han.uid, {

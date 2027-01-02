@@ -39,7 +39,7 @@
         hl._privateHerbAge = (hl._privateHerbAge || 5) + 100; // 催肥的一批草药
       }
     }
-    if (S.day % 40 === 0 && (hl._privateHerbAge || 0) >= 20) {
+    if (hl.layer < 11 && S.day % 40 === 0 && (hl._privateHerbAge || 0) >= 20) {
       // 用 20 年积压药龄折算炼一炉丹（他自己的手艺，不用玩家配方弹窗）
       hl._privateHerbAge -= 20;
       if (rng().chance(S, 0.8)) Sref().addItem(hl, 'pill_huanglong', 2);
@@ -48,10 +48,25 @@
     // 2) 韩立日常修炼（有丹吃药冲层，四层墙对他有丹突破）
     if (hl.realm === '炼气' && hl.layer < 13) {
       const envQi = (FRX.Data.Nodes[hl.location] && FRX.Data.Nodes[hl.location].qi) || 0.6;
-      const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
-      const canEat = pId && (S.day % 14 === 0);
-      if (canEat) Laws().takePill(S, hl, pId);
-      hl.exp += Laws().dailyCultivateExp(S, hl, envQi, !!canEat) * 1.15; // 韩立天生神识与心志坚毅微调
+      // 对齐 P2 官方年历（16六层/18九层/21十一层/25筑基）的 NPC 自走工程参数（不硬写层数，全程走真实吐纳/服丹/冲关账本）：
+      // ① 丹毒自律：丹渣 <28 且距上次服丹 >=30 日才服黄龙/金髓，避免 0.16/日衰减下丹渣顶满 100 拖慢修炼与冲关；
+      // ② 11 层起黄龙/金髓过 maxLayer 失效，停炼黄龙丹，改耗私域高年份灵药药龄炼化灵力助 11～12 层圆满 13 层（不开新丹方、不印物品）；
+      // ③ 18 岁入黄枫谷后按仙门灵地灵气浓度 1.7 结算；当层真元盈满即冲关不空攒跨层真元，消除经验囤积连跳。
+      const ageNow = Sref().ageOf(hl, S.day);
+      const effEnvQi = ageNow >= 18 ? 1.7 : envQi;
+      let canEat = false;
+      if (hl.layer <= 10 && (hl.danZha || 0) < 28 && (S.day - (hl._hlPillDay || -999)) >= 30) {
+        const pId = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
+        if (pId) { const tp = Laws().takePill(S, hl, pId); if (tp && tp.gain) { canEat = true; hl._hlPillDay = S.day; } }
+      }
+      const cultMult = ageNow < 18 ? (hl.layer <= 6 ? 0.42 : 0.85) : (ageNow >= 21 && hl.layer >= 11 ? 1.65 : 1.25);
+      const curNeedDaily = Laws().LAYER_EXP[hl.layer] || 500;
+      hl.exp = Math.min(curNeedDaily, hl.exp + Laws().dailyCultivateExp(S, hl, effEnvQi, canEat) * cultMult);
+      if (hl.layer >= 11 && hl.layer < 13 && hasB && S.day % 20 === 0 && (hl._privateHerbAge || 0) >= 20) {
+        hl._privateHerbAge -= 20;
+        const curNeedHerb = Laws().LAYER_EXP[hl.layer] || 2560;
+        hl.exp = Math.min(curNeedHerb, hl.exp + 140);
+      }
       // 韩立自己知道藏拙：升了层 knownLayer 保持在玩家/墨大夫探查时的层数
       const need = Laws().LAYER_EXP[hl.layer] || 500;
       if (hl.exp >= need && !hl.inSeclusionForced && !(hl.canonDropGuardUntil > S.day)) {
@@ -62,7 +77,7 @@
           const bp = Sref().countItem(hl, 'pill_huanglong') > 0 ? 'pill_huanglong' : (Sref().countItem(hl, 'pill_jinsui') > 0 ? 'pill_jinsui' : null);
           if (bp) Laws().takePill(S, hl, bp);
         }
-        Laws().tryBreakthrough(S, hl, envQi);
+        Laws().tryBreakthrough(S, hl, effEnvQi);
         if (hl.layer > before) hl.knownLayer = Math.max(3, Math.min(hl.layer - 1, hl.layer - 1)); // 对外只露低层
         // 玩家若是韩立本人但没开 autopilot 不会走这里
         if (hl.layer >= 4) hl.hasHiddenLayer = true;

@@ -19,6 +19,7 @@
     Object.keys(S.people).forEach(uid => {
       const n = S.people[uid];
       if (n.dead || uid === S.playerUid) return;
+      if (uid === 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) return; // 韩立离谷入黄枫谷后不再常驻神手谷/彩霞山
       // 韩立、厉飞雨、金光等不在特定固定位置标签上时按 location 判定（韩立生活范围：神手谷/七玄门一带）
       let nloc = n.location || 'shenshou';
       if (uid === 'npc_hanli' && (nloc === 'shenshou' || nloc === 'caimen')) {
@@ -38,6 +39,9 @@
     opts = opts || {};
     const p = S.people[S.playerUid];
     const target = S.people[uid];
+    if (target && uid === 'npc_hanli' && p.uid !== 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) {
+      return { ok: false, msg: '你逢人打听了一圈也没寻到韩立——他' + FRX.Engine.State.hanLiWhereabouts(S).publicText + '。' };
+    }
     let title, sub, portrait, opening;
 
     if (target) {
@@ -293,9 +297,9 @@
           if (!w2.lfConflictChoice && !w2.lfConflictMissed && preTeaWindow(S, me) && d15 >= 60) {
             const cfMoneyOk = (me.silver || 0) >= 5;
             const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
-            acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种参与方式一次性互斥，选定一种后其余不再开启：实扣 5 两银、耗 1 日；不改变正史冲突结果，但他受伤后有现成伤药' });
+            acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种相助方式只能择一，选定一种后其余不再开启：实扣 5 两银、耗 1 日；江湖风波照样发生，但他受伤后能立刻用上伤药' });
             acts.push({ key: 'lf_prep_attend', disabled: false, label: '【助拳·陪同】亲自到场陪他走一趟、在旁边替他压阵帮腔', sub: '耗 2 日，难免沾上些推搡皮外伤；情分增长更明显，但你只能在乱局里护他几分周全，改不了门内正史风波走向' });
-            acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '一次性互斥三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；正史冲突照常发生' });
+            acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；那场冲突仍会发生' });
           } else if (w2.lfConflictChoice) {
             const names = { money: '出钱备伤药', attend: '到场陪同压阵', warn: '提前提醒送药' };
             acts.push({ key: 'lf_conflict_done', disabled: true, label: '门内那场风波已过去：你已以「' + (names[w2.lfConflictChoice] || '') + '」相助厉飞雨', sub: '一次性正史事件只选一种主要参与方式，其他方式不会再开启，也不可回头叠加奖励；正史冲突结果照旧推进' });
@@ -755,7 +759,7 @@
               me.moDoubt = Math.min(100, me.moDoubt + 8);
               st.log.push('你把赏银收进怀里正要退下，墨大夫像是随口一问：“对了，最近那《长春功》，气感可还顺？为师瞧你近来气息比上回沉实了些……”你心头一凛，答说略有长进，他摩挲茶盖的手停了停，眼里掠过一丝精光，随即又温声笑道：“有长进是好事，说明我没白教你——只是千万别贪快，师父盼着你能早日出息。”（功力进境被他看在眼里，「起疑」+8）');
             } else {
-              st.log.push('你正要退下，墨大夫只多问了一句田里墒情与夜里睡得可好，见你日日守着药畦、神色本分，便笑着摆摆手：“行了，回去罢，功要练，觉也要睡足。”（修为进境平缓，师父未见异样，本次未涨起疑）');
+              st.log.push('你正要退下，墨大夫只多问了一句田里药苗长势与夜里睡得可好，见你日日守着药畦、神色本分，便笑着摆摆手：“行了，回去罢，功要练，觉也要睡足。”（修为进境平缓，师父未见异样，本次未涨起疑）');
             }
           }
         }
@@ -816,7 +820,7 @@
         return { ok: true };
       }
       case 'tea_listen_stage':
-        if (me.silver < 0.2) { st.log.push('茶钱不够，茶博士给你倒了碗白开水：白嫖的话本可不兴听啊。'); return { ok: true }; }
+        if (me.silver < 0.2) { st.log.push('茶钱不够，茶博士给你倒了碗白开水：想白听的话本可不兴讲啊。'); return { ok: true }; }
         st.log.push('茶博士一拍醒木开讲：“话说越国仙门七大宗，黄枫谷里剑修多如狗，掩月宗内女仙美如画……”台上讲得热闹，台下几个佩刀汉子低声议论的却是南边黑煞教的邪性传闻。这些真真假假的话，你都默默收进了《听闻录》。');
         S.people[me.uid] && FRX.Engine.Actions.pushRumorToPlayer(S, '茶博士讲古：越国七大宗门各有镇派绝学，散修想进仙门难于登天；黑煞教近来在越国各地暗中招兵买马。', false, '青牛镇茶棚');
         return { ok: true };
@@ -862,7 +866,7 @@
       case 'lf_prep_warn': {
         const w2 = w2f(S);
         if (me.uid !== 'npc_hanli' || !n || n.dead) { st.log.push('此刻你不便以这种方式插手厉飞雨的同门恩怨。（未耗去时日）'); return { ok: false, noTime: true }; }
-        if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（一次性互斥锁拦截，未耗去时日）'); return { ok: false, noTime: true }; }
+        if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（此事前因已定，不再另生枝节，未耗去时日）'); return { ok: false, noTime: true }; }
         if (!preTeaWindow(S, me) || daysUntil15(S, me) < 60) { st.log.push('如今时辰与局势已过，那场风波的时机不等人，你再想插手也插不进去了。（正史时间窗已过，未耗去时日）'); return { ok: false, noTime: true }; }
         const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
         if (key === 'lf_prep_money' && (me.silver || 0) < 5) { st.log.push('你数了数钱袋里的碎银还不够 5 两，买药的事一时办不下来，只得讪讪作罢。（成本不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }

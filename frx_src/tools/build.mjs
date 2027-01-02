@@ -7,7 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirnameEarly = path.dirname(fileURLToPath(import.meta.url));
-// 打包前置铁闸：先跑 UI 全分支 mock 冒烟，任何 ReferenceError/TypeError 直接拒绝打包
+// 打包前置铁闸：正典内嵌短码表防漂移校验 + UI 全分支 mock 冒烟，任何 ReferenceError/TypeError 直接拒绝打包
+execFileSync(process.execPath, [path.join(__dirnameEarly, 'gen_canon_events.cjs'), '--check'], { stdio: 'inherit' });
 execFileSync(process.execPath, [path.join(__dirnameEarly, 'ui_smoke.cjs')], { stdio: 'inherit' });
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
