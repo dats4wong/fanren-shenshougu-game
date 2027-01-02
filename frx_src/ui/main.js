@@ -418,9 +418,9 @@
         '<div class="pv5-hero-shade"></div>' +
       '</div>' +
       '<div class="pv5-main">' +
-        '<div class="pv5-kicker">山河岁月卷 · 人界篇</div>' +
+        '<div class="pv5-kicker">山河岁月卷 · 人界篇 · 卷一</div>' +
         '<h1 class="prologue-title">凡人修仙传</h1>' +
-        '<div class="pv5-subline"><b>神手谷生死局</b><i></i><span>越国镜州 · 仙缘与死劫同在一线</span></div>' +
+        '<div class="pv5-subline"><b>神手谷生死局</b><i></i><span>越国镜州 · 仙缘与死劫同在</span></div>' +
         '<div class="rookie-banner">一个普通人的修仙求生路</div>' +
         '<div class="origin-grid">' +
           '<section class="origin-card hanli-card">' +

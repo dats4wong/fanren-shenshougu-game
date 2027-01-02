@@ -42,7 +42,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 ${VERSION} · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 ${VERSION} · 山河岁月卷</title>
 <style>
 ${css}
 </style>
