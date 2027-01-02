@@ -430,10 +430,10 @@
           '</section>' +
           '<section class="origin-card custom">' +
             '<button type="button" class="custom-toggle pv6-menu-toggle" data-ui="toggle_custom" aria-expanded="false" aria-controls="customMingPan">' +
-              '<span class="ct-text"><b>自开命格</b><small>自创生涯 · 自定出身</small></span>' +
+              '<span class="ct-text"><b>自开命格</b><small>自定出身</small></span>' +
               '<span class="ct-act">展开<i class="ct-chev" aria-hidden="true"></i></span>' +
             '</button>' +
-            '<div class="of-note">自定义天赋与出身，从零闯江湖</div>' +
+            '<div class="of-note">自选灵根与降生之地，从零闯江湖</div>' +
             '<div class="custom-panel" id="customMingPan">' +
               '<div class="fate-card-title"><b>命格帖</b><span>选好就能开始</span></div>' +
               '<div class="origin-form">' +
@@ -443,7 +443,7 @@
               '<input type="hidden" id="customRoot" value="">' +
               '<div class="mp-root-row" role="group" aria-label="天命根骨">' +
                 '<button type="button" class="mp-chip is-sel" data-ui="pick_root" data-root="" aria-pressed="true"><b>随缘</b><small>测灵方晓</small></button>' +
-                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="five" aria-pressed="false"><b>五灵根</b><small>至艰慢熬</small></button>' +
+                '<button type="button" class="mp-chip" data-ui="pick_root" data-root="five" aria-pressed="false"><b>五灵根</b><small>修炼最慢</small></button>' +
                 '<button type="button" class="mp-chip" data-ui="pick_root" data-root="four" aria-pressed="false"><b>四灵根</b><small>伪灵根</small></button>' +
                 '<button type="button" class="mp-chip" data-ui="pick_root" data-root="triple" aria-pressed="false"><b>三灵根</b><small>真灵根</small></button>' +
                 '<button type="button" class="mp-chip" data-ui="pick_root" data-root="none" aria-pressed="false"><b>凡胎</b><small>无灵根</small></button>' +
@@ -456,7 +456,7 @@
                 '<button type="button" class="mp-org-card" data-ui="pick_origin" data-origin="shenshou" aria-pressed="false"><b>神手谷</b><small>杂役药童</small></button>' +
               '</div>' +
               '<div class="mp-verdict" id="mpVerdict" aria-live="polite">' +
-                '<p class="mv-root">随缘：开局不知灵根好坏，修炼或服引气散后才会试出来。</p>' +
+                '<p class="mv-root">随缘：开局不知灵根好坏，修炼引气后才试得出来。</p>' +
                 '<p class="mv-org">青牛镇：镇上就有药铺和集市，好找活干、好卖药材。</p>' +
               '</div>' +
               '<div class="oc-foot"><button type="button" class="btn-ink btn-dai pv5-btn-custom" data-ui="start_custom">以此命格 · 投身此世</button></div>' +
@@ -465,7 +465,7 @@
         '</div>' +
         '<div class="pv5-foot">' +
           '<details class="prologue-saves saves-fold"' + (hasSave ? ' open' : '') + '>' +
-            '<summary><span class="sf-left"><b>旧卷续读</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right">本机存档<i class="sf-arrow"></i></span></summary>' +
+            '<summary><span class="sf-left"><b>旧卷续读</b>' + (saveCount ? '<em class="sf-count">' + saveCount + ' 卷在册</em>' : '<em class="sf-hint">暂无旧卷</em>') + '</span><span class="sf-right" aria-hidden="true"><i class="sf-arrow"></i></span></summary>' +
             '<div class="saves-panel"><div class="save-pills">' + saveHtml + '</div></div>' +
           '</details>' +
         '</div>' +
@@ -1947,9 +1947,9 @@
     if (cmd === 'pick_root') {
       const key = ub.getAttribute('data-root') || '';
       const tips = {
-        '': '随缘：开局不知灵根好坏，修炼或服引气散后才会试出来。',
-        'five': '五灵根：资质最慢但五行俱全、后劲韧，要熬得住。',
-        'four': '四灵根：资质普通、修行慢半拍，靠心细和肯熬找机会。',
+        '': '随缘：开局不知灵根好坏，修炼引气后才试得出来。',
+        'five': '五灵根：资质最慢，但五行俱全、后劲足，要熬得住。',
+        'four': '四灵根：资质平平、修行偏慢，靠心细和肯熬找机会。',
         'triple': '三灵根：修炼比普通人顺畅，开局更有优势，但江湖一样危险。',
         'none': '凡胎：无法修仙，可靠种田、经商、习武攒家业，给下一世留家底。'
       };
