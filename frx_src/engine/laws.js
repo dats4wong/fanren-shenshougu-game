@@ -356,7 +356,7 @@
     if (!hasBottle(S, p)) return { ok: false, msg: '小绿瓶不在你手里。' };
     if (S.world.bottle.drops <= 0) return { ok: false, msg: '瓶中尚无一滴凝液。' };
     S.world.bottle.drops -= 1;
-    p.hp = Math.max(3, Math.round(p.maxHp * 0.08));
+    p.hp = Math.max(1, Math.min(p.hp - 1, Math.round(p.maxHp * 0.08)));
     p.danZha += 24; p.shenClarity = 5;
     return { ok: true, poison: true, msg: '你仰头喝下那滴绿液——瞬息之间，腹中像吞下了一块烧红的烙铁又炸开万根冰针！你疼得蜷缩在地吐血不止，身体拼命排斥这股恐怖生机……原来此物对活物是见血封喉的剧毒，只可浇草木！（气血濒临崩溃）' };
   }
@@ -463,9 +463,9 @@
     const picked = [];
     for (let k = 0; k < rc.herbIds.length; k++) {
       const hid = rc.herbIds[k], minY = rc.minYears[k];
-      const candidates = p.inv.filter(x => x.id === hid && x.count > 0 && (x.ageYears || 0.1) >= minY)
+      const candidates = p.inv.filter(x => x.id === hid && (x.count == null ? 1 : x.count) > 0 && (x.ageYears || 0.1) >= minY)
         .sort((a, b) => (a.ageYears || 0) - (b.ageYears || 0));
-      const totalHave = candidates.reduce((s, x) => s + (x.count || 1), 0);
+      const totalHave = candidates.reduce((s, x) => s + (x.count == null ? 1 : x.count), 0);
       if (totalHave < 2) return { ok: false, msg: '缺满足年份的药材：' + FRX.Data.Items[hid].name + '（至少 ' + minY + ' 年药龄）需足 2 株，囊中达标仅 ' + totalHave + ' 株。去药田种好或用绿液催熟！' };
       // 消耗 2 份（从高份数同档或低年份依次扣）
       picked.push(candidates);
@@ -480,12 +480,12 @@
     let sumAvg = 0;
     rc.herbIds.forEach((hid, i) => {
       const minY = rc.minYears[i];
-      const cand = (p.inv || []).filter(x => x.id === hid && (x.count || 0) > 0 && (x.ageYears || 0.1) >= minY)
+      const cand = (p.inv || []).filter(x => x.id === hid && (x.count == null ? 1 : x.count) > 0 && (x.ageYears || 0.1) >= minY)
         .sort((a, b) => (a.ageYears || 0) - (b.ageYears || 0));
       let need = 2, gotY = 0;
       for (const it of cand) {
         if (need <= 0) break;
-        const take = Math.min(need, it.count || 1);
+        const take = Math.min(need, it.count == null ? 1 : it.count);
         gotY += (it.ageYears || minY) * take;
         need -= take;
       }
@@ -513,11 +513,11 @@
       let need = 2;
       for (const it of pool) {
         if (need <= 0) break;
-        const take = Math.min(need, it.count || 1);
-        it.count -= take; need -= take;
+        const take = Math.min(need, it.count == null ? 1 : it.count);
+        it.count = (it.count == null ? 1 : it.count) - take; need -= take;
       }
     });
-    p.inv = p.inv.filter(x => (x.count || 1) > 0);
+    p.inv = p.inv.filter(x => (x.count == null ? 1 : x.count) > 0);
     const rate = refineRateFor(p, ck.pools, recipeId, ck.avgY);
     if ((p._difuFireCharges || 0) > 0) p._difuFireCharges -= 1; // 地肺之火只借 3 炉火候，开一炉耗一次（批量炼丹自然逐炉扣）
     const firstWin = !(p._refineWins > 0);
@@ -537,13 +537,15 @@
 
   // 神识与藏拙探查（F3 天眼与敛气）
   function probeCultivation(S, viewer, target) {
-    const real = target.layer || 0;
+    const isZhuJi = target.realm === '筑基';
+    const real = isZhuJi ? effCombatLayer(target) : (target.layer || 0);
     const shown = target.knownLayer != null ? target.knownLayer : real;
     if (target.realm === '凡人') return { shown: 0, real: 0, text: viewer.spiritSense > 25 ? '此人气血浑厚，是个练家子，但体内无真元流转。' : '凡人一个，瞧不出别的门道。' };
     // 主动以神识试探：对方清朗度/神识压制
     const seeReal = viewer.spiritSense > (target.spiritSense + 14) || (viewer.isHanLi && target.spiritSense < viewer.spiritSense - 10);
-    const shownTxt = shown > 0 && LAYER_CN[shown] ? '炼气' + LAYER_CN[shown] + '层' : '气机极浅（疑似未开灵台）';
-    const realTxt = real > 0 && LAYER_CN[real] ? '炼气' + LAYER_CN[real] + '层' : '凡人';
+    const zjStageTxt = '筑基' + (String(target.subStage || '').indexOf('中期') >= 0 ? '中期' : (String(target.subStage || '').indexOf('后期') >= 0 ? '后期' : '初期'));
+    const shownTxt = isZhuJi && shown === real ? zjStageTxt : (shown > 0 && shown <= 13 && LAYER_CN[shown] ? '炼气' + LAYER_CN[shown] + '层' : (isZhuJi ? zjStageTxt : '气机极浅（疑似未开灵台）'));
+    const realTxt = isZhuJi ? zjStageTxt : (real > 0 && LAYER_CN[real] ? '炼气' + LAYER_CN[real] + '层' : '凡人');
     return { shown: seeReal ? real : shown, real, seeThrough: seeReal, text: seeReal ? '你凝神以神识一扫，竟看穿了他的敛气伪装——他真实修为在' + realTxt + '！' : '你悄然探去，只觉他周身真元流转止于' + shownTxt + '。' };
   }
 
@@ -712,7 +714,7 @@
   // 求生逃跑概率纯计算（F4 遁速、封锁与退路；御风符 +0.35 的耗符由实际逃跑执行处扣减）
   function escapeChance(S, runner, chaser, ctx) {
     ctx = ctx || {};
-    let c = 0.46 + ((runner.layer || 0) - (chaser.layer || 0)) * 0.06 + (runner.spiritSense - chaser.spiritSense) * 0.003;
+    let c = 0.46 + (effCombatLayer(runner) - effCombatLayer(chaser)) * 0.06 + (runner.spiritSense - chaser.spiritSense) * 0.003;
     if (ctx.terrain === 'valley_open') c += 0.14;
     if (ctx.blocked) c -= 0.28;
     if (FRX.Engine.Martial) c += FRX.Engine.Martial.combatBonuses(runner).escapeBonus;
@@ -858,7 +860,7 @@
     takePill, tryBreakthrough, checkRecipeMaterials, hasBottle, condenseTick, usePureDrop, useDiluted, drinkLiquid, pourBrass,
     bottleStageOf, startBottleObserve, bottleSmashTry, bottleDoTest, bottleVerifyHerb, masterBottleDirectly, isBottleMastered,
     sowPlot, waterPlot, fertilizePlot, flushPlot, harvestPlot, harvestCountFor, agriEffects, refinePill, probeCultivation,
-    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao,
+    combatPowerBase, resolveStrike, escapeChance, chooseNpcMove, findFubao, effCombatLayer,
     canUseItem, zhujiChanceEstimate, attemptZhuji
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

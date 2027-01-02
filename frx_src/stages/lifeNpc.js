@@ -136,13 +136,13 @@
   }
   function consumeTenderHerbs(me, need) {
     const slots = tenderHerbSlots(me);
-    let total = slots.reduce((s, it) => s + (it.count || 1), 0);
+    let total = slots.reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
     if (total < need) return false;
     let rem = need;
     for (const it of slots) {
       if (rem <= 0) break;
-      const take = Math.min(it.count || 1, rem);
-      it.count = (it.count || 1) - take;
+      const take = Math.min((it.count == null ? 1 : it.count), rem);
+      it.count = ((it.count == null ? 1 : it.count)) - take;
       rem -= take;
       if (it.count <= 0) { const idx = me.inv.indexOf(it); if (idx >= 0) me.inv.splice(idx, 1); }
     }
@@ -228,7 +228,7 @@
   function pickSunSellIndex(S, me) {
     let bestIdx = -1, bestVal = Infinity, bestAge = Infinity;
     (me.inv || []).forEach((it, idx) => {
-      if (!it || (it.id !== 'herb_sanwu' && it.id !== 'herb_huanglong') || (it.count || 1) <= 0) return;
+      if (!it || (it.id !== 'herb_sanwu' && it.id !== 'herb_huanglong') || ((it.count == null ? 1 : it.count)) <= 0) return;
       let val = 0;
       try { val = Actions().sellValueFor(S, Object.assign({}, it, { count: 1 })); } catch (_) { val = (it.ageYears || 1) * 0.1; }
       const age = it.ageYears != null ? it.ageYears : 1;
@@ -257,14 +257,14 @@
           acts.push({ key: 'give_jinsui', disabled: jLeft > 0 || Sref().countItem(me, 'pill_jinsui') < 2, label: jLeft > 0 ? `金髓丸刚送过一回（还需静候 ${jLeft} 日）` : '取出两粒【金髓丸】递给他：“我看你近来气血亏空，这药补身子最猛。”', sub: jLeft > 0 ? '大丹药力过补，5 日内不宜连送（可先陪他切磋或深谈）' : (Sref().countItem(me, 'pill_jinsui') < 2 ? '囊中不足 2 粒金髓丸，凑不齐一份礼' : '金髓丸对武人是大补！厉飞雨承你大情（消耗 2 粒，5 日一送）') });
         }
         const spLeft = Math.max(0, 4 - (S.day - (S.flags.lifeiLastSparDay != null ? S.flags.lifeiLastSparDay : -99)));
-        const hpSoftCap = 120 + (me.layer || 0) * 20;
+        const hpSoftCap = 120 + Laws().effCombatLayer(me) * 20;
         acts.push({ key: 'spar', disabled: spLeft > 0, label: spLeft > 0 ? `刚与厉飞雨切磋完，正在养伤（还需静候 ${spLeft} 日）` : '跟他讨教几招近身搏击与刀法（每 4 日可切磋一回）', sub: spLeft > 0 ? `切磋留下的筋骨伤还没养利索，剩 ${spLeft} 日再切磋——可先打坐修炼或打理药田` : ('彼此切磋锤炼实战身手：4 日一回（当前气血上限 ' + me.maxHp + '，切磋锤炼软顶 ' + hpSoftCap + '，超顶后只涨实战心得；好感每 10 日首次切磋 +3）') });
         if (S.people.npc_lifeiyu.chongwan || n.hp < n.maxHp * 0.75) acts.push({ key: 'heal_lifei', label: '主动替他搭脉推拿调理气血', sub: '缓其猛药暗伤之症而非立断病根：恢复部分气血，不回满、不清除药毒根源（抽髓暗伤需长久温养）' });
         // 原著第 15~22 章（四年后/抽髓丸/止痛药/心魔生，E-004~E-005）：止痛药散换七绝堂武艺与《眨眼剑法》偷谱；门内大冲突在第 65~73 章 E-012 区间另按正史推进
         const lt = S.flags.lifeiTrade || { pillStock: 0 };
         const mLv = (k) => (FRX.Engine.Martial ? FRX.Engine.Martial.skillLv(me, k) : 0);
         const painLeft = Math.max(0, 5 - (S.day - (S.flags.lifeiLastPainDay != null ? S.flags.lifeiLastPainDay : -99)));
-        const tenderCnt = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        const tenderCnt = tenderHerbSlots(me).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
         const stockNow = lt.pillStock || 0;
         const pillFull = stockNow >= 6;
         const canHerbBranch = tenderCnt >= 2;
@@ -302,7 +302,7 @@
           // 王大胖助拳：一次性正史风波，3 种主要参与方式严格互斥，只选一种
           if (!w2.lfConflictChoice && !w2.lfConflictMissed && preTeaWindow(S, me) && d15 >= 60) {
             const cfMoneyOk = (me.silver || 0) >= 5;
-            const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+            const tenderC = tenderHerbSlots(me).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
             acts.push({ key: 'lf_prep_money', disabled: !cfMoneyOk, label: cfMoneyOk ? '【助拳·备药】掏 5 两银子替他备足上好金疮药与跌打酒' : '【助拳·备药】想替他买金疮药，银钱还差一截（需 5 两，现有 ' + ((me.silver || 0).toFixed(1)) + ' 两）', sub: '三种相助方式只能择一，选定一种后其余不再开启：实扣 5 两银、耗 1 日；江湖风波照样发生，但他受伤后能立刻用上伤药' });
             acts.push({ key: 'lf_prep_attend', disabled: false, label: '【助拳·陪同】亲自到场陪他走一趟、在旁边替他压阵帮腔', sub: '耗 2 日，难免沾上些推搡皮外伤；情分增长更明显，但你只能在乱局里护他几分周全，改不了门内正史风波走向' });
             acts.push({ key: 'lf_prep_warn', disabled: tenderC < 1, label: tenderC >= 1 ? '【助拳·提醒】提前点醒他留个心眼，送他 1 株嫩草药备着以防万一' : '【助拳·提醒】想提前送他草药防备，但嫩草药不足 1 株', sub: '三选一：耗 1 日 + 实扣 1 株 10 年以下嫩草药（现有 ' + tenderC + ' 株），提前叮嘱他自己小心；那场冲突仍会发生' });
@@ -348,7 +348,7 @@
           const w2 = w2f(S);
           const sold = w2.sunSoldCount || 0;
           const pharm = me.pharmacology || 20;
-          const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+          const tenderC = tenderHerbSlots(me).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
           if (!w2.sunPaozhiDone) {
             const canPz = sold >= 5 && pharm >= 25 && tenderC >= 2;
             let pzWhy = '已在你当面炮制时考校过火候：需累计向回春堂真实售出药材满 5 株（现有 ' + sold + ' 株）、药理 ≥25（现有 ' + pharm + '，不够可先向他请教栽种习性）并备 2 株 10 年以下嫩草药试手（现有 ' + tenderC + ' 株）';
@@ -368,9 +368,9 @@
         acts.push({ key: 'give_bigu', disabled: bLeft > 0, label: bLeft > 0 ? `辟谷丹刚送过一回（还需静候 ${bLeft} 日）` : '递给他一包辟谷丹：“看你总熬夜侍弄药田，垫垫肚子。”', sub: bLeft > 0 ? '同一丹药 5 日内送一次即可，人情贵在长久往来' : '修仙者也吃凡间辟谷丸？这小人情让他对你卸下一点防备（消耗 1 粒，5 日一送）' });
       }
         acts.push({ key: 'probe_han', label: '话里话外试探他《长春功》练到了第几层', sub: '韩立嘴极严，想套出他的真实底牌几乎不可能，还可能惹他起疑' });
-        if (me.layer >= 2) acts.push({ key: 'spar_han', label: '邀他过两招印证修炼心得', sub: '看他敢不敢接招——或者他有没有别的防身本事' });
+        if (Laws().effCombatLayer(me) >= 2) acts.push({ key: 'spar_han', label: '邀他过两招印证修炼心得', sub: '看他敢不敢接招——或者他有没有别的防身本事' });
       } else if (n.uid === 'npc_mo') {
-        const herbCount = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0).reduce((s, it) => s + (it.count || 1), 0);
+        const herbCount = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
         const dLeft = Math.max(0, (S.flags.moLastDeliverDay != null ? S.flags.moLastDeliverDay : -99) + 3 - S.day);
         const pLeft = Math.max(0, (S.flags.moLastTeachDay != null ? S.flags.moLastTeachDay : -99) + 12 - S.day);
         if (me.uid === 'npc_hanli') {
@@ -458,7 +458,7 @@
       st.costNote = '';
       return dialogueChooseInner(S, key);
     }
-    const herbBefore = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0).reduce((s, it) => s + (it.count || 1), 0);
+    const herbBefore = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
     const dLeftBefore = Math.max(0, (S.flags.moLastDeliverDay != null ? S.flags.moLastDeliverDay : -99) + 3 - S.day);
     const pLeftBefore = Math.max(0, (S.flags.moLastTeachDay != null ? S.flags.moLastTeachDay : -99) + 12 - S.day);
     const isHanMo = key && st.npcUid === 'npc_mo' && me.uid === 'npc_hanli';
@@ -563,7 +563,7 @@
         S.flags.lifeiLastSparDay = S.day;
         const hurt = rng().int(S, 8, 22);
         me.hp = Math.max(15, me.hp - hurt);
-        const hpCap = 120 + (me.layer || 0) * 20;
+        const hpCap = 120 + Laws().effCombatLayer(me) * 20;
         const canGrowHp = me.maxHp < hpCap;
         if (canGrowHp) { me.maxHp += 1; me.combatExp = (me.combatExp || 0) + 5; } else { me.combatExp = (me.combatExp || 0) + 2; }
         let affTxt = '';
@@ -682,8 +682,8 @@
         // 防「次数与株数混淆」、防误卖背包末尾其他药材：只拆选定的最优三乌草/黄龙草槽位 1 株成交
         const slot = me.inv[pickIdx];
         let sellIdx = pickIdx;
-        if ((slot.count || 1) > 1) {
-          slot.count = (slot.count || 1) - 1;
+        if (((slot.count == null ? 1 : slot.count)) > 1) {
+          slot.count = ((slot.count == null ? 1 : slot.count)) - 1;
           me.inv.push(Object.assign({}, slot, { count: 1 }));
           sellIdx = me.inv.length - 1;
         }
@@ -732,7 +732,7 @@
           st.log.push('墨大夫摆了摆手：“上回你交来的药材还没炮制完呢，三日之内不必再送。把心思多放些在练功上。”（交公账冷却中，剩 ' + cdLeft + ' 日。）');
           return { ok: true };
         }
-        const herbs = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0 && (it.count || 1) > 0).sort((a, b) => (a.ageYears || 1) - (b.ageYears || 1));
+        const herbs = me.inv.filter(it => it.id && it.id.indexOf('herb_') === 0 && ((it.count == null ? 1 : it.count)) > 0).sort((a, b) => (a.ageYears || 1) - (b.ageYears || 1));
         if (!herbs.length) {
           st.log.push('你摸了摸药篓，里面空空如也——最近一茬药材还没收呢。墨大夫抬了抬眼皮：“空着两手来请安，为师可不兴这套虚礼。去田里收了药再来交账。”');
           return { ok: true };
@@ -876,7 +876,7 @@
         if (me.uid !== 'npc_hanli' || !n || n.dead) { st.log.push('此刻你不便以这种方式插手厉飞雨的同门恩怨。（未耗去时日）'); return { ok: false, noTime: true }; }
         if (w2.lfConflictChoice) { st.log.push('门内那场风波你早已选定了一种相助方式，其余方式不会再重复开启——同一场患难，人情不许多头收割。（此事前因已定，不再另生枝节，未耗去时日）'); return { ok: false, noTime: true }; }
         if (!preTeaWindow(S, me) || daysUntil15(S, me) < 60) { st.log.push('如今时辰与局势已过，那场风波的时机不等人，你再想插手也插不进去了。（正史时间窗已过，未耗去时日）'); return { ok: false, noTime: true }; }
-        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
         if (key === 'lf_prep_money' && (me.silver || 0) < 5) { st.log.push('你数了数钱袋里的碎银还不够 5 两，买药的事一时办不下来，只得讪讪作罢。（成本不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }
         if (key === 'lf_prep_warn' && tenderC < 1) { st.log.push('药篓里连一株 10 年以下的嫩草药都凑不出来，空口让他防身总显得单薄，只得作罢。（材料不足未执行，未耗去时日）'); return { ok: false, noTime: true }; }
 
@@ -943,7 +943,7 @@
       case 'sun_paozhi': {
         const w2 = w2f(S);
         const sold = w2.sunSoldCount || 0, pharm = me.pharmacology || 20;
-        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + (it.count || 1), 0);
+        const tenderC = tenderHerbSlots(me).reduce((s, it) => s + ((it.count == null ? 1 : it.count)), 0);
         if (w2.sunPaozhiDone || sold < 5 || pharm < 25 || tenderC < 2) {
           st.log.push('孙药师摆摆手笑道：“炮炙功夫得一步一个脚印，先把药材的来路看明白、药性认扎实了，再动我这杆老秤。”（需尚未通过试手、真实售出药材累计 ≥5 株、药理 ≥25，且备足 2 株 10 年以下嫩草药，未耗去时日。）');
           return { ok: false, noTime: true };
@@ -959,7 +959,7 @@
         const w2 = w2f(S);
         const pharm = me.pharmacology || 20;
         const sincePz = w2.sunPaozhiDone ? (S.day - w2.sunPaozhiDone) : -1;
-        const bookInNpcIdx = n && Array.isArray(n.inv) ? n.inv.findIndex(it => it.id === 'book_sun_notes' && (it.count || 1) > 0) : -1;
+        const bookInNpcIdx = n && Array.isArray(n.inv) ? n.inv.findIndex(it => it.id === 'book_sun_notes' && ((it.count == null ? 1 : it.count)) > 0) : -1;
         // 全局唯一性四重校验：全局发放旗标 / 玩家背包已有 / 玩家已研读记录 / 孙药师库存确有实物，任一不符绝不发放
         const alreadyAnywhere = !!S.flags.bookSunNotesGranted || w2.sunNotesDone != null || Sref().countItem(me, 'book_sun_notes') > 0 || (me.alchNotesBonus || 0) >= 0.08 || bookInNpcIdx < 0;
         if (alreadyAnywhere || !w2.sunPaozhiDone || sincePz < 3 || pharm < 30 || me.uid !== S.playerUid) {

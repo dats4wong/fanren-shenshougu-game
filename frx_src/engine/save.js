@@ -17,6 +17,7 @@
   let initP = null;
   const idbCache = Object.create(null); // k -> { meta, text } 内存热缓存（写入或预热后放入，同步读立即可用）
   const idbKnown = Object.create(null); // k -> true 已知该槽有 IDB 记录
+  let idbInitDone = false; // 首次深层存储预热是否已完成（防预热中途把正常大档误标正文缺失）
 
   function hasIDB() {
     return typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.open === 'function';
@@ -138,6 +139,11 @@
 
   function load(slot) {
     const k = KEYS[(slot || 1) - 1];
+    const lsObj = readLocalObj(k);
+    if (lsObj && lsObj.obj && lsObj.obj.__idb && !idbCache[k]) {
+      if (idbInitDone) return { ok: false, idbMissingBody: true, msg: '卷匣索引尚在，但深层存储中的正文已读不到（可能被浏览器空间清理），无法恢复原档；可在此卷匣位置覆盖保存新档。' };
+      return { ok: false, idbPlaceholder: true, needAsync: true, msg: '卷匣索引尚在，正文正从深层存储核对载入，请稍候再点读档。' };
+    }
     const text = pickSyncText(k);
     if (text != null) return parseRecordText(text);
     if (idbKnown[k]) return { ok: false, needAsync: true, msg: '卷匣正在从深层存储载入，请稍候再试。' };
@@ -165,6 +171,7 @@
         candidates.sort((a, b) => b.savedAt - a.savedAt);
         return parseRecordText(candidates[0].text);
       }
+      if (lsRec && lsRec.obj && lsRec.obj.__idb) return { ok: false, idbMissingBody: true, msg: '此卷匣的索引还在，但深层存储中的正文已读不到（可能被浏览器清理或当时未能写入完成），无法恢复原档；可在此卷匣位置覆盖保存新档。' };
       if (lsRec && lsRec.raw) return parseRecordText(lsRec.raw);
       return { ok: false, msg: '这一格卷匣是空的。' };
     }).catch(() => load(slot));
@@ -173,13 +180,19 @@
   function listSlots() {
     return KEYS.map((k, idx) => {
       const rec = readLocalObj(k);
+      const isPlaceholder = !!(rec && rec.obj && rec.obj.__idb);
       let lsMeta = isFullLocal(rec) ? ((rec.obj && rec.obj.meta) || {}) : null;
-      if (!lsMeta && rec && rec.obj && rec.obj.__idb && rec.obj.meta) lsMeta = rec.obj.meta;
+      if (!lsMeta && isPlaceholder && rec.obj.meta) lsMeta = rec.obj.meta;
       const idbMeta = idbCache[k] && idbCache[k].meta;
       const useIDB = !!idbMeta && (!lsMeta || (idbMeta.savedAt || 0) >= (lsMeta.savedAt || 0));
       const meta = useIDB ? idbMeta : lsMeta;
       if (!meta && idbKnown[k]) return { slot: idx + 1, empty: true };
-      return meta ? Object.assign({ slot: idx + 1, empty: false }, meta) : { slot: idx + 1, empty: true };
+      if (meta) {
+        const out = Object.assign({ slot: idx + 1, empty: false }, meta);
+        if (isPlaceholder && idbInitDone && !idbCache[k]) out.idbMissingBody = true;
+        return out;
+      }
+      return { slot: idx + 1, empty: true };
     });
   }
 
@@ -208,6 +221,7 @@
         return true;
       } catch (_) { return false; }
     })();
+    if (!idbInitDone && initP) initP.then(() => { idbInitDone = true; }, () => { idbInitDone = true; });
     return initP;
   }
 

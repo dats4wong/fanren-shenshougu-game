@@ -180,14 +180,15 @@
     const obj = Object.assign({ id, count }, extra || {});
     p.inv.push(obj);
   }
-  function countItem(p, id) { return p.inv.reduce((s, x) => s + (x.id === id ? (x.count || 1) : 0), 0); }
+  function countItem(p, id) { return Math.max(0, (p.inv || []).reduce((s, x) => s + (x.id === id ? Math.max(0, x.count == null ? 1 : x.count) : 0), 0)); }
   function removeItem(p, id, count) {
     count = count == null ? 1 : count;
     let left = count;
     for (let i = p.inv.length - 1; i >= 0 && left > 0; i--) {
       const it = p.inv[i];
       if (it.id !== id) continue;
-      const c = it.count || 1;
+      const c = it.count == null ? 1 : it.count;
+      if (c <= 0) { p.inv.splice(i, 1); continue; }
       if (c <= left) { left -= c; p.inv.splice(i, 1); } else { it.count = c - left; left = 0; }
     }
     return left === 0;

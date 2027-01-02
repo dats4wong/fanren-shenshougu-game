@@ -142,7 +142,7 @@
     if (S.pendingRebirth || p.dead) return { ok: false, msg: '人已不在世。' };
     if (S.world && S.world.canonTrack && S.world.canonTrack.s2 && S.world.canonTrack.s2.inTrial) return { ok: false, msg: '你正在血色禁地之中，古禁封门未开——五日期满之前谁也走不出这层光幕！' };
     if (!Nodes()[toId]) return { ok: false, msg: '舆图上没有这个地方。' };
-    if (mode === 'fly' && (!p.realm || p.realm === '凡人' || p.layer < 1)) return { ok: false, msg: '凡人没有真元可御使飞行法器，还是脚踏实地雇车骑马吧。' };
+    if (mode === 'fly' && Laws().effCombatLayer(p) < 1) return { ok: false, msg: '凡人没有真元可御使飞行法器，还是脚踏实地雇车骑马吧。' };
     if (p.location === toId) return { ok: false, msg: '你已经在这里了。' };
     const calc = FRX.Data.calcTravel(p.location, toId, mode || 'walk');
     if (!calc) return { ok: false, msg: '眼下这条路走不通。' };
@@ -351,7 +351,7 @@
     const p = api.player(S);
     if (!b || b.count <= 0 || S.day >= b.expiryDay || b.ownerUid !== p.uid) return { ok: false, msg: '黄铜瓶里没有尚存的绿液（以黄铜封液最多存一日，过期已散）。' };
     b.count = 0;
-    p.hp = Math.max(3, Math.round(p.maxHp * 0.08)); p.danZha = (p.danZha || 0) + 24; p.shenClarity = 5;
+    p.hp = Math.max(1, Math.min(p.hp - 1, Math.round(p.maxHp * 0.08))); p.danZha = (p.danZha || 0) + 24; p.shenClarity = 5;
     const msg = '你把黄铜瓶里封存的绿液仰头灌下——对草木而言的无上生机，进了活人脏腑却是穿肠剧毒！你当场呕出一口黑血，痛得几乎昏厥过去。（对活物剧毒，只可浇草木！）';
     api.note(S, msg);
     return { ok: true, poison: true, msg };
@@ -360,6 +360,7 @@
   // 炼丹（耗时 2 天走统一时钟）
   api.refine = function (S, recipeId) {
     const p = api.player(S);
+    if (S.stage) return { ok: false, msg: '戏台未散场，此刻腾不出手静心开炉炼丹。' };
     const r = Laws().refinePill(S, p, recipeId);
     if (r.ok) {
       Clock().advanceDays(S, 2, {});
@@ -477,7 +478,7 @@
     const def = FRX.Data.Items[it.id];
     const p = api.player(S), node = Nodes()[p.location];
     const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
-    const raw = marketValueS(def, it.ageYears != null ? it.ageYears : 1) * mult * (it.count || 1) * 0.5;
+    const raw = marketValueS(def, it.ageYears != null ? it.ageYears : 1) * mult * (it.count == null ? 1 : it.count) * 0.5;
     return Math.max(0.1, +raw.toFixed(1));
   };
   api.buy = function (S, shopId, itemId) {
@@ -498,12 +499,14 @@
     const p = api.player(S);
     const it = p.inv[invIndex];
     if (!it) return { ok: false, msg: '物品不存在。' };
+    if (it.count != null && it.count <= 0) { p.inv.splice(invIndex, 1); return { ok: false, msg: '这一格早已耗尽，没有可卖钱的实物（已替你收起空包装）。' }; }
     const def = FRX.Data.Items[it.id];
+    if (!def) return { ok: false, msg: '物品来历不明，无法出售。' };
     if (def.unsellable) return { ok: false, msg: '「' + def.name + '」对你干系重大或牵连人情，不能随手卖掉。' };
     if (it.id === 'book_sun_notes') return { ok: false, msg: '这是故人留给你的一番心血手批，卖了于心何忍？' };
     let val = api.sellValueFor(S, it);
     let overNote = '';
-    const soldQty = Math.max(1, Math.floor(it.count || 1));
+    const soldQty = Math.max(1, Math.floor(it.count == null ? 1 : it.count));
     if (it.ageYears != null && it.ageYears >= 40 && FRX.Engine.Intent && FRX.Engine.Intent.quoteHighAgeSale) {
       // 防堆叠绕闸：按实际出售株数逐株判定配额并分段计价（配额内正价、超配额按比例折价），严禁整组只占 1 株配额
       const unitVal = api.sellValueFor(S, Object.assign({}, it, { count: 1 }));
@@ -534,18 +537,12 @@
   };
 
   // 埋玉盒与挖回（跨世死物封存）
-  api.buryStash = function (S, nodeId, note) {
-    const p = api.player(S);
-    if (Sref().countItem(p, 'box_baiyu') <= 0) return { ok: false, msg: '你需要先有一只「白玉盒」（铁匠铺有售，约十六两银子）才能把东西封好埋入地下。' };
-    if (p.location !== nodeId) return { ok: false, msg: '你要埋东西，人总得先站在那里吧。' };
-    // 把白玉盒里放的物品转为从身上选一件非不可埋物（简化正式接口：封存指定一件物品 id）
-    return null;
-  };
   api.buryItemIntoBox = function (S, invIndex, burySpot) {
     const p = api.player(S);
     if (Sref().countItem(p, 'box_baiyu') <= 0) return { ok: false, msg: '需要一只白玉盒（去青牛镇铁匠暗器铺买一只）。' };
     const it = p.inv[invIndex];
     if (!it) return { ok: false, msg: '没有这件东西。' };
+    if (it.count != null && it.count <= 0) return { ok: false, msg: '这一格已经空了，没有可封入玉盒的实物。' };
     const nodeId = burySpot || p.location;
     const pack = Object.assign({}, it);
     p.inv.splice(invIndex, 1);
@@ -578,7 +575,8 @@
         const decay = Math.min(0.8, yearsBuried / 80);
         const remain = Math.max(0, 1 - decay);
         it.ageYears = +(it.ageYears * (0.4 + 0.6 * remain)).toFixed(1);
-        it.count = remain > 0.2 ? it.count : 0;
+        if (remain <= 0.2 && (it.count == null ? 1 : it.count) > 0) msgs.push('「' + def.name + '」在土中封存年久，根茎早已朽烂成土');
+        it.count = remain > 0.2 ? (it.count == null ? 1 : it.count) : 0;
       } else if (def.cat === 'pill') {
         // 丹药年份太久药性流失大半，但玉瓶丹底仍有残渣
         if (yearsBuried > 12 && rng().chance(S, Math.min(0.8, yearsBuried / 90))) {
@@ -586,8 +584,9 @@
           it.count = 0;
         }
       }
-      if ((it.count || 1) > 0) {
-        Sref().addItem(p, it.id, it.count || 1, it.ageYears ? { ageYears: it.ageYears } : undefined);
+      const qty = it.count == null ? 1 : it.count;
+      if (qty > 0) {
+        Sref().addItem(p, it.id, qty, it.ageYears ? { ageYears: it.ageYears } : undefined);
         msgs.push('找回了「' + FRX.Data.Items[it.id].name + '」');
       }
     });

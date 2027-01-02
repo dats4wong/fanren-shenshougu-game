@@ -191,12 +191,6 @@
       case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
       case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
       case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
-      case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
-      case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
-      case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
-      case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
-      case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
-      case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
       default: ctx.toast('此处眼下没有特别的动静，你可以看看下方能做的事。');
     }
   }
@@ -379,22 +373,6 @@
       case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
       case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
       case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
-      case 's1_tn_market': ctx.openDrawer('taiNan', { tab: 'market' }); return;
-      case 's1_tn_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); return;
-      case 's1_tn_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); return;
-      case 's1_hf_overview': ctx.openDrawer('sectLife', { tab: 'overview' }); return;
-      case 's1_baiyao_farm': ctx.openDrawer('farm', { scope: 'baiyao' }); return;
-      case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
-      case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
-      case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
-      case 's1_tn_market': ctx.openDrawer('taiNan', { tab: 'market' }); return;
-      case 's1_tn_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); return;
-      case 's1_tn_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); return;
-      case 's1_hf_overview': ctx.openDrawer('sectLife', { tab: 'overview' }); return;
-      case 's1_baiyao_farm': ctx.openDrawer('farm', { scope: 'baiyao' }); return;
-      case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
-      case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
-      case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
       case 's3_tx_secret': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
       case 's3_tx_qi': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
       case 's3_tx_lin': ctx.openDrawer('sectLife', { tab: 'tianxing' }); return;
@@ -439,7 +417,7 @@
       ${hasB && bMastered ? `<span class="fsb-drop">绿液 <b>${bottle.drops}</b>/3 滴</span>${brass ? ' · <b style="color:#9b7b3e;">黄铜瓶存1滴</b>' : ''}` : ''}
       <details class="fsb-fold"><summary>水土与丹肥细则 ▾</summary><div class="fsb-detail">每畦看<b>水分</b>与<b>养分</b>，丹渣肥猛但积偏性易烧苗（冲水洗田可救）。灵草只宜灵田，凡田种灵草必枯。丹渣肥养分+15但偏性+12，连施三四次极易烧苗，用「冲水洗田」洗土救苗。<b>农事手艺</b>靠种满 1 年以上并亲手收获磨炼（孙药师请教最多教到 70）：长势更快、肥力流失更省；满一年收药时农艺≥40 多保全 1 株完整根茎、≥80 多保全 2 株（凡田基础 2 株、灵田 3 株；嫩苗仍按基础株数收，不算手艺加成）。</div></details>
     </div>` + (() => {
-      const curStepForFarm = (() => { try { return Guide().computeGuide(S).curStep || null; } catch (e) { return null; } })();
+      const curStepForFarm = (() => { try { const _gd = Guide().computeGuide(S); return (_gd && _gd.flowData && _gd.flowData.curStep) || null; } catch (e) { return null; } })();
       if (curStepForFarm && curStepForFarm.id === 'd3') {
         return `<div class="step-tip-banner"><b>眼下这一步怎么做：</b>在下方任意种着草药的畦（不用管年份够不够 3 年，嫩苗也能交公账！）点【收获炼丹药材 / 收嫩苗交公账】收进药篓 → 然后点页面最底部的<b>「去后屋交公账 ›」</b>接力按钮，一口气见师父交差。</div>`;
       }
@@ -930,7 +908,7 @@
         body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
           <b>这片山林眼下藏着一场尚未揭盖的因果</b>
           <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">离那场归途风波真正爆发的时日越近，林间血气越重。陆师兄身具风异灵根、炼气十一层、法器符箓齐全，是内门天骄，放眼黄枫谷低阶弟子中几乎没有敌手。</p>
-          <div style="font-size:12.5px;margin:8px 0;color:${canFight ? '#2f5d50' : '#a63a2b'};">你的当前实力：${p.realm === '凡人' ? '凡人未入仙道' : E(p.realm) + ' ' + p.layer + ' 层'} — ${canFight ? '已具亲自截杀之资（可独战，亦可择机邀人联手夹击）' : '硬凑上去是白白送死！门槛须炼气十一层（或已入筑基）方能亲自出手截杀。'}</div>
+          <div style="font-size:12.5px;margin:8px 0;color:${canFight ? '#2f5d50' : '#a63a2b'};">你的当前实力：${p.realm === '凡人' ? '凡人未入仙道' : (p.realm === '筑基' ? '筑基修士' : E(p.realm) + ' ' + p.layer + ' 层')} — ${canFight ? '已具亲自截杀之资（可独战，亦可择机邀人联手夹击）' : '硬凑上去是白白送死！门槛须炼气十一层（或已入筑基）方能亲自出手截杀。'}</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;">
             <button class="btn-sm" data-fact="s1LuMode" data-mode="watch">静观不插手 · 让正史自行演变（1 日）</button>
             ${canFight ? `<button class="btn-sm zhu" data-fact="s1LuMode" data-mode="solo">独自出手截杀陆师兄（生死斗 · 所搜即所得）</button>` : '<button class="btn-sm" disabled title="须炼气十一层以上">独自截杀（未达炼气 11 层门槛）</button>'}
@@ -1126,7 +1104,7 @@
 
     if (type === 'shop') {
       const shopId = data.shopId || 'pharmacy';
-      const names = { pharmacy: '回春堂药铺 · 孙药师柜台', smith: '铁匠暗器铺 · 钱铁匠的炉子', grocery: '杂货米行 · 百货俱全' };
+      const names = { pharmacy: '回春堂药铺 · ' + (S.people.npc_sun && S.people.npc_sun.dead ? '伙计看店（孙药师已故）' : '孙药师柜台'), smith: '铁匠暗器铺 · 钱铁匠的炉子', grocery: '杂货米行 · 百货俱全' };
       const stock = Actions().shopStock(shopId);
       const node = FRX.Data.Nodes[p.location];
       const mult = (node && S.world.regionState[node.region]) ? S.world.regionState[node.region].priceMult : 1;
@@ -1140,12 +1118,28 @@
       }).join('');
       const sellRows = p.inv.map((it, i) => {
         const def = FRX.Data.Items[it.id];
-        if (def.unsellable || it.id === 'book_sun_notes') return '';
+        if (!def || def.unsellable || it.id === 'book_sun_notes') return '';
+        if (it.count != null && it.count <= 0) return '';
         const val = Actions().sellValueFor(S, it);
-        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div><div class="ir-desc">折给掌柜约可换 ${val.toFixed(1)} 两白银（按药龄市价五成收货）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
+        return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count == null ? 1 : it.count}</div><div class="ir-desc">折给掌柜约可换 ${val.toFixed(1)} 两白银（按药龄市价五成收货）</div></div><div class="ir-btns"><button class="btn-sm" data-fact="sellIdx" data-idx="${i}">卖出整堆</button></div></div>`;
       }).join('');
       return `<div style="margin-bottom:8px;font-size:13.5px;color:#5b544a;">${E(names[shopId])} · 地区物价浮动 ${(mult * 100).toFixed(0)}% · 你现有白银 <b style="color:#a63a2b;">${p.silver.toFixed(1)}</b> 两</div>
-        ${shopId === 'pharmacy' ? `<div style="margin-bottom:10px;"><button class="btn-ghost" data-fact="openNpcDialogue" data-uid="npc_sun">先跟柜台后的孙药师说说话</button></div>` : ''}
+        ${shopId === 'pharmacy' && !(S.people.npc_sun && S.people.npc_sun.dead) ? `<div style="margin-bottom:10px;"><button class="btn-ghost" data-fact="openNpcDialogue" data-uid="npc_sun">先跟柜台后的孙药师说说话</button></div>` : ''}
+        ${(shopId === 'pharmacy') ? (() => {
+          const sun = S.people.npc_sun;
+          const bIdx = sun && sun.dead && Array.isArray(sun.inv) ? sun.inv.findIndex(it => it.id === 'book_sun_notes' && (it.count == null ? 1 : it.count) > 0) : -1;
+          if (bIdx < 0 || Sref().countItem(p, 'book_sun_notes') > 0 || (p.alchNotesBonus || 0) >= 0.08) return '';
+          const aff = (sun.rel && sun.rel.affinity) || 0;
+          const canFavor = aff >= 40 || (p.pharmacology || 20) >= 30;
+          return `<div class="card" style="margin:0 0 14px;padding:12px 14px;border:1px solid #b8a67c;background:#fbf7ec;">
+            <div class="sec-title" style="font-size:14px;">故人遗物 · 孙药师手批《炮炙札记》</div>
+            <p style="margin:6px 0;font-size:12.5px;line-height:1.8;color:#5b544a;">孙药师已经不在了。回春堂伙计整理他生前用的矮柜时，翻出了这本蓝布包着的旧册子——老人没能亲手交托出去，里面密密麻麻的小楷批注还清晰如昨。这册子不是铺中卖的货，全天下仅此一本。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sm zhu" data-fact="sunLegacyNotes" data-mode="favor" ${canFavor ? '' : 'disabled'}>${canFavor ? '念往日药园情分，请铺中奉还遗稿' : '情分与药理资历尚浅，不能凭情求取'}</button>
+              <button class="btn-sm" data-fact="sunLegacyNotes" data-mode="silver" ${(p.silver || 0) >= 20 ? '' : 'disabled'}>添一份谢仪银 20 两，将遗稿赎回归档</button>
+            </div>
+          </div>`;
+        })() : ''}
         <h4 style="color:#2f4f4f;">柜上现货</h4>${buyRows}
         <h4 style="color:#2f4f4f;margin-top:20px;">你囊中的货（点卖出）</h4>${sellRows || '<div style="color:#8c8273;font-size:13px;">可卖的东西不多。</div>'}`;
     }
@@ -1180,7 +1174,7 @@
           <div><div class="ir-name">封一只新的白玉盒埋在此处</div><div class="ir-desc">从身上挑一件物品封进白玉盒（先自动耗 1 只白玉盒道具），并自动在舆图留下朱笔私标</div></div>
           <button class="btn-sm" data-fact="openBuryPicker">挑选物品埋入</button>
         </div>
-        ${data.buryMode ? p.inv.filter(it => FRX.Data.Items[it.id] && !FRX.Data.Items[it.id].unsellable).map((it) => { const realIdx = p.inv.indexOf(it); return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count || 1}</div></div><button class="btn-sm zhu" data-fact="buryIdx" data-idx="${realIdx}" data-node="${node}">把这一份封存埋入</button></div>`; }).join('') : ''}
+        ${data.buryMode ? p.inv.filter(it => FRX.Data.Items[it.id] && !FRX.Data.Items[it.id].unsellable && !(it.count != null && it.count <= 0)).map((it) => { const realIdx = p.inv.indexOf(it); return `<div class="item-row"><div><div class="ir-name">${E(FRX.Data.itemLabel(it.id, it))} ×${it.count == null ? 1 : it.count}</div></div><button class="btn-sm zhu" data-fact="buryIdx" data-idx="${realIdx}" data-node="${node}">把这一份封存埋入</button></div>`; }).join('') : ''}
         <h4 style="color:#2f4f4f;margin-top:18px;">此地朱笔私标（只有你看得见，跨世保留）</h4>
         ${marks.length ? marks.map(mk => `<div class="life-item"><div class="life-text">✎ ${E(mk.text)} <span style="font-size:11px;color:#a63a2b;">（第 ${mk.lifeNum} 世留下）</span></div></div>`).join('') : '<div style="font-size:13px;color:#8c8273;">此地还没有你的朱笔记号。</div>'}
         <div style="margin-top:10px;display:flex;gap:8px;"><input id="pm_text" placeholder="写一句给下一世自己的提示……" style="flex:1;padding:7px 10px;border:1px solid #b9ab8d;border-radius:4px;background:#faf5ea;font-family:inherit;"/><button class="btn-sm zhu" data-fact="addPrivateMark" data-node="${node}">写下私标</button></div>
@@ -1237,7 +1231,7 @@
           const uid = n.folk ? n.folk.id : n.uid;
           const note = (!n.folk && S.flags && S.flags.probeNotes && S.flags.probeNotes[uid]) ? S.flags.probeNotes[uid] : null;
           const np = n.person || n;
-          const canProbe = !n.folk && (np.realm === '炼气' || (np.layer || 0) > 0);
+          const canProbe = !n.folk && (np.realm === '炼气' || np.realm === '筑基' || (np.layer || 0) > 0);
           return `<div style="margin-bottom:8px;"><button class="act-card full-w" style="margin-bottom:0;width:100%;" data-fact="openNpcDialogue" data-uid="${uid}"><span class="ac-title">${E(n.name)} <span style="font-size:12px;font-weight:normal;color:#7a6f60;">${E(n.sub)}</span></span><span class="ac-sub">${n.folk ? '市井营生乡邻，手里有各式各样的消息' : '与你说得上话，心里装着各自的人生账本'}</span></button>${canProbe ? `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:5px;padding-left:4px;"><button class="btn-ghost" style="padding:3px 10px;font-size:12px;" data-fact="probeNpc" data-uid="${uid}" title="以神识探查其修为虚实，不花天数，耗 4 点神清">凝神探查气机（耗4神清）</button>${note ? `<span style="font-size:12px;color:#3d5a47;">${E(note.text)} <em style="font-style:normal;color:#8c8273;">（第 ${note.day} 日探得）</em></span>` : ''}</div>` : ''}</div>`;
         }).join('') : '<p style="color:#8c8273;">附近一时没碰上熟人，去茶棚坐坐罢。</p>'}`;
     }
@@ -1296,7 +1290,6 @@
     }
     return '';
   }
-  FRX.UIScene.featureIntroHtml = featureIntroHtml;
   FRX.UIScene.drawerContent = function (S, type, data, activeTab) {
     return (type === 'farm' && data && data.scope === 'cave' ? '' : topIntroHtml(S, type)) + drawerContentRaw(S, type, data, activeTab);
   };
@@ -1567,24 +1560,6 @@
       case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
       case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
       case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
-      case 'open_taiNan': ctx.openDrawer('taiNan', { tab: 'market' }); break;
-      case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
-      case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
-      case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
-      case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
-      case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
-      case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
-      case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
-      case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
-      case 'open_taiNan': ctx.openDrawer('taiNan', { tab: 'market' }); break;
-      case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
-      case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
-      case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
-      case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
-      case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
-      case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
-      case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
-      case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
       case 'open_cultivate': S.flags = S.flags || {}; S.flags.cultivateTab = 'xiuxian'; ctx.openDrawer('cultivate', {}); break;
       case 'open_bag': ctx.openDrawer('bag', {}); break;
       case 'open_jobs': ctx.openDrawer('jobs', {}); break;
@@ -1652,7 +1627,7 @@
       case 'go_wuli': goMapNode(ctx, 'wuli'); break;
       default: {
         let whereTip = '';
-        try { const cg = Guide().computeGuide(S); if (cg.curStep && cg.curStep.where) whereTip = '按指引去：' + cg.curStep.where; } catch (e) {}
+        try { const cg = Guide().computeGuide(S); const cs = cg && cg.flowData && cg.flowData.curStep; if (cs && cs.where) whereTip = '按指引去：' + cs.where; } catch (e) {}
         ctx.toast(whereTip || '这一步可在上方说明中查看具体做法，也可点「分步手册」查看详情。');
       }
     }
@@ -2438,6 +2413,28 @@
     // 店铺
     if (fact === 'buyItem') { ctx.toast(Actions().buy(S, el.dataset.sid, el.dataset.iid).msg); ctx.refresh(); return; }
     if (fact === 'sellIdx') { ctx.toast(Actions().sellInvItem(S, Number(el.dataset.idx)).msg); ctx.refresh(); return; }
+    if (fact === 'sunLegacyNotes') {
+      const p = me(S), sun = S.people.npc_sun;
+      const idx = sun && sun.dead && Array.isArray(sun.inv) ? sun.inv.findIndex(it => it.id === 'book_sun_notes' && (it.count == null ? 1 : it.count) > 0) : -1;
+      if (idx < 0 || Sref().countItem(p, 'book_sun_notes') > 0 || (p.alchNotesBonus || 0) >= 0.08) { ctx.toast('这本遗稿已不在此处，或你手中已经有一册了。'); ctx.refresh(); return; }
+      const mode = el.dataset.mode || 'silver';
+      if (mode === 'favor') {
+        const aff = (sun.rel && sun.rel.affinity) || 0;
+        if (aff < 40 && (p.pharmacology || 20) < 30) { ctx.toast('与你往日的情分或药理资历还差些火候，铺中不好做主奉还。'); return; }
+      } else {
+        if ((p.silver || 0) < 20) { ctx.toast('囊中银钱不足 20 两谢仪。'); return; }
+        p.silver = +((p.silver || 0) - 20).toFixed(2);
+      }
+      // 实物原子转移：从死者库存移除 -> 入玩家包 -> 落与生前赠书同一全局唯一旗标，全服仍仅一册
+      sun.inv[idx].count = (sun.inv[idx].count == null ? 1 : sun.inv[idx].count) - 1;
+      if (sun.inv[idx].count <= 0) sun.inv.splice(idx, 1);
+      Sref().addItem(p, 'book_sun_notes', 1);
+      S.flags = S.flags || {}; S.flags.bookSunNotesGranted = true;
+      const w2 = S.flags.w2 || (S.flags.w2 = {}); if (w2.sunNotesDone == null) w2.sunNotesDone = S.day;
+      Sref().addLifeLog(S, p.uid, '孙药师离世后，我回到回春堂从铺中取回了老人未能亲手交出的手批《炮炙札记》——仅此一册，定当好好研读，不负故人一生心血。');
+      ctx.toast('你郑重接过了蓝布包——孙药师手批《炮炙札记》已收进行囊（可在「修炼 → 丹药服用与书卷研读」处静心研读）。');
+      ctx.refresh(); return;
+    }
 
     // 后山与暗事
     if (fact === 'forage') {
@@ -2869,7 +2866,7 @@
         ${p.realm !== '炼气' ? `<div style="font-size:12.5px;color:#a63a2b;font-weight:700;margin:4px 0;">你的修为当前为「${E(p.realm)}${p.realm === '炼气' ? ' ' + p.layer + ' 层' : ''}」——古禁只放炼气期修士进入，其他境界一律在古禁排斥之列！</div>` : `<div style="font-size:12.5px;color:#2f5d50;margin:4px 0;">你的境界：炼气 ${p.layer} 层（符合古禁只容炼气期的门槛）。</div>`}
         ${s2.registered
           ? `<div style="margin-top:8px;padding:9px 11px;background:#fffdf8;border:1px solid #d9c69b;border-radius:5px;">
-              <div style="font-size:13px;">已报名门路：<b>${E(cName)}</b> · 报名于越历第 ${Math.floor(s2.regDay / 365)} 年</div>
+              <div style="font-size:13px;">已报名门路：<b>${E(cName)}</b> · 报名于 ${FRX.Engine.State.formatDay(s2.regDay)}</div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                 <button class="btn-sm zhu" data-fact="s2EnterNow">凭令/引荐帖踏入禁地（开启五日生死历练）</button>
                 <button class="btn-sm" data-fact="s2CancelReg">撤回报名，本届不去了</button>
@@ -3014,11 +3011,11 @@
     const s3 = FRX.Engine.CanonTrack.S3.ensure(S);
     const info = FRX.Engine.CanonTrack.S3.caveInfo(S);
     const later = S.day >= FRX.Engine.CanonTrack.S3.T_E032 - 365 || p.realm === '筑基' || info.opened;
-    const label = later ? '筑基之后去处 · 洞府与远行之约已开放' : '筑基之后去处 · 灵眼之泉与五年之约（越历十五年前后渐起）';
+    const label = later ? '筑基之后去处 · 洞府与远行之约已开放' : '筑基之后去处 · 灵眼之泉与五年之约（越历' + FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S3.T_E032) + '年前后渐起）';
     return `<div class="card" style="padding:11px 14px;margin-top:12px;border:1px dashed #b8a87e;background:#fbf8f0;">
       <div style="font-size:13px;font-weight:700;color:#4a3f2a;">${label}</div>
       <div style="font-size:12px;color:#6b5e47;margin:4px 0 8px;line-height:1.7;">
-        ${info.opened && info.isMine ? '你的灵眼洞府已开辟（' + esc(info.nodeName) + '），可随时回去闭关、种田或布设阵法。' : '筑基之后可向李化元师门领泉地帖或赴天星宗购地开府；元武国天星宗坊市的秘店残阵与齐云霄的「五年之约」，也在越历十五年前后开了局。'}
+        ${info.opened && info.isMine ? '你的灵眼洞府已开辟（' + esc(info.nodeName) + '），可随时回去闭关、种田或布设阵法。' : '筑基之后可向李化元师门领泉地帖或赴天星宗购地开府；元武国天星宗坊市的秘店残阵与齐云霄的「五年之约」，也在越历${FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S3.T_E032)}年前后开了局。'}
         ${s3.promiseOwnerUid === p.uid && !s3.arrayReturned ? ' <b style="color:#2f5d50;">你与齐云霄的五年之约正在进行中（见「手札手书 → 信物与承诺」中的「江湖承诺与心誓」）。</b>' : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3034,7 +3031,7 @@
     return s3HeadShellHtml(S,
       '元武国 · 天星宗坊市（外州第一大炼器坊市）',
       (here ? '你正身处天星宗坊市长街，店铺货架、深巷秘会与齐氏铺面皆可当面走动。' : '<span style="color:#a63a2b;">此处是天星宗事务面板——货架购买、秘店举牌与赴约交割都须亲至天星宗坊市。</span><div style="margin-top:6px;"><button class="btn-sm zhu" data-fact="s3GoTravelTX">摊开舆图启程去天星宗 ›</button></div>'),
-      '年份：越历 ' + (Math.round(S.day / 365 * 10) / 10) + ' 年',
+      '年份：' + FRX.Engine.State.formatDay(S.day),
       here ? '#edf5f0' : '#f7f2ea');
   }
 
@@ -3095,7 +3092,7 @@
       const openWin = S.day >= S3.T_E032 - 180 && S.day <= S3.T_E032 + 3 * 365;
       bidStatus = `
         <p style="margin:7px 0;font-size:13px;line-height:1.8;color:#4a443c;">秘店后堂摆着一箱落满灰的「古阵图与成套阵旗阵盘」——店主当它是普通残次品，只有懂阵的行家看得出这是可困强敌的<b>颠倒五行阵</b>底胚（可惜阵眼与一角阵旗有残缺，须经炼器宗师亲手改良才能圆满）。这箱残具在世间<b>仅此一套</b>。若你不来换，正史中的韩立也会择机以药换走。</p>
-        <div style="font-size:12.5px;margin:6px 0;color:${openWin ? '#2f5d50' : '#a63a2b'};">${openWin ? '深巷秘会眼下正开：残阵尚未售出，随时可以出手。' : '秘店掌柜去外地收货了，定期大拍在越历十五年前后（前后一年）开场，眼下尚未挂牌。'}</div>
+        <div style="font-size:12.5px;margin:6px 0;color:${openWin ? '#2f5d50' : '#a63a2b'};">${openWin ? '深巷秘会眼下正开：残阵尚未售出，随时可以出手。' : '秘店掌柜去外地收货了，定期大拍在越历' + FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S3.T_E032) + '年前后（前后一年）开场，眼下尚未挂牌。'}</div>
         <div style="font-size:12.5px;color:#5b544a;margin-bottom:8px;">囊中灵石 <b>${stone}</b> 块 · 背包中足千年药龄的紫桂花 <b>${qz}</b> 株（普通灵草药龄不够千年不能作数）</div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button class="btn-sm zhu" data-fact="s3BidArray" data-mode="herb" ${here && openWin && qz >= 1 && stone >= 30 ? '' : 'disabled'}>以千年紫桂花 1 株 + 灵石 30 块换残阵</button>
@@ -3122,7 +3119,7 @@
         const ready = S.day >= s3.qiPromiseDueDay;
         qiBody += `<div style="padding:10px 12px;border-radius:6px;background:${ready ? '#eaf5ee' : '#fbf6ea'};border:1px solid ${ready ? '#9ec9ae' : '#dfc896'};margin-bottom:8px;">
           <b style="color:${ready ? '#235a3a' : '#7a5518'};">五年之约已立 · ${ready ? '约期已满，改进阵已炼成！' : '尚余约 ' + leftDays + ' 日满五年之期'}</b>
-          <div style="font-size:12px;color:#5b544a;margin:5px 0;">立约之日：越历第 ${Math.floor(s3.qiPromiseDay / 365)} 年（第 ${s3.qiPromiseDay} 天） · 心誓已记入「手札手书 → 信物与承诺」的「江湖承诺与心誓」</div>
+          <div style="font-size:12px;color:#5b544a;margin:5px 0;">立约之日：${FRX.Engine.State.formatDay(s3.qiPromiseDay)} · 心誓已记入「手札手书 → 信物与承诺」的「江湖承诺与心誓」</div>
           <button class="btn ${ready ? 'zhu' : ''}" data-fact="s3QiCollect" ${here ? '' : 'disabled'}>${ready ? '赴齐氏铺面践约取阵（耗 2 日）' : '登门询问改阵进度（不足五年不可取成品）'}</button>
         </div>`;
       } else if (s3.arrayReturned && s3.arrayReturnedDay != null) {
@@ -3143,7 +3140,7 @@
     // 4. 外街傀儡匠茶摊 · 千竹教风声（林少主与大衍决）
     let linHtmlInner = '';
     if (s3.linStep === 0) {
-      const soon = S.day >= s3.T_E033 - 120;
+      const soon = S.day >= FRX.Engine.CanonTrack.S3.T_E033 - 120;
       linHtmlInner = `<p style="margin:6px 0;font-size:13px;line-height:1.8;">坊市西角旧茶摊上坐着位满手老茧的独臂傀儡匠，喝高了就念叨「千竹教内乱、前任教主留下的《大衍决》分神御傀秘典」。看茶摊眼色，那位元武国傀儡一脉的大少「林少主」（林师兄，并非什么叶姓散修）正带着灵石在暗中物色年轻修士的躯壳与傀儡。</p>
         <button class="btn-sm ${soon ? 'zhu' : ''}" data-fact="s3LinIntro" ${here ? '' : 'disabled'}>${soon ? '请老傀儡匠喝一壶灵茶，细问千竹教内情（耗 1 日）' : '与老傀儡匠攀谈千竹教渊源（耗 1 日 · 核心风声尚未到爆发期）'}</button>`;
     } else if (!s3.linKilled) {
@@ -3288,12 +3285,12 @@
     // 雷万鹤古方与于坤交游
     let leiInner = '';
     if (!s3.leiFormulaKnown) {
-      leiInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">${S.day >= S3.T_E034_OPEN ? '越历十六年春后，结丹修士<b>雷万鹤</b>在天星宗外一处山泽别院落脚采药（如今正在天星宗地界，可前往拜会）' : '越历十六年春后，结丹修士<b>雷万鹤</b>会在天星宗外山泽一带云游落脚（眼下尚未到现身年份，还须静候时日）'}。他手里有一张古丹方「培元古丹」——专补筑基期液化真元，远胜寻常养气丹药。雷万鹤脾气古怪，不要银钱，只认<b>一贴六十年以上的好灵草</b>（或厚礼灵石）。</p>
+      leiInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">${S.day >= S3.T_E034_OPEN ? '越历' + FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN) + '年春后，结丹修士<b>雷万鹤</b>在天星宗外一处山泽别院落脚采药（如今正在天星宗地界，可前往拜会）' : '越历' + FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN) + '年春后，结丹修士<b>雷万鹤</b>会在天星宗外山泽一带云游落脚（眼下尚未到现身年份，还须静候时日）'}。他手里有一张古丹方「培元古丹」——专补筑基期液化真元，远胜寻常养气丹药。雷万鹤脾气古怪，不要银钱，只认<b>一贴六十年以上的好灵草</b>（或厚礼灵石）。</p>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           <button class="btn-sm zhu" data-fact="s3LeiTrade" data-mode="herb" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>献 1 株六十年以上灵草求古方（耗 4 日）</button>
           <button class="btn-sm" data-fact="s3LeiTrade" data-mode="stone" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>厚备灵石 28 块求购古方（耗 3 日）</button>
         </div>
-        ${S.day < S3.T_E034_OPEN || p.location !== 'tianxing' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:6px;">开启条件：越历十六年春之后且人在天星宗坊市（可先在洞府修炼或远行前往）。</div>' : ''}`;
+        ${S.day < S3.T_E034_OPEN || p.location !== 'tianxing' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:6px;">开启条件：越历${FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN)}年春之后且人在天星宗坊市（可先在洞府修炼或远行前往）。</div>' : ''}`;
     } else {
       const lsNow = Sref().countItem(p, 'pill_peiyuan');
       const herbs60 = s3HerbCountClient(p, 3, null);
@@ -3322,7 +3319,7 @@
     let goldInner = '';
     if (!s3.goldPageObtained && !goldInBag) {
       goldInner = `<p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">你想起早年在血色禁地接触过一页古篆银页残纸。李化元藏室第三格还锁着一张配套的<b>金色书页</b>——但李师伯极护内室，非正式师门名分与对师娘的救命恩情不肯轻易示人。金银两页以灵火煅合互证，才解得开上面那篇神妙的剑诀古篆。</p>
-        <div style="font-size:12px;color:#5b544a;margin-bottom:7px;">条件核对：正式会谈名分 <b>${s3.liTalkDone ? '✓' : '✗'}</b> · 师娘治病恩情 <b>${s3.madamFavor >= 1 ? '✓（已结）' : '✗（未结，须献 2 株十年以上灵草补人情）'}</b> · 金页开启年份 <b>${S.day >= S3.T_E034_OPEN ? '✓ 已到' : '未至（越历十六年春后）'}</b></div>
+        <div style="font-size:12px;color:#5b544a;margin-bottom:7px;">条件核对：正式会谈名分 <b>${s3.liTalkDone ? '✓' : '✗'}</b> · 师娘治病恩情 <b>${s3.madamFavor >= 1 ? '✓（已结）' : '✗（未结，须献 2 株十年以上灵草补人情）'}</b> · 金页开启年份 <b>${S.day >= S3.T_E034_OPEN ? '✓ 已到' : '未至（越历' + FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN) + '年春后）'}</b></div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
           ${s3.madamFavor < 1 && s3.liTalkDone ? `<button class="btn-sm zhu" data-fact="s3GoldPage" data-extra="1" ${p.location === 'huangfeng' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>补献 2 株十年灵草结师娘人情并求金页（耗 2 日）</button>` : `<button class="btn zhu" data-fact="s3GoldPage" data-extra="0" ${p.location === 'huangfeng' && s3.liTalkDone && s3.madamFavor >= 1 && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>向李化元求入藏室取金色书页（耗 2 日）</button>`}
         </div>

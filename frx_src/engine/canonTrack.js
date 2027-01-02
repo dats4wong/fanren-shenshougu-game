@@ -1473,7 +1473,7 @@
   function bloodWindowInfo(S) {
     const s2 = ensureS2(S);
     if (s2.exited || S.day >= T_BLOOD_CLOSE) return { open: false, label: '本届试炼已经闭禁，古禁随即封禁六十年。凡错过本届者，此后约六十年内再无缘踏入血色禁地。' };
-    if (S.day < T_BLOOD_OPEN) return { open: false, label: '距本届血色禁地开禁尚有一段时日（约越历第十一年开禁）。门中弟子正抓紧最后时日苦修、积攒符箓法器。' };
+    if (S.day < T_BLOOD_OPEN) return { open: false, label: '距本届血色禁地开禁尚有一段时日（约越历 ' + Sref().yearNumOfDay(T_E025) + ' 年开禁）。门中弟子正抓紧最后时日苦修、积攒符箓法器。' };
     return { open: true, label: '本届古禁衰弱期已至：七派结丹长老在指定山口合力破禁，开启为期五天的入禁窗口。五日期满古禁重闭，下一次开启便是六十年之后！' };
   }
 
@@ -1483,8 +1483,8 @@
   }
 
   function _s2Ledger(S, p, tag, text) {
+    // addLifeLedger 默认 mirror=true 已写入一条带【tag】的手札日志，不再重复 addLifeLog 造成双份日志
     try { if (Sref().addLifeLedger) Sref().addLifeLedger(S, p, { tag, text }); } catch (e) {}
-    try { if (Sref().addLifeLog) Sref().addLifeLog(S, p.uid, text); } catch (e2) {}
   }
 
   function _spendS2Hours(s2, h) {
@@ -1496,7 +1496,7 @@
 
   function _cleanupS2Temps(S) {
     if (S.stage) return;
-    const keepDeadLootUids = {};
+    // 仅清未入场/未入土的死活临时演员中仍在世的空跑演员；死者保留供搜检与坟茔账目引用，不做超范围删尸
     Object.keys(S.people || {}).forEach(uid => {
       const q = S.people[uid];
       if (q && q._isS2Temp && !q.dead) delete S.people[uid];
@@ -2625,7 +2625,7 @@
       s3.auctionOpened = true;
       if (p.location !== 'tianxing') return { ok: false, days: 0, msg: '秘店竞卖会设在天星宗坊市深巷，须亲至现场才能举牌。' };
       if (s3.arrayTradeDone || s3WorldArrayTotal(S) > 0) return { ok: false, days: 0, msg: '那一套颠倒五行阵的残存器具在这场会上已有了主顾，世上不会再冒出第二套来。' };
-      if (S.day < T_E032 - 180) return { ok: false, days: 0, msg: '秘店这场以古阵残器为压轴的竞卖会尚未开锣（约在越历十五年春前后设局）。你可先在坊市转转、备些灵石与灵药。' };
+      if (S.day < T_E032 - 180) return { ok: false, days: 0, msg: '秘店这场以古阵残器为压轴的竞卖会尚未开锣（约在越历 ' + Sref().yearNumOfDay(T_E032) + ' 年春前后设局）。你可先在坊市转转、备些灵石与灵药。' };
       if (S.day > T_E032 + 3 * DAY) {
         if (!s3.arrayTradeDone) {
           s3.arrayTradeDone = true; s3.arrayTradeBy = 'rival'; s3.arrayTradeDay = T_E032 + 3 * DAY;
@@ -2745,7 +2745,7 @@
       const s3 = s3Ensure(S), p = S.people[S.playerUid];
       if (p.location !== 'tianxing') return { ok: false, days: 0, msg: '傀儡匠人的茶摊摆在天星宗坊市外街，须身在天星宗才能探听这段内情。' };
       if (s3.linStep === 0) {
-        if (S.day < T_E033 - 120) return { ok: false, days: 0, msg: '外街茶摊眼下只谈寻常炼器生意，还没什么大动静（千竹教外逃之人的风波约在越历十六年往前的元武国边境传开）。' };
+        if (S.day < T_E033 - 120) return { ok: false, days: 0, msg: '外街茶摊眼下只谈寻常炼器生意，还没什么大动静（千竹教外逃之人的风波约在越历 ' + Sref().yearNumOfDay(T_E033) + ' 年前后自元武国边境传开）。' };
         s3.linStep = 1; s3.linIntroDone = true;
         Sref().addLifeLedger(S, p, { tag: '千竹教风声', text: '在天星宗外街听一位流落的老傀儡匠提起：元武国千竹教近年为继承权闹得血雨腥风，前任教主之子林少主（人称林师兄）流落在外，以传授傀儡秘术为名网罗外乡修士，实则设局极狠，有好几个前去投奔的修士离奇失踪了。' });
         return { ok: true, days: 1, msg: '茶棚角落，一位满手老茧的老傀儡匠压低声音对你说起元武国千竹教的内乱：前任教主之子林少主（林师兄）流落在外，正四处招揽傀儡术传人。老匠人浑浊的眼睛盯着你说：「后生仔，那人前年在临县收的三个徒弟，一个都没再露过面。他送帖子请你去城外废庄『品鉴古傀儡』时，多留十个心眼。」（此姓林的少主，与黄枫谷里那位姓叶的管事毫无干系。）' };
@@ -2876,7 +2876,7 @@
     // ---------- E-034 雷万鹤、于坤、金色书页与三转重元功 ----------
     leiTrade(S, mode) {
       const s3 = s3Ensure(S), p = S.people[S.playerUid];
-      if (S.day < T_E034_OPEN) return { ok: false, days: 0, msg: '雷万鹤前辈眼下尚未到越国南境这一带访友采药（约越历十六年前后可在天星宗外的山泽碰到他）。' };
+      if (S.day < T_E034_OPEN) return { ok: false, days: 0, msg: '雷万鹤前辈眼下尚未到越国南境这一带访友采药（约越历 ' + Sref().yearNumOfDay(T_E034_OPEN) + ' 年前后可在天星宗外的山泽碰到他）。' };
       if (p.location !== 'tianxing') return { ok: false, days: 0, msg: '雷万鹤暂居天星宗外一处山泽别院养伤采药，须亲至天星宗地界前往拜会。' };
       const lei = s3EnsureLei(S);
       if (mode === 'herb') {
@@ -2949,7 +2949,7 @@
       if (!s3IsHuangfengDisciple(S, p)) return { ok: false, days: 0, msg: '李化元藏室里的东西只给门下正经弟子观看，外派散修不便问津。' };
       if (!s3.liTalkDone) return { ok: false, days: 0, msg: '你与李化元连正式师徒名分都没坐下来谈过，怎么好开口进他内室挑书页？先找他叙定师徒名分。' };
       if (s3.goldPageObtained || s3WorldCount(S, 'item_jinshu') > 0) return { ok: false, days: 0, msg: '那一页金色书页已经取出藏室了，不会再从李化元处冒出第二页。' };
-      if (S.day < T_E034_OPEN) return { ok: false, days: 0, msg: '李化元藏室开启整理还需时日（约越历十六年前后这段静修岁月里，那几页上古残页才轮得到你翻阅）。' };
+      if (S.day < T_E034_OPEN) return { ok: false, days: 0, msg: '李化元藏室开启整理还需时日（约越历 ' + Sref().yearNumOfDay(T_E034_OPEN) + ' 年前后这段静修岁月里，那几页上古残页才轮得到你翻阅）。' };
       if (s3.madamFavor < 1) {
         if (offerExtraHerb) {
           const got = s3TakeHerbByAge(p, 10, 2, null, 999);

@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.13 灵眼之泉洞府与齐辛五年之约 · 前版：v0.9.12 血色禁地与筑基立道（五年一届名额博弈与散修替补风险·五天禁地生存与古圃有限灵药·封岳生死与战利品因果·出禁清点与岳麓殿自炼筑基丹·大功兑丹与师门召见）">v0.9.13</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.14 修包：数量守恒与筑基体验·孙药师遗稿唯一链·指引与卷匣一致性 · 前版：v0.9.13 灵眼之泉洞府与齐辛五年之约">v0.9.14</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -642,6 +642,13 @@
         <div class="rc-exp-label"><span>真元修为 · 冲层</span><b>${curExp} / ${Math.round(need)}</b></div>
         <div class="rc-bar exp"><i style="width:${pct}%"></i></div>
         <div class="rc-exp-tip">${ready ? '✦ 真元已足，去「闭关修炼」冲击下一层！' : '攒到冲关线约还差 ' + Math.max(0, Math.ceil(need * 0.85 - curExp)) + ' 点 · 炼丹服药比纯苦修快得多'}</div>
+      </div>`;
+    } else if (p.realm === '筑基') {
+      const mpPct = Math.max(0, Math.min(100, Math.round((p.mp || 0) / Math.max(1, p.maxMp || 1) * 100)));
+      expBarHtml = `<div class="rc-exp-row" title="筑基修士灵力真元（液化法力）">
+        <div class="rc-exp-label"><span>筑基真元 · 灵力</span><b>${Math.round(p.mp || 0)} / ${Math.round(p.maxMp || 0)}</b></div>
+        <div class="rc-bar exp"><i style="width:${mpPct}%"></i></div>
+        <div class="rc-exp-tip">已铸道基 · 真元温养与灵力回复可去「修炼」面板闭关或服丹增进</div>
       </div>`;
     } else if (p.realm === '凡人' || !p.layer) {
       expBarHtml = `<div class="rc-exp-row mortal"><div class="rc-exp-tip">尚未正式引气入体 · 去修炼面板可零成本「吐纳感气」</div></div>`;
@@ -934,7 +941,7 @@
             <span class="ac-title">${title} · ${o.days} 天 / ${o.coin} 两</span><span class="ac-sub">${sub}</span></button>`;
           const longHaul = FRX.Data.routeHasLongHaul(w.path);
           const fl = longHaul ? FRX.Data.calcTravel(p.location, sel.id, 'fly') : null;
-          const canFly = p.realm && p.realm !== '凡人' && p.layer >= 1;
+          const canFly = Laws().effCombatLayer(p) >= 1;
           return `<div class="travel-routes" style="${longHaul ? 'grid-template-columns:repeat(auto-fit,minmax(170px,1fr));' : ''}">
             ${mk('walk', w, '步行翻山', '最省盘缠，一路上日晒雨淋，耗时最长')}
             ${mk('cart', c, longHaul ? '商队结伴跨州' : '雇骡车官道', '稍快些，路上有车顶遮风挡雨，跨州商队结伴更安全')}
@@ -1008,7 +1015,7 @@
       <div class="theatre-guide-hint">${(() => {
         try {
           const gd = FRX.Engine.Guide.computeGuide(S);
-          const cur = gd && gd.curStep;
+          const cur = gd && gd.flowData && gd.flowData.curStep;
           return cur ? `<span>当前心中挂念：${E(cur.title)}</span>` : '<span>随心应对当下的局面（你的每个选择都会留下痕迹）</span>';
         } catch (e) { return ''; }
       })()}</div>
@@ -1018,7 +1025,7 @@
           let recKey = '';
           try {
             if (S.stage && S.stage.type === 'dialogue' && S.stage.npcUid === 'npc_mo') {
-              const cur = FRX.Engine.Guide.computeGuide(S).curStep;
+              const _gd = FRX.Engine.Guide.computeGuide(S); const cur = _gd && _gd.flowData && _gd.flowData.curStep;
               const p = me();
               const herbs = p.inv.filter(it => it.id && it.id.indexOf('herb_') === 0).reduce((s, it) => s + (it.count || 1), 0);
               if (cur && cur.id === 'd3') recKey = herbs > 0 ? 'mo_deliver' : 'goto_farm';
@@ -1400,13 +1407,13 @@
     return `<div style="font-size:13px;color:#5b544a;line-height:1.85;margin-bottom:14px;">三个独立卷匣只存在你自己这台电脑的浏览器里。非空卷匣支持单独导出 .json 文件备份或删除；把文件发给朋友，对方不用开局就能在主菜单或本页直接导入续玩。</div>
       ${slots.map(s => `<div class="item-row save-slot-row" style="padding:14px;">
         <div>
-          <div class="ir-name" style="font-size:16px;">卷匣 ${s.slot} · ${s.empty ? '空卷' : E(s.name) + '（第 ' + s.lifeNum + ' 世）'}</div>
-          <div class="ir-desc">${s.empty ? '尚未存入人生' : `${s.age} 岁 · 存于 ${new Date(s.savedAt).toLocaleString('zh-CN')}`}</div>
+          <div class="ir-name" style="font-size:16px;">卷匣 ${s.slot} · ${s.empty ? '空卷' : E(s.name) + '（第 ' + s.lifeNum + ' 世）'}${s.idbMissingBody ? '<span style="color:#a63a2b;font-size:12px;margin-left:6px;">正文缺失</span>' : ''}</div>
+          <div class="ir-desc">${s.empty ? '尚未存入人生' : (s.idbMissingBody ? `<span style="color:#a63a2b;">索引尚在，但浏览器深层存储中的正文已读不到，无法读取或导出；可覆盖存入新档或删除清理。</span>` : `${s.age} 岁 · 存于 ${new Date(s.savedAt).toLocaleString('zh-CN')}`)}</div>
         </div>
         <div class="ir-btns" style="flex-wrap:wrap;justify-content:flex-end;">
           ${G.S ? `<button class="btn-sm ${s.empty ? 'zhu' : ''}" data-saveact="save" data-slot="${s.slot}">存入此匣</button>` : ''}
-          ${!s.empty ? `<button class="btn-sm" data-saveact="load" data-slot="${s.slot}">读档</button>` : ''}
-          ${!s.empty ? `<button class="btn-sm" data-saveact="export_slot" data-slot="${s.slot}">导出</button>` : ''}
+          ${!s.empty && !s.idbMissingBody ? `<button class="btn-sm" data-saveact="load" data-slot="${s.slot}">读档</button>` : ''}
+          ${!s.empty && !s.idbMissingBody ? `<button class="btn-sm" data-saveact="export_slot" data-slot="${s.slot}">导出</button>` : ''}
           ${!s.empty ? `<button class="btn-sm" data-saveact="delete" data-slot="${s.slot}" style="color:#9b3a2e;border-color:rgba(155,58,46,0.35);">删除</button>` : ''}
         </div>
       </div>`).join('')}
@@ -1896,6 +1903,7 @@
     });
   }
   function handleUICommand(cmd, ub) {
+    if (cmd === 'retry_drawer') { if (G.drawer) { G._resetDrawerScroll = true; openDrawer(G.drawer, G.drawerData); } return; }
     if (cmd === 'close_modal') { closeModal(); return; }
     if (cmd === 'bt_moment_close') { closeModal(); return; }
     if (cmd === 'bt_moment_go') {
@@ -2210,7 +2218,7 @@
       case 'go_qingniu': p.location = 'qingniu'; toast('已移至青牛镇（测试移动）'); break;
       case 'go_caimen': p.location = 'caimen'; toast('已移至彩霞山（测试移动）'); break;
       case 'go_jiayuan': p.location = 'jiayuan'; toast('已移至嘉元城（测试移动）'); break;
-      case 'give_silver': Actions().buy; p.silver = +(p.silver + 200).toFixed(1); toast('给予 200 两白银（测试发放）'); break;
+      case 'give_silver': p.silver = +(p.silver + 200).toFixed(1); toast('给予 200 两白银（测试发放）'); break;
       case 'give_pills':
         Sref().addItem(p, 'pill_huanglong', 20); Sref().addItem(p, 'pill_jinsui', 10); Sref().addItem(p, 'pill_yangjing', 10); Sref().addItem(p, 'seed_sanwu', 10); Sref().addItem(p, 'seed_huanglong', 10);
         Sref().addItem(p, 'wpn_dutie', 10); Sref().addItem(p, 'talisman_huodan', 5); Sref().addItem(p, 'item_feijian', 1);

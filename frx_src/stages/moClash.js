@@ -472,15 +472,15 @@
       m.silver = 0;
       const invNames = [];
       m.inv.slice().forEach(it => {
-        if ((it.count || 1) <= 0) return;
+        if (((it.count == null ? 1 : it.count)) <= 0) return;
         // 留下的黑解药/其它药全部转移（保留能量池、批次与封存等实例属性）
         const extraMeta = {};
         if (it.ageYears) extraMeta.ageYears = it.ageYears;
         if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
         if (it.batch) extraMeta.batch = it.batch;
         if (it.sealed != null) extraMeta.sealed = it.sealed;
-        Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
-        invNames.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
+        Sref().addItem(me, it.id, (it.count == null ? 1 : it.count), Object.keys(extraMeta).length ? extraMeta : undefined);
+        invNames.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + ((it.count == null ? 1 : it.count)) : it.id);
       });
       m.inv = [];
       if (!Sref().countItem(me, 'token_mo_letter')) Sref().addItem(me, 'token_mo_letter', 1);

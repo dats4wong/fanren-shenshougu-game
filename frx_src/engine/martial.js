@@ -95,7 +95,7 @@
     });
   }
 
-  function photogenicActive(p) { return (p.layer || 0) >= 5 && p.realm === '炼气'; }
+  function photogenicActive(p) { return p && (p.realm === '筑基' || (p.realm === '炼气' && (p.layer || 0) >= 5)); }
 
   function gainExp(p, key, base) {
     const sk = p.martial.skills[key];

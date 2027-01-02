@@ -14,6 +14,7 @@
     const me = S.people[S.playerUid];
     if (w.state !== 'erupted') return { ok: false, msg: '山下的喊杀声还没有连成一片。' };
     const hanAlive = !S.people.npc_hanli.dead;
+    const lfyAlive = !!(S.people.npc_lifeiyu && !S.people.npc_lifeiyu.dead);
     const playerIsHan = S.playerUid === 'npc_hanli' && S.mode === 'hanli';
     S.stage = {
       type: 'wolf_war', art: 'war', title: '彩霞山血战 · 野狼帮攻山',
@@ -21,7 +22,9 @@
       hanInvolved: hanAlive && !playerIsHan, merit: 0,
       log: [
         '彩霞山的山风今夜全成了血腥味。野狼帮数千帮众举着火把与云梯撞向七玄门山寨，喊杀声像潮水一样撞在崖壁上。山门内的铜锣敲得震天响，到处都是奔跑呼号的弟子与拖家带口往内山退的长老家属。',
-        '厉飞雨提着一柄卷了刃的长刀浑身是血地从山门退回来，一看到你眼睛就亮了：“你可算来了！这帮疯子这是要灭七玄门的门！跟我去守住断魂坡！”——而山道更高处的林子里，你似乎瞥见了一抹与这战场格格不入的金光。'
+        lfyAlive
+          ? '厉飞雨提着一柄卷了刃的长刀浑身是血地从山门退回来，一看到你眼睛就亮了：“你可算来了！这帮疯子这是要灭七玄门的门！跟我去守住断魂坡！”——而山道更高处的林子里，你似乎瞥见了一抹与这战场格格不入的金光。'
+          : '七玄门的弟子们举着刀枪结阵死战，长老们呼喝着退守内寨，刀光与火海映红了半边夜空——山道上却再也寻不见那个总提着卷刃长刀冲在前头的厉飞雨身影（他已不在人世）。而在更高处的林子里，你似乎瞥见了一抹与这战场格格不入的金光。'
       ]
     };
     return S.stage;
@@ -31,8 +34,9 @@
     const st = S.stage, me = S.people[S.playerUid];
     const gold = S.people.npc_jinguang;
     const w = S.world.wolfWar;
+    const lfyAlive = !!(S.people.npc_lifeiyu && !S.people.npc_lifeiyu.dead);
     const acts = [
-      { key: 'charge', label: '提刀跟着厉飞雨冲上断魂坡', sub: '血战野狼帮精锐，杀退他们一波攻势（有受伤风险，累积江湖声望与赏钱）' },
+      { key: 'charge', label: lfyAlive ? '提刀跟着厉飞雨冲上断魂坡' : '提刀随七玄门守山弟子冲上断魂坡', sub: '血战野狼帮精锐，杀退他们一波攻势（有受伤风险，累积江湖声望与赏钱）' },
       { key: 'hunt_elite', label: '独走小路，截杀落单的野狼帮头目', sub: '凭你的暗器、毒粉或法器猎杀头目（收益高，需硬实力）' }
     ];
     if (!st.goldRevealed) {
@@ -53,7 +57,7 @@
     if (st.goldRevealed && !gold.dead) bars.push({ label: '金光上人（神秘修士）', hp: gold.hp, maxHp: gold.maxHp, mp: Math.round(gold.mp), maxMp: gold.maxMp });
 
     return {
-      title: st.title, art: 'war', npcUid: st.goldRevealed && !gold.dead ? 'npc_jinguang' : 'npc_lifeiyu',
+      title: st.title, art: 'war', npcUid: (st.goldRevealed && !gold.dead) ? 'npc_jinguang' : (lfyAlive ? 'npc_lifeiyu' : null),
       npcPose: st.goldRevealed ? 'fight' : 'fight', playerPose: 'fight', bars, narration: st.log.slice(-6), actions: acts
     };
   }
@@ -61,6 +65,7 @@
   function wolfChoose(S, key) {
     const st = S.stage, me = S.people[S.playerUid];
     const w = S.world.wolfWar, gold = S.people.npc_jinguang;
+    const lfyAlive = !!(S.people.npc_lifeiyu && !S.people.npc_lifeiyu.dead);
 
     if (key === 'leave_war') {
       Clock().advanceDays(S, 1, {});
@@ -72,7 +77,7 @@
     st.round += 1;
     if (key === 'charge') {
       // 一场江湖武人战（简单抽样血量与杀敌结算，保真战损）
-      const killNum = rng().int(S, 2, 8) + me.layer;
+      const killNum = rng().int(S, 2, 8) + Laws().effCombatLayer(me);
       const hurt = rng().int(S, 12, 34);
       me.hp = Math.max(1, me.hp - hurt);
       st.qixuanMorale = Math.min(100, st.qixuanMorale + 9);
@@ -80,7 +85,9 @@
       st.merit += killNum * 2;
       me.silver = +(me.silver + killNum * 1.6).toFixed(1);
       Clock().advanceDays(S, 1, {});
-      st.log.push('断魂坡上砍刀卷刃了就换石头砸！你跟着厉飞雨带人连突三阵，亲手放倒了 ' + killNum + ' 个红了眼的狼帮汉子，自己也挨了一刀背，气血 '-hurt+' 点。山门弟兄们爆发出震天的怒吼，七玄门士气为之一振（战后七玄门论功分赏，你领到了约 ' + (killNum * 1.6).toFixed(1) + ' 两赏银）。');
+      st.log.push(lfyAlive
+        ? '断魂坡上砍刀卷刃了就换石头砸！你跟着厉飞雨带人连突三阵，亲手放倒了 ' + killNum + ' 个红了眼的狼帮汉子，自己也挨了一刀背，气血 '-hurt+' 点。山门弟兄们爆发出震天的怒吼，七玄门士气为之一振（战后七玄门论功分赏，你领到了约 ' + (killNum * 1.6).toFixed(1) + ' 两赏银）。'
+        : '断魂坡上砍刀卷刃了就换石头砸！你随七玄门守山弟子结阵连突三阵，亲手放倒了 ' + killNum + ' 个红了眼的狼帮汉子，自己也挨了一刀背，气血 '-hurt+' 点。山门弟兄们爆发出震天的怒吼，七玄门士气为之一振（战后七玄门论功分赏，你领到了约 ' + (killNum * 1.6).toFixed(1) + ' 两赏银）。');
     } else if (key === 'hunt_elite') {
       // 用通用斗法打一员野狼帮堂主（无 uid，建临时用金光战斗测试？不建多余人：直接做概率与战力检定）
       const myPow = Laws().combatPowerBase(me) + (Sref().countItem(me, 'wpn_dutie') > 0 ? 12 : 0);
@@ -140,7 +147,9 @@
       if (w.state !== 'resolved') FRX.Engine.WorldTick.resolveRemoteWolfWar(S);
       const endLog = [
         '第十几日后的清晨，山雨倾盆而下，把彩霞山的血污冲刷进泥泞里。野狼帮终究没能啃下七玄门最后的内寨，丢下漫山遍野的尸体和伤兵潮水般退了兵，帮主重伤、元气大伤，从此只能缩回南部舔舐伤口。',
-        '厉飞雨拄着断刀坐在台阶上冲你咧嘴一笑，脸上全是血痂：“活着就好……活着就好。”而你在满地狼藉间收回了目光——那个曾经金光万丈的人，如今不管是死是活，都只属于这乱世里的一段旧闻了。'
+        lfyAlive
+          ? '厉飞雨拄着断刀坐在台阶上冲你咧嘴一笑，脸上全是血痂：“活着就好……活着就好。”而你在满地狼藉间收回了目光——那个曾经金光万丈的人，如今不管是死是活，都只属于这乱世里的一段旧闻了。'
+          : '幸存的七玄门弟子互相搀扶着坐在台阶上，你扫过一张张满是血污的面孔，却寻不见那个总提着卷刃长刀的厉飞雨——他早已留在了此前的岁月里。而那个曾经金光万丈的人，如今不管是死是活，也都只属于这乱世里的一段旧闻了。'
       ];
       st.qixuanMorale = 80; st.wolfPush = 0;
       st.log = st.log.concat(endLog);
@@ -198,7 +207,7 @@
       if (!y.ouyangDead) {
         const fbSeal = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
         acts.push({ key: 'offer_kill', label: '表明来意并主动请缨：我听闻独霸山庄的怒狮欧阳飞天逼府，我替你除掉他，换宝玉借我三日', sub: '他是凡人武道宗师、横练霸王甲刀枪难伤——你要正面破他的横练硬功吗？立下承诺后不可轻弃' });
-        if (fbSeal && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】亮出那张灰色小剑符箓：我潜入山庄，趁他赏月祭剑符一剑破之！', sub: '原著破法：武道宗师不识符宝，误当暗器不避（耗 28 真元与剑符部分威能，符能若不足 20 则不显示）' });
+        if (fbSeal && Laws().effCombatLayer(me) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】亮出那张灰色小剑符箓：我潜入山庄，趁他赏月祭剑符一剑破之！', sub: '原著破法：武道宗师不识符宝，误当暗器不避（耗 28 真元与剑符部分威能，符能若不足 20 则不显示）' });
       }
       if (!y.ouyangDead) acts.push({ key: 'offer_money', label: '不谈交情不谈命，直接谈钱：我愿意出重金押金租借宝玉三日', sub: '严氏开价 150 两白银押金（归还宝玉时退 100 两，收 50 两损耗供奉）——也可用神识试谈折抵' });
       acts.push({ key: 'try_steal', label: '谈不拢便拉下脸来：深夜摸进内宅库房强取暖阳宝玉', sub: '风险极高：惊动护院与墨府阴招，一旦失败就是生死大仇' });
@@ -213,7 +222,7 @@
         if (!hasLetter || st.letterGiven) {
           acts.push({ key: 'offer_kill', label: '替墨府杀掉独霸山庄的怒狮欧阳飞天，换严氏借玉解毒的人情', sub: '欧阳飞天是凡人武道宗师（霸王甲护体、气血浑厚），可潜赴城外独霸山庄截杀（有曲魂相助更佳）' });
           const fbSeal2 = me.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
-          if (fbSeal2 && (me.layer || 0) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】用怀里的剑符潜入山庄暗袭欧阳飞天', sub: '趁他园中独自赏月祭出灰芒剑符——他自恃霸王甲误当暗器不避（耗 28 真元与剑符部分威能）' });
+          if (fbSeal2 && Laws().effCombatLayer(me) >= 2) acts.push({ key: 'sword_assassin', label: '【剑符暗袭】用怀里的剑符潜入山庄暗袭欧阳飞天', sub: '趁他园中独自赏月祭出灰芒剑符——他自恃霸王甲误当暗器不避（耗 28 真元与剑符部分威能）' });
           acts.push({ key: 'offer_money', label: '掏 150 两白银押金，直接付钱借玉三日（退 100 两）', sub: '不伤和气也不赌命的解决方式，前提是荷包够鼓' });
         }
         acts.push({ key: 'try_steal', label: '谈崩了便趁夜强闯内库夺玉！', sub: '与整个墨府为敌，后果自负' });
@@ -274,7 +283,7 @@
         const meNow = me;
         const fbIt = meNow.inv.find(x => x.id === 'fubao_sword_seal' && (x.energyPool == null || x.energyPool > 20));
         if (y.ouyangDead || S.people.npc_ouyang.dead) return { ok: false, msg: '欧阳飞天已死，无需再动手。' };
-        if (!fbIt || (meNow.layer || 0) < 2) return { ok: false, msg: '你手中没有可用剑符，或炼气修为尚浅（需炼气二层以上方能驱动符宝灵力）。' };
+        if (!fbIt || Laws().effCombatLayer(meNow) < 2) return { ok: false, msg: '你手中没有可用剑符，或修为尚浅（需炼气二层以上或已入筑基方能驱动符宝灵力）。' };
         fbIt.energyPool = (fbIt.energyPool == null ? 100 : fbIt.energyPool) - 20;
         meNow.mp = Math.max(0, (meNow.mp || 0) - 28);
         st.toldTruth = true; y.dealKill = true;
@@ -329,7 +338,7 @@
       case 'try_steal':
         {
           // 潜入检定：境界与神识
-          const pSteal = Math.min(0.75, Math.max(0.1, 0.22 + me.layer * 0.1 + (me.shenClarity || 60) / 500));
+          const pSteal = Math.min(0.75, Math.max(0.1, 0.22 + Laws().effCombatLayer(me) * 0.1 + (me.shenClarity || 60) / 500));
           Clock().advanceDays(S, 1, {});
           if (rng().chance(S, pSteal)) {
             me._holdWarmJade = true;
@@ -369,7 +378,10 @@
       narration: st.log.slice(-5),
       actions: st.done
         ? [{ key: 'finish_heal', label: '收敛真元起身，推开房门让阳光照进来', sub: '体内毒素尽去，天地都跟着清朗了许多' }]
-        : [{ key: 'heal_next', label: '继续静心温养一日（第 ' + (st.dayStep + 1) + ' / 3 天）', sub: '暖阳宝气和你的真元相互印证，阴寒之气正一丝丝被逼往指尖' }],
+        : [
+            { key: 'heal_next', label: '继续静心温养一日（第 ' + (st.dayStep + 1) + ' / 3 天）', sub: '暖阳宝气和你的真元相互印证，阴寒之气正一丝丝被逼往指尖' },
+            { key: 'leave', label: '半途收功，不再继续温养', sub: st.paid ? '扣下 150 两押金作毁约赔偿，阴毒未除，即刻离开' : '中途停止温养退出客房，体内寒毒隐患仍在' }
+          ],
       bars: me.yindu ? [{ label: '阴毒残余（天数计）', hp: Math.max(0, Math.round(me.yindu.deadlineDay - S.day)), maxHp: 730, mp: 0, maxMp: 0, isDays: true }] : []
     };
   }

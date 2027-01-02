@@ -12,7 +12,7 @@
   function resolveDefeat(S, loser, winner, ctx) {
     ctx = ctx || {};
     const intent = ctx.intent || (winner && winner.personality.greed > 70 ? 'rob' : 'kill');
-    const lLayer = loser.layer || 0, wLayer = (winner && winner.layer) || 0;
+    const lLayer = Laws().effCombatLayer(loser), wLayer = Laws().effCombatLayer(winner);
     const realmGap = Math.max(0, wLayer - lLayer);
     const blockade = ctx.blocked ? 0.8 : 0.2; // 密室禁制封锁高
     const gapChance = ctx.chaos ? 0.75 : 0.2; // 混战或外援空隙
@@ -325,7 +325,7 @@
       const pEsc = Math.min(0.86, Laws().escapeChance(S, foe, me, { terrain: 'valley_open', blocked: !!st.blocked }) + 0.26);
       if (rng().chance(S, pEsc)) {
         realFoe.hp = Math.max(8, foe.hp);
-        realFoe.inv = foe.inv.filter(x => (x.count || 1) > 0);
+        realFoe.inv = foe.inv.filter(x => ((x.count == null ? 1 : x.count)) > 0);
         logs.push('韩立忽然将一颗黑泥丸往地上一砸，“嘭”地炸开浓得化不开的辛辣黑烟！你挥袖驱散烟雾再睁眼时，原地只剩一个他脱下的破布外袍和几枚假饵铜钱，那瘦削身影早已像狸猫一样窜进深山没了踪影——他根本就没打算跟你拼命！');
         apiNote(S, me, '你与韩立交手一场，他见势不妙撒出迷烟果断遁走，你连他的背影都没追上。');
         S.stage = null;
@@ -359,11 +359,10 @@
     if (em.kind === 'stunned') {
       if (st.foeWindup === 1) st.foeWindup = 0;
       logs.push(foe.name + '被乌头毒粉迷得睁不开眼，这一回合没能出手！');
-    } else if (em.kind === 'heal') {
-      // 从 foe.inv 找药
-      const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing');
-      if (hi >= 0) { foe.inv[hi].count -= 1; foe.hp = Math.min(foe.maxHp, foe.hp + 34); }
-      logs.push(em.text);
+    } else if (em.kind === 'heal' && Sref().countItem(foe, 'pill_yangjing') > 0) {
+      // 从 foe.inv 找药（仅计有实物的堆，扣空即移除，绝不扣成负数吃空药）
+      const hi = foe.inv.findIndex(x => x.id === 'pill_yangjing' && (x.count == null ? 1 : x.count) > 0);
+      if (hi >= 0) { Sref().removeItem(foe, 'pill_yangjing', 1); foe.hp = Math.min(foe.maxHp, foe.hp + 34); logs.push(em.text); }
     } else if (em.kind === 'flee') {
       const ef = Laws().escapeChance(S, foe, me, { terrain: 'valley_open', blocked: !!st.blocked });
       if (Sref().countItem(foe, 'talisman_yufeng') > 0) Sref().removeItem(foe, 'talisman_yufeng', 1);
@@ -379,7 +378,7 @@
       // 用 resolveStrike 作用到临时目标副本后映射伤害回真实玩家，保证规则唯一
       const meProxy = Object.assign({}, me);
       const hpBeforeProxy = meProxy.hp;
-      const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind);
+      const mr = Laws().resolveStrike(S, foeProxy, meProxy, em.kind === 'heal' ? 'strike' : em.kind);
       const baseHpLoss = Math.max(0, hpBeforeProxy - meProxy.hp);
       let totalHpLoss = baseHpLoss, totalAbsorbed = mr.absorbed || 0;
       if (isHeavyRelease && baseHpLoss > 0) {
@@ -462,14 +461,14 @@
 
     if (result === 'foe_fled') {
       realFoe.hp = Math.max(8, foe.hp);
-      realFoe.inv = foe.inv.filter(x => (x.count || 1) > 0);
+      realFoe.inv = foe.inv.filter(x => ((x.count == null ? 1 : x.count)) > 0);
       S.stage = null;
       return;
     }
     // 玩家胜：敌人濒死或气绝（对敌意图杀则死）
     realFoe.hp = 0;
     // 同步敌人消耗掉的符箓丹药（绝不白嫖他消耗的东西）
-    realFoe.inv = foe.inv.filter(x => (x.count || 1) > 0);
+    realFoe.inv = foe.inv.filter(x => ((x.count == null ? 1 : x.count)) > 0);
     const intentKill = st.intent === 'kill' || st.intent === 'rob' || st.allowLootKill;
     if (intentKill) {
       Clock().killPerson(S, realFoe, '败于你手，殒命当场', me.uid);
@@ -551,15 +550,15 @@
       const copiedInv = deadP.inv.slice();
       deadP.inv = [];
       copiedInv.forEach(it => {
-        if ((it.count || 1) <= 0) return;
+        if (((it.count == null ? 1 : it.count)) <= 0) return;
         const extraMeta = {};
         if (it.ageYears) extraMeta.ageYears = it.ageYears;
         if (it.energyPool != null) extraMeta.energyPool = it.energyPool;
         if (it.batch) extraMeta.batch = it.batch;
         if (it.sealed != null) extraMeta.sealed = it.sealed;
         if (it.durability != null) extraMeta.durability = it.durability;
-        Sref().addItem(me, it.id, it.count || 1, Object.keys(extraMeta).length ? extraMeta : undefined);
-        names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + (it.count || 1) : it.id);
+        Sref().addItem(me, it.id, (it.count == null ? 1 : it.count), Object.keys(extraMeta).length ? extraMeta : undefined);
+        names.push(FRX.Data.Items[it.id] ? FRX.Data.Items[it.id].name + '×' + ((it.count == null ? 1 : it.count)) : it.id);
       });
       // 升仙令实体唯一转移
       if (S.world.shenxianLing.ownerId === deadP.uid || (deadP.isJinguang && S.world.shenxianLing.ownerId === 'field:caimen')) {
