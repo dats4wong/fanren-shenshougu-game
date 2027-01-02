@@ -140,6 +140,7 @@
   api.travelTo = function (S, toId, mode) {
     const p = api.player(S);
     if (S.pendingRebirth || p.dead) return { ok: false, msg: '人已不在世。' };
+    if (S.world && S.world.canonTrack && S.world.canonTrack.s2 && S.world.canonTrack.s2.inTrial) return { ok: false, msg: '你正在血色禁地之中，古禁封门未开——五日期满之前谁也走不出这层光幕！' };
     if (!Nodes()[toId]) return { ok: false, msg: '舆图上没有这个地方。' };
     if (mode === 'fly' && (!p.realm || p.realm === '凡人' || p.layer < 1)) return { ok: false, msg: '凡人没有真元可御使飞行法器，还是脚踏实地雇车骑马吧。' };
     if (p.location === toId) return { ok: false, msg: '你已经在这里了。' };

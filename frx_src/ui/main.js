@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.11 S1第二幕：太南小会与黄枫谷外层（太南坊市灵石交易·隐形破布·茶肆两面人心·升仙门路入派·叶姓老者配额博弈·百药园种田·岳麓殿地肺之火·万宝楼唯一金光砖·E-025谷外归途多抉择·P3封禁放风告示）">v0.9.11</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.12 血色禁地与筑基立道（五年一届名额博弈与散修替补风险·五天禁地生存与古圃有限灵药·封岳生死与战利品因果·出禁清点与岳麓殿自炼筑基丹·大功兑丹与师门召见）">v0.9.12</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">

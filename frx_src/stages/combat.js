@@ -152,6 +152,7 @@
     ];
     if (cnt('item_feijian') > 0) actions.push({ key: 'artifact', label: '祭起飞剑法器斩敌', sub: '耗真元与神识，威力强横' });
     if (cnt('talisman_huodan') > 0) actions.push({ key: 'talisman', label: '掷出火弹符', sub: '消耗 1 张火弹符，符火瞬发（剩 ' + cnt('talisman_huodan') + ' 张）' });
+    if (cnt('item_tianleizi') > 0) actions.push({ key: 'thunder', label: '掷出天雷子（毁灭杀招！毁袋风险）', sub: '消耗 1 颗天雷子轰出紫白雷火，重创乃至瞬杀对手；若将它当场炸死，储物袋连同寻常法器丹瓶都会烧为灰烬（剩 ' + cnt('item_tianleizi') + ' 颗）' });
     if (fbItem) actions.push({ key: 'fubao', label: '祭出' + FRX.Data.Items[fbItem.id].name + '！', sub: '耗约 36 真元与心神激发符宝威能（炼气仅能发挥十之一二；当前符宝威能余 ' + Math.max(0, Math.round(fbItem.energyPool == null ? 100 : fbItem.energyPool)) + '%，耗尽即化作飞灰）' });
     if (cnt('pill_yangjing') > 0) actions.push({ key: 'heal', label: '吞服养精丹疗伤', sub: '恢复气血（剩 ' + cnt('pill_yangjing') + ' 粒）' });
     if (ally && !ally.dead) actions.push({ key: 'ally_combo', label: '与' + ally.name + '打声招呼夹击', sub: '吸引火力让他绕后下狠手（联手有默契也有风险）' });
@@ -265,6 +266,13 @@
         logs.push(ally.name + '心领神会，借着你的掩护从斜刺里猛然杀出：' + r2.text + '（受创 ' + r2.dmg + '）');
         playerAttacked = true; playerHitDmg += (r1.dmg || 0) + (r2.dmg || 0);
       }
+    } else if (key === 'thunder' && Sref().countItem(me, 'item_tianleizi') > 0) {
+      Sref().removeItem(me, 'item_tianleizi', 1);
+      const tDmg = Math.round(210 * (0.9 + rng().rand(S) * 0.2));
+      foe.hp = Math.max(0, foe.hp - tDmg);
+      if (foe.hp <= 0) st._killedByThunder = true;
+      playerAttacked = true; playerHitDmg += tDmg;
+      logs.push('你咬破封蜡，将天雷子狠狠掷向对方立足之处——“轰！”紫白雷火冲天而起，热浪掀得四周碎石飞滚！（天雷毁灭巨力造成 ' + tDmg + ' 点伤害' + (foe.hp <= 0 ? '，对方在雷火中瞬间气绝、随身储物袋亦被烈焰吞没' : '') + '！）');
     } else {
       let mv = key;
       if (key === 'artifact' && Sref().countItem(me, 'item_feijian') === 0) mv = 'strike';
@@ -469,6 +477,12 @@
       realFoe.hp = 5; realFoe._defeatedByPlayer = true;
     }
 
+    if (st._killedByThunder) realFoe._s2BurnBag = true;
+    if (realFoe._s2BurnBag && !realFoe._s2BurnApplied) {
+      realFoe._s2BurnApplied = true;
+      realFoe.silver = 0; realFoe.spiritStone = 0;
+      realFoe.inv = (realFoe.inv || []).filter(x => x.fireproof || x.id === 'item_wuxue');
+    }
     // 生成战利品抉择舞台（三层搜身：明面腰包 → 储物袋 → 贴身内衬暗袋）
     S.stage = {
       type: 'loot', art: st.art, title: '尘埃落定 · ' + realFoe.name + '的遗物',

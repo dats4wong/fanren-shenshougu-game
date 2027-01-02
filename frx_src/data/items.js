@@ -52,6 +52,16 @@
     fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 
     // 特殊载体与信物
+    // S2 血色禁地与筑基立道实物（三主药为灵材植株而非凡种；封岳战利品与银色书页均真实唯一流转，商城不挂牌）
+    herb_yusui: { name: '玉髓芝', cat: 'herb', priceS: 0, priceLS: 32, isSpirit: true, noShop: true, desc: '血色禁地古圃特有的三百年以上芝草，芝盖温润如玉髓，乃炼制筑基丹不可或缺的主药之一。外界凡田极难培育。' },
+    herb_zihou: { name: '紫猴花', cat: 'herb', priceS: 0, priceLS: 26, isSpirit: true, noShop: true, desc: '喜阴湿环境、花瓣呈紫猴仰头之态的奇花，生于血色禁地水泽阴僻处，是炼制筑基丹的三味主药之一。' },
+    herb_tianling: { name: '天灵果', cat: 'herb', priceS: 0, priceLS: 24, isSpirit: true, noShop: true, desc: '灵木自然挂果十数年方得一熟的珍稀灵果，果香清甜沁人心脾，为筑基丹三味主药中最后一味。' },
+    herb_lieyang: { name: '烈阳花', cat: 'herb', priceS: 0, priceLS: 18, isSpirit: true, noShop: true, desc: '花瓣赤红如燃炭、只向阳处开花的火属性灵草。菡云芝冒死深入血色禁地要采的便是此花。' },
+    item_wuxue: { name: '封岳乌靴', cat: 'tool', priceLS: 45, noShop: true, fireproof: true, fameTag: ['天阙堡·封岳之物', '越国坊市小有名气'], desc: '封岳贴身穿着的一双妖兽皮乌靴，不惧雷火与寻常火焰，灌注真元后足下生风、遁速与脱身把握大增（逃亡几率+12%）。只是此物样式为天阙堡少数人熟知，穿着在外有被人认出的风险。' },
+    fubao_fengyue: { name: '封岳残符宝', cat: 'fubao', priceLS: 260, power: 188, mpCost: 36, energyPool: 100, focusCost: 1.0, noShop: true, fireproof: true, desc: '原主人封岳气绝后，失去灵力维系而恢复成符箓形态的符宝。符面绘有暗金剑影，封存着结丹修士的一缕法宝威能；主人已死无法重新祭炼认主，只能靠符内残存威能耗一分少一分地使用，耗尽即化飞灰。' },
+    item_yinshu: { name: '银色书页', cat: 'book', priceS: 0, priceLS: 0, unsellable: true, noShop: true, desc: '一页薄如蝉翼、非金非玉泛着淡淡银辉的书页，上面用古篆刻着《青元剑诀》与《三转重元功》的残缺行功图谱。原著韩立击杀巨剑门武痴后所得的奇宝（世间仅此一页，不可复制）。' },
+    item_wangchen: { name: '无忧针与忘尘丹', cat: 'tool', priceS: 0, priceLS: 8, noShop: true, desc: '游方医修秘配的银针与蜡封药丸，以特定手法施针后喂服药丸，可让人暂忘半日内发生的事而不伤神智根本。坊市明面货架不售，只有行囊里真实备有此物才能对目击者使用。' },
+    item_tianleizi: { name: '天雷子', cat: 'tool', priceS: 0, priceLS: 45, noShop: true, desc: '封印一丝雷霆之力的乌沉雷珠，封蜡一破掷出便轰然炸开紫白雷火，杀伤力极其恐怖（斗法中可直接掷出毁灭一击）。惟雷火过于狂暴，被它炸死之人储物袋连同丹瓶法器往往一同化为灰烬，只余不惧火的贴身硬物。' },
     mat_brass_vial: { name: '黄铜小瓶', cat: 'tool', priceS: 12, desc: '密封性极佳的黄铜瓶。可盛放小绿瓶中取出的液滴，延缓其自然挥发至一日（寻常瓷瓶玉瓶一刻钟即散）。' },
     box_baiyu: { name: '白玉盒', cat: 'container', priceS: 16, desc: '温润紧密的白玉匣子，内衬防潮绒布。将物品收入其中埋入土下，可隔世封存（丹药随岁月流失药性，铁器或锈，纸质或朽）。' },
     book_mo_notes: { name: '墨门《青囊医方残卷》', cat: 'book', priceS: 8, desc: '墨大夫收录的医方心得，内有二十余种凡药配伍。闲暇研读可精进药理。' },

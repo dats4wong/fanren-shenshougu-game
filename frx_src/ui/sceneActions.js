@@ -630,7 +630,7 @@
   function s1TabBarHtml(type, active) {
     const tabs = type === 'taiNan'
       ? [['market', '坊市灵石摊位'], ['tea', '溪畔茶肆交游'], ['fair', '升仙大会门路']]
-      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林']];
+      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林'], ['blood', '血色禁地']];
     return `<div class="cult-dtab-bar" style="margin-bottom:8px;"><div class="cult-dtabs" style="flex-wrap:wrap;gap:4px 10px;">${tabs.map(t => `<button class="dtab ${active === t[0] ? 'active' : ''}" data-fact="s1Tab" data-dt="${type}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
   }
 
@@ -791,6 +791,7 @@
     const s1 = CT.S1.ensureS1(S);
     const stone = Math.round((p.spiritStone || 0) * 100) / 100;
     if (tab === 'wild' || tab === 'overview') CT.S1.syncLuState(S);
+    if (tab === 'blood' && CT.S2) CT.S2.syncTrial(S);
     const c = CT.ensureCanonWorld(S);
     const isSect = p.sectId === 'huangfeng';
     const here = p.location === 'huangfeng';
@@ -858,6 +859,7 @@
           <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="yuelu">去岳麓殿借地肺之火</button>
           <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="wanbao">逛坊市万宝楼</button>
           <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="wild">查谷外归途山林消息</button>
+          <button class="btn-sm zhu" data-fact="s1Tab" data-dt="sectLife" data-tab="blood">血色禁地名额与筑基丹门路</button>
           ${here ? '<button class="btn-sm" data-fact="s1TalkHan">在百药园附近寻同门韩立聊聊</button>' : ''}
         </div>
         <p style="margin:8px 0 0;font-size:12px;color:#7a7062;line-height:1.7;">门中人物剪影：吴风（火属性功法扎实的外门教习，好讲法术运用）；许老（岳麓殿藏室管事，严肃惜字如金）；慕容兄弟（门内如雷贯耳的雷属性异灵根双胞胎核心弟子，极受师长看重——与那越京城里的慕容衫并非一人，莫要混了）；陈巧倩（陈家出身的名门女弟子，性情外冷内热，最近总见她一身蓝衣出现在门内集会）。</p>
@@ -891,6 +893,7 @@
           }).join('')}
         </div>
       </div>`;
+      body += bloodForgeCardHtml(S);
     } else if (tab === 'baiyao') {
       body += `<div class="card" style="padding:13px 14px;margin-bottom:10px;border:1px solid #c6d8ce;background:#f4faf6;">
         <b style="color:#23423b;">黄枫谷百药园 · 园主马园主</b>
@@ -955,6 +958,8 @@
       } else {
         body += '<div class="card" style="padding:12px;font-size:13px;color:#5b544a;">陆师兄的这段恩怨已在此世了结，归途山林重归平静。山风吹过密林，日子还要照常往前过。</div>';
       }
+    } else if (tab === 'blood') {
+      body += bloodTrialTabHtml(S);
     }
     return warn + head + s1TabBarHtml('sectLife', tab || 'overview') + `<div class="s1-body">${body}</div>`;
   }
@@ -1561,6 +1566,7 @@
       case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
       case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
       case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
+      case 's2_blood_open': ctx.openDrawer('sectLife', { tab: 'blood' }); break;
       case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
       case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
       case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
@@ -2175,26 +2181,7 @@
       return;
     }
     if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
-    if (fact === 's1Tab') {
-      const curD = ctx.drawerData || {};
-      const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
-      const nd = Object.assign({}, curD, { tab: (el && el.dataset && el.dataset.tab) || curD.tab || 'overview' });
-      if (ctx.drawerData) ctx.drawerData.tab = nd.tab;
-      if (ctx.openDrawer) ctx.openDrawer(dt, nd);
-      if (ctx.refreshDrawer) ctx.refreshDrawer();
-      return;
-    }
-    if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
-    if (fact === 's1Tab') {
-      const curD = ctx.drawerData || {};
-      const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
-      const nd = Object.assign({}, curD, { tab: (el && el.dataset && el.dataset.tab) || curD.tab || 'overview' });
-      if (ctx.drawerData) ctx.drawerData.tab = nd.tab;
-      if (ctx.openDrawer) ctx.openDrawer(dt, nd);
-      if (ctx.refreshDrawer) ctx.refreshDrawer();
-      return;
-    }
-    if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
+    if (fact && fact.indexOf('s2') === 0) { handleS2Fact(S, fact, el, ctx); return; }
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
@@ -2699,6 +2686,318 @@
       if (ctx.refresh) ctx.refresh();
     }
   }
+
+  // ==================== S2 血色禁地与筑基立道 UI（只复用 sectLife 底部抽屉页签与原生斗法舞台） ====================
+  function s2BatchChineseCount(p) {
+    const z = p.zhujiLedger || {};
+    const pick = k => (z[k] && z[k].got != null ? z[k].got : 0) - (z[k] && z[k].used != null ? z[k].used : 0);
+    return { sect: Math.max(0, pick('sect_grant')), self: Math.max(0, pick('self_refined')), loot: Math.max(0, pick('loot_lu')), bag: Sref().countItem(p, 'pill_zhuji') };
+  }
+
+  function bloodForgeCardHtml(S) {
+    const p = me(S);
+    const S2 = FRX.Engine.CanonTrack.S2;
+    const u = Sref().countItem(p, 'herb_yusui'), z = Sref().countItem(p, 'herb_zihou'), t = Sref().countItem(p, 'herb_tianling');
+    const fireN = p._difuFireCharges || 0;
+    const ready = u >= 2 && z >= 2 && t >= 1 && fireN >= 1;
+    return `<div class="card" style="padding:12px 14px;margin-top:12px;margin-bottom:10px;border:1.5px solid #b89b62;background:#fbf6e9;">
+      <b style="font-size:14.5px;color:#5c4517;">以禁地主药开炉 · 自炼筑基丹（专用小炉秘法）</b>
+      <p style="margin:6px 0;font-size:12.5px;line-height:1.8;color:#4d463c;">岳麓殿藏经深处另有一套不写入寻常公开丹方栏的私炉配法：以禁地采回的<b>玉髓芝 2 株、紫猴花 2 株、天灵果 1 颗</b>作三味主药配齐辅药，借精纯地肺之火连烧十日开炉，可成筑基丹 <b>3～4 粒</b>，记为「自炼成丹」。此法只耗你自己行囊里的实物药材，绝不会动宗门或他人库房半分储备。</p>
+      <div style="font-size:12.5px;margin:6px 0;color:#3d362c;">你行囊现有：玉髓芝 <b>${u}</b>/2 · 紫猴花 <b>${z}</b>/2 · 天灵果 <b>${t}</b>/1 ｜ 地肺之火余量：<b>${fireN}</b> 炉</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm zhu" data-fact="s2Forge">借地火开炉炼筑基丹（10 日 · 3～4 粒）</button>
+        ${fireN < 1 ? '<button class="btn-sm" data-fact="s1Yuelu" data-kind="borrow_fire">先去上方租用地火室</button>' : ''}
+      </div>
+      <div style="margin-top:6px;font-size:12px;color:#6e6253;">${ready ? '主药与地火皆已齐备，可以开炉。' : '主药不足时，须先闯血色禁地采回并在出禁清点时把主药留在自己手里。冲筑基时请前往修炼面板的「筑基冲关」静室闭关。'}</div>
+    </div>`;
+  }
+
+  function bloodTrialTabHtml(S) {
+    const p = me(S);
+    const E = esc;
+    const CT = FRX.Engine.CanonTrack;
+    const S2 = CT.S2;
+    const s2 = S2.ensureS2(S);
+    S2.syncTrial(S);
+    const w = S2.windowInfo(S);
+    const stone = Math.round((p.spiritStone || 0) * 100) / 100;
+    const pillC = s2BatchChineseCount(p);
+    const herbNow = k => Sref().countItem(p, S2.HERB_ITEMS[k]);
+    const plotsLeftTotal = hk => Object.values(s2.plots).reduce((sum, o) => sum + (o[hk] || 0), 0);
+    const isHere = p.location === 'huangfeng';
+    const cName = { sect_direct: '门内正额名额', sect_sub: '门内贡献候补', rogue_sub: '散修外姓替补引荐' }[s2.regType] || '';
+
+    let head = `<div class="card" style="margin-bottom:10px;padding:12px 14px;background:#fbf2ee;border:1px solid #dcc0b3;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
+        <b style="color:#6b2d1e;">血色禁地 · 五年一届的古禁生死场</b>
+        <span style="font-size:12.5px;">囊中灵石 <b style="color:#8b5a1b;">${stone}</b> 块 · 背包筑基丹共 <b>${pillC.bag}</b> 粒</span>
+      </div>
+      <p style="margin:5px 0 0;font-size:12.5px;line-height:1.7;color:#6b2d1e;"><b>只准炼气期修士踏入</b>（筑基强闯必遭古禁反噬） · 入禁后<b>五日内出口封闭</b> · <b>在里面死了就是真的死了</b></p>
+      <div style="margin-top:4px;font-size:12px;color:#7a4b35;">三味主药古圃余量（采一份少一份、绝不刷新）：玉髓芝 <b>${plotsLeftTotal('yusui')}</b> · 紫猴花 <b>${plotsLeftTotal('zihou')}</b> · 天灵果 <b>${plotsLeftTotal('tianling')}</b> <span style="color:#9a8a7c;">（初始 12 / 10 / 8 份）</span></div>
+      <details style="margin-top:4px;font-size:12px;color:#5d4c42;"><summary style="cursor:pointer;color:#8a5a3b;">查看禁地规矩详情</summary><p style="margin:4px 0 0;line-height:1.75;">越国七派共守的上古秘境，古禁每五年衰弱五日。入禁后任何师长都救不了你；五日期满光幕重开，幸存者自会被送出。禁地里妖兽、劫杀同门与人心贪婪无处不在，世界时钟与人间规矩自会料理你的身后事，绝不会原地白送你一条命。</p></details>
+    </div>`;
+
+    if (s2.inTrial) {
+      const dayNow = Math.min(5, Math.floor((120 - s2.hoursLeft) / 24) + 1);
+      const z = S2.ZONES[s2.zone];
+      const hpPct = Math.round((p.hp || 0) / (p.maxHp || 100) * 100);
+      head += `<div class="card" style="margin-bottom:10px;padding:11px 13px;border:1.5px solid #9b4a36;background:#fff8f4;">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13.5px;">
+          <b>禁地第 ${dayNow} 日 · 尚余约 ${Math.round(s2.hoursLeft)} 个时辰出口开启</b>
+          <span>气血 <b style="color:${hpPct < 40 ? '#b3261e' : '#2f5d50'};">${Math.round(p.hp || 0)}/${p.maxHp || 100}</b> · 真元 ${Math.round(p.mp || 0)}/${p.maxMp || 60}</span>
+        </div>
+        ${hpPct < 40 ? '<div style="margin-top:6px;font-size:12.5px;color:#b3261e;font-weight:700;">【重伤警告】你气血已不足四成！继续硬拼极可能死在里面——建议立刻蛰伏回气，或撤回外围林缘苟到出口开启。</div>' : ''}
+        ${s2.trialNote ? `<div style="margin-top:8px;padding:8px 10px;background:#fffdf9;border-left:3px solid #9b4a36;font-size:12.5px;line-height:1.8;">${E(s2.trialNote)}</div>` : ''}
+        <style>.s2zgrid{display:flex;flex-wrap:wrap;gap:6px;}.s2zgrid button{flex:1 1 110px;min-width:0;white-space:nowrap;padding:5px 6px;font-size:12px;text-align:center;box-sizing:border-box;}@media(max-width:600px){.s2zgrid button{flex:1 1 calc(33.333% - 6px);max-width:calc(33.333% - 2px);padding:5px 2px;font-size:11.5px;}}</style>
+        <div class="s2zgrid" style="margin-top:8px;">
+          ${S2.ZONES.map((zn, i) => {
+            const cur = i === s2.zone;
+            const canWalk = !cur && (Math.abs(i - s2.zone) === 1 || (i === 0 && s2.zone > 1));
+            return `<button class="btn-sm ${cur ? 'zhu' : ''}" data-fact="s2Move" data-zone="${i}" ${canWalk || cur ? '' : 'disabled'} title="${cur ? '当前所在区域' : canWalk ? '前往该区域' : '需经相邻区域前往，或直接撤回外围'}">${E(zn.name)}${cur ? '·当前' : ''}</button>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:5px;font-size:11.5px;color:#6e6253;">区域推进：相邻林地间穿行约耗 6 个时辰；从深处直接撤回外围潜伏耗时更长。进入第三区及更深地带，途中约有一到两成概率撞上劫杀的游散修士。</div>
+      </div>`;
+
+      // 各区域特殊遭遇
+      if (s2.zone === 1 && !s2.nangongDone) {
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #8fa8b8;background:#f3f8fb;">
+          <b style="color:#244b63;">乌龙潭深处 · 水雾里那一道白影</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">潭畔寒雾散开一线，露出一个白衣胜雪、容颜清绝的女子。她周身气息看似与你同在炼气范畴，却又深不见底——你是修仙的人，本能地感到一股令人膝盖发软的威压！她是掩月宗的前辈（南宫婉以秘法压制修为入禁取秘宝，绝非寻常炼气弟子能撼动），正专注望着潭心宝光。潭边偏角倒生着一株成色上佳的紫猴花。</p>
+          <div style="font-size:12px;color:#8b3a2b;margin-bottom:6px;">风险提示：她抬一根手指就能让你重伤！亲近她、偷袭她、想杀她夺宝都是痴人说梦；唯一真正的选择是要不要冒死在她眼皮底下偷一点残羹。</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm zhu" data-fact="s2Nangong" data-mode="retreat">屏息敛气、低头恭退（稳妥活命 · 4 时辰）</button>
+            <button class="btn-sm" data-fact="s2Nangong" data-mode="steal">冒死偷采潭畔紫猴花（极险！基础仅约一成半机会得手且必挨一记惩戒，多半遭丝线法宝重创濒死）</button>
+          </div>
+        </div>`;
+      }
+      if (s2.zone === 2 && !s2.fengyueDone) {
+        const hasThunder = Sref().countItem(p, 'item_tianleizi');
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #b58b3a;background:#fdf8ea;">
+          <b style="color:#5c4517;">黄雀密林 · 封岳的伏杀套娃局</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">你在暗处看得真切：前头几名炼气弟子刚分完一包灵药，四周古木后便站出七八个身影——为首一个锦衣修士脚踏妖兽皮乌靴，手托一面符宝法器，正是近来凶名在外的天阙堡弟子<b>封岳</b>（炼气十二层）！他刚带人劫杀了别人，却不知另有一队人马也盯上了他的腰包。封岳这人生性狡诈狠戾，一身法器符箓犀利难缠。</p>
+          <div style="padding:8px 10px;background:#fffdf8;border:1px dashed #cbb17d;font-size:12px;line-height:1.75;color:#5b4930;margin-bottom:8px;">
+            <b>铁律：你怎么杀一个人，决定了他死后给你留下什么。</b><br/>
+            · 若用<b>天雷子</b>这等毁灭雷火杀招：出手便分生死，可他腰间储物袋、灵石丹瓶法器全会在雷火里化为灰烬！最后只剩他贴身穿的不惧火乌靴，以及主人死后恢复成符箓形态的符宝。<br/>
+            · 若用<b>飞剑符箓精准截杀</b>：他的储物袋、灵石法器完好可搜——只要你能赢，并且打赢后肯耐下性子仔细搜他的内衬暗袋！
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm" data-fact="s2Fengyue" data-mode="avoid">黄雀不相争 · 远观后悄然绕路（零风险 · 6 时辰）</button>
+            <button class="btn-sm zhu" data-fact="s2Fengyue" data-mode="precise">祭法器精准截杀封岳（开启生死斗法 · 保全他的储物袋）</button>
+            ${hasThunder > 0 ? `<button class="btn-sm" data-fact="s2Fengyue" data-mode="thunder">掷天雷子轰杀（有 ${hasThunder} 颗 · 约九成二当场轰成灰，储物袋全毁只捡乌靴与符宝）</button>` : '<button class="btn-sm" disabled title="须提前备好天雷子实物">掷天雷子轰杀（行囊无天雷子·须入禁前私下购得）</button>'}
+          </div>
+        </div>`;
+      }
+      if (s2.zone === 3 && s2.lieyangStep === 0) {
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #9eb88f;background:#f7fbf3;">
+          <b style="color:#35552a;">烈阳花圃 · 赤脚武痴逼人</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">一片火红如霞的烈阳花旁，一个光着脚、背着阔剑的巨剑门炼气十二层武痴正堵着一名青衫女修索要灵药——那女修正是太南小会卖你金竺笔的<b>菡云芝</b>！她花容失色地护着药篓连连后退，眼看对方就要动手硬抢。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm zhu" data-fact="s2Lieyang" data-mode="fight">挺身而出护住她，截杀武痴（炼气 12 层强敌 · 生死斗）</button>
+            <button class="btn-sm" data-fact="s2Lieyang" data-mode="leave">实力不足多一事不如少一事 · 抽身离去</button>
+          </div>
+        </div>`;
+      }
+      if (s2.zone === 3 && s2.lieyangStep === 2) {
+        const hasWc = Sref().countItem(p, 'item_wangchen');
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #b58b3a;background:#fffaf0;">
+          <b style="color:#5c4517;">武痴已死 · 菡云芝眼睁睁看着你</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">赤脚武痴倒在了血泊里。他的随身行装里若有一页非同寻常的<b>银色书页</b>，只有你刚刚仔细搜检过他的遗物才会落入你的囊中。此刻菡云芝就站在几步外，又感激又敬畏地看着你——你杀巨剑门弟子、展露实力的底细，她全看在了眼里。放她走，还是让她忘掉这半日？</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm zhu" data-fact="s2LieyangAfter" data-mode="friend">坦诚结交、请她守秘不抹忆（结下人情 · 她赠烈阳花 1 株，日后极小有走漏风声之险）</button>
+            ${hasWc > 0
+              ? '<button class="btn-sm" data-fact="s2LieyangAfter" data-mode="erase">施无忧针法并喂服忘尘丹（耗行囊中针药包 1 份 · 她只忘掉这半日 · 另得烈阳花 1 株）</button>'
+              : '<button class="btn-sm" data-fact="s2LieyangAfter" data-mode="erase">尝试施针喂忘尘药（需行囊真实备有「无忧针与忘尘丹」——你眼下没有，点了也不会凭空变出来）</button>'}
+          </div>
+        </div>`;
+      }
+      if (s2.zone === 4) {
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #a9946a;background:#fbf8ef;">
+          <b style="color:#54421f;">石殿秘藏 · 墨蛟镇守之地</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">石殿深处灵泉汩汩，殿门与库房里残留着上古禁制灵纹。传闻这一脉秘地藏有前古修士遗下的丹瓶灵石，只是殿门前盘着一条凶名赫赫的墨蛟（炼气十三层巅峰异种，极难对付）。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${!s2.mojiaoDone ? '<button class="btn-sm zhu" data-fact="s2Mojiao" data-mode="fight">强攻镇殿墨蛟（生死斗 · 高危，胜后开启秘藏）</button>' : '<span style="font-size:12.5px;color:#2f5d50;">墨蛟已伏诛，秘藏外库向你敞开。</span>'}
+            ${s2.mojiaoDone && !s2.mojiaoLootDone ? '<button class="btn-sm zhu" data-fact="s2Mojiao" data-mode="treasure">清点搬取秘藏灵石丹药（一次性 · 4 时辰）</button>' : ''}
+            ${s2.mojiaoDone && !s2.poolDone ? '<button class="btn-sm" data-fact="s2Mojiao" data-mode="pool">探查殿后古泉禁制异动（未知仙缘 · 6 时辰 · 只此一回）</button>' : ''}
+          </div>
+        </div>`;
+      }
+
+      head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #d5c7a7;background:#fffdf8;">
+        <b style="font-size:14px;">${E(z.name)} · 眼前光景</b>
+        <p style="margin:5px 0 8px;font-size:12.5px;line-height:1.8;color:#4d463c;">${E(z.desc)}</p>
+        ${['yusui', 'zihou', 'tianling'].map(hk => {
+          const info = S2.plotInfo(S, s2.zone, hk);
+          if (!info.stock && !info.cleared) return '';
+          if (!info.stock && info.cleared) return `<div style="font-size:12px;color:#8c8273;margin:4px 0;">${info.name}古圃：已被你或旁人采空（余 0 份）。</div>`;
+          const wrapB = CT.S1.concealmentLevel(S) > 0;
+          const pSneak = Math.min(86, Math.round((0.38 + (p.layer || 1) * 0.02 + (wrapB ? 0.22 : 0)) * 100));
+          const hasArt = Sref().countItem(p, 'item_feijian') > 0;
+          const pScare = Math.max(18, Math.min(78, Math.round((0.34 + ((p.layer || 1) - info.guard.layer) * 0.07 + (hasArt ? 0.15 : 0)) * 100)));
+          if (info.cleared) {
+            return `<div style="padding:8px 10px;margin-bottom:6px;border:1px solid #cfe0d5;background:#f6fbf7;border-radius:5px;">
+              <div style="font-size:13px;"><b>${info.name}古圃</b> · 余 <b>${info.stock}</b> 份 · 守卫已除，无人争抢</div>
+              <button class="btn-sm zhu" style="margin-top:5px;" data-fact="s2Harvest" data-herb="${hk}" data-mode="direct">安心采一份（6 时辰）</button>
+            </div>`;
+          }
+          return `<div style="padding:9px 10px;margin-bottom:6px;border:1px solid #e4d5c5;background:#fffaf5;border-radius:5px;">
+            <div style="font-size:13px;"><b>${info.name}古圃</b> · 余 <b style="color:#8b5a1b;">${info.stock}</b> 份 · 有守卫：<b>${E(info.guard.name)}</b>（炼气 ${info.guard.layer} 层）</div>
+            <div style="font-size:11.5px;color:#6e6253;margin:3px 0 6px;">${E(info.guard.desc)}——你可以硬打、吓退或偷采，三条路风险各不相同：</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm" data-fact="s2Harvest" data-herb="${hk}" data-mode="fight">硬打守卫（生死斗 · 赢后古圃敞开采）</button>
+              <button class="btn-sm" data-fact="s2Harvest" data-herb="${hk}" data-mode="scare">法器威慑逼退（约 ${pScare}% · 4 时辰 · 成则顺手得 1 份，败则激怒它带伤开打）</button>
+              <button class="btn-sm" data-fact="s2Harvest" data-herb="${hk}" data-mode="sneak">隐匿潜采（约 ${pSneak}%${wrapB ? '·含破布加成' : ''} · 6 时辰 · 败则受伤或暴露开打）</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+
+      head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #c6d8ce;background:#f4faf6;">
+        <b style="color:#23423b;">敛息蛰伏与苟活之道</b>
+        <p style="margin:5px 0 8px;font-size:12px;color:#4d463c;line-height:1.75;">打不过就苟，不丢人。在外围林缘敛息藏好，安安稳稳熬过五日一样能活着出去（只是带走多少灵药全看你前面敢不敢伸手）。若行囊里备了养精丹等伤药，也可点左侧「行藏 · 背包」随时服药自救。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" data-fact="s2HideRest">原地蛰伏 1 日回气（回血约三成、回真元；外围安稳，深处小概率被流斗波及）</button>
+          <button class="btn-sm zhu" data-fact="s2RestExit">藏进外围石窟一直熬到第五日出口重开（立刻安全出禁）</button>
+        </div>
+      </div>`;
+      return head;
+    }
+
+    // 非禁地中状态：报名、筹备、清点、大功与师门
+    if (!isHere) head += `<div class="pill-tag-lack" style="display:inline-block;margin-bottom:8px;">此处为黄枫谷入禁报名与执事清点面板——办理报名、领牌入禁与出禁交接须人在黄枫谷。</div>`;
+
+    if (w.open || (!s2.exited && !s2.inTrial)) {
+      head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #d6c7a0;background:#fcf8ef;">
+        <b style="color:#5c4517;">入禁报名与名额门路</b>
+        <p style="margin:6px 0;font-size:12.5px;line-height:1.8;color:#4d463c;">${E(w.label)}</p>
+        ${p.realm !== '炼气' ? `<div style="font-size:12.5px;color:#a63a2b;font-weight:700;margin:4px 0;">你的修为当前为「${E(p.realm)}${p.realm === '炼气' ? ' ' + p.layer + ' 层' : ''}」——古禁只放炼气期修士进入，其他境界一律在古禁排斥之列！</div>` : `<div style="font-size:12.5px;color:#2f5d50;margin:4px 0;">你的境界：炼气 ${p.layer} 层（符合古禁只容炼气期的门槛）。</div>`}
+        ${s2.registered
+          ? `<div style="margin-top:8px;padding:9px 11px;background:#fffdf8;border:1px solid #d9c69b;border-radius:5px;">
+              <div style="font-size:13px;">已报名门路：<b>${E(cName)}</b> · 报名于越历第 ${Math.floor(s2.regDay / 365)} 年</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button class="btn-sm zhu" data-fact="s2EnterNow">凭令/引荐帖踏入禁地（开启五日生死历练）</button>
+                <button class="btn-sm" data-fact="s2CancelReg">撤回报名，本届不去了</button>
+              </div>
+            </div>`
+          : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px;margin-top:8px;">
+              <div style="padding:10px;border:1px solid #e3d5b2;background:#fffdf8;border-radius:5px;">
+                <b style="font-size:13px;">门路一 · 门内正额直领</b>
+                <p style="font-size:12px;color:#665e52;margin:4px 0 7px;line-height:1.65;">黄枫谷在册弟子，修为达炼气十层以上，执事核过玉册免费直接给入禁令牌，无被顶包之险。</p>
+                <button class="btn-sm zhu" data-fact="s2Reg" data-kind="sect_direct">报领本门正额令牌</button>
+              </div>
+              <div style="padding:10px;border:1px solid #e3d5b2;background:#fffdf8;border-radius:5px;">
+                <b style="font-size:13px;">门路二 · 贡献争取替补</b>
+                <p style="font-size:12px;color:#665e52;margin:4px 0 7px;line-height:1.65;">黄枫谷炼气十层以下弟子：花 15 点宗门贡献打点执事房争取替补名位。正式入禁集结时约有一成半概率被临时加塞挤掉（挤掉退回 8 点贡献）。</p>
+                <button class="btn-sm" data-fact="s2Reg" data-kind="sect_sub">花 15 贡献争取替补</button>
+              </div>
+              <div style="padding:10px;border:1px solid #e3d5b2;background:#fffdf8;border-radius:5px;">
+                <b style="font-size:13px;">门路三 · 散修灵石买引荐</b>
+                <p style="font-size:12px;color:#665e52;margin:4px 0 7px;line-height:1.65;">非本门玉册散修：花 60 块灵石托外姓执事弟子弄引荐帖。入禁山口若遇有来头的人临时塞自己人，<b>约两成概率被顶掉名额，且只肯退你 40 块灵石</b>。</p>
+                <button class="btn-sm" data-fact="s2Reg" data-kind="rogue_sub">花 60 灵石买外姓引荐帖</button>
+              </div>
+            </div>`}
+      </div>`;
+
+      if (w.open || S.day < FRX.Engine.CanonTrack.S2.T_BLOOD_CLOSE) {
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #cfc4ac;background:#f8f5ee;">
+          <b style="color:#3f392f;">入禁前私下易货门路（筹备底牌，量力而行）</b>
+          <p style="margin:5px 0;font-size:12px;color:#5b544a;line-height:1.7;">一些来路精明的行商和游方医修知道你要去闯禁地，私下备了点压箱底的东西。买不买随你，进了禁地可没人再卖给你。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm" data-fact="s2PrepBuy" data-id="item_tianleizi">私下购 1 颗天雷子（45 灵石 · 此渠道限购 2 颗，已购 ${s2.thunderBought}）</button>
+            <button class="btn-sm" data-fact="s2PrepBuy" data-id="item_wangchen">私下购 1 份无忧针与忘尘丹（8 灵石 · 限购 2 份，已购 ${s2.wangchenBought}）</button>
+          </div>
+        </div>`;
+      }
+    }
+
+    // 出禁清点卡
+    if (s2.exited) {
+      const u = herbNow('yusui'), z = herbNow('zihou'), t = herbNow('tianling');
+      head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #b58b3a;background:#fcf8eb;">
+        <b style="color:#5c4517;">执事殿出禁清点 · 活着回来的奖赏</b>
+        <p style="margin:5px 0;font-size:12.5px;line-height:1.8;">禁地山口外搭起了黄枫谷的青色帐篷，执事长老坐镇清点弟子收获。你行囊里现在共有三味主药：<b>玉髓芝 ${u} 株、紫猴花 ${z} 株、天灵果 ${t} 颗（合计 ${u + z + t} 份）</b>。</p>
+        ${!s2.checkoutDone
+          ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button class="btn-sm zhu" data-fact="s2Checkout" data-mode="submit_all">全部据实上缴换宗门赐丹（每满 3 份主药赐筑基丹 1 粒·至多 6 粒；每份另赏灵石 4 块与贡献 20 点）</button>
+              <button class="btn-sm" data-fact="s2Checkout" data-mode="keep_private">瞒报私留主药自用炼丹（当前被搜出概率 ${CT.S1.concealmentLevel(S) > 0 ? '约 12%·破布裹藏生效中' : '约 55%·尚未开启裹藏'}；搜出没收私藏主药并扣贡献）</button>
+            ${Sref().countItem(p, 'item_liebu') > 0 ? `<button class="btn-sm" data-fact="s1WrapLiebu">${CT.S1.ensureS1(S).liebuWrapped ? '解开旧布裹藏' : '立即用旧灰破布裹藏随身物件（开启后私留被查率降至约 12%）'}</button>` : '<span style="font-size:12px;color:#8b3a2b;">（行囊中没有旧灰破布，无法借裹藏遮蔽）</span>'}
+            </div>
+            <p style="margin:8px 0 0;font-size:12px;color:#7a6f60;line-height:1.7;">上缴换丹最稳当、还能顺手攒贡献与名望；私留主药则是为了避开宗门抽成、拿去岳麓殿自己开炉炼整炉丹——但一旦被神识查出私藏，灵药全没还得倒扣贡献。旧灰破布裹藏在此处真能救命。</p>`
+          : `<div style="margin-top:6px;padding:8px 10px;background:#fffdf8;border-left:3px solid #8b6f3a;font-size:12.5px;line-height:1.8;">${s2.privateKept === 'submitted' ? `已据实上缴主药 ${s2.exitHerbSubmitted} 份，宗门赐下的丹药、赏钱灵石与贡献均已入账。` : s2.privateKept === 'caught' ? '你试图私留主药被执事神识搜出，私藏灵药已全数没收，玉册上也被扣去了贡献。' : '你凭着遮掩手段把私留的主药完完整整带出了执事殿——它们还在你行囊中，可随时去岳麓殿「岳麓殿与地肺之火」页签开炉自炼筑基丹！'}</div>`}
+      </div>`;
+
+      // 李化元一脉召见
+      if (!s2.liMeetingDone) {
+        head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1.5px solid #8fa8b8;background:#f4f8fb;">
+          <b style="color:#244b63;">内门结丹长老召见 · 李化元一脉递来橄榄枝</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">你从血色禁地活着出来、又完成了执事清点，消息传到内门——结丹长老李化元派身边执事弟子来请你去小院喝茶，言语间透出想收你做记名弟子的意思。拜入结丹门下背靠大树好乘凉，可也意味着从此打上这一脉的烙印。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm zhu" data-fact="s2LiMeet" data-mode="accept">应下记名师徒名分（得师门赠筑基丹 1 粒 + 习得《青元剑诀》入门）</button>
+            <button class="btn-sm" data-fact="s2LiMeet" data-mode="decline">婉言谢过，不受师门拘束</button>
+          </div>
+        </div>`;
+      } else {
+        head += `<div style="margin-bottom:10px;font-size:12.5px;color:#5b544a;">${s2.liMeetingDone === 'accepted' ? '你已应下李化元一脉记名师徒名分，师门赠丹与剑诀均已收下。' : '你已婉拒李化元一脉的收徒美意，依旧做自在门人。'}</div>`;
+      }
+    }
+
+    // 大功特兑（P3 防死锁）与剑诀参研（始终挂在页签底部，随时可查）
+    head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #d5c7a7;background:#fffdf8;">
+      <b style="color:#2f4f4f;">执事殿大功殊遇 · 贡献特兑筑基丹</b>
+      <p style="margin:5px 0;font-size:12px;color:#4d463c;line-height:1.75;">门规铁面无私却也留着一线生机：弟子若能为宗门立下累世大功、攒满 <b>1200 点宗门贡献</b>，可特兑一粒筑基丹。<b>每人一生仅此一回</b>。眼下你的宗门贡献为 <b>${p.sectMerit || 0}</b> 点，状态：${s2.meritPillRedeemed ? '<b style="color:#7a6f60;">此生已兑换过，不可再兑</b>' : '尚未动用这次殊遇'}。</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm ${(p.sectMerit || 0) >= 1200 && !s2.meritPillRedeemed ? 'zhu' : ''}" data-fact="s2MeritPill">以 1200 贡献特兑筑基丹 1 粒</button>
+        ${(p.sectMerit || 0) < 1200 ? '<button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="overview">去执事殿做差事攒贡献</button>' : ''}
+      </div>
+    </div>`;
+
+    if (s2.exited || pillC.bag > 0 || p.swordManual || Sref().countItem(p, 'item_yinshu') > 0) {
+      const lv = p.swordManual ? (p.swordManual.lv || 1) : 0;
+      const canStudy = Sref().countItem(p, 'item_yinshu') > 0 || lv > 0;
+      head += `<div class="card" style="margin-bottom:10px;padding:12px 14px;border:1px solid #c8d4dc;background:#f7fafc;">
+        <b style="color:#29465c;">《青元剑诀》传承与筑基冲刺</b>
+        <p style="margin:5px 0;font-size:12px;color:#4d463c;line-height:1.8;">${lv > 0 ? `你已习得《青元剑诀》第 ${lv} 层剑势（法术与飞剑、武艺抢攻威力加成 <b>+${lv * 7}%</b>）。` : (Sref().countItem(p, 'item_yinshu') > 0 ? '你囊中那页<b>银色书页</b>记着《青元剑诀》与「三转重元功」的行功残图——参研它便能正式入门剑诀！' : '此脉剑诀传承可通过师门召见授玉简，或于禁地武痴身上寻得银色书页参悟。')}${lv >= 1 ? '<br/>剑诀之短在于真元耗散极巨、难以为继，配合剑诀附载的三转重元功残篇体会，可逐步摸索化解法门。' : ''}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${canStudy ? `<button class="btn-sm" data-fact="s2StudyBook">${lv > 0 ? '闭门演练参研剑诀' : '参研银色书页入门剑诀'}（5 日 · 修为 +150 · 15 日一参）</button>` : ''}
+          ${pillC.bag > 0 ? `<button class="btn-sm zhu" data-fact="s2OpenZhujiBox" style="margin-left:auto;">去修炼面板「筑基冲关」闭关冲筑基（现有筑基丹 ${pillC.bag} 粒：宗门赐丹 ${pillC.sect}、自炼成丹 ${pillC.self}、遗物所得 ${pillC.loot}）</button>` : ''}
+        </div>
+      </div>`;
+    }
+
+    return head;
+  }
+
+  function handleS2Fact(S, fact, el, ctx) {
+    const S2 = FRX.Engine.CanonTrack.S2;
+    const ds = (el && el.dataset) || {};
+    let r = null;
+    switch (fact) {
+      case 's2Reg': r = S2.registerTrial(S, ds.kind); break;
+      case 's2CancelReg': r = S2.cancelRegister(S); break;
+      case 's2EnterNow': r = S2.enterTrial(S); break;
+      case 's2PrepBuy': r = S2.buyPrep(S, ds.id); break;
+      case 's2Move': r = S2.moveZone(S, Number(ds.zone)); break;
+      case 's2Harvest': r = S2.harvestPlot(S, ds.herb, ds.mode); break;
+      case 's2Nangong': r = S2.nangongChoose(S, ds.mode); break;
+      case 's2Fengyue': r = S2.fengyueChoose(S, ds.mode); break;
+      case 's2Lieyang': r = S2.lieyangChoose(S, ds.mode); break;
+      case 's2LieyangAfter': r = S2.lieyangAfter(S, ds.mode); break;
+      case 's2Mojiao': r = S2.mojiaoChoose(S, ds.mode); break;
+      case 's2HideRest': r = S2.hideRest(S); break;
+      case 's2RestExit': r = S2.restToExit(S); break;
+      case 's2Checkout': r = S2.checkoutHerbs(S, ds.mode); break;
+      case 's2Forge': r = S2.forgeZhuji(S); break;
+      case 's2MeritPill': r = S2.redeemMeritPill(S); break;
+      case 's2LiMeet': r = S2.liMeet(S, ds.mode); break;
+      case 's2StudyBook': r = S2.studyBook(S); break;
+      case 's2OpenZhujiBox': S.flags = S.flags || {}; S.flags.cultivateTab = 'xiuxian'; if (ctx.openDrawer) ctx.openDrawer('cultivate', {}); if (ctx.refreshDrawer) ctx.refreshDrawer(); return;
+      default:
+        if (ctx.toast) ctx.toast('这处规矩眼下还没谱。');
+        return;
+    }
+    finishS1Result(S, r, ctx);
+  }
+
 
   FRX.UIScene.offerAscendAvailable = function (S) {
     const mp = me(S);

@@ -137,6 +137,7 @@
         { id: 'hf_yuelu', label: '岳麓殿与地肺之火', x: 62, y: 54, action: 'openSectLife', data: 'yuelu', hint: '许老藏室典籍 · 借地肺之火炼丹加火候' },
         { id: 'hf_wanbao', label: '谷外坊市万宝楼', x: 80, y: 72, action: 'openSectLife', data: 'wanbao', hint: '灵石货架 · 田卜离镇楼金光砖唯一以物易物' },
         { id: 'hf_wild', label: '谷外归途山林', x: 88, y: 40, action: 'openSectLife', data: 'wild', hint: '山林道径 · 归途风波（量力而行）' },
+        { id: 'hf_blood', label: '血色禁地 · 试炼与兑丹', x: 18, y: 26, action: 'openSectLife', data: 'blood', hint: '五年一届入禁名额 · 五天禁地古圃采药 · 出禁清点与筑基丹门路' },
         { id: 'hf_road', label: '山门传送驿道', x: 12, y: 84, action: 'openTravelFromHere', hint: '打开山河舆图远行' }
       ]
     },

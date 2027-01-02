@@ -132,7 +132,7 @@ G.S = Su; G.ascendSummary = false; G.tab = 'map'; G.selectedNode = 'huangfeng'; 
 T.refresh();
 const appHtml = els.get('app').innerHTML;
 ok(appHtml.indexOf('御器乘风') >= 0, 'A10 长途路线舆图界面真实渲染出「御器乘风」选项');
-ok(appHtml.indexOf('v0.9.11') >= 0, 'A11 版本号标签已升至 v0.9.11');
+ok(/id="versionTag"[^>]*>v0\.9\.(1[1-9]|[2-9][0-9])<\/span>/.test(appHtml), 'A11 版本号标签不低于 S1 发布的 v0.9.11（随主线版本推进）');
 
 // ==================== B. 太南小会坊市、破布与茶肆两面人心 ====================
 const Sb = newGame(1001, 'four', 'taiNan'), pb = pOf(Sb);

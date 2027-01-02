@@ -9,7 +9,7 @@
  *  3) E-046 归途救下易容改貌女修：行动主体恒为 nangong_wan（南宫婉本人），段内挂假名层「南宫屏／自称南宫婉堂妹」；
  *     绝不创建独立南宫屏 NPC；韩立认知与公开日志只记假名堂妹认知，真相封存后台 canonTruth（post_363_archive 才解锁）；
  *     《轮回真诀》吸真元补对方秘术亏损使韩立自筑基跌回炼气 3 层基准（3～4 层区间精确原句待核），领灵石补偿未随往，三转重元功萌生未开练。
- * 铁则：S1 起开放太南谷与黄枫谷外层节点（太南小会/岳麓殿/百药园/万宝楼/谷外山林抽屉）；仍不建血色禁地内部地图、不迁移 hl.location、不开放三主药丹方；
+ * 铁则：S1 起开放太南谷与黄枫谷外层节点（太南小会/岳麓殿/百药园/万宝楼/谷外山林抽屉）；S2 开放血色禁地五天历练（抽屉内区域推进、不迁移 hl.location）；不开放 Recipes 三主药丹方（岳麓殿专用开炉扣背包实物入自炼账）、不动后台自炼储备；
  *      韩立后台冲筑基按日推进 90 天但不调用 Clock.advanceDays（绝不额外推进世界时钟或触发玩家剧情钩子）；
  *      玩家本人操控韩立（非 autopilot）时不代玩家自动结算个人际遇与私产。
  */
@@ -340,6 +340,7 @@
     const hl = S.people.npc_hanli;
     if (hl && !hl.canonWhereabouts) hl.canonWhereabouts = { stage: '镜州游历与修炼（现状）', day: S.day };
     S1.daily(S); S1.cleanupTempQingwen(S); // S1 玩家侧宗门/P3 放风与陆师兄唯一实物同步：挂在韩立健康早退之前
+    S2.daily(S); // S2 血色禁地玩家侧每日同步（纯状态转换，绝不自行推进世界时钟）
 
     // 0) 韩立后台筑基闭关优先按日推进（绝不额外推进世界时钟）；中途切手动则冻结剩余天数，切回 autopilot 顺延结算日
     if (hl && hl.canonRetreat && !isPlayerHanLiManual(S, hl) && hl.canonRetreat.pausedForManual) {
@@ -434,7 +435,7 @@
     }
 
     // 血色禁地归来（周期壳照开）：师门赐丹 1 粒 + 仅正史 E-025 得丹分支记原有第 4 粒待核 1 粒 + 三主药私域储备
-    if (!c.steps.returnTrial && S.day >= T_RETURN && !S1.visitorHoldsE025(S)) {
+    if (!c.steps.returnTrial && S.day >= T_RETURN && !S1.visitorHoldsE025(S) && !S2.holdsReturn(S)) {
       if (!isPlayerHanLiManual(S, hl)) {
         c.steps.returnTrial = true; c.steps.returnTrialDay = S.day;
         hl.canonBloodTrialDone = true;
@@ -640,7 +641,7 @@
     // P3 正式宣告：第 172 章试炼前夕公布封闭六十年决议（若试炼提前归来亦兜底触发），写明「五年后下届届满起封禁六十年」与「只准炼气入」
     if ((c_steps_returnDone(S) || S.day >= T_E025 + 120) && s1.bloodSealNoticeDay == null) {
       s1.bloodSealNoticeDay = S.day;
-      const notice = '【宗门告示】黄枫谷执事堂张榜通报越国七派共议：血色禁地古禁每逢五年衰弱五日，只容炼气期弟子踏入；七派长老议定，五年后下一届开禁之期届满、五日期满闭禁之后，古禁将彻底封禁六十年。本届与下届入禁仍只准炼气期弟子进入，筑基以上修士不得强闯。';
+      const notice = '【宗门告示】黄枫谷执事堂张榜通报越国七派共议：血色禁地古禁每逢五年衰弱五日，只准炼气期弟子进入，筑基以上修士受古禁排斥不得强闯；本届五日期满闭禁之后，下一届五年之期虽届，七派长老却将联手封门恢复灵气、封禁六十年——凡错过本届的炼气弟子，此后约六十年内再无缘踏入血色禁地。';
       S.worldRumors = S.worldRumors || [];
       S.worldRumors.unshift({ id: 'rum_' + ((S.world.rumorSeq = (S.world.rumorSeq || 1) + 1)), day: S.day, originNode: 'huangfeng', text: notice, truth: true });
       pushRumorForPlayer(S, notice, 'huangfeng');
@@ -1418,6 +1419,701 @@
     return { ok: true, msg: '执事弟子核过你的贡献册，划去 10 点贡献，兑给你 1 块下品灵石。' };
   }
 
+
+  // ==================== S2 第三幕前半：血色禁地与筑基立道（v0.9.12） ====================
+  // 纯领域层铁则：本段任何函数均不自行推进世界时钟，只返回 { ok, days } 交给 UI 层统一推钟；
+  // 随机一律走 FRX.Engine.rng（消耗并持久化 S.rngState），绝不使用 Math.random；
+  // 筑基丹奖励只走 State.grantZhujiPill 实物入包并勾稽明账，不开新丹方、不动后台自炼储备。
+  const T_BLOOD_OPEN = T_E025 - 10;
+  const T_BLOOD_CLOSE = T_RETURN;
+  const S2_HERB_ITEMS = { yusui: 'herb_yusui', zihou: 'herb_zihou', tianling: 'herb_tianling' };
+  const S2_HERB_NAMES = { yusui: '玉髓芝', zihou: '紫猴花', tianling: '天灵果' };
+  const S2_HERB_AGE = { yusui: 340, zihou: 280, tianling: 420 };
+  const S2_INIT_GARDENS = { yusui: 12, zihou: 10, tianling: 8 };
+  const S2_ZONES = [
+    { id: 0, name: '外围林缘', desc: '参天古木与灰褐色雾瘴交织的禁地外沿，灵草丛生但品阶偏低，偶有低阶妖狼与外派游散修士出没。想活命的人，也能寻处石缝苟到第五日。', plots: { yusui: 0, zihou: 4, tianling: 3 } },
+    { id: 1, name: '乌龙潭', desc: '一汪深不见底的墨色寒潭，潭边阴湿石上长满紫猴花。水雾深处彩蝶翻飞，近日更有掩月宗一位气息深不可测的白衣女修在此流连，生人勿近。', plots: { yusui: 3, zihou: 4, tianling: 0 } },
+    { id: 2, name: '黄雀密林', desc: '藤蔓绞杀的幽暗密林，地上时有干涸暗红的血迹与碎裂法器残片。多支入禁队伍在此互相设伏，螳螂捕蝉、黄雀在后，步步杀机。', plots: { yusui: 3, zihou: 0, tianling: 3 } },
+    { id: 3, name: '中心外围', desc: '古禁迷雾愈发浓稠，灵药古圃与守护妖兽环伺。各派精锐在此争抢高年份灵草，上月刚有弟子远远望见巨剑门一个赤脚剑痴在林中追人。', plots: { yusui: 4, zihou: 2, tianling: 2 } },
+    { id: 4, name: '石殿深处', desc: '掩映在断壁残垣后的上古石殿，殿门残存灵纹，深处隐隐传来兽吼与灵泉轰鸣。这里通往中心秘藏，也是各派幸存者五日后汇集的出口方向。', plots: { yusui: 2, zihou: 0, tianling: 0 } }
+  ];
+  const S2_GUARDS = {
+    zihou: { name: '玄纹妖蛛', layer: 8, hp: 155, mp: 50, sense: 24, silver: 12, ls: 6, desc: '盘踞药圃的炼气八层妖蛛，口吐腥臭蛛丝' },
+    tianling: { name: '青背猿妖', layer: 9, hp: 178, mp: 55, sense: 22, silver: 15, ls: 8, desc: '守着挂果灵树的炼气九层猿妖，力大无穷' },
+    yusui: { name: '守圃碧鳞蟒', layer: 10, hp: 205, mp: 62, sense: 28, silver: 20, ls: 12, desc: '盘在芝田旁的炼气十层毒蟒，鳞片如铁' }
+  };
+
+  function ensureS2(S) {
+    const c = ensureCanonWorld(S);
+    if (!c.s2 || typeof c.s2 !== 'object') {
+      c.s2 = {
+        plots: JSON.parse(JSON.stringify(S2_ZONES.reduce((acc, z) => { acc[z.id] = Object.assign({}, z.plots); return acc; }, {}))),
+        initialTotals: Object.assign({}, S2_INIT_GARDENS),
+        registered: false, regType: null, regDay: null,
+        inTrial: false, exited: false, diedInTrial: false, enteredEver: false,
+        entryDay: 0, exitDay: null, hoursLeft: 120, zone: 0,
+        trialNote: '', activeCombat: null, clearedPlots: {}, fleeCooldownUntil: 0,
+        fengyueDone: false, fengyueKilledBy: null, fengyueStyle: null,
+        nangongDone: false, nangongMode: null,
+        lieyangStep: 0, lieyangMode: null, lieyangGiftGiven: false,
+        mojiaoDone: false, mojiaoLootDone: false, poolDone: false,
+        checkoutDone: false, exitHerbSubmitted: 0, privateKept: null,
+        meritPillRedeemed: false, liMeetingDone: null, liPillGiven: false,
+        lastStudyDay: -999, thunderBought: 0, wangchenBought: 0,
+        wuxueFirstDay: null, wuxueNoticed: false
+      };
+    } else if (!c.s2.plots) {
+      c.s2.plots = S2_ZONES.reduce((acc, z) => { acc[z.id] = Object.assign({}, z.plots); return acc; }, {});
+      c.s2.initialTotals = Object.assign({}, S2_INIT_GARDENS);
+    }
+    return c.s2;
+  }
+
+  function bloodWindowInfo(S) {
+    const s2 = ensureS2(S);
+    if (s2.exited || S.day >= T_BLOOD_CLOSE) return { open: false, label: '本届试炼已经闭禁，古禁随即封禁六十年。凡错过本届者，此后约六十年内再无缘踏入血色禁地。' };
+    if (S.day < T_BLOOD_OPEN) return { open: false, label: '距本届血色禁地开禁尚有一段时日（约越历第十一年开禁）。门中弟子正抓紧最后时日苦修、积攒符箓法器。' };
+    return { open: true, label: '本届古禁衰弱期已至：七派结丹长老在指定山口合力破禁，开启为期五天的入禁窗口。五日期满古禁重闭，下一次开启便是六十年之后！' };
+  }
+
+  function holdsReturn(S) {
+    const s2 = ensureS2(S);
+    return !!(s2.inTrial && !s2.exited);
+  }
+
+  function _s2Ledger(S, p, tag, text) {
+    try { if (Sref().addLifeLedger) Sref().addLifeLedger(S, p, { tag, text }); } catch (e) {}
+    try { if (Sref().addLifeLog) Sref().addLifeLog(S, p.uid, text); } catch (e2) {}
+  }
+
+  function _spendS2Hours(s2, h) {
+    const beforeW = Math.floor((120 - Math.max(0, s2.hoursLeft)) / 24);
+    s2.hoursLeft = Math.max(0, Math.round(s2.hoursLeft - h));
+    const afterW = Math.floor((120 - s2.hoursLeft) / 24);
+    return Math.max(0, afterW - beforeW);
+  }
+
+  function _cleanupS2Temps(S) {
+    if (S.stage) return;
+    const keepDeadLootUids = {};
+    Object.keys(S.people || {}).forEach(uid => {
+      const q = S.people[uid];
+      if (q && q._isS2Temp && !q.dead) delete S.people[uid];
+    });
+  }
+
+  function _s2FinishExit(S, msg, exitDayOverride) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    s2.inTrial = false;
+    s2.exited = true;
+    s2.activeCombat = null;
+    s2.registered = false;
+    s2.exitDay = exitDayOverride != null ? exitDayOverride : S.day;
+    s2.trialNote = msg;
+    if (p && !p.dead) {
+      p.location = 'huangfeng';
+      if (s2.lieyangStep === 2) { s2.lieyangStep = 3; s2.lieyangMode = s2.lieyangMode || 'parted_in_exit'; }
+      _s2Ledger(S, p, '血色禁地归来', '你活着走出了血色禁地五天生死关。' + msg);
+    }
+    _cleanupS2Temps(S);
+  }
+
+  // 物化禁地临时对手（不预进 S.people；只在玩家真正出手那一刻创建，属性与携带实物固定，绝不双发）
+  function _s2MaterializeFoe(S, uid, spec) {
+    let lp = S.people[uid];
+    if (lp && !lp.dead) return lp;
+    lp = {
+      uid, name: spec.name, role: spec.role || '血色禁地·入禁修士',
+      realm: '炼气', layer: spec.layer, subStage: spec.layer >= 11 ? '后期' : (spec.layer >= 8 ? '中期' : '初期'), knownLayer: spec.layer, exp: 0,
+      rootKey: spec.rootKey || 'metal', hp: spec.hp, maxHp: spec.hp, mp: spec.mp, maxMp: spec.mp, spiritSense: spec.sense || 26,
+      silver: spec.silver || 0, spiritStone: spec.ls || 0,
+      inv: (spec.inv || []).map(it => Object.assign({}, it)),
+      personality: spec.personality || { riskAversion: 45, greed: 85, pride: 80, loyalty: 15 },
+      location: 'huangfeng', dead: false, _isS2Temp: true,
+      rel: { affinity: -20, trust: 0 }
+    };
+    if (spec.burnBag) lp._s2BurnBag = true;
+    S.people[uid] = lp;
+    return lp;
+  }
+
+  function _s2StartFight(S, uid, spec, meta, title, intro) {
+    if (S.stage) return { ok: false, msg: '你手头正有一场未了之事，先收拾干净再作打算。' };
+    _s2MaterializeFoe(S, uid, spec);
+    const s2 = ensureS2(S);
+    s2.activeCombat = Object.assign({ uid }, meta || {});
+    const st = FRX.Stages.Combat.startCombat(S, uid, {
+      title, art: 'valley_open', intent: 'kill', blocked: true, chaos: false, safeNode: 'huangfeng', intro
+    });
+    if (!st || st.ok === false) {
+      s2.activeCombat = null;
+      const lp = S.people[uid];
+      if (lp && !lp.dead) delete S.people[uid];
+      return { ok: false, msg: (st && st.msg) || '眼下无法开战。' };
+    }
+    return { ok: true, combat: true, days: 0, msg: title + '——刀兵已见红，生死各凭本事！' };
+  }
+
+  // 斗法/离场状态同步（不开新面板，由页签渲染与每日 tick 调用）
+  function syncS2Trial(S) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (p && (p.dead || S.pendingRebirth)) {
+      if (s2.inTrial || s2.activeCombat) {
+        s2.inTrial = false; s2.exited = false; s2.diedInTrial = true; s2.registered = false;
+        s2.activeCombat = null;
+        _cleanupS2Temps(S);
+      }
+      return s2;
+    }
+    const ac = s2.activeCombat;
+    if (ac && !S.stage) {
+      const foe = S.people[ac.uid];
+      s2.activeCombat = null;
+      if (foe && foe.dead) {
+        if (ac.plotKey) s2.clearedPlots[ac.plotKey] = true;
+        if (ac.kind === 'fengyue') { s2.fengyueDone = true; s2.fengyueKilledBy = s2.fengyueKilledBy || 'precise'; }
+        if (ac.kind === 'lieyang') { if (s2.lieyangStep < 2) s2.lieyangStep = 2; }
+        if (ac.kind === 'mojiao') s2.mojiaoDone = true;
+        if (ac.kind === 'guard') s2.clearedPlots[ac.plotKey] = true;
+        s2.trialNote = foe.name + '已倒在你的剑下。留在尸身上的遗物须当场搜检拿取——若方才只拿了明面腰包，暗袋里可还剩着要紧物件。';
+      } else {
+        // 玩家抽身遁走：退回本区隐蔽处，付出少量气血代价，对手仍活着且存货不变
+        p.hp = Math.max(1, (p.hp || 10) - 6);
+        s2.fleeCooldownUntil = Math.max(s2.fleeCooldownUntil || 0, (s2.hoursLeft || 0) - 8);
+        s2.trialNote = '你且战且退、借着古木浓雾甩脱了对手，左躲右闪间肩头被法器余波擦去一块皮肉（气血 -6）。对方没死，这一处古圃守卫也没有解除。';
+      }
+    }
+    if (s2.inTrial && (s2.hoursLeft <= 0 || S.day >= s2.entryDay + 5)) {
+      _s2FinishExit(S, '古禁五日期满，山口淡金色光幕重新开启。一股不容抗拒的排斥之力裹着稀稀落落的幸存弟子卷出禁地，你回头望去，那光门已在身后缓缓闭合。');
+    }
+    if (!s2.inTrial && !s2.exited) _cleanupS2Temps(S);
+    return s2;
+  }
+
+  function s2Daily(S) {
+    const s2 = ensureS2(S);
+    syncS2Trial(S);
+    const p = pMe(S);
+    if (!p || p.dead) return;
+    // 乌靴名物被认出的江湖风险（一次性低概率风声，不机械罚款）
+    if (!s2.wuxueNoticed && Sref().countItem(p, 'item_wuxue') > 0) {
+      if (s2.wuxueFirstDay == null) s2.wuxueFirstDay = S.day;
+      if (S.day - s2.wuxueFirstDay >= 12 && rndChance(S, 0.18)) {
+        s2.wuxueNoticed = true;
+        pushRumorForPlayer(S, '【坊间低语】你在坊市茶棚歇脚时，邻桌一个天阙堡出身的修士盯着你的乌靴看了许久，转头跟同伴低声嘀咕：「这妖兽皮靴的针脚样式……倒像当年封师兄常穿的那双。」你心里一凛，面上不动声色——有些战利品，穿在身上是要担名头的。', 'huangfeng');
+      }
+    }
+  }
+
+  function _s2RegCheck(S, kind) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    const w = bloodWindowInfo(S);
+    if (p.dead || S.pendingRebirth) return { ok: false, msg: '人已不在世。' };
+    if (s2.inTrial) return { ok: false, msg: '你已经身在禁地之中了。' };
+    if (s2.exited) return { ok: false, msg: '你已从本届血色禁地归来，不可再入；古禁闭禁后将封存六十年。' };
+    if (p.realm !== '炼气') return { ok: false, msg: '血色禁地古禁铁律只容炼气期弟子踏入，筑基以上修士受古禁气机排斥、强闯必遭反噬。' };
+    if (p.location !== 'huangfeng') return { ok: false, msg: '入禁集结与名额引保都在黄枫谷山口办理——须先亲至黄枫谷。' };
+    if (!w.open) return { ok: false, msg: '不在入禁窗口期：' + w.label };
+    if (kind === 'sect_direct' || kind === 'sect_sub') {
+      if (p.sectId !== 'huangfeng') return { ok: false, msg: '这一条是黄枫谷在册弟子名籍门路，非本门弟子不可冒领。' };
+      if (kind === 'sect_direct' && p.layer < 10) return { ok: false, msg: '炼气十层以上方可直接核入正额；你眼下还差些火候，可走贡献争取替补名额。' };
+      if (kind === 'sect_sub' && p.layer >= 10) return { ok: false, msg: '你已有炼气十层修为，直接领正额名额便是，不必花贡献挤替补。' };
+    }
+    if (kind === 'rogue_sub' && p.sectId === 'huangfeng') return { ok: false, msg: '你是黄枫谷在册弟子，按门内玉册领名额，不用去花散修替补的灵石冤枉钱。' };
+    return { ok: true };
+  }
+
+  function registerTrial(S, kind) {
+    const chk = _s2RegCheck(S, kind);
+    if (!chk.ok) return chk;
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (s2.registered) return { ok: false, msg: '你的名字已经报上去了，且安心等着入禁便是，不必重复报领。' };
+    if (kind === 'sect_direct') {
+      s2.registered = true; s2.regType = 'sect_direct'; s2.regDay = S.day;
+      return { ok: true, days: 0, msg: '执事翻验玉册，确认你炼气' + p.layer + '层的修为后，在正额名册上勾下你的名字，递来一面刻着「血」字的青色令牌。收好此牌，开禁之日凭牌入禁。' };
+    }
+    if (kind === 'sect_sub') {
+      if ((p.sectMerit || 0) < 15) return { ok: false, msg: '以贡献争取低层替补名额需 15 点宗门贡献，你眼下只有 ' + (p.sectMerit || 0) + ' 点——先做几趟轮值或交些灵药凑够贡献再来。' };
+      p.sectMerit -= 15;
+      s2.registered = true; s2.regType = 'sect_sub'; s2.regDay = S.day;
+      return { ok: true, days: 1, msg: '你拿出 15 点宗门贡献打点执事房的排序管事，总算在替补候补册上挂上了号。不过候补终究是候补：正式开禁那天若正额有人临时加塞，仍有一成半概率轮不到你（未争到会退回 8 点贡献）。' };
+    }
+    if (kind === 'rogue_sub') {
+      if ((p.spiritStone || 0) < 60) return { ok: false, msg: '散修想托门路买一张外姓替补引荐帖，里外打点至少要 60 块灵石——你囊中灵石不够。' };
+      p.spiritStone = +((p.spiritStone - 60).toFixed(2));
+      s2.registered = true; s2.regType = 'rogue_sub'; s2.regDay = S.day;
+      return { ok: true, days: 1, msg: '你咬牙掏出 60 块灵石，托一位相熟的外姓执事弟子弄来一纸替补引荐帖。对方收钱时笑得热络，话里却也留了余地：「到了山口若有大人物塞自己人进来，老哥我可不敢硬顶——真被顶了，也只退得回你 40 块灵石。」' };
+    }
+    return { ok: false, msg: '没有这条入禁门路。' };
+  }
+
+  function cancelRegister(S) {
+    const s2 = ensureS2(S);
+    if (!s2.registered || s2.inTrial) return { ok: false, msg: '眼下没有可撤下的候补报名。' };
+    s2.registered = false; s2.regType = null; s2.regDay = null;
+    return { ok: true, days: 0, msg: '你去执事房撤回了报名牌子，决定不蹚这一趟浑水。性命是自己的，何时想拼再作打算。' };
+  }
+
+  function enterTrial(S, opts) {
+    opts = opts || {};
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    const chk = _s2RegCheck(S, s2.regType || 'sect_direct');
+    if (!chk.ok) return chk;
+    if (!s2.registered) return { ok: false, msg: '你还没报名领到入禁令牌或引荐帖，山口执事不会放你进去。' };
+    if (s2.regType === 'rogue_sub') {
+      if (typeof opts.forceBumped === 'boolean' ? opts.forceBumped : rndChance(S, 0.20)) {
+        s2.registered = false; s2.regType = null;
+        p.spiritStone = +((p.spiritStone || 0) + 40).toFixed(2);
+        return { ok: false, bumped: true, days: 0, msg: '临到禁地山口集结，一名内门管事带着自家侄辈弟子径直走来，一句话便顶掉了你的替补名位！引你去的外姓执事搓着手赔笑，塞回你 40 块灵石便转身迎了上去。你捏着失而复得却贬值的灵石站在山风里，第一次真切尝到没根脚的滋味。' };
+      }
+    }
+    if (s2.regType === 'sect_sub') {
+      if (typeof opts.forceSubFail === 'boolean' ? opts.forceSubFail : rndChance(S, 0.15)) {
+        s2.registered = false; s2.regType = null;
+        p.sectMerit = (p.sectMerit || 0) + 8;
+        return { ok: false, subFailed: true, days: 0, msg: '破禁光幕前执事唱名，前头临时补进了两名执事长老的记名晚辈，唱到最后偏偏跳过了你的名字——你差半步没能挤进正额！管事执事还算讲点规矩，当场退回你 8 点贡献让你下次再试。' };
+      }
+    }
+    s2.inTrial = true; s2.exited = false; s2.diedInTrial = false; s2.enteredEver = true;
+    s2.registered = false; s2.entryDay = S.day; s2.hoursLeft = 120; s2.zone = 0; s2.fleeCooldownUntil = 0;
+    s2.activeCombat = null; s2.trialNote = '你攥紧禁牌跨过淡金色古禁光幕——刹那间天旋地转，再睁眼已身处一片陌生的原始古林。古禁五日一启，五日内外间隔绝，任何传讯与救援都递不进来。';
+    _s2Ledger(S, p, '踏入血色禁地', '你凭入禁名位踏入血色禁地。五日之内古禁封闭、出口不开，外界师门再强也插不进手——要么采得灵药活着出去，要么把命留在古林深处。');
+    return { ok: true, days: 0, entered: true, msg: s2.trialNote };
+  }
+
+  function buyS2Prep(S, id) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (p.dead || s2.inTrial || p.location !== 'huangfeng') return { ok: false, msg: '筹备行头须人在黄枫谷且未入禁地时办理。' };
+    if (S.day >= T_BLOOD_CLOSE) return { ok: false, msg: '本届血色禁地已经闭禁封门，坊市私下渠道的货源行情早已散去。' };
+    if (id === 'item_tianleizi') {
+      if (s2.thunderBought >= 2) return { ok: false, msg: '那私货贩子渠道里拢共只弄到两颗天雷子，早都卖给你了，再没有第三颗。' };
+      if ((p.spiritStone || 0) < 45) return { ok: false, msg: '天雷子乃蕴含雷霆杀机的歹毒暗器，一颗要价 45 块灵石——你灵石不够。' };
+      p.spiritStone = +(p.spiritStone - 45).toFixed(2); s2.thunderBought += 1;
+      Sref().addItem(p, 'item_tianleizi', 1);
+      return { ok: true, days: 0, msg: '那走南闯北的私货贩子从贴肉暗袋里摸出一枚龙眼大小、刻着细密雷纹的乌珠，压低声音道：「真人面前不说假，这东西一响，连天阙堡高层的储物袋都护不住！」你已收入囊中。' };
+    }
+    if (id === 'item_wangchen') {
+      if (s2.wangchenBought >= 2) return { ok: false, msg: '医修渠道这两份麻沸针药包已尽数卖予你，不再多配。' };
+      if ((p.spiritStone || 0) < 8) return { ok: false, msg: '这包医家秘传针药要价 8 块灵石，你灵石不足。' };
+      p.spiritStone = +(p.spiritStone - 8).toFixed(2); s2.wangchenBought += 1;
+      Sref().addItem(p, 'item_wangchen', 1);
+      return { ok: true, days: 0, msg: '你从一位游方医修手里私下购得一包秘制针药：七根细如牛毛的银针并一枚蜡封药丸，可封人半日短暂记忆而不伤神智根基。贴身收好备用。' };
+    }
+    return { ok: false, msg: '此处没有这件货品。' };
+  }
+
+  function _s2PlotKey(zoneIdx, herbKey) { return 'z' + zoneIdx + '_' + herbKey; }
+
+  function plotInfo(S, zoneIdx, herbKey) {
+    const s2 = ensureS2(S);
+    const zIdx = zoneIdx == null ? s2.zone : zoneIdx;
+    const stock = (s2.plots[zIdx] && s2.plots[zIdx][herbKey]) || 0;
+    const pKey = _s2PlotKey(zIdx, herbKey);
+    return { stock, cleared: !!s2.clearedPlots[pKey], pKey, guard: S2_GUARDS[herbKey], itemId: S2_HERB_ITEMS[herbKey], name: S2_HERB_NAMES[herbKey] };
+  }
+
+  function harvestPlot(S, herbKey, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial) return { ok: false, msg: '你不在禁地之中。' };
+    if (p.dead || S.stage) return { ok: false, msg: '眼下腾不出手采药。' };
+    const info = plotInfo(S, s2.zone, herbKey);
+    if (!info.stock || info.stock <= 0) return { ok: false, msg: '这一处' + info.name + '古圃已被采空了——禁地灵药采一份少一份，不会凭空再长出来。' };
+
+    // 守卫已除或玩家此前已吓退：直接采 1 份（耗 6 时辰）
+    if (info.cleared) {
+      const days = _spendS2Hours(s2, 6);
+      s2.plots[s2.zone][herbKey] -= 1;
+      Sref().addItem(p, info.itemId, 1, { ageYears: S2_HERB_AGE[herbKey] });
+      return { ok: true, days, got: 1, msg: '守圃的威胁已除，你稳稳当当采下一株' + info.name + '收进玉盒。此古圃这一味灵药还余 ' + s2.plots[s2.zone][herbKey] + ' 份。' };
+    }
+
+    if (mode === 'sneak') {
+      const wrapBonus = S1.concealmentLevel(S) > 0 ? 0.22 : 0;
+      const pSneak = Math.min(0.86, 0.38 + (p.layer || 1) * 0.02 + wrapBonus);
+      const days = _spendS2Hours(s2, 6);
+      if (optsChance(S, pSneak)) {
+        s2.plots[s2.zone][herbKey] -= 1;
+        Sref().addItem(p, info.itemId, 1, { ageYears: S2_HERB_AGE[herbKey] });
+        return { ok: true, days, got: 1, mode: 'sneak', msg: '你屏住呼吸绕开' + info.guard.name + '的视线死角，借着古藤阴影贴近药圃，快如狸猫地掠走一份' + info.name + '！它兀自未觉，你也凭这份谨慎在禁地里多活了一分。' };
+      }
+      // 失败：惊动守卫——一部分遭突袭缠住进入斗法，一部分受伤滚落坡下逃生
+      if (rndChance(S, 0.5)) {
+        p.hp = Math.max(1, (p.hp || 20) - 14);
+        const r = _s2StartFight(S, 'npc_s2_guard_' + info.pKey, {
+          name: info.guard.name, layer: info.guard.layer, hp: info.guard.hp, mp: info.guard.mp, sense: info.guard.sense, silver: info.guard.silver, ls: info.guard.ls,
+          inv: [{ id: 'herb_qingling', count: 2 }], role: '血色禁地 · 守圃妖兽'
+        }, { kind: 'guard', plotKey: info.pKey, herbKey, zone: s2.zone }, '惊动守圃妖兽 · ' + info.name, '咔嚓一声，你脚下踩断一根枯枝！' + info.guard.name + '猛然昂起头颅，凶光毕露地朝你扑杀过来——隐匿暴露了！');
+        if (r && r.combat) r.msg = '隐匿暴露，你闪避不及擦伤了手臂（气血 -14），' + info.guard.name + '已封死退路扑杀上来！';
+        return r.ok ? r : { ok: false, msg: '你失手惊动了守卫，幸而身法够快滚下坡去，才没被它追上。' };
+      }
+      p.hp = Math.max(1, (p.hp || 20) - 18);
+      return { ok: true, days, got: 0, mode: 'sneak_fail', msg: '你刚摸到药圃边缘便被' + info.guard.name + '察觉！腥风扑面，你忙不迭连滚带爬地逃下山坳，胳膊被碎石和藤蔓划得鲜血淋漓（气血 -18），灵药却没采到。' };
+    }
+
+    if (mode === 'scare') {
+      const hasArt = Sref().countItem(p, 'item_feijian') > 0;
+      const pScare = Math.max(0.18, Math.min(0.78, 0.34 + ((p.layer || 1) - info.guard.layer) * 0.07 + (hasArt ? 0.15 : 0)));
+      if (rndChance(S, pScare)) {
+        const days = _spendS2Hours(s2, 4);
+        s2.clearedPlots[info.pKey] = true;
+        s2.plots[s2.zone][herbKey] -= 1;
+        Sref().addItem(p, info.itemId, 1, { ageYears: S2_HERB_AGE[herbKey] });
+        return { ok: true, days, got: 1, mode: 'scare', msg: '你祭起法器灵光大放、口中发出一声震慑低喝，凌厉杀气直压得' + info.guard.name + '连连后退！它盯着你看了半晌，终于不甘地夹尾退入深林——这一片古圃彻底归你了，顺手便采下一份' + info.name + '。' };
+      }
+      p.hp = Math.max(1, (p.hp || 20) - 8);
+      return _s2StartFight(S, 'npc_s2_guard_' + info.pKey, {
+        name: info.guard.name, layer: info.guard.layer, hp: info.guard.hp, mp: info.guard.mp, sense: info.guard.sense, silver: info.guard.silver, ls: info.guard.ls,
+        inv: [{ id: 'herb_qingling', count: 2 }], role: '血色禁地 · 守圃妖兽'
+      }, { kind: 'guard', plotKey: info.pKey, herbKey, zone: s2.zone }, '逼退未成反遭扑杀 · ' + info.guard.name, '你厉声喝令、法器寒光直指对方眉心——谁知这孽畜凶性大发，不但不退，反而红着眼睛猛扑上来！');
+    }
+
+    // mode === 'fight' 或默认硬打
+    return _s2StartFight(S, 'npc_s2_guard_' + info.pKey, {
+      name: info.guard.name, layer: info.guard.layer, hp: info.guard.hp, mp: info.guard.mp, sense: info.guard.sense, silver: info.guard.silver, ls: info.guard.ls,
+      inv: [{ id: 'herb_qingling', count: 2 }, { id: 'talisman_huodan', count: 1 }], role: '血色禁地 · 守圃妖兽'
+    }, { kind: 'guard', plotKey: info.pKey, herbKey, zone: s2.zone }, '古圃硬战 · ' + info.name, '面对挡在' + info.name + '古圃前的' + info.guard.name + '，你选择正面拔剑——禁地里的道理从来简单：谁的拳头硬，灵药就是谁的！');
+  }
+
+  function optsChance(S, p) { return rndChance(S, Math.max(0, Math.min(1, p))); }
+
+  function moveZone(S, targetZone, opts) {
+    opts = opts || {};
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial) return { ok: false, msg: '你不在血色禁地里。' };
+    const tz = Number(targetZone);
+    if (!(tz >= 0 && tz < S2_ZONES.length)) return { ok: false, msg: '没有这片去处。' };
+    if (tz === s2.zone) return { ok: false, msg: '你眼下就在「' + S2_ZONES[tz].name + '」。' };
+    const isRetreat = tz === 0 && s2.zone > 1;
+    if (Math.abs(tz - s2.zone) !== 1 && !isRetreat) return { ok: false, msg: '古林瘴气纵横、路径错综复杂，一次只能沿相邻林地推进（或选择直接撤回外围林缘潜伏）。' };
+    const hCost = isRetreat ? (Math.abs(s2.zone - tz) * 4 + 4) : 6;
+    const days = _spendS2Hours(s2, hCost);
+    s2.zone = tz;
+    // 途中遭遇游散劫杀修士的明牌风险（进入新区时小概率掠影遭遇，高危区概率略高；提供明确预提示）
+    let ambushMsg = '';
+    if (!opts.noAmbush && tz >= 2 && s2.hoursLeft > 0 && rndChance(S, tz === 2 ? 0.14 : 0.18)) {
+      const r = _s2StartFight(S, 'npc_s2_roamer_' + s2.entryDay + '_' + tz, {
+        name: tz === 2 ? '伏路截杀的灰袍修士' : '中心林缘的劫药恶客', role: '血色禁地 · 游散劫杀修士',
+        layer: tz === 2 ? 10 : 11, hp: tz === 2 ? 195 : 220, mp: 76, sense: 28, silver: 20, ls: 16,
+        inv: [{ id: 'talisman_huodan', count: 2 }, { id: 'pill_huanglong', count: 2 }], personality: { riskAversion: 30, greed: 92, pride: 60, loyalty: 10 }
+      }, { kind: 'roamer', plotKey: null, zone: tz }, '密林遭遇劫杀 · ' + S2_ZONES[tz].name, '你刚穿过一片藤蔓低垂的林道，斜刺里忽然飞出一道乌光打在你脚前三寸——一名满脸横肉的修士从树后转出来，狞笑道：“把储物袋留下，饶你全尸！”');
+      if (r && r.combat) { r.ambushed = true; return r; }
+      ambushMsg = '途中你隐约察觉有人跟踪，连忙改道甩开，未让对方截住。';
+    }
+    return { ok: true, days, zone: tz, msg: (ambushMsg || '') + '你一路低伏身形穿过密林，来到「' + S2_ZONES[tz].name + '」（耗时 ' + hCost + ' 个时辰）。' + S2_ZONES[tz].desc };
+  }
+
+  function hideRest(S) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial) return { ok: false, msg: '你不在禁地内。' };
+    const days = _spendS2Hours(s2, 24);
+    p.hp = Math.min(p.maxHp || 100, (p.hp || 20) + Math.round((p.maxHp || 100) * 0.3));
+    p.mp = Math.min(p.maxMp || 60, (p.mp || 0) + 45);
+    if (s2.zone >= 2 && rndChance(S, 0.12)) {
+      p.hp = Math.max(1, (p.hp || 20) - 20);
+      s2.trialNote = '蛰伏也不太平：半夜有两拨外派弟子在附近厮杀，一道流矢般的剑气削过你的藏身灌木，在你肋下划开一道血口（回气之后仍净损气血，需另觅稳处）。';
+      return { ok: true, days, msg: s2.trialNote };
+    }
+    s2.trialNote = '你寻了处背风隐蔽的树洞收敛气息，吞服清水、运功调息了一整日，伤势与真元都恢复了大半。';
+    return { ok: true, days, msg: s2.trialNote + '（距古禁五日期满出口重开，尚余约 ' + Math.round(s2.hoursLeft) + ' 个时辰）' };
+  }
+
+  function restToExit(S) {
+    const s2 = ensureS2(S);
+    if (!s2.inTrial) return { ok: false, msg: '你不在禁地内。' };
+    const targetDay = s2.entryDay + 5;
+    const days = Math.max(0, targetDay - S.day);
+    s2.hoursLeft = 0;
+    _s2FinishExit(S, '你敛息藏进外围林缘一处干裂石穴，用碎布堵好洞口，靠干粮与清水硬生生熬过剩余时日。第五日暮鼓般的嗡鸣从古禁上空传来——山口光幕准时重开，你混在寥寥几名面色仓皇的幸存弟子中走出了禁地。', targetDay);
+    return { ok: true, days, exited: true, msg: s2.trialNote };
+  }
+
+  function nangongChoose(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial || s2.zone !== 1) return { ok: false, msg: '须身在乌龙潭才能遇见这一幕。' };
+    if (s2.nangongDone) return { ok: false, msg: '乌龙潭畔那场风波已经过去，那道白色身影早已不知去向。' };
+    if (mode === 'retreat') {
+      const days = _spendS2Hours(s2, 4);
+      s2.nangongDone = true; s2.nangongMode = 'retreat';
+      return { ok: true, days, msg: '你立刻垂下眼敛息后退，连呼吸都放得极轻——那名掩月宗白衣女子并未回头，只漫不经心地抬了抬指尖，一缕极细的银丝便没入潭心深处。你顺着原路悄无声息退出三里地，后背冷汗已湿透了衣衫。在绝对实力面前，不贪心才是最大的本事。' };
+    }
+    if (mode === 'steal') {
+      const wrapBonus = S1.concealmentLevel(S) > 0 ? 0.12 : 0;
+      const pOk = Math.min(0.32, 0.14 + wrapBonus);
+      const days = _spendS2Hours(s2, 4);
+      s2.nangongDone = true;
+      if (rndChance(S, pOk)) {
+        s2.nangongMode = 'steal_ok';
+        Sref().addItem(p, 'herb_zihou', 1, { ageYears: 300 });
+        p.hp = Math.max(1, (p.hp || 20) - 30);
+        return { ok: true, days, mode: 'steal_ok', msg: '你趁她神识全系于潭心宝光的一瞬，贴着湿滑岩壁掠到潭畔偏角采下一株紫猴花——可她眼角余光只微微一瞥，一根肉眼难辨的透明丝线便隔空抽在你的护体真气上！护体罩应声而碎，你被震得倒飞出去撞断一棵小树（气血 -30）。她似乎懒得追击，冷哼一声便不再理会。你连滚带爬地逃了，手里死死攥着那株花。' };
+      }
+      s2.nangongMode = 'steal_fail';
+      p.hp = Math.max(1, Math.round((p.maxHp || 100) * 0.24));
+      const lostLS = Math.min(Math.floor(p.spiritStone || 0), 12);
+      if (lostLS > 0) { p.spiritStone = +((p.spiritStone - lostLS).toFixed(2)); }
+      return { ok: true, days, mode: 'steal_fail', msg: '你的手刚伸向潭边宝光，四周空气骤然冷得像要结冰！无数根透明丝线不知从何处同时收紧，刹那间便将你四肢缠裹成了一个动弹不得的茧，一缕冰寒真气顺着指尖直冲心脉——那女子这才缓缓侧目，语气淡得像冰：“蝼蚁之辈，也敢觊觎我的东西。”她指尖轻轻一抖，你被巨力抛飞出数十丈外，重重砸在乱石堆里，意识几近溃散（气血跌至极低位' + (lostLS ? '，散落的灵石也遗失了 ' + lostLS + ' 块' : '') + '）。你连她的衣角都没碰到，更遑论伤及她分毫。' };
+    }
+    return { ok: false, msg: '未知的选择。' };
+  }
+
+  function _s2FengyueInv() {
+    return [
+      { id: 'item_wuxue', count: 1, fireproof: true },
+      { id: 'fubao_fengyue', count: 1, energyPool: 100, fireproof: true },
+      { id: 'item_feijian', count: 1 },
+      { id: 'talisman_huodan', count: 3 },
+      { id: 'pill_huanglong', count: 4 }
+    ];
+  }
+
+  function fengyueChoose(S, mode, opts) {
+    opts = opts || {};
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial || s2.zone !== 2) return { ok: false, msg: '须身入黄雀密林才能遇上这道伏杀局。' };
+    if (s2.fengyueDone) return { ok: false, msg: '封岳这一段恩怨已在此地了结，林中只剩被翻乱的枯叶。' };
+    if (mode === 'avoid') {
+      const days = _spendS2Hours(s2, 6);
+      s2.fengyueDone = true; s2.fengyueKilledBy = 'avoided';
+      s2.trialNote = '你看破黄雀套娃、早早绕开死地：封岳那一伙人的杀局落空了，骂骂咧咧地去了别处。你不贪他身上的宝，他也没留下你的命。';
+      return { ok: true, days, msg: s2.trialNote };
+    }
+    if (mode === 'thunder') {
+      if (Sref().countItem(p, 'item_tianleizi') < 1) return { ok: false, msg: '你行囊里没有天雷子——想靠一记雷霆轰杀干净利落，须提前备好天雷子实物。' };
+      Sref().removeItem(p, 'item_tianleizi', 1);
+      const days = _spendS2Hours(s2, 2);
+      const okHit = opts.forceThunderFail ? false : (opts.forceThunderHit ? true : rndChance(S, 0.92));
+      if (okHit) {
+        s2.fengyueDone = true; s2.fengyueKilledBy = 'thunder'; s2.fengyueStyle = 'thunder';
+        // 第190章铁则：人带储物袋一齐化为灰烬，只有贴身妖兽皮乌靴与死后恢复成符箓形态的符宝留在焦灰里
+        Sref().addItem(p, 'item_wuxue', 1);
+        Sref().addItem(p, 'fubao_fengyue', 1, { energyPool: 100 });
+        _s2Ledger(S, p, '天雷轰杀封岳', '你以一枚天雷子将天阙堡封岳轰杀——雷火之威将他连人带储物袋、法器丹瓶尽数化为灰烬，焦土中唯独贴身穿着的妖兽皮乌靴与恢复成符箓形态的符宝留存下来，被你当场拾走。');
+        return { ok: true, days, mode: 'thunder_kill', msg: '你佯作慌乱后退，指间夹着的乌雷珠骤然脱手！一道丈许紫白雷蟒轰然劈落，封岳脸上的狞笑甚至没来得及收住——“轰隆”一声巨响，烈焰夹杂着雷弧吞没了方圆数丈！待烟尘散尽，原地只剩一个焦黑土坑：他随身携带的储物袋、灵石、丹瓶与法器在雷火里烧得干干净净，唯有贴身穿的那双妖兽皮乌靴和一张在他气绝后恢复成符箓形态的符宝完好地躺在灰里。你迅速收好这两件东西，头也不回地掠入密林深处。' };
+      }
+      // 失手：他祭出护身玉符挡下致命雷弧，储物袋仍在雷火外围被烧毁，人带重伤狂怒反扑
+      const r = _s2StartFight(S, 'npc_s2_fengyue', {
+        name: '封岳', role: '天阙堡弟子 · 炼气十二层', layer: 12, hp: 150, mp: 60, sense: 32, ls: 0, silver: 0,
+        inv: _s2FengyueInv().filter(x => x.id === 'item_wuxue' || x.id === 'fubao_fengyue'),
+        burnBag: true, personality: { riskAversion: 15, greed: 95, pride: 95, loyalty: 10 }
+      }, { kind: 'fengyue', zone: 2, key: 'fengyue' }, '雷火余怒 · 疯狗搏命封岳', '千钧一发之际，封岳颈间一枚温玉骤然碎裂撑开青蒙蒙光幕！天雷子虽没将他炸成飞灰，却也震得他七窍流血、储物袋在余火里尽毁！他像一条疯狗般红了眼，怒吼着祭出全部法器朝你扑来！');
+      if (r && r.ok) r.days = 0;
+      return r;
+    }
+    // precise：以法器符箓精准点杀，护住储物袋
+    s2.fengyueStyle = 'precise';
+    return _s2StartFight(S, 'npc_s2_fengyue', {
+      name: '封岳', role: '天阙堡弟子 · 炼气十二层', layer: 12, hp: 275, mp: 105, sense: 32, ls: 62, silver: 48,
+      inv: _s2FengyueInv(), personality: { riskAversion: 20, greed: 92, pride: 90, loyalty: 12 }
+    }, { kind: 'fengyue', zone: 2, key: 'fengyue' }, '黄雀反杀 · 截杀封岳（精准点杀）', '数道灰影从不同方向的古木后掠出，封岳抱着双臂慢悠悠走出来，嘴角噙着看死人般的笑——可他没想到，你站在原地没退半步，反而祭起飞剑径直锁定了他的眉心！');
+  }
+
+  function lieyangChoose(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial || s2.zone !== 3) return { ok: false, msg: '须身在中心外围才能遇上烈阳花圃的纠纷。' };
+    if (s2.lieyangStep === 0 && mode === 'fight') {
+      s2.lieyangStep = 1;
+      const r = _s2StartFight(S, 'npc_s2_chijiao', {
+        name: '巨剑门赤脚武痴', role: '巨剑门弟子 · 炼气十二层剑痴', layer: 12, hp: 265, mp: 96, sense: 30, ls: 36, silver: 32,
+        inv: [{ id: 'item_yinshu', count: 1 }, { id: 'item_feijian', count: 1 }, { id: 'talisman_huodan', count: 2 }],
+        personality: { riskAversion: 10, greed: 30, pride: 96, loyalty: 30 }
+      }, { kind: 'lieyang', zone: 3, key: 'lieyang' }, '烈阳花圃 · 护人截杀赤脚武痴', '离那一片火红灵花不远的林坳里，一个赤着双脚、背负阔剑的巨剑门弟子正步步紧逼一名穿青衫的女修：“女娃子，把你采的烈阳花交出来，爷爷留你一条全尸！”——你认出那女修依稀是太南小会摊上见过的菡云芝！你从藏身处一步跨出，飞剑已然出鞘：“以炼气十二层欺负采药的道友，算什么本事！”');
+      if (r && r.ok) r.days = 0;
+      return r;
+    }
+    if (s2.lieyangStep === 0 && mode === 'leave') {
+      const days = _spendS2Hours(s2, 4);
+      s2.lieyangStep = 3; s2.lieyangMode = 'walked_away';
+      return { ok: true, days, msg: '你权衡了一下自己的斤两，没有为一个素昧平生的女修去硬撼巨剑门剑痴——转身悄无声息地离开了花圃。身后传来兵刃相交的铮鸣，你没有回头。' };
+    }
+    return { ok: false, msg: '此刻没有这步处置可做。' };
+  }
+
+  function lieyangAfter(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    syncS2Trial(S);
+    if (!s2.inTrial || s2.lieyangStep !== 2) return { ok: false, msg: '眼下没有需要善后的目击者。' };
+    if (mode === 'erase') {
+      if (Sref().countItem(p, 'item_wangchen') < 1) {
+        return { ok: false, msg: '你翻遍行囊也找不出无忧针与忘尘丹这类针药实物——药针未备，绝不可能凭空让她忘掉这半日。你可以坦诚与她结交、请她守秘。' };
+      }
+      Sref().removeItem(p, 'item_wangchen', 1);
+      s2.lieyangStep = 3; s2.lieyangMode = 'erased';
+      if (!s2.lieyangGiftGiven) { s2.lieyangGiftGiven = true; Sref().addItem(p, 'herb_lieyang', 1, { ageYears: 260 }); }
+      _s2Ledger(S, p, '无忧针与忘尘丹', '你为护菡云芝采烈阳花斩杀巨剑门赤脚武痴，事后为免她在众人面前道出你的底牌，以银针点她睡穴并喂下一粒忘尘丹——她醒来后只会觉得半日记忆迷迷糊糊，像做了一场短梦，并无大碍。她临迷糊前塞给你的那株烈阳花你收在囊中。');
+      return { ok: true, days: 1, msg: '你神色平静地请她坐下喝口水，趁她毫无防备，指尖银针快如闪电般轻点她后颈几处穴道，再将那粒蜡封药丸化作温水喂她服下。片刻后她眼睫轻颤、目光渐渐茫然——属于这半日血腥的记忆如退潮般从她眼里淡去，只剩一点说不清的迷糊。你临走前将她采下的烈阳花分了一株放入自己囊中，飘然远去。' };
+    }
+    // friend：坦诚结交，不抹忆
+    s2.lieyangStep = 3; s2.lieyangMode = 'friend';
+    if (!s2.lieyangGiftGiven) { s2.lieyangGiftGiven = true; Sref().addItem(p, 'herb_lieyang', 1, { ageYears: 260 }); }
+    _s2Ledger(S, p, '烈阳花圃结交', '你护菡云芝杀退巨剑门武痴后，并未对她使用针药，而是坦诚相交、叮嘱她将今日事烂在肚里。菡云芝又惊又感激，将刚采的一株烈阳花赠予你作谢礼，承诺绝不向旁人提起你的姓名底细。');
+    return { ok: true, days: 1, msg: '你收起飞剑，拱手温声宽慰她不必害怕。菡云芝抚着胸口缓过神来，一双明眸看着你满是感激，执意将手心里那株采了许久的烈阳花赠给你道谢，并郑重起誓今日所见绝不外传。你不施针、不喂药，交下了这个人情——只是江湖人多口杂，结下善缘的同时也留了一分走漏风声的可能。' };
+  }
+
+  function mojiaoChoose(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.inTrial || s2.zone !== 4) return { ok: false, msg: '须身在石殿深处才能探查秘藏。' };
+    if (mode === 'fight') {
+      if (s2.mojiaoDone) return { ok: false, msg: '墨蛟已伏诛，石殿深处的妖兽威胁已除。' };
+      return _s2StartFight(S, 'npc_s2_mojiao', {
+        name: '镇殿墨蛟', role: '血色禁地中心 · 上古异种妖兽', layer: 13, hp: 340, mp: 120, sense: 36, ls: 78, silver: 60,
+        inv: [{ id: 'pill_yangjing', count: 3 }, { id: 'talisman_huodan', count: 3 }, { id: 'herb_qingling', count: 4 }],
+        personality: { riskAversion: 5, greed: 40, pride: 100, loyalty: 10 }
+      }, { kind: 'mojiao', zone: 4, key: 'mojiao' }, '石殿秘藏 · 屠龙夺宝', '石殿大门轰然洞开，腥风卷着寒气扑面而来——一条生有暗金独角、浑身覆盖墨黑鳞甲的巨蛟从灵泉池畔昂起头颅，金瞳死死锁住你这个不速之客！它守着这一殿上古灵药与秘藏，绝不容人染指！');
+    }
+    if (mode === 'treasure') {
+      if (!s2.mojiaoDone) return { ok: false, msg: '墨蛟未除，秘藏外层的守护禁制与凶兽挡住了去路。' };
+      if (s2.mojiaoLootDone) return { ok: false, msg: '这一殿秘藏库里的灵石丹药已被你搜刮干净，不会再生出第二份。' };
+      const days = _spendS2Hours(s2, 4);
+      s2.mojiaoLootDone = true;
+      p.spiritStone = +((p.spiritStone || 0) + 45).toFixed(2);
+      Sref().addItem(p, 'pill_huanglong', 4);
+      Sref().addItem(p, 'pill_yangjing', 2);
+      Sref().addItem(p, 'herb_zihou', 1, { ageYears: 360 });
+      _s2Ledger(S, p, '石殿秘藏', '屠灭石殿墨蛟后，你破开秘藏外库禁制，清点出灵石 45 块、成瓶黄龙丹 4 粒与养精丹 2 粒，以及库中单独封存的一株年份极足的紫猴花。');
+      return { ok: true, days, msg: '你撬开秘藏库中一排排封存玉匣——里头整整齐齐码着灵石 45 块、成色上佳的黄龙丹 4 粒与养精丹 2 粒，另有单独以玉盒封存的一株紫猴花（药龄极佳）！这一趟搏命，值了！' };
+    }
+    if (mode === 'pool') {
+      if (!s2.mojiaoDone) return { ok: false, msg: '须先除去镇守石殿的墨蛟，才能靠近殿后寒潭暗门。' };
+      if (s2.poolDone) return { ok: false, msg: '殿后古池的禁制灵光已黯，余下的是空旷石殿与松涛。' };
+      const days = _spendS2Hours(s2, 6);
+      s2.poolDone = true;
+      p.exp = (p.exp || 0) + 260; p.mp = p.maxMp || p.mp;
+      const msg = '你推开石殿后壁一道不起眼的暗门，里面竟是一方云雾缭绕的古泉池。你刚俯身查看，池底一道繁复的古阵纹忽然亮起，一股柔和却无法抗拒的牵引之力将你裹入灵雾深处……数个时辰后，你在偏殿一张温热的玉榻上醒来，衣裳齐整，只觉体内真元异常凝实（修为精进 +260），手腕内侧留着一枚极淡的梅花状温痕，片刻便隐入肌肤。你知道自己卷入了一场说不清道不明的仙缘，也将这桩际遇深埋进了心底。';
+      _s2Ledger(S, p, '古池秘缘', msg);
+      return { ok: true, days, msg };
+    }
+    return { ok: false, msg: '未知选择。' };
+  }
+
+  function checkoutHerbs(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.exited || s2.checkoutDone) return { ok: false, msg: '出禁清点只办理一次（须先活着出禁且尚未完成清点）。' };
+    if (p.location !== 'huangfeng' || p.dead) return { ok: false, msg: '到黄枫谷执事殿办理出禁清点。' };
+    const u = Sref().countItem(p, 'herb_yusui'), z = Sref().countItem(p, 'herb_zihou'), t = Sref().countItem(p, 'herb_tianling');
+    const total = u + z + t;
+    if (mode === 'submit_all') {
+      Sref().removeItem(p, 'herb_yusui', u);
+      Sref().removeItem(p, 'herb_zihou', z);
+      Sref().removeItem(p, 'herb_tianling', t);
+      const pills = Math.min(6, Math.floor(total / 3));
+      if (pills > 0) Sref().grantZhujiPill(S, p, pills, 'sect_grant');
+      const ls = total * 4, merit = total * 20;
+      p.spiritStone = +((p.spiritStone || 0) + ls).toFixed(2);
+      p.sectMerit = (p.sectMerit || 0) + merit;
+      s2.checkoutDone = true; s2.exitHerbSubmitted = total; s2.privateKept = 'submitted';
+      _s2Ledger(S, p, '出禁上缴赐丹', '你在执事殿当众上缴血色禁地采回的三味主药共 ' + total + ' 份，按门规折得宗门赐下的筑基丹 ' + pills + ' 粒、赏钱灵石 ' + ls + ' 块与贡献 ' + merit + ' 点。');
+      return { ok: true, days: 1, msg: total > 0
+        ? '执事堂长老当众掀开你的玉盒逐株验看，一共点出三味主药 ' + total + ' 份（玉髓芝 ' + u + '、紫猴花 ' + z + '、天灵果 ' + t + '）！按门规每满三份折赐筑基丹 1 粒，一共核赐筑基丹 ' + pills + ' 粒（已装进玉瓶交到你手上），另发赏钱灵石 ' + ls + ' 块、宗门贡献 ' + merit + ' 点。殿内几位执事看你的眼神都热切了几分。'
+        : '你两手空空地走到执事案前——在禁地里折腾了五天，竟一株三味主药也没带回来。执事摇摇头在你的名牌上盖了个「已归」的印，挥手让你下去歇着。' };
+    }
+    // keep_private：私留主药，过执事神识盘查
+    const conceal = S1.concealmentLevel(S);
+    const caughtP = total === 0 ? 0 : (conceal > 0 ? 0.12 : 0.55);
+    const caught = total > 0 && rndChance(S, caughtP);
+    if (caught) {
+      Sref().removeItem(p, 'herb_yusui', u);
+      Sref().removeItem(p, 'herb_zihou', z);
+      Sref().removeItem(p, 'herb_tianling', t);
+      const loss = Math.min(Math.max(0, p.sectMerit || 0), 80);
+      p.sectMerit = (p.sectMerit || 0) - loss;
+      s2.checkoutDone = true; s2.privateKept = 'caught'; s2.exitHerbSubmitted = 0;
+      return { ok: true, days: 1, msg: '你本想只交普通灵草、把三味主药悄悄留在暗格里，谁知执事长老指间掐诀往你身上一扫，神色骤然冷厉：“帐外私藏灵药，当本座看不出么！”搜检法器当场揭开你的裹藏，私藏的玉髓芝、紫猴花、天灵果尽数被没收充公，玉册上还重重记了一笔扣去 ' + loss + ' 点贡献！' };
+    }
+    s2.checkoutDone = true; s2.privateKept = 'kept';
+    return { ok: true, days: 1, msg: total > 0
+      ? '你交上一捧寻常低阶灵草应付门面，借' + (conceal > 0 ? '旧灰破布裹藏与' : '') + '精纯收敛的内息瞒过了执事的例行扫视——私留下来的 ' + total + ' 份主药（玉髓芝 ' + u + '、紫猴花 ' + z + '、天灵果 ' + t + '）安安稳稳地留在了你行囊中，宗门丹账上自然也不会给你记这笔。想拿去岳麓殿自行开炉还是另作他用，全由你自己做主！'
+      : '你行囊里本就没带三味主药，执事扫了一眼便挥手放行——你安安稳稳回到了黄枫谷。' };
+  }
+
+  // 岳麓殿「以禁地主药开炉」专用法：扣背包实物药材，不动丹方表与韩立自炼储备，成丹入自炼账
+  function forgeZhuji(S) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (p.dead || s2.inTrial) return { ok: false, msg: '眼下无法开炉炼丹。' };
+    if (p.sectId !== 'huangfeng' || p.location !== 'huangfeng') return { ok: false, msg: '只有黄枫谷在册弟子在岳麓殿地火室才能开炉炼此丹。' };
+    if ((p._difuFireCharges || 0) < 1) return { ok: false, msg: '开炉筑基丹须借地肺之火精纯火力连烧十日——请先租用一次地火室拿到火候余量再开炉。' };
+    const u = Sref().countItem(p, 'herb_yusui'), z = Sref().countItem(p, 'herb_zihou'), t = Sref().countItem(p, 'herb_tianling');
+    if (u < 2 || z < 2 || t < 1) return { ok: false, msg: '开一炉筑基丹需行囊中有玉髓芝 2 株、紫猴花 2 株、天灵果 1 颗作三味主药（你现有：玉髓芝 ' + u + '、紫猴花 ' + z + '、天灵果 ' + t + '）。去禁地采回或从执事清点时私留，方能凑齐。' };
+    Sref().removeItem(p, 'herb_yusui', 2);
+    Sref().removeItem(p, 'herb_zihou', 2);
+    Sref().removeItem(p, 'herb_tianling', 1);
+    p._difuFireCharges -= 1;
+    const n = rndChance(S, Math.min(0.82, 0.52 + (p.alchSkill || 15) * 0.004)) ? 4 : 3;
+    Sref().grantZhujiPill(S, p, n, 'self_refined');
+    _s2Ledger(S, p, '岳麓殿自炼筑基丹', '你在岳麓殿地火室闭门十日，以禁地带回的三味主药配齐辅药开炉自炼，得成筑基丹 ' + n + ' 粒（自炼成丹记名）。');
+    return { ok: true, days: 10, n, msg: '地肺之火的赤红焰舌舔着紫金丹炉烧了整整十日，开炉那一刻丹香冲得满室氤氲——这一炉竟成丹 ' + n + ' 粒，粒粒圆润饱满、丹纹隐现！你把它们小心收进贴身玉瓶（自炼成丹已记在你的名下，与宗门赐丹分得清清楚楚）。' };
+  }
+
+  // P3 防死锁：大功特兑筑基丹——宗门贡献满 1200 点，每人一生限兑 1 粒
+  function redeemMeritPill(S) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (p.dead || s2.inTrial || p.location !== 'huangfeng') return { ok: false, msg: '须人在黄枫谷执事殿当面办理。' };
+    if (p.sectId !== 'huangfeng') return { ok: false, msg: '非黄枫谷玉册弟子，不享本门大功特兑。' };
+    if (s2.meritPillRedeemed) return { ok: false, msg: '大功特兑筑基丹的机会你这一生已经用过一次了——宗门规矩，每人仅此一回。' };
+    if ((p.sectMerit || 0) < 1200) return { ok: false, msg: '特兑一粒筑基丹需积攒整整 1200 点大功贡献（你现有 ' + (p.sectMerit || 0) + ' 点）。平日里多领差事、交公灵药、积功累德才够得上这座大山。' };
+    p.sectMerit -= 1200;
+    s2.meritPillRedeemed = true;
+    Sref().grantZhujiPill(S, p, 1, 'sect_grant');
+    _s2Ledger(S, p, '大功特兑筑基丹', '你以一千二百点宗门大功贡献在执事殿特兑筑基丹一粒（记宗门赐丹）。');
+    return { ok: true, days: 1, msg: '执事长老亲自翻遍你历年差事、园例与功勋簿，核对无误后提笔划去一千二百点贡献，从密室玉匣里请出一粒封存完好的筑基丹交到你手里。他看着你郑重叮嘱：“孩子，一百多年道行换这一粒丹的机缘不易，好生珍重。”' };
+  }
+
+  function liMeet(S, mode) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (!s2.exited || s2.liMeetingDone || p.dead) return { ok: false, msg: '眼下没有这桩召见要应。' };
+    if (p.sectId !== 'huangfeng' || p.location !== 'huangfeng') return { ok: false, msg: '须人在黄枫谷才能赴内门召见。' };
+    if (mode === 'accept') {
+      s2.liMeetingDone = 'accepted';
+      p.liDisciple = true;
+      if (!s2.liPillGiven) { s2.liPillGiven = true; Sref().grantZhujiPill(S, p, 1, 'sect_grant'); }
+      if (!p.swordManual) p.swordManual = { name: '青元剑诀', lv: 1, exp: 0 };
+      _s2Ledger(S, p, '拜入李化元门下记名', '出禁后你因表现扎眼获内门结丹修士李化元一脉召见，应下记名师徒名分，得师门赠下筑基丹 1 粒，并被赐传《青元剑诀》入门玉简。');
+      return { ok: true, days: 2, msg: '清虚殿侧的小院里，那位眉宇疏朗的结丹长老李化元只问了你几句禁地见闻与修行根底，便点头收你做记名弟子：当场命童子取来师门赠丹筑基丹 1 粒与一枚刻着剑诀总纲的温润玉简——正是他这一脉赖以立身的《青元剑诀》入门篇！（师门赠丹已入玉瓶，剑诀入门已修得，施展法术与飞剑抢攻威力提升 7%）' };
+    }
+    s2.liMeetingDone = 'declined';
+    return { ok: true, days: 1, msg: '你恭恭敬敬地行了个大礼，只说自度散淡惯了、怕受门规束缚，婉言推辞了这桩高枝。传话的内门弟子也不恼，点了点头便回话去了——仙门里师长门荫虽好，可依附于人便少不得为人所用，你宁愿走自己的路。' };
+  }
+
+  function studyBook(S) {
+    const s2 = ensureS2(S);
+    const p = pMe(S);
+    if (Sref().countItem(p, 'item_yinshu') < 1 && !p.swordManual) return { ok: false, msg: '你手上既没有《青元剑诀》师传玉简，也没有那页银色书页，无从参研。' };
+    if (s2.inTrial) return { ok: false, msg: '禁地中刀光剑影，哪有闭门五日静心参研经书的条件？活着出去再练不迟。' };
+    if (S.day - (s2.lastStudyDay || -999) < 15) return { ok: false, msg: '剑诀经脉行功图刚参研过一遍，须留至少 15 日自行消化体悟再练下一层。' };
+    s2.lastStudyDay = S.day;
+    if (!p.swordManual) p.swordManual = { name: '青元剑诀', lv: 1, exp: 0 };
+    else p.swordManual.lv = Math.min(3, (p.swordManual.lv || 1) + 1);
+    p.exp = (p.exp || 0) + 150;
+    const pct = Math.round((p.swordManual.lv || 1) * 7);
+    return { ok: true, days: 5, msg: '你闭门五日细细参研剑诀上的古篆剑图，一套套玄奥剑势在你指间渐渐成形——如今施展法术或祭剑抢攻威力加成已达 ' + pct + '%，修为亦见精进（+150）。页末另有一段题为「三转重元功」的残缺注脚，隐约点破了这门剑诀真元消耗极巨的短处与补救关窍，留待日后慢慢揣摩。' };
+  }
+
+  const S2 = {
+    T_BLOOD_OPEN, T_BLOOD_CLOSE, ZONES: S2_ZONES, INIT_GARDENS: S2_INIT_GARDENS, HERB_ITEMS: S2_HERB_ITEMS, HERB_NAMES: S2_HERB_NAMES,
+    ensureS2, windowInfo: bloodWindowInfo, holdsReturn, daily: s2Daily, syncTrial: syncS2Trial,
+    registerTrial, cancelRegister, enterTrial, buyPrep: buyS2Prep,
+    plotInfo, harvestPlot, moveZone, hideRest, restToExit,
+    nangongChoose, fengyueChoose, lieyangChoose, lieyangAfter, mojiaoChoose,
+    checkoutHerbs, forgeZhuji, redeemMeritPill, liMeet, studyBook
+  };
+
   const S1 = {
     TAINAN_PRICE, WANBAO_PRICE, TAINAN_BUNDLES,
     ensureS1, daily: s1Daily, visitorHoldsE025, ensureBaiyaoPlots, syncLuState, cleanupTempQingwen,
@@ -1431,7 +2127,7 @@
   };
 
   FRX.Engine.CanonTrack = {
-    CANON_EVENTS, S1,
+    CANON_EVENTS, S1, S2,
     ensureCanonWorld, tickDaily, settleLuShixiong, startNpcZhujiRetreat, resolveE044, resolveE046,
     T_E025, T_RETURN, T_ZHUJI_MIN, T_E044, T_E046
   };

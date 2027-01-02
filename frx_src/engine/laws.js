@@ -657,6 +657,11 @@
       }
     }
 
+    // 《青元剑诀》入门剑术加成：只在修得剑诀后生效，不影响未修者任何伤害公式
+    if (att.swordManual && (att.swordManual.lv || 0) > 0 && out.dmg > 0 && (move === 'strike' || move === 'artifact' || move === 'martial')) {
+      out.dmg = Math.round(out.dmg * (1 + 0.07 * Math.min(3, att.swordManual.lv)));
+    }
+
     // 防御减免：护体法力、守御盾、金刚符、境界差压制
     if (def._guardShield && out.dmg > 0) {
       const absorb = Math.min(out.dmg, def._guardShield);
@@ -685,6 +690,7 @@
     if (ctx.blocked) c -= 0.28;
     if (FRX.Engine.Martial) c += FRX.Engine.Martial.combatBonuses(runner).escapeBonus;
     if (Sref().countItem(runner, 'talisman_yufeng') > 0) c += 0.35;
+    if (Sref().countItem(runner, 'item_wuxue') > 0) c += 0.12; // 封岳乌靴：灌注真元足下生风
     return Math.max(0.06, Math.min(0.96, c));
   }
 
