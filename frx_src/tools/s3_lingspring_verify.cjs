@@ -122,7 +122,7 @@ ok(FRX.Data.Items.item_jinshu !== FRX.Data.Items.item_yinshu && 'item_jinshu' !=
 ok(FRX.Data.Items.array_wuxing.cat === 'tool' && FRX.Data.Items.array_wuxing_v2.cat === 'tool' && FRX.Data.Items.seed_zigui.cat === 'seed', 'A4 阵具归 tool 背包页、紫桂花老桩归 seed 可下种');
 const ctSrc = fs.readFileSync(path.join(SRC, 'engine/canonTrack.js'), 'utf8');
 ok(ctSrc.indexOf('Math.random(') === -1 && ctSrc.indexOf('.advanceDays(') === -1, 'A5 canonTrack.js 全文（含注释）不含 Math.random( 与 .advanceDays(');
-ok(FRX.Data.Nodes.tianxing && Object.keys(FRX.Data.Nodes).length === 8, 'A6 舆图新增天星宗节点且总节点数为 8');
+ok(FRX.Data.Nodes.tianxing && Object.keys(FRX.Data.Nodes).length === 9, 'A6 舆图含天星宗节点且 S4 燕翎堡并入后总节点数为 9');
 const txToHf = FRX.Data.calcTravel('tianxing', 'huangfeng', 'fly');
 ok(txToHf && txToHf.days > 0 && txToHf.days < FRX.Data.calcTravel('tianxing', 'huangfeng', 'walk').days, 'A7 天星宗↔黄枫谷支持御器乘风且比陆路快');
 ok(!FRX.Data.calcTravel('tianxing', 'huangfeng', 'fly').longHaulBlocked, 'A8 跨州御器路线 calcTravel 可返回');

@@ -45,6 +45,11 @@
       id: 'tianxing', name: '天星宗坊市', sub: '元武国南境 · 炼器傀儡与秘店', x: 235, y: 96, qi: 1.35,
       faction: '天星宗仙门治下坊城', shortFaction: '天星宗坊市', region: 'yuanwu', kind: 'town',
       desc: '元武国南境依附天星宗而生的繁华仙坊，炼器作坊与机关傀儡铺子沿街林立，古方符箓、奇虫灵材一应俱全；深巷秘店时不时有罕见古物竞卖。'
+    },
+    yanling: {
+      id: 'yanling', name: '燕翎堡', sub: '燕家堡 · 夺宝大会与秘境山门', x: 468, y: 76, qi: 1.28,
+      faction: '越国燕氏家族领地', shortFaction: '燕家堡', region: 'jianzhou', kind: 'sect',
+      desc: '越国修仙世家燕家的祖地基业。每逢家族夺宝大会与秘境开禁，各方宗门与家族修士云集，飞檐长廊张灯结彩；然而盛会繁华之下，堡主一脉与域外魔道的暗流正悄然交汇。'
     }
   };
 
@@ -60,7 +65,10 @@
     { a: 'taiNan', b: 'huangfeng', walkDays: 18, longHaul: true, cartDays: 18, cartCoin: 40, walkCoin: 32, flyDays: 6, flyCoin: 3 },
     { a: 'jiayuan', b: 'taiNan', walkDays: 4, cartDays: 4, cartCoin: 12 },
     { a: 'huangfeng', b: 'tianxing', walkDays: 26, longHaul: true, cartDays: 26, cartCoin: 45, walkCoin: 30, flyDays: 7, flyCoin: 4 },
-    { a: 'taiNan', b: 'tianxing', walkDays: 22, longHaul: true, cartDays: 22, cartCoin: 40, walkCoin: 26, flyDays: 6, flyCoin: 3 }
+    { a: 'taiNan', b: 'tianxing', walkDays: 22, longHaul: true, cartDays: 22, cartCoin: 40, walkCoin: 26, flyDays: 6, flyCoin: 3 },
+    { a: 'tianxing', b: 'yanling', walkDays: 14, longHaul: true, cartDays: 14, cartCoin: 28, walkCoin: 18, flyDays: 4, flyCoin: 3 },
+    { a: 'huangfeng', b: 'yanling', walkDays: 16, longHaul: true, cartDays: 16, cartCoin: 32, walkCoin: 20, flyDays: 5, flyCoin: 3 },
+    { a: 'taiNan', b: 'yanling', walkDays: 15, longHaul: true, cartDays: 15, cartCoin: 28, walkCoin: 18, flyDays: 4, flyCoin: 3 }
   ];
 
   function findPath(fromId, toId) {
@@ -171,6 +179,17 @@
       { id: 'tx_qi', label: '齐氏炼器铺面', x: 80, y: 52, action: 'openSectLife', data: 'tianxing', hint: '结识齐云霄 · 五年改阵之约 · 千竹教风声' },
       { id: 'tx_cave_dir', label: '城外灵眼山场', x: 34, y: 74, action: 'openSectLife', data: 'estate', hint: '散修筑基后购地开辟灵泉洞府的去处' },
       { id: 'tx_road', label: '城外御器与驿道高台', x: 88, y: 84, action: 'openTravelFromHere', hint: '御器乘风或陆路跨州远行' }
+    ]
+  };
+  SCENES.yanling = {
+    title: '燕翎堡 · 盛会灯影与暗涌', art: 'town',
+    desc: '燕家堡临山而建，白玉长街两侧旗幡招展。夺宝大会的擂台就设在中央演武坪，北面云雾深处是燕家世代看守的秘境山门；往西官道则通往越国腹地的灵矿脉。',
+    hotspots: [
+      { id: 'yl_arena', label: '夺宝大会演武坪', x: 42, y: 38, action: 'openSectLife', data: 'yanling', hint: '燕氏兄妹 · 法器彩头比试 · 战时灵材' },
+      { id: 'yl_court', label: '驿馆茶肆与客院', x: 76, y: 30, action: 'openSectLife', data: 'yanling', hint: '同行女修 · 市井避居之人 · 小道消息' },
+      { id: 'yl_secret', label: '燕家秘境方向山口', x: 22, y: 70, action: 'openSectLife', data: 's4war', hint: '秘境入口 · 越历79年前后风云突变' },
+      { id: 'yl_mine', label: '西去灵矿矿务旗亭', x: 64, y: 76, action: 'openSectLife', data: 's4war', hint: '灵矿守卫征调 · 傀儡守阵与地下古遗迹' },
+      { id: 'yl_road', label: '燕翎堡御器与官道台', x: 88, y: 62, action: 'openTravelFromHere', hint: '御器乘风或陆路离开燕翎堡' }
     ]
   };
   if (SCENES.huangfeng && !SCENES.huangfeng.hotspots.some(h => h.id === 'hf_cave')) {

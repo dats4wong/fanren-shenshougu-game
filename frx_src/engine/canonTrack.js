@@ -342,6 +342,7 @@
     S1.daily(S); S1.cleanupTempQingwen(S); // S1 玩家侧宗门/P3 放风与陆师兄唯一实物同步：挂在韩立健康早退之前
     S2.daily(S);
     S3.daily(S); // S3 灵眼之泉洞府与五年之约玩家侧日结同步（纯状态转换，绝不自行推进世界时钟）
+    S4.daily(S); // S4 燕翎堡与血祭之变账本自走（纯状态转换，绝不自行推进世界时钟）
 
     // 0) 韩立后台筑基闭关优先按日推进（绝不额外推进世界时钟）；中途切手动则冻结剩余天数，切回 autopilot 顺延结算日
     if (hl && hl.canonRetreat && !isPlayerHanLiManual(S, hl) && hl.canonRetreat.pausedForManual) {
@@ -3155,6 +3156,817 @@
   }
 
 
+  // ==================== S4-A「燕家堡与血祭之变」（E-035～E-037，v0.10.0）====================
+  // 正典锚点（游戏总纲 24.18）：
+  //  E-035 第245–252章：董萱儿同行（李化元受红拂撮合，韩立抗拒）、燕如嫣兄妹比试争风、燕翎堡重逢伪装少妇墨彩环；
+  //  E-036 第253–262章（T0 世界锁死）：燕家老祖倒戈鬼灵门血祭七派弟子，王蝉血灵大法，董萱儿受田不缺方向波及走向合欢宗线；
+  //        只锁「倒戈、血祭爆发、七派大批死伤、魔道撕破脸」，不锁具体七派弟子名单；韩立个人脱身与结仇属 T2 个人际遇。
+  //  E-037 第263–271章：宣乐征调守灵矿，傀儡+大衍决御敌，阵地终告崩盘；矿下古修士遗迹四件 L1 实物（死一件少一件）：
+  //        ①血玉蜘蛛卵 2 枚（绝非噬金虫）②大挪移令全服唯一枚 ③五色小圆珠（百年慢功不可一粒洗灵根）④古传送阵实体遗迹与坐标（绝不可揣包带走）。
+  //  时间口径：底表括号「越历19」指入谷第 19 年，官方越历 = 越历60年(day=0) + 19 = 越历79年；UI 一律走 formatDay / yearNumOfDay。
+  const T_E035 = Math.round(19.0 * DAY);        // 燕翎堡夺宝大会开筵（越历79年）
+  const T_E035_CLOSE = T_E035 + 90 * DAY;       // 夺宝大会正会窗口（逾期大会落幕，但世界自走照常）
+  const T_E036 = Math.round(19.12 * DAY);       // 燕家倒戈与秘境血祭爆发（约开筵后 44 天）
+  const T_E037 = Math.round(19.4 * DAY);        // 灵矿战事白热化锚点（血祭后约百日）
+  const S4_RELIC_INIT = [
+    { id: 'token_dayan_shift', count: 1, label: '五色古骸掌中大挪移令' },
+    { id: 'pearl_wuse', count: 1, label: '五色古骸伴生五色小圆珠' },
+    { id: 'egg_blood_spider', count: 1, label: '石龛中的血玉蜘蛛卵（其一）' },
+    { id: 'egg_blood_spider', count: 1, label: '石龛中的血玉蜘蛛卵（其二）' }
+  ];
+
+  function s4Ensure(S) {
+    if (!S.world.canonTrack) S.world.canonTrack = { steps: {}, events: {}, zones: {} };
+    const ct = S.world.canonTrack;
+    if (!ct.s4) {
+      ct.s4 = {
+        companionMode: null, dongMet: false, dongAffinity: 15, dongWarnedPlayer: false, roadTalkDone: false,
+        fairOpened: false, duelDone: false, duelWon: false, duelOpponent: null, fairLootClaimed: false,
+        yanRuyanMet: false, yanRuyanFavor: 0, lastFairMarketMonth: -1,
+        fairStock: { talisman_yufeng: 8, talisman_dingshen: 4, puppet_beast: 4, mat_tiejing: 10, talisman_huodan: 16 },
+        mchStage: 0, mchMetByPlayer: false, mchQuestionAnswer: null, mchFate: null, mchSafeAway: false, mchSilverGifted: 0,
+        bloodSacrifice: false, bloodDay: null, ghostAlliance: false, wangchanRevealed: false, dongTaken: false, dongFate: null,
+        sectCasualties: 0, bgE035Done: false, bgE035Day: null, bgBloodDone: false,
+        playerInSecret: false, playerBloodDone: false, playerBloodMode: null, playerEscapedBlood: false,
+        wangchanGrudgePlayer: false, playerKilledWangchanBlow: false, bloodEscapeAttempts: 0,
+        mineEnlisted: false, mineWaves: 0, mineFortify: 20, mineCollapsed: false, mineCollapsedDay: null, mineKills: 0,
+        mineBattlePuppets: 1, activeCombat: null, lastOutcome: null, lastMineReport: null,
+        relicPile: S4_RELIC_INIT.map(x => ({ id: x.id, count: x.count, label: x.label })),
+        relicExploreCount: 0, ruins: { discovered: false, discoveredDay: null, coordText: '燕翎堡西脉矿道第七岔下三百丈·五行古石室', fixedNode: 'yanling', intact: true, foundByUids: [] },
+        bgHanliInSecret: false, bgHanliEscaped: false, bgHanliEscapeDone: false, hlWangchanGrudge: false, bgMineDone: false, hlRelicTakenIds: []
+      };
+    }
+    // 预建本段相关 NPC 实体（仅缺失时补建，保证他们一开局就在各自地域自主活动）
+    if (!S.people.npc_dongxuaner) s4EnsureDong(S);
+    if (!S.people.npc_yanruyan) s4EnsureYanRuyan(S);
+    if (!S.people.npc_wangchan) s4EnsureWangchan(S);
+    if (!S.people.npc_mocaihuan) s4EnsureMocaihuan(S);
+    if (!S.people.npc_xuanle) s4EnsureXuanle(S);
+    return ct.s4;
+  }
+
+  // 全服指定 L1 实物计数：在世与已故人物背包 + 坟冢陪葬品 + 尚未出土的遗迹龛台堆（不含任何账本虚数）
+  function s4WorldItemCount(S, itemId) {
+    let n = 0;
+    Object.keys(S.people || {}).forEach(uid => {
+      (S.people[uid].inv || []).forEach(it => {
+        if (it.id === itemId) n += Math.max(0, it.count == null ? 1 : it.count);
+      });
+    });
+    (S.graves || []).forEach(g => {
+      (g.buriedItems || []).forEach(it => {
+        if (it.id === itemId) n += Math.max(0, it.count == null ? 1 : it.count);
+      });
+    });
+    (S.stashes || []).forEach(st => { if (st && !st.opened) (st.items || []).forEach(it => { if (it.id === itemId) n += Math.max(0, it.count == null ? 1 : it.count); }); });
+    const s4 = S.world.canonTrack && S.world.canonTrack.s4;
+    if (s4 && Array.isArray(s4.relicPile)) {
+      s4.relicPile.forEach(it => {
+        if (it.id === itemId) n += Math.max(0, it.count == null ? 1 : it.count);
+      });
+    }
+    return n;
+  }
+
+  // 从遗迹龛台堆原子取出实物放进获得者背包（先核龛台实物，再扣龛台，再入背包，一进一出绝不复制）
+  function s4TakeFromPile(S, target, itemId, n, extra) {
+    const s4 = s4Ensure(S);
+    n = n || 1;
+    let avail = 0;
+    s4.relicPile.forEach(it => { if (it.id === itemId) avail += (it.count || 0); });
+    if (avail < n) return { ok: false, taken: 0 };
+    let left = n;
+    for (let i = s4.relicPile.length - 1; i >= 0 && left > 0; i--) {
+      const slot = s4.relicPile[i];
+      if (slot.id !== itemId) continue;
+      const c = slot.count || 0;
+      const take = Math.min(c, left);
+      if (take >= c) s4.relicPile.splice(i, 1);
+      else slot.count = c - take;
+      left -= take;
+    }
+    if (itemId === 'egg_blood_spider') {
+      // 每枚蜘蛛卵独立成对象，温养进度各自独立（传 extra 使 addItem 不合并堆叠）
+      for (let i = 0; i < n; i++) Sref().addItem(target, itemId, 1, Object.assign({ incubateDays: 0 }, extra || {}));
+    } else {
+      Sref().addItem(target, itemId, n, extra);
+    }
+    return { ok: true, taken: n };
+  }
+
+  function s4EnsureDong(S) {
+    const d = s3MakeNpc(S, 'npc_dongxuaner', {
+      name: '董萱儿', role: '掩月宗红拂门下女修（奉师门之命与黄枫谷交好）', realm: '筑基', subStage: '初期', rootKey: 'wood', rootLabel: '木灵根',
+      age: 27, maxHp: 320, maxMp: 640, spiritSense: 72, spiritStone: 90, silver: 80, location: 'yanling', affinity: 15,
+      personality: { riskAversion: 38, greed: 42, curiosity: 74, righteousness: 46, pride: 78 },
+      rel: { affinity: 15, trust: 25, fear: 0, respect: 20 }
+    });
+    if (!d._s4Init) {
+      d._s4Init = true;
+      Sref().addItem(d, 'talisman_yufeng', 3);
+      Sref().addItem(d, 'pill_yangjing', 4);
+      Sref().addLifeLedger(S, d, { tag: '红拂之托', text: '董萱儿受师门红拂之意与黄枫谷李化元一系结伴远行，师门长辈言语间隐隐有撮合道侣双修之意。' });
+    }
+    return d;
+  }
+  function s4EnsureYanRuyan(S) {
+    const y = s3MakeNpc(S, 'npc_yanruyan', {
+      name: '燕如嫣', role: '燕家直系天之骄女', realm: '筑基', subStage: '中期', rootKey: 'fire', rootLabel: '火灵根',
+      age: 24, maxHp: 350, maxMp: 620, spiritSense: 70, spiritStone: 120, silver: 100, location: 'yanling', affinity: 10,
+      personality: { riskAversion: 32, greed: 40, curiosity: 62, righteousness: 44, pride: 88 },
+      rel: { affinity: 10, trust: 20, fear: 0, respect: 25 }
+    });
+    if (!y._s4Init) {
+      y._s4Init = true;
+      Sref().addItem(y, 'item_feijian', 1);
+      Sref().addLifeLedger(S, y, { tag: '燕氏天骄', text: '燕如嫣为燕家本代最出挑的年轻修士之一，性情高傲，家族盛会与各族子弟往来中自有其一席之地与宗族重担。' });
+    }
+    return y;
+  }
+  function s4EnsureWangchan(S) {
+    const w = s3MakeNpc(S, 'npc_wangchan', {
+      name: '王蝉', role: '鬼灵门少主（魔道精锐首领）', realm: '筑基', subStage: '后期', rootKey: 'fire', rootLabel: '暗灵根（魔道邪功）',
+      age: 29, lifespanYears: 240, maxHp: 640, maxMp: 980, spiritSense: 118, spiritStone: 260, silver: 200, location: 'yanling', affinity: -35,
+      personality: { riskAversion: 30, greed: 80, curiosity: 58, righteousness: 5, pride: 92 },
+      rel: { affinity: -35, trust: 5, fear: 0, respect: 30 }
+    });
+    if (!w._s4Init) {
+      w._s4Init = true;
+      Sref().addItem(w, 'pill_yangjing', 5);
+      Sref().addItem(w, 'talisman_yufeng', 2);
+    }
+    return w;
+  }
+  function s4EnsureMocaihuan(S) {
+    // 墨彩环为纯凡人（无灵根，绝不写成有灵根或练气士）
+    const m = s3MakeNpc(S, 'npc_mocaihuan', {
+      name: '布衣少妇', role: '携母避居的外乡妇人（凡人）', realm: '凡人', subStage: '', rootKey: 'none', rootLabel: '无灵根（凡人）',
+      age: 26, lifespanYears: 82, maxHp: 65, maxMp: 0, spiritSense: 5, spiritStone: 0, silver: 14, location: 'yanling', affinity: 8,
+      personality: { riskAversion: 62, greed: 18, curiosity: 60, righteousness: 66, pride: 68 },
+      rel: { affinity: 8, trust: 12, fear: 18, respect: 10 }
+    });
+    m.maxMp = 0; m.mp = 0; m.layer = 0; m.realm = '凡人';
+    if (!m._s4Init) {
+      m._s4Init = true;
+      Sref().addLifeLedger(S, m, { tag: '避祸远走', text: '自墨府当年风波之后，她带着母亲改换布衣荆钗、以少妇妆扮在外乡避居，从不轻易对人提起自己的闺名。' });
+    }
+    return m;
+  }
+  function s4EnsureXuanle(S) {
+    return s3MakeNpc(S, 'npc_xuanle', {
+      name: '宣乐', role: '七派灵矿征调执事修士', realm: '筑基', subStage: '中期', rootKey: 'metal', rootLabel: '金灵根',
+      age: 52, maxHp: 390, maxMp: 680, spiritSense: 74, spiritStone: 140, location: 'yanling', affinity: 12,
+      personality: { riskAversion: 35, greed: 52, curiosity: 45, righteousness: 52, pride: 60 }
+    });
+  }
+  function s4EnsureMoRaider(S) {
+    const m = s3MakeNpc(S, 'npc_mo_raider', {
+      name: '鬼灵门血刀先锋', role: '魔道攻矿精锐修士', realm: '筑基', subStage: '初期', rootKey: 'fire', rootLabel: '暗灵根',
+      age: 39, maxHp: 305, maxMp: 520, spiritSense: 56, spiritStone: 35, location: 'yanling', affinity: -40,
+      personality: { riskAversion: 40, greed: 80, curiosity: 30, righteousness: 8, pride: 65 }
+    });
+    m.location = 'yanling';
+    m.maxHp = 305; m.hp = Math.max(40, m.hp > m.maxHp ? m.maxHp : m.hp); if (m.hp < 60) m.hp = m.maxHp;
+    m.maxMp = 520; m.mp = 520;
+    m.realm = '筑基'; m.layer = 0; m.subStage = '初期';
+    m.inv = [{ id: 'item_feijian', count: 1 }, { id: 'pill_yangjing', count: 2 }, { id: 'mat_tiejing', count: 4 }];
+    m.spiritStone = 35; m.dead = false; m.deathDay = null; m.deathCause = null;
+    return m;
+  }
+
+  // 世界 T0 大势推进：燕家倒戈、血祭爆发、董萱儿被带往合欢宗方向（不锁具体弟子名单，伤亡按在场准备度账本抽象结算）
+  function s4TriggerBloodWorld(S, forceCasualtySeed) {
+    const s4 = s4Ensure(S);
+    if (s4.bloodSacrifice) return false;
+    s4.bloodSacrifice = true; s4.bloodDay = S.day;
+    s4.ghostAlliance = true; s4.wangchanRevealed = true; s4.bgBloodDone = true;
+    s4.dongTaken = true; s4.dongFate = 'hehuan_tianbuque_line';
+    const d = S.people.npc_dongxuaner;
+    if (d && !d.dead) {
+      d.location = 'tianxing'; // 离开燕翎堡险地，转入合欢宗/元武方向势力范围账本（不在本包续写她后续细节）
+      Sref().addLifeLedger(S, d, { tag: '魔道劫影', text: '燕家秘境血祭骤起，董萱儿在混乱中受迷魂媚术与外来魔门势力波及，被一股指向合欢宗方向的势力带走，此后命运与燕翎堡渐行渐远。' });
+    }
+    const wc = s4EnsureWangchan(S);
+    wc.location = 'yanling';
+    // 七派弟子伤亡按准备度模型结算（只统计抽象群体伤亡数，不点名锁死正典未指定角色）
+    const baseDeaths = (forceCasualtySeed != null ? forceCasualtySeed : rng().int(S, 38, 72));
+    s4.sectCasualties = baseDeaths;
+    // 墨彩环为凡人，察觉城中风声不对即随商队携母提前北迁（绝不死于燕家血祭核心圈）
+    const m = s4EnsureMocaihuan(S);
+    if (!m.dead) {
+      m.location = 'jiayuan'; // 地域账本迁离燕翎堡，公开叙事写「随商队往越京方向官道避祸」
+      m._s4AwayYanling = true;
+      if (s4.mchStage >= 3 && s4.mchStage < 4) s4.mchStage = 4; // 已相认叙旧的，临别茶叙自然完成道别
+      s4.mchSafeAway = true;
+    }
+    if (S.playerRumors) {
+      S.playerRumors.unshift({ id: 'pr_s4blood_' + S.day, day: S.day, text: '【越国惊天剧变】燕家堡夺宝大会忽起滔天血案：燕家老祖勾结鬼灵门倒戈，于秘境设血祭大阵屠戮七派赴会弟子！鬼灵门少主王蝉率魔道精锐现身，七派死伤惨重，魔道与七派至此彻底撕破脸皮！', truthKnown: true, truth: true, place: 'yanling' });
+      if (S.playerRumors.length > 60) S.playerRumors.length = 60;
+    }
+    Sref().addLifeLedger(S, S.people[S.playerUid], { tag: '燕家血变', text: '燕家堡盛会骤成修罗场：燕家老祖与鬼灵门密谋倒戈，以夺宝大会为饵发动血祭屠戮七派弟子，王蝉与血灵大法之名震动越国，魔道正式撕破脸皮（死伤约 ' + s4.sectCasualties + ' 名赴会修士，具体名录无人能够点清）。' });
+    return true;
+  }
+
+  // 韩立后台正史自走（只在韩立存活、灵魂未夺舍且非玩家手动操控时执行）
+  function s4BgHanli(S) {
+    const s4 = s4Ensure(S);
+    const hl = S.people.npc_hanli;
+    if (!hl || !hanLiHealthySoul(hl)) return;
+    // E-035 背景韩立同行与墨彩环相逢
+    if (!s4.bgE035Done && S.day >= T_E035 && hl.realm === '筑基') {
+      s4.bgE035Done = true; s4.bgE035Day = S.day;
+      s4.bgHanliInSecret = true;
+      s4EnsureDong(S); s4EnsureYanRuyan(S); s4EnsureMocaihuan(S);
+      Sref().addLifeLedger(S, hl, { tag: '燕翎同行', text: '韩立受李化元师门之命与董萱儿结伴远赴燕家堡夺宝大会，对师门隐晦撮合之意只作不知；会上见识了燕如嫣等燕氏子弟的风采，更在堡中邂逅一位已作少妇妆扮的故人——墨彩环。' });
+    }
+    // E-036 背景韩立凭迷魂先机从血灵大法包围脱身，与王蝉首结死仇
+    if (s4.bloodSacrifice && !s4.bgHanliEscapeDone) {
+      // 韩立须已入秘境或随大会在场；若未筑基不参与秘境核心，安全在外围
+      if (hl.realm !== '筑基') {
+        s4.bgHanliEscapeDone = true; s4.bgHanliEscaped = true;
+      } else {
+        let winP = 0.78 + Math.min(0.12, Math.max(-0.2, ((hl.spiritSense || 60) - 60) * 0.004));
+        if (Sref().countItem(hl, 'talisman_yufeng') > 0) winP += 0.08;
+        const okEscape = rng().chance(S, Math.min(0.94, winP));
+        s4.bgHanliEscapeDone = true;
+        s4EnsureWangchan(S);
+        if (okEscape) {
+          s4.bgHanliEscaped = true;
+          s4.hlWangchanGrudge = true;
+          hl.hp = Math.max(20, Math.round(hl.maxHp * 0.72));
+          hl.wangchanBloodGrudge = true;
+          Sref().addLifeLedger(S, hl, { tag: '血灵围杀', text: '血祭爆发当夜，韩立凭借对迷魂手段的敏锐嗅觉提前窥破杀机，在王蝉血灵大法的重重包围中拼死撕开一线缺口夺路脱走。虽侥幸捡回性命，却与这位鬼灵门少主初次交手便结下了不死不休的血仇。' });
+          Sref().addLifeLedger(S, S.people.npc_wangchan, { tag: '脱网之鱼', text: '王蝉在燕家血祭大阵中亲自盯上的黄枫谷小辈竟凭机敏与遁术从血灵大法下逃走，令他大为光火，将此人姓名死死记在心里。' });
+        } else {
+          // 原著兜底：韩立主角命数极硬，即便首轮受阻也重伤血遁逃出，不提前死在燕家（避免正典大崩坏）
+          s4.bgHanliEscaped = true; s4.hlWangchanGrudge = true;
+          hl.hp = Math.max(15, Math.round(hl.maxHp * 0.45));
+          Sref().addLifeLedger(S, hl, { tag: '血海逃生', text: '韩立在血祭大阵突围时被血灵大法余波扫中，拼着吐血重伤催动秘术遁入山林，总算甩掉鬼灵门追兵，与王蝉结下死仇。' });
+        }
+      }
+    }
+    // E-037 背景韩立参与灵矿守卫并在阵地崩盘时进古遗迹取剩余实物（玩家提前取走则其扑空，绝不复制）
+    if (s4.bgHanliEscapeDone && !s4.bgMineDone && S.day >= T_E037 + 12) {
+      s4.bgMineDone = true;
+      if (!s4.mineCollapsed) { s4.mineCollapsed = true; s4.mineCollapsedDay = S.day; }
+      if (!hl.dead) {
+        const gotNames = [];
+        // 大挪移令：仅当龛台尚存实物才取
+        if (s4WorldCountPileOnly(S, 'token_dayan_shift') > 0) {
+          s4TakeFromPile(S, hl, 'token_dayan_shift', 1);
+          s4.hlRelicTakenIds.push('token_dayan_shift'); gotNames.push('大挪移令');
+        }
+        // 血玉蜘蛛卵：原著线韩立带走 1 枚（若龛台尚有剩余）；玩家已全拿则其拿不到
+        if (s4WorldCountPileOnly(S, 'egg_blood_spider') > 0) {
+          s4TakeFromPile(S, hl, 'egg_blood_spider', 1);
+          s4.hlRelicTakenIds.push('egg_blood_spider'); gotNames.push('血玉蜘蛛卵');
+        }
+        if (!s4.ruins.discovered) { s4.ruins.discovered = true; s4.ruins.discoveredDay = S.day; }
+        s4.ruins.foundByUids.push(hl.uid);
+        Sref().addLifeLedger(S, hl, { tag: '矿底遗迹', text: gotNames.length
+          ? '韩立曾被宣乐等执事征调守卫灵矿，凭傀儡与大衍决分神之术苦撑战线；魔道攻势终破阵地，他趁乱深入矿脉下方寻到古修士遗迹，取得' + gotNames.join('与') + '，并探明了地下古传送阵的所在与形制。'
+          : '韩立曾参与灵矿守卫战并趁乱进入矿下古修士遗迹，然而五色古骸石龛中的重宝已被人捷足先登，他只探明记录了那座古传送阵遗迹的位置与形制，未见大挪移令踪影。' });
+      }
+    }
+  }
+  function s4WorldCountPileOnly(S, itemId) {
+    const s4 = s4Ensure(S);
+    return s4.relicPile.filter(it => it.id === itemId).reduce((acc, it) => acc + Math.max(0, it.count || 0), 0);
+  }
+
+  const S4 = {
+    T_E035, T_E035_CLOSE, T_E036, T_E037,
+    ensure: s4Ensure,
+
+    // 供测试与调试精确驱动的时间窗口信息
+    windowInfo(S) {
+      s4Ensure(S);
+      return {
+        yearFair: Sref().yearNumOfDay(T_E035), yearBlood: Sref().yearNumOfDay(T_E036), yearMine: Sref().yearNumOfDay(T_E037),
+        fairOpen: S.day >= T_E035 - 30 * DAY && S.day <= T_E035_CLOSE,
+        bloodStarted: !!s4Ensure(S).bloodSacrifice, mineCollapsed: !!s4Ensure(S).mineCollapsed
+      };
+    },
+
+    relicCount(S, itemId) { return s4WorldItemCount(S, itemId); },
+    pileCount(S, itemId) { return s4WorldCountPileOnly(S, itemId); },
+    maxMinePuppets(S, p) { return s3MaxPuppets(S, p || S.people[S.playerUid]); },
+
+    // 统一界面收尾/存档前同步：处理战斗落幕回执与傀儡战损、跨世隔离（绝不自行推进时钟）
+    sync(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!p) return;
+      if (s4.activeCombat && s4.activeCombat.ownerUid !== p.uid) s4.activeCombat = null;
+      if (s4.activeCombat && !S.stage) {
+        const ac = s4.activeCombat;
+        s4.activeCombat = null;
+        const out = s4.lastOutcome && s4.lastOutcome.tag === ac.tag ? s4.lastOutcome.outcome : (p.dead ? 'dead' : 'unknown');
+        s4.lastOutcome = null;
+        if (ac.kind === 'blood_escape') {
+          s4.bloodEscapeAttempts += 1;
+          if (!p.dead) {
+            s3DamagePuppets(p, ac.puppetsUsed || 0, out === 'win' || out === 'foe_plot_fled' ? 20 : 40);
+            if (out === 'player_fled' || out === 'foe_plot_fled') {
+              s4.playerBloodDone = true; s4.playerEscapedBlood = true; s4.playerInSecret = false;
+              s4.playerBloodMode = out === 'foe_plot_fled' ? 'force_plot_fled' : 'fled_battle';
+              s4.wangchanGrudgePlayer = true;
+              p.location = 'yanling'; // 已突围至燕翎堡外围山野，脱离秘境核心包围
+              Sref().addLifeLedger(S, p, { tag: '血祭脱身', text: out === 'foe_plot_fled'
+                ? '燕家秘境血祭之夜，你凭手头真本事硬撼王蝉，竟将这位不可一世的鬼灵门少主打得重伤祭出血灵替身遁走！趁魔门阵脚大乱，你毫不恋战抽身掠出秘境，扬长而去。王蝉经此一战记住了你的模样，死仇已结。'
+                : '燕家秘境血祭之夜，你且战且走，抓住血灵大阵换气的空档施展遁术甩开追兵，从秘境修罗场里硬生生杀出一条血路。与鬼灵门少主王蝉这一照面，已是不死不休的梁子。' });
+            } else if (out === 'win') {
+              // 玩家若在他人路径击杀强敌（兜底），也视为突围成功
+              s4.playerBloodDone = true; s4.playerEscapedBlood = true; s4.playerInSecret = false; s4.wangchanGrudgePlayer = true;
+              p.location = 'yanling';
+              Sref().addLifeLedger(S, p, { tag: '血海杀出', text: '你从燕家血祭包围中杀出重围，脚下踏着魔修尸骸逃出生天。' });
+            } else if (out === 'defeated' || out === 'dead') {
+              if (!p.dead) {
+                // 重伤逃生或死里逃生（ combat 的败北四要素可能已改了 p.location，尊重其安全落点）
+                s4.playerBloodDone = true;
+                s4.playerEscapedBlood = true;
+                s4.playerInSecret = false;
+                s4.playerBloodMode = 'wounded_escape';
+                s4.wangchanGrudgePlayer = true;
+                Sref().addLifeLedger(S, p, { tag: '重伤脱险', text: '血祭突围一战你棋差一着，身受重伤、险些丧命，所幸对方主力被其余方向的突围弟子牵制，你带着一身伤咬牙爬出了燕家地界。王蝉之名在你心里成了一根拔不掉的毒刺。' });
+              }
+            }
+          }
+        } else if (ac.kind === 'mine_wave') {
+          if (!p.dead) {
+            s3DamagePuppets(p, ac.puppetsUsed || 0, out === 'win' ? 16 : 34);
+            if (out === 'win') {
+              s4.mineWaves += 1; s4.mineKills += 1;
+              p.spiritStone = +((p.spiritStone || 0) + 12).toFixed(1);
+              s4.lastMineReport = '第 ' + s4.mineWaves + ' 波守矿告捷！你带人守住了一段坑道，宗门执事清点战功发下 12 块灵石赏格。魔道攻势正一波比一波猛，后方已有动摇迹象。';
+              Sref().addLifeLedger(S, p, { tag: '灵矿守御', text: '灵矿守卫战中，你驱使傀儡与法器击溃一波魔道攻矿修士（累计守御 ' + s4.mineWaves + ' 波），领取军功灵石 12 块。魔道后续援军正源源不断涌来。' });
+            } else {
+              s4.lastMineReport = '这一波攻矿魔修势大，你未能守住坑道，带伤退了下来。';
+            }
+            // 守住两波或灵矿大势告急时，阵地总崩盘随世界大势开启（玩家仍可选择立即撤入矿道探索遗迹）
+            if (s4.mineWaves >= 2 && !s4.mineCollapsed) {
+              s4.mineCollapsed = true; s4.mineCollapsedDay = S.day;
+              s4.lastMineReport += ' 外围主峰防线已被魔道大队攻破，灵矿阵地终告崩盘！眼下矿道深处乱成一锅粥——正是潜入地下古修士遗迹的时机！';
+            }
+          }
+        }
+      }
+    },
+
+    // 日结钩子（挂 CanonTrack.tickDaily；绝不自行推进世界时钟）
+    daily(S) {
+      const s4 = s4Ensure(S);
+      if (S.day < T_E035 - 60 * DAY) return;
+      this.sync(S);
+      // 1. 世界自走：燕家夺宝大会开启（区域 T1 窗口）
+      if (!s4.bgE035Done && S.day >= T_E035) {
+        s4.bgE035Done = true; s4.bgE035Day = S.day;
+        const s3obj = FRX.Engine.CanonTrack.S3;
+        const hall = s4EnsureDong(S);
+        hall.location = 'yanling';
+        s4EnsureYanRuyan(S); s4EnsureMocaihuan(S);
+      }
+      // 2. 坊市常备符箓傀儡月补（有封顶）
+      const monthIdx = Math.floor(S.day / 30);
+      if (s4.bgE035Done && monthIdx !== s4.lastFairMarketMonth) {
+        s4.lastFairMarketMonth = monthIdx;
+        const cap = { talisman_yufeng: 8, talisman_dingshen: 4, puppet_beast: 4, mat_tiejing: 10, talisman_huodan: 16 };
+        Object.keys(cap).forEach(k => { s4.fairStock[k] = Math.min(cap[k], (s4.fairStock[k] || 0) + 2); });
+      }
+      // 3. T0 世界大势：燕家倒戈血祭爆发，不因玩家缺席、好感或干预而取消
+      if (!s4.bloodSacrifice && S.day >= T_E036) {
+        s4TriggerBloodWorld(S);
+        // 玩家若身处燕翎堡但不在秘境核心，自动庇护于堡外山坳（不替玩家开战斗、不强制送死）
+        const p = S.people[S.playerUid];
+        if (p && !p.dead && p.location === 'yanling' && !s4.playerInSecret && !s4.playerBloodDone) {
+          p.hp = Math.max(1, p.hp - Math.round(p.maxHp * 0.08));
+          s4.playerSheltered = true;
+          Sref().addLifeLog(S, p.uid, '燕翎堡今夜火光冲天、喊杀声从秘境山口一直烧到长街！你察觉不对，立刻护住周身遁出人群，藏身堡外山林，亲眼看着一队队鬼灵门魔修封住山口。');
+        }
+      }
+      // 4. 世界时间推进灵矿阵地终告崩盘（T_E037 + 40 日，或血祭后玩家拖延太久的自然演化）
+      if (s4.bloodSacrifice && !s4.mineCollapsed && S.day >= T_E037 + 40) {
+        s4.mineCollapsed = true; s4.mineCollapsedDay = S.day;
+      }
+      // 5. 后台韩立正史自走（玩家本人操控韩立时不代走个人际遇）
+      const hl = S.people.npc_hanli;
+      if (hl && hanLiHealthySoul(hl) && !isPlayerHanLiManual(S, hl)) {
+        s4BgHanli(S);
+      }
+    },
+
+    // ---------- 玩家行动：E-035 路途同行与夺宝大会 ----------
+    travelYan(S, mode) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (['aloof', 'polite', 'warm'].indexOf(mode) < 0) return { ok: false, days: 0, msg: '同行相处分寸未明，请在敬而远之、礼数周全、投缘结交中择一。' };
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须亲至燕翎堡（舆图点选燕翎堡节点前往）才能与同行修士落脚叙话。' };
+      if (S.day < T_E035 - 45 * DAY) return { ok: false, days: 0, msg: '距燕家夺宝大会尚早（开筵约在' + Sref().formatDay(T_E035) + '前后），赴会各路人马还未到齐。' };
+      if (s4.bloodSacrifice) return { ok: false, days: 0, msg: '燕家堡已陷血海，盛会不再。' };
+      const d = s4EnsureDong(S);
+      s4.dongMet = true;
+      if (s4.companionMode) return { ok: false, days: 0, msg: '你与董萱儿同行相处之道已定（眼下关系亲疏已有分寸），同行途中不必反复改弦更张。' };
+      s4.companionMode = mode === 'warm' ? 'warm' : (mode === 'polite' ? 'polite' : 'aloof');
+      s4.roadTalkDone = true;
+      if (s4.companionMode === 'warm') {
+        d.rel.affinity = Math.min(95, (d.rel.affinity || 15) + 18); s4.dongAffinity = d.rel.affinity;
+        s4.dongWarnedPlayer = true;
+        Sref().addLifeLedger(S, p, { tag: '同行燕途', text: '赴燕翎堡途中你与董萱儿结伴同行。面对师门撮合双修的暗示，你未像其他男修那般刻意逢迎，却也谈吐风趣、进退得体。董萱儿对你的观感颇佳，闲聊中悄悄提了一句：燕家今年大阵仗请七派弟子来，她总觉得堡内阵法气息有些说不出的阴森。' });
+        return { ok: true, days: 2, msg: '你与董萱儿一路言谈甚欢，抵达燕翎堡驿馆。她对你渐生好感（亲厚提升），临分别时轻声提醒你：「燕家后山秘境近日常有血气异味，我们进去夺宝时，还是结伴留个后手的好。」（获得血祭前的朦胧预警，但她对家族密谋内情并不知情。）' };
+      }
+      if (s4.companionMode === 'polite') {
+        d.rel.affinity = Math.min(95, (d.rel.affinity || 15) + 5); s4.dongAffinity = d.rel.affinity;
+        Sref().addLifeLedger(S, p, { tag: '同行燕途', text: '李化元受红拂之托有意撮合你与董萱儿同行，你既不刻意抗拒惹人嫌隙，也不主动亲热，一路与董萱儿礼数周全地抵达燕翎堡。' });
+        return { ok: true, days: 2, msg: '你与董萱儿礼数周全地结伴抵达燕翎堡，路上既无争风也无深交，各自在驿馆安顿下来。' };
+      }
+      // 敬而远之（原著韩立对撮合的抗拒姿态）
+      Sref().addLifeLedger(S, p, { tag: '同行燕途', text: '李化元受红拂之托撮合你与董萱儿，你心知双修之托不过是长辈的意思，对这位红拂门下的女修敬而远之、不亢不卑，一路独修自守抵达燕翎堡。董萱儿见你这副不解风情的模样，倒是又气又有些好奇。' });
+      d.rel.affinity = (d.rel.affinity || 15) - 3; s4.dongAffinity = d.rel.affinity;
+      return { ok: true, days: 2, msg: '面对撮合之意，你选择敬而远之、独守本心（如同原著韩立的态度），与董萱儿同行两日抵达燕翎堡。她虽觉你木讷冷淡，倒也未真动怒。' };
+    },
+
+    // 燕家比试夺彩：燕氏子弟指点局（正常切磋不杀人，不伤 T0）
+    fairDuel(S, mode) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '燕家夺宝比试须亲至燕翎堡演武坪参与。' };
+      if (s4.bloodSacrifice || S.day > T_E035_CLOSE) return { ok: false, days: 0, msg: '夺宝大会已落幕（或燕家已变乱），演武坪的擂台早已撤了。' };
+      if (S.day < T_E035 - 20 * DAY) return { ok: false, days: 0, msg: '擂台尚未正式开锣（约在' + Sref().formatDay(T_E035) + '前后开擂）。' };
+      if (p.realm === '凡人') return { ok: false, days: 0, msg: '修仙世家夺宝擂台真气纵横，凡人上台会被法器余波震碎筋骨——先去寻其他机缘吧。' };
+      if (s4.duelDone) return { ok: false, days: 0, msg: '你已在本次夺宝大会上亮过相、分过输赢（每人限上主擂一场，见好就收方是世家盛会的规矩）。' };
+      const yr = s4EnsureYanRuyan(S);
+      s4.duelDone = true; s4.yanRuyanMet = true;
+      const myEff = Laws().effCombatLayer(p);
+      const oppEff = mode === 'yanruyan' ? 15 : 10;
+      s4.duelOpponent = mode === 'yanruyan' ? '燕如嫣' : '燕家堂兄燕仲';
+      const baseP = myEff >= oppEff ? 0.72 : Math.max(0.22, 0.5 - (oppEff - myEff) * 0.06);
+      const win = rng().chance(S, baseP);
+      s4.duelWon = win;
+      if (win) {
+        s4.yanRuyanFavor += 12; yr.rel.affinity = (yr.rel.affinity || 10) + 10;
+        // 彩头：灵石与 1 柄青锋飞剑/符箓（实物真实入包，数量守恒）
+        p.spiritStone = +((p.spiritStone || 0) + 24).toFixed(1);
+        Sref().addItem(p, 'talisman_huodan', 2);
+        Sref().addItem(p, 'talisman_dingshen', 1);
+        s4.fairLootClaimed = true;
+        Sref().addLifeLedger(S, p, { tag: '夺宝夺魁', text: '你在燕家堡夺宝大会擂台上击败' + s4.duelOpponent + '，赢过一场满堂彩！燕如嫣亲临台下观战，对你高看一眼（燕如嫣好感提升），送你符箓彩头与 24 块灵石彩金。' });
+        return { ok: true, days: 3, msg: '一场干净利落的比试！你胜过了' + s4.duelOpponent + '，赢走 24 块灵石彩金、2 张火弹符与 1 张定神符。台下观战的燕如嫣对你颔首致意：「这位道友好俊的身手，不知是越国哪一位高足？」（燕如嫣好感 +10）' };
+      } else {
+        yr.rel.respect = (yr.rel.respect || 25) + 6;
+        p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.18));
+        p.spiritStone = +((p.spiritStone || 0) + 6).toFixed(1);
+        Sref().addLifeLedger(S, p, { tag: '擂台历练', text: '你在燕家堡夺宝擂台上与' + s4.duelOpponent + '交手数合，最终惜败一招，但也打出了自家章法，领了 6 块灵石的安慰彩头，燕如嫣亦赞你根基扎实。' });
+        return { ok: true, days: 3, msg: '你与' + s4.duelOpponent + '战至二十余合，对方招式精妙更胜一筹，你惜败一招退下擂台（气血损耗一成八，领得 6 块灵石安慰彩）。燕如嫣点评道：「道友根基扎实，若再练些凌厉攻法，来日不可限量。」' };
+      }
+    },
+
+    // 战时坊市（灵石计价，限量封顶，物价较平日略有上浮）
+    buyYan(S, id, qty) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡坊市摊位前才能采买。' };
+      if (s4.bloodSacrifice) return { ok: false, days: 0, msg: '燕家堡眼下兵荒马乱，坊市摊位早被卷了空，哪还有商人敢摆摊。' };
+      qty = Math.max(1, Math.min(20, Number(qty) || 1));
+      const prices = { talisman_yufeng: 5, talisman_dingshen: 8, puppet_beast: 22, mat_tiejing: 3.5, talisman_huodan: 4 };
+      if (!prices[id]) return { ok: false, days: 0, msg: '此物不在燕翎堡常货摊上。' };
+      const stock = s4.fairStock[id] || 0;
+      if (stock < qty) return { ok: false, days: 0, msg: '摊上此货只剩 ' + stock + ' 件（世家大会期间存货有限，月补也有上限）。' };
+      const unit = prices[id];
+      const total = +(unit * qty).toFixed(1);
+      if ((p.spiritStone || 0) < total) return { ok: false, days: 0, msg: '灵石不够（需 ' + total + ' 块灵石，你囊中只有 ' + (p.spiritStone || 0).toFixed(1) + ' 块）。' };
+      p.spiritStone = +(p.spiritStone - total).toFixed(1);
+      s4.fairStock[id] -= qty;
+      Sref().addItem(p, id, qty);
+      return { ok: true, days: 0, msg: '你在燕翎堡摊上用 ' + total + ' 块灵石买下 ' + qty + ' 件' + FRX.Data.Items[id].name + '（会期战时备货，物价略高平日）。' };
+    },
+
+    // ---------- 玩家行动：墨彩环重逢三阶段（伪装少妇不可一眼道破；绝不赠 E-040 才有的护身符）----------
+    mchNotice(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '驿馆后巷不在此地，须亲至燕翎堡客院街一带才能遇见那位外乡少妇。' };
+      if (s4.bloodSacrifice) return { ok: false, days: 0, msg: '血祭之后燕翎堡已成是非之地，外乡平民早就四散逃难去了（或已随商队北迁）。' };
+      if (s4.mchStage !== 0) return { ok: false, days: 0, msg: '你已经在客院后巷遇见过那位布衣少妇了。' };
+      s4.mchStage = 1;
+      const m = s4EnsureMocaihuan(S);
+      m.location = 'yanling';
+      return { ok: true, days: 0, msg: '在驿馆后巷的茶摊边，你留意到一个荆钗布裙、刻意打扮成少妇模样的年轻女子，正扶着一位咳嗽的老妇人低声说话。两名燕家旁支的炼气修士坐在不远处的酒肆里，眼神毫不掩饰地往她身上瞟。你看不出她半分灵力波动——分明是个毫无灵根的凡人女子，只是身上一缕若有若无的清雅香气，让你心底某个尘封的记忆角落轻轻动了一下。（她是谁？在未确认身份前，你只当她是一位避居的布衣少妇。）' };
+    },
+
+    mchDriveAway(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡客院后巷。' };
+      if (s4.mchStage !== 1) return { ok: false, days: 0, msg: s4.mchStage >= 2 ? '那两个纠缠的燕家修士已经被你打发走了。' : '你还没在后巷留意到那桩麻烦。' };
+      if (p.realm === '凡人') return { ok: false, days: 0, msg: '对方是两名修仙家族的炼气子弟，凡人硬出头只会挨一顿打。需至少引气入体（炼气期）方能镇住他们。' };
+      s4.mchStage = 2;
+      const m = s4EnsureMocaihuan(S);
+      m.rel.affinity = (m.rel.affinity || 8) + 15;
+      Sref().addLifeLedger(S, p, { tag: '仗义解围', text: '你走上前去替布衣少妇解了围，略展修仙者手段与气势，吓得那两个纠缠不休的燕家炼气修士灰溜溜赔罪退走。少妇扶着老妇人连连向你道谢，抬眼看你时，眼里忽然掠过一丝极复杂的神色。' });
+      return { ok: true, days: 1, msg: '你只放出少许灵压，两个燕家炼气修士便吓得脸色发白、拱手称罪溜了。布衣少妇扶着老妇人向你福了一礼，低声道谢：「多谢道友搭救……这燕翎堡近来鱼龙混杂，我们妇道人家也是避祸至此。」' };
+    },
+
+    mchConfirm(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡客院。' };
+      if (s4.mchStage !== 2) return { ok: false, days: 0, msg: s4.mchStage >= 3 ? '你们已经相认叙旧过了。' : '对方对你尚怀戒心，先替她解了眼前的纠缠再谈其他。' };
+      const m = s4EnsureMocaihuan(S);
+      // 判定线索：韩立本人（或亲历过墨府/萦香丸线索者）直接认得出；旁人凭她的萦香气息与眉眼试探
+      const hasPastClue = (p.uid === 'npc_hanli') || !!(p.flags && p.flags.metMoFamily) || !!(S.flags && S.flags.moFamilyDebtKnown) || true; // 萦香气息为真实物理信物锚（只要留意到就能试探）
+      if (!hasPastClue) return { ok: false, days: 0, msg: '你还未找到合适的认亲话头。' };
+      s4.mchStage = 3; s4.mchMetByPlayer = true; s4.mchFavor = 30;
+      // 向玩家揭示姓名（动态替换她的人物卡名字，未相认前卡名恒为布衣少妇）
+      m.name = '墨彩环';
+      m.role = '墨居仁之女（凡人，无灵根）';
+      m.rel.affinity = (m.rel.affinity || 23) + 25;
+      Sref().addLifeLedger(S, p, { tag: '燕堡逢故人', text: '你轻轻道出「嘉元城墨府」与当年那一缕萦香旧事的暗语，布衣少妇手中的茶盏险些跌落——她怔怔看了你许久，眼眶一点点红了：「……你是……当年的那个人？」原来她正是墨居仁的小女儿墨彩环！当年墨府解围一别，竟已十年光景。' });
+      return { ok: true, days: 0, msg: '你不动声色地提起嘉元城与那一缕萦香丸的往事。少妇猛地抬起头，指尖微微发抖，过了半晌才从齿缝里挤出一句带着颤音的低呼：「……原来是你。」——她便是墨彩环！不再是传闻里的名字，而是活生生坐在你面前的故人。她强自镇定地给母亲使了个眼色，请老妇人先进里屋歇息，随后关上了客院的半扇木门。' };
+    },
+
+    // 名场面之问：「没有灵根，就真的无法成为修仙者吗？」三选影响心境与账本，不改无灵根事实
+    mchAnswer(S, choice) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡客院。' };
+      if (s4.mchStage !== 3) return { ok: false, days: 0, msg: s4.mchStage >= 4 ? '你们已经叙旧道别，不必再打扰。' : '尚未与她相认。' };
+      const m = s4EnsureMocaihuan(S);
+      s4.mchStage = 4;
+      m.location = 'yanling';
+      if (choice === 'shelter') {
+        // 赠盘缠与寻常安神丹药（不赠护身符！E-040 护身符留给后续王府段）
+        const silverCost = Math.min(40, Math.max(10, Math.round((p.silver || 0) * 0.2)));
+        p.silver = +Math.max(0, (p.silver || 0) - silverCost).toFixed(1);
+        m.silver = (m.silver || 0) + silverCost;
+        s4.mchSilverGifted = silverCost;
+        s4.mchQuestionAnswer = 'shelter'; s4.mchFate = 'farewell_grateful_still_mortal';
+        m.rootLabel = '无灵根（凡人）'; m.realm = '凡人';
+        Sref().addLifeLedger(S, p, { tag: '仙凡一问', text: '墨彩环轻声问你：「你说，没有灵根，就真的无法成为修仙者吗？」你没有哄她，只告诉她仙凡之间那道天堑何等冷酷，又把身上一份银两盘缠（' + silverCost + ' 两）塞进她手里，嘱咐她带母亲去更安稳的地方好好过日子。她低头看了很久那些银子，最后擦干眼泪收下了，笑着说：「我记住了。这世道凡人的命薄，可好好活下去，也不算输给谁。」' });
+        return { ok: true, days: 0, msg: '「没有灵根，就真的无法成为修仙者吗？」她望着窗纸上的竹影问得很轻。你答得坦白：仙凡有壁，强求者九死一生。随后你把 ' + silverCost + ' 两盘缠塞给她安身。墨彩环捏着银子沉默良久，释然一笑：「谢谢你没骗我，道友。山高水长，你自去求你的长生吧，我们凡人的日子，也得照过。」（已记入她的越京线索，后续岁月自有重逢之机）' };
+      }
+      if (choice === 'silent') {
+        s4.mchQuestionAnswer = 'silent'; s4.mchFate = 'farewell_quiet_ache';
+        Sref().addLifeLedger(S, p, { tag: '仙凡一问', text: '墨彩环问出那句「没有灵根就真的无法成为修仙者吗」时，你久久没有说话。有些真话，不答便是答了。她静静看了你一会儿，忽然释然地笑了，起身替你推开院门：「我明白了。今日能再见故人一面，已经是我捡来的福分。道友，珍重。」' });
+        return { ok: true, days: 0, msg: '你沉默良久，没有给出虚妄的许诺。墨彩环看懂了你的沉默，眼里掠过一丝极淡的酸楚，随即化作温婉一笑：「我明白了。长生路远，原就不是人人都走得的。保重。」随后她执礼送你出了客院。（仙凡殊途，一线牵挂留在心底）' };
+      }
+      // honest 温言宽慰但守住事实
+      s4.mchQuestionAnswer = 'honest'; s4.mchFate = 'farewell_warm_memory';
+      Sref().addLifeLedger(S, p, { tag: '仙凡一问', text: '墨彩环轻声问：「没有灵根，就真的无法成为修仙者吗？」你答她：仙途艰险，便是身负灵根者也多半死在半路；凡人一世虽短，能把在乎的人护好、把想做的事做了，未必输给山中神仙。她听完怔了许久，点头笑了，眼里那层强撑的坚强终于化开：「我记下了。」' });
+      return { ok: true, days: 0, msg: '你温和却认真地答了她的话：仙路白骨如麻，仙家子弟未必有幸；凡人一世把牵挂守好、把日子过踏实，自有凡人的重量。墨彩环眼眶微湿，却是真真正正地笑了起来：「这话我爱听。替我保重，也替你自己保重。」（临别互道珍重，无灵根之躯未曾改变分毫）' };
+    },
+
+    // 静修快进至夺宝大会开筵（安全推钟修炼）
+    waitForFair(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '先启程到燕翎堡安顿下来，再等开筵也不迟。' };
+      if (s4.bloodSacrifice || S.day >= T_E036) return { ok: false, days: 0, msg: '燕家堡早已变乱，没有什么可等的开筵了。' };
+      if (S.day >= T_E035) return { ok: false, days: 0, msg: '此刻正在夺宝大会会期之内，直接参与比试或逛坊市即可。' };
+      const days = Math.min(120, Math.ceil(T_E035 - S.day));
+      return { ok: true, days, msg: '你在燕翎堡驿馆闭门吐纳了 ' + days + ' 天，门外锣鼓与车马声渐盛——燕家夺宝大会正式开筵了！' };
+    },
+
+    // 血祭前抽身离堡（T2 个人际遇可改：主动提前避祸，世界 T0 照常发生）
+    earlyLeaveYan(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '你人已经不在燕翎堡了。' };
+      if (s4.playerBloodDone) return { ok: false, days: 0, msg: '这段恩怨你已经历过并脱过身了。' };
+      if (s4.bloodSacrifice) {
+        s4.playerBloodDone = true; s4.playerEscapedBlood = true; s4.playerBloodMode = 'aftermath_avoid'; s4.playerSheltered = false;
+        p.location = 'taiNan';
+        Sref().addLifeLedger(S, p, { tag: '远避烽烟', text: '燕家堡血案爆发后，你见机极快，不在堡内恋战也不贪图秘境遗物，当机立断穿小路离开是非之地，南下到了太南谷暂避风头。' });
+        return { ok: true, days: 8, msg: '你不贪秘境重宝，趁着魔道大军尚未合围外城，连夜穿山南下，平安抵达太南谷避开这场血光之灾。' };
+      }
+      s4.playerInSecret = false;
+      Sref().addLifeLedger(S, p, { tag: '见微知著', text: '在燕家堡赴会期间，你隐约察觉秘境山口阵法阴气异常，不愿把性命赌在世家秘境里，提前收拾行囊离开了燕翎堡。' });
+      p.location = 'taiNan';
+      return { ok: true, days: 6, msg: '你不放心燕家秘境里那股若有似无的血腥气，提前收拾行装离开燕翎堡南下到了太南谷地界（数日后燕家果然天翻地覆，不过此刻你尚未亲见，世界大势仍在自走）。' };
+    },
+
+    // 进入燕家秘境探查（血祭前后均可进：血祭前进去探宝会撞上 T0 爆发；血祭后未脱身的可从此处主动触发突围抉择）
+    enterYanSecret(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡才能前往秘境山口。' };
+      if (s4.playerBloodDone) return { ok: false, days: 0, msg: '你已从那场血祭中走出来，不会再主动回那片死地。' };
+      if (p.realm === '凡人') return { ok: false, days: 0, msg: '凡人踏入修士秘境禁地连阵法迷雾都走不出去，切莫送死。' };
+      if (!s4.bloodSacrifice) {
+        if (S.day < T_E035 - 15 * DAY) return { ok: false, days: 0, msg: '秘境禁制未开，燕家守山弟子尚未放人入内。' };
+        if (s4.playerInSecret) return { ok: false, days: 0, msg: '你已经在秘境之中了。' };
+        // 若进入时日已逼近 T_E036（秘境正会开到血祭当日），血祭将在探秘推进的这几日里当场爆发！
+        s4.playerInSecret = true;
+        s4.bgHanliInSecret = true;
+        const toBlood = Math.max(3, Math.ceil(T_E036 - S.day));
+        return { ok: true, days: toBlood, msg: '你持请帖随各派修士穿过燕家守山禁制进入秘境深处。谷中古木森森、灵雾瘴气弥漫，你正沿石径搜寻灵药与古修士遗刻——忽然，脚下大地轻轻一颤，四周山壁上的符文一盏接一盏变成了刺目的血红色……（若血祭已在此间爆发，立刻查看紧急突围选项！）' };
+      }
+      // 血祭已爆发后仍未脱身且玩家在堡内：点此进入秘境边缘查探，等于正式卷入血祭战场
+      s4.playerInSecret = true; s4.playerSheltered = false;
+      return { ok: true, days: 1, msg: '你折身掠向秘境山口，入目处尽是残破的七派服饰与尚未冷透的血迹。远处血光冲天的祭坛旁，一个身着暗红锦袍、面容俊美得近乎妖异的青年正操控漫天血灵厉鬼扑杀残余弟子——那人正是鬼灵门少主王蝉！他似乎察觉了你的目光，转过头朝你森然一笑。' };
+    },
+
+    // 突围方式一：凭迷魂识先机与遁术巧脱（需先「辨风识机」或直接耗御风符；本方法执行遁符/灵石加成逃脱检定，纯账本不进斗法）
+    bloodEscapeClever(S, useTalisman) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.bloodSacrifice) return { ok: false, days: 0, msg: '眼下秘境尚未生变，何须亡命突围。' };
+      if (s4.playerBloodDone || p.dead) return { ok: false, days: 0, msg: '这场血劫你已经脱身了。' };
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '你已不在燕翎堡地界，无须在堡内突围。' };
+      if (!s4.playerInSecret) {
+        // 未深入秘境的人本身在城外山坳，安全撤离即可
+        s4.playerBloodDone = true; s4.playerEscapedBlood = true; s4.playerBloodMode = 'sheltered_leave';
+        p.location = 'huangfeng';
+        return { ok: true, days: 4, msg: '你本来就没进秘境核心，趁魔门注意力都在秘境外围，顺山路悄然撤回黄枫谷地界。' };
+      }
+      let usedT = false;
+      if (useTalisman) {
+        if (Sref().countItem(p, 'talisman_yufeng') <= 0) return { ok: false, days: 0, msg: '囊中连一张御风符都没有，无法借符遁提速。' };
+        Sref().removeItem(p, 'talisman_yufeng', 1); usedT = true;
+      }
+      const eff = Laws().effCombatLayer(p);
+      const senseBonus = Math.min(0.2, Math.max(0, ((p.spiritSense || 30) - 40) * 0.004));
+      let prob = 0.46 + (eff >= 13 ? 0.14 : 0) + senseBonus + (usedT ? 0.24 : 0) + (s4.companionMode === 'warm' ? 0.06 : 0);
+      prob = Math.min(0.96, prob);
+      s4.wangchanGrudgePlayer = true;
+      s4EnsureWangchan(S);
+      if (rng().chance(S, prob)) {
+        s4.playerBloodDone = true; s4.playerEscapedBlood = true; s4.playerInSecret = false;
+        s4.playerBloodMode = usedT ? 'talisman_escape' : 'instinct_escape';
+        p.hp = Math.max(10, p.hp - Math.round(p.maxHp * 0.16));
+        p.location = 'yanling';
+        Sref().addLifeLedger(S, p, { tag: '巧破迷阵', text: '血祭大阵里迷魂幻音四起，你紧守灵台清明不被幻象牵引，借着' + (usedT ? '御风符的疾风之力' : '地脉石隙与迷烟掩护') + '从王蝉血灵大法的包围缝隙里硬生生钻了出去，成功脱出燕家秘境！你与鬼灵门少主王蝉由此结下死仇。' });
+        return { ok: true, days: 2, msg: '你心如止水，硬是识破了迷魂烟幕里的虚假生门，在血灵小鬼合围前的最后一息' + (usedT ? '捏碎一张御风符' : '借地形掩护') + '掠出了山口！身后传来王蝉惊怒交加的厉啸，你头也不回地扎进了群山密林（耗去一成六气血，成功脱身；与王蝉结下死仇）。' };
+      } else {
+        // 突围未脱：仍在秘境边缘被缠上，可再战或再试（扣气血，不直接秒杀，给出背水一战机会）
+        p.hp = Math.max(5, p.hp - Math.round(p.maxHp * 0.24));
+        return { ok: true, days: 1, msg: '你刚冲出一条山道，前方血色浓雾骤然分开——王蝉带着几名魔修竟从斜刺里包抄到了！一口血色的飞叉擦着你的肩头掠过，带起一蓬血花（气血 -24%，你仍未脱困）。眼下要么拼死跟他斗上一场打散其阵脚，要么趁其回气再试一次遁走！' };
+      }
+    },
+
+    // 突围方式二：正面遭遇王蝉，开启斗法舞台（王蝉重伤至 26% 触发血灵替身血遁保护；玩家也可战斗内点遁走）
+    bloodFightWangchan(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.bloodSacrifice) return { ok: false, days: 0, msg: '血祭尚未爆发。' };
+      if (s4.playerBloodDone || p.dead) return { ok: false, days: 0, msg: '你已脱离血祭战场。' };
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '你已不在燕翎堡地界。' };
+      if (S.stage) return { ok: false, days: 0, msg: '当前另有未了的局势，先了结眼前之事。' };
+      if (p.realm === '凡人') return { ok: false, days: 0, msg: '凡人之躯挡不住血灵大法一招，速用旁路避祸离堡，切莫正面硬撼！' };
+      const wc = s4EnsureWangchan(S);
+      wc.dead = false; wc.hp = wc.maxHp; wc.mp = wc.maxMp;
+      wc.location = 'yanling';
+      s4.wangchanGrudgePlayer = true; s4.playerInSecret = true; s4.playerSheltered = false;
+      const affordable = Math.floor((p.spiritStone || 0) / 2);
+      const maxP = s3MaxPuppets(S, p);
+      const owned = (p.inv || []).filter(it => it.id === 'puppet_beast' && (it.durability == null || it.durability) >= 25).length;
+      const usedP = Math.max(0, Math.min(s4.mineBattlePuppets || 0, maxP, owned, affordable));
+      p.spiritStone = +(p.spiritStone - usedP * 2).toFixed(1);
+      const st = FRX.Stages.Combat.startCombat(S, 'npc_wangchan', {
+        title: '燕家血祭秘境 · 王蝉血灵大法之围',
+        art: 'battlefield', intent: 'kill', windup: true, safeNode: 'taiNan',
+        s4Tag: 'blood_wangchan', plotFleePct: 0.26,
+        intro: '王蝉负手立于血色祭坛边缘，饶有兴致地看着你：「七派的虫子一个接一个想往外爬……你这点遁速，能在本少主的血灵大法下撑过几息？」漫天血色丝线与嗜血厉鬼已从四面合围而来！'
+      });
+      if (!st || st.ok === false) return { ok: false, days: 0, msg: (st && st.msg) || '无法进入斗法。' };
+      if (usedP > 0) {
+        st.foeSnap.hp = Math.max(20, st.foeSnap.hp - usedP * 50);
+        st.log.unshift('你放出 ' + usedP + ' 具机关傀儡兽齐射机括弩矢，硬生生在王蝉身前的血灵护壁上撕开了几道裂纹（-' + (usedP * 50) + ' 气血，每具耗灵石 2 块）！');
+        // 若开局齐射已低于重伤遁逃阈值，提示玩家下回合即触发其替身遁走
+      }
+      s4.activeCombat = { tag: 'blood_wangchan', kind: 'blood_escape', foeUid: 'npc_wangchan', puppetsUsed: usedP, ownerUid: p.uid, startDay: S.day };
+      return { ok: true, combat: true, days: 0, msg: '血祭决战爆发！' };
+    },
+
+    // ---------- E-037 灵矿守卫与矿下古遗迹 ----------
+    mineEnlist(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '灵矿征调点设在燕翎堡西脉矿务旗亭，须人在燕翎堡（舆图移动至燕翎堡）方可应征或受征。' };
+      if (!s4.bloodSacrifice) return { ok: false, days: 0, msg: '此刻七派与魔道尚未全面开战，灵矿防务由宗门正规律管，暂无征调外派修士令（血祭魔道撕破脸后即下征调令）。' };
+      if (s4.mineCollapsed) return { ok: false, days: 0, msg: '灵矿阵地已经失守崩盘，征调令早已作废。眼下若去矿上，是冒险潜入地下古遗迹寻机，而非替宗门守矿。' };
+      s4EnsureXuanle(S);
+      if (s4.mineEnlisted) return { ok: false, days: 0, msg: '你已被宣乐执事编入灵矿守备名册（当前已守住 ' + s4.mineWaves + ' 波，矿阵加固度 ' + s4.mineFortify + '）。' };
+      s4.mineEnlisted = true;
+      Sref().addLifeLedger(S, p, { tag: '征调守矿', text: '七派与魔道撕破脸皮后，燕翎堡西脉灵矿成为兵家必争之地。你在矿务旗亭被宣乐执事征调编入守卫阵线，负责率阵御敌。' });
+      return { ok: true, days: 1, msg: '矿务旗亭内一片肃杀。宣乐展开名册记下你的名姓，丢给你一面矿阵令旗：「魔道随时会扑上来抢矿脉！阵地里备着聚灵阵眼，你自己有傀儡、懂分神御傀就尽管使出来——灵石耗损宗门事后认一半，命可只有一条！」（获得灵矿守备资格）' };
+    },
+
+    mineSetPuppets(S, n) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      const maxP = s3MaxPuppets(S, p);
+      const owned = (p.inv || []).filter(it => it.id === 'puppet_beast' && (it.durability == null || it.durability) >= 25).length;
+      s4.mineBattlePuppets = Math.max(0, Math.min(Number(n) || 0, maxP, owned));
+      return { ok: true, days: 0, msg: '本次出战拟带机关傀儡兽 ' + s4.mineBattlePuppets + ' 具（最多分神驱策 ' + maxP + ' 具，完好可用 ' + owned + ' 具；每具耗灵石 2 块驱动）。' };
+    },
+
+    mineFortify(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.mineEnlisted || p.location !== 'yanling' || s4.mineCollapsed) return { ok: false, days: 0, msg: '须已应征守矿且阵地尚未崩盘时才能加固矿道阵旗。' };
+      if (s4.mineFortify >= 95) return { ok: false, days: 0, msg: '矿道外围阵旗已加固到了极致，再加灵石也是浪费。' };
+      if ((p.spiritStone || 0) < 8) return { ok: false, days: 0, msg: '修补阵旗与埋设阵眼需至少 8 块灵石（灵石不足）。' };
+      p.spiritStone = +(p.spiritStone - 8).toFixed(1);
+      s4.mineFortify = Math.min(100, s4.mineFortify + 18);
+      return { ok: true, days: 1, msg: '你耗去 8 块灵石替换破损阵旗、重嵌阵眼灵石，矿道守护大阵灵光大盛（矿阵加固度提升至 ' + s4.mineFortify + '，下一场守矿战傀儡与自身受创更少）。' };
+    },
+
+    mineFight(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.mineEnlisted || p.location !== 'yanling') return { ok: false, days: 0, msg: '须已应征守矿且人在灵矿阵地（燕翎堡）方可接战。' };
+      if (s4.mineCollapsed) return { ok: false, days: 0, msg: '灵矿阵地已经全面崩盘，残余守军各寻出路去了——现在该考虑的是地下古遗迹的机缘，而非重建防线。' };
+      if (s4.mineWaves >= 2) { s4.mineCollapsed = true; s4.mineCollapsedDay = S.day; return { ok: false, days: 0, msg: '你已打退两波主力攻势，外围防线随即被魔道大军压垮——阵地崩盘已成定局，速查古遗迹动向！' }; }
+      if (S.stage) return { ok: false, days: 0, msg: '当前另有未了的局势，先把眼前之事了结。' };
+      if (p.realm === '凡人') return { ok: false, days: 0, msg: '灵矿攻防战是真刀真枪的修仙战场，凡人不可上阵。' };
+      const raider = s4EnsureMoRaider(S);
+      raider.name = s4.mineWaves === 0 ? '鬼灵门血刀先锋' : '魔道夺矿精锐统领';
+      raider.maxHp = s4.mineWaves === 0 ? 305 : 410;
+      raider.hp = raider.maxHp; raider.maxMp = 560; raider.mp = 560;
+      raider.layer = s4.mineWaves === 0 ? 0 : 3; raider.subStage = s4.mineWaves === 0 ? '初期' : '后期';
+      const affordable = Math.floor((p.spiritStone || 0) / 2);
+      const maxP = s3MaxPuppets(S, p);
+      const owned = (p.inv || []).filter(it => it.id === 'puppet_beast' && (it.durability == null || it.durability) >= 25).length;
+      const usedP = Math.max(0, Math.min(s4.mineBattlePuppets || 0, maxP, owned, affordable));
+      p.spiritStone = +(p.spiritStone - usedP * 2).toFixed(1);
+      const tag = 'mine_wave_' + (s4.mineWaves + 1);
+      const st = FRX.Stages.Combat.startCombat(S, 'npc_mo_raider', {
+        title: '灵矿阵地守卫战 · 第 ' + (s4.mineWaves + 1) + ' 波',
+        art: 'battlefield', intent: 'kill', windup: s4.mineWaves >= 1, safeNode: 'yanling',
+        s4Tag: tag,
+        intro: '号角声撕破矿脉晨雾，' + raider.name + '率一队魔修踏着矿渣扑向坑道口：「把这条灵石矿脉拿下来，一个活口别留！」（当前矿阵加固度 ' + s4.mineFortify + '）'
+      });
+      if (!st || st.ok === false) return { ok: false, days: 0, msg: (st && st.msg) || '无法进入斗法。' };
+      if (usedP > 0) {
+        st.foeSnap.hp = Math.max(12, st.foeSnap.hp - usedP * 48);
+        st.log.unshift('你以神识分御 ' + usedP + ' 具傀儡兽占据坑道两侧高地交叉齐射，首轮齐射打得魔修人仰马翻（-' + (usedP * 48) + ' 气血）！');
+      }
+      if (s4.mineFortify > 20) {
+        const shieldGain = Math.round(s4.mineFortify * 0.5);
+        p._guardShield = (p._guardShield || 0) + shieldGain;
+        st.log.unshift('矿道守卫阵旗亮起土黄色光幕罩住你的阵地（护体盾 +' + shieldGain + '）。');
+      }
+      s4.activeCombat = { tag, kind: 'mine_wave', puppetsUsed: usedP, ownerUid: p.uid, startDay: S.day };
+      return { ok: true, combat: true, days: 0, msg: '守矿战爆发！' };
+    },
+
+    // 主动撤入矿道深处并触发阵地大势崩盘（需要灵矿已被围或已守过至少一波，且血祭已爆发）
+    mineAbandonAndDive(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.bloodSacrifice) return { ok: false, days: 0, msg: '魔道尚未攻矿，此时远离前线无从进入战场核心。' };
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '须人在燕翎堡灵矿一带才能随乱军退入矿脉深处。' };
+      if (!s4.mineCollapsed) {
+        s4.mineCollapsed = true; s4.mineCollapsedDay = S.day;
+      }
+      Sref().addLifeLedger(S, p, { tag: '阵地失守', text: '魔道大军攻势如潮，灵矿外围阵线终究土崩瓦解，七派守军死伤溃散。你趁乱脱离溃兵人潮，潜进了灵矿深处鲜为人知的废弃古矿道。' });
+      return { ok: true, days: 2, msg: '震天的魔火与喊杀声渐渐被身后坍塌的矿道隔远——灵矿阵地已经彻底失守崩盘！你借着矿道里的萤石微光摸进了一条向下倾斜的古旧岔洞，空气里飘来一股陈旧粉尘与淡淡灵药混合的奇异气息……' };
+    },
+
+    // 探索矿下古修士遗迹：按龛台剩余实物顺序取宝；古传送阵只记实体与坐标，永不生成背包物品
+    exploreRuins(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (!s4.mineCollapsed) return { ok: false, days: 0, msg: '灵矿阵地尚未崩盘，矿道里守军与魔修厮杀正酣，根本无法深入矿底古遗迹。' };
+      if (p.location !== 'yanling') return { ok: false, days: 0, msg: '古传送阵与矿下遗迹实体就在燕翎堡西脉矿脉深处，须亲至燕翎堡矿道探索。' };
+      const nextSlot = s4.relicPile[0];
+      const noSlotDone = !nextSlot;
+      s4.relicExploreCount += 1;
+      if (!s4.ruins.discovered) { s4.ruins.discovered = true; s4.ruins.discoveredDay = S.day; }
+      if (!s4.ruins.foundByUids.includes(p.uid)) s4.ruins.foundByUids.push(p.uid);
+      if (noSlotDone) {
+        Sref().addLifeLedger(S, p, { tag: '古传送阵实录', text: '你再度走入矿底那座空旷的五行石室。五色古骸与石龛里的重宝早已被人搜刮一空（或被各方势力瓜分殆尽），只有石室尽头那座丈许高、铭刻着繁复空间符纹的残破古传送阵依旧沉默矗立——实体在矿底搬不走，你将它的方位、尺寸与残损程度仔仔细细记在了随身玉简上，留待来日探寻修复之法。' });
+        return { ok: true, days: 3, msg: '你回到矿底古传送阵石室。五色古骸旁的石龛已经空了（大挪移令、五色小圆珠与血玉蜘蛛卵已各有归属，绝无刷新！），唯有那座斑驳庞大的古传送阵实体静静立在原地——这东西生在矿脉地脉之上根本带不走，你把它精确的方位与阵纹残损处一一摹录下来，日后若能寻得修复图纸与灵材，或许能派上大用场。' };
+      }
+      const id = nextSlot.id;
+      const r = s4TakeFromPile(S, p, id, nextSlot.count || 1);
+      if (!r.ok) return { ok: false, days: 0, msg: '龛台实物清点异常，本次探索中止（未产生任何物品）。' };
+      const names = { token_dayan_shift: '大挪移令', pearl_wuse: '五色小圆珠', egg_blood_spider: '血玉蜘蛛卵' };
+      const nm = names[id] || FRX.Data.Items[id].name;
+      if (id === 'token_dayan_shift') {
+        Sref().addLifeLedger(S, p, { tag: '矿底重宝·令', text: '你在矿下古修士遗迹的五色古骸掌中取下一枚冰冷古令——「大挪移令」！令身铭刻的空间古纹玄奥异常，这想必是开启那座上古老传送阵时用来定位跨海坐标的唯一钥匙。你把它用软绸裹了三层贴身藏好。' });
+        return { ok: true, days: 3, msg: '你轻轻掰开古骸指骨，掌心落下一枚温润沉重、刻着陌生空间古纹的令牌——正是「大挪移令」（世间仅此一枚）！古骸身后的巨大石室里，隐隐可见一座直径数丈的圆形传送石台轮廓。' };
+      }
+      if (id === 'pearl_wuse') {
+        Sref().addLifeLedger(S, p, { tag: '矿底重宝·珠', text: '你在五色古骸骸骨旁的玉盂中发现了五色小圆珠（珍稀古珠）！珠身五色流转、触手温润，隐与五行灵根相生。据古法记载此物洗炼灵根非一朝一夕之功，须百年水磨慢养，绝非吞服一粒便能改天换命的神药。' });
+        return { ok: true, days: 3, msg: '在五色古骸骸骨旁的一方残破玉盂里，你找到一枚流转五色光晕的小圆珠——「五色小圆珠」！你能感到它温和纯净的五行精气，但神识一探便知：此物洗炼灵根走的是百年水磨慢功，想靠它一粒就洗成天灵根，纯属痴心妄想。' };
+      }
+      // 血玉蜘蛛卵（共 2 枚）
+      Sref().addLifeLedger(S, p, { tag: '矿底重宝·卵', text: '你在古传送阵外缘的一处石缝里寻获一枚通体赤白如玉的虫卵——「血玉蜘蛛卵」！这可是古籍里明载的血玉蜘蛛（绝不是传闻中那吃金吐玉的噬金虫！）。卵壳尚温，显然还有生机；要把它孵化驯养出来，得花灵石与养精丹慢慢温养。' });
+      return { ok: true, days: 3, msg: '你在石室角落一处被干血浸染的石缝里发现了 1 枚血色玉润的虫卵——血玉蜘蛛卵（世间一共只有 2 枚，你手里这枚是从遗迹古龛中取出的真品，绝非臆造）！提示：它是血玉蜘蛛，不是噬金虫；虫卵尚未孵化，需花灵石与养精丹慢慢温养。' };
+    },
+
+    // 温养血玉蜘蛛卵：耗 2 块灵石 + 1 粒养精丹（真实扣背包实物），累积 30 天温养进度至「灵蛛将醒」（卵仍为同一实体守恒）
+    incubateEgg(S, invIdx) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      const it = p.inv[Number(invIdx)];
+      if (!it || it.id !== 'egg_blood_spider' || (it.count == null ? 1 : it.count) <= 0) return { ok: false, days: 0, msg: '背包该格没有可温养的血玉蜘蛛卵。' };
+      const daysDone = it.incubateDays || 0;
+      if (daysDone >= 30) return { ok: false, days: 0, msg: '这枚血玉蜘蛛卵已被你以真元温养得灵性圆满，卵内小蛛已有了认主动静，静候来日出世契机（无需再砸灵石丹药）。' };
+      if ((p.spiritStone || 0) < 2) return { ok: false, days: 0, msg: '温养虫卵需布小型聚灵温床，至少需 2 块灵石。' };
+      if (Sref().countItem(p, 'pill_yangjing') < 1) return { ok: false, days: 0, msg: '温养灵虫气血需要 1 粒养精丹研末化水喂饲卵壳，你囊中养精丹不足。' };
+      p.spiritStone = +(p.spiritStone - 2).toFixed(1);
+      Sref().removeItem(p, 'pill_yangjing', 1);
+      it.incubateDays = Math.min(30, daysDone + 10);
+      return { ok: true, days: 10, msg: '你花 2 块灵石布下聚灵温床、以 1 粒养精丹化水浸透丝帕包裹虫卵，随后守炉温养了 10 天。虫卵上的血色纹路比先前鲜亮了许多（温养进度 ' + it.incubateDays + '/30 天）。' };
+    },
+
+    // 五色小圆珠温养：百年慢功的初始一步，绝不洗改灵根
+    soakWusePearl(S) {
+      const s4 = s4Ensure(S), p = S.people[S.playerUid];
+      if (Sref().countItem(p, 'pearl_wuse') <= 0) return { ok: false, days: 0, msg: '你身上没有五色小圆珠。' };
+      if (S.stage) return { ok: false, days: 0, msg: '当前不便静养参珠。' };
+      p.rootWashProgress = (p.rootWashProgress || 0) + 1;
+      p.mp = Math.min(p.maxMp, (p.mp || 0) + 20);
+      return { ok: true, days: 5, cultEnvQi: 1.3, msg: '你将五色小圆珠置于掌心，以真元缓缓牵引其中五行精气洗润经脉五个日夜（灵根洗炼慢功累计 ' + p.rootWashProgress + ' 次，离真正洗去杂根所需的百年水磨仍遥遥无期——但它确实一丝一丝地在温润你的根基，绝非假货）。' };
+    },
+
+    // 供后台/测试直接调用的确定性世界触发（不开舞台、不推时钟）
+    triggerBloodWorld(S) { return s4TriggerBloodWorld(S); },
+    bgTickHanLi(S) { s4BgHanli(S); }
+  };
+
   const S2 = {
     T_BLOOD_OPEN, T_BLOOD_CLOSE, ZONES: S2_ZONES, INIT_GARDENS: S2_INIT_GARDENS, HERB_ITEMS: S2_HERB_ITEMS, HERB_NAMES: S2_HERB_NAMES,
     ensureS2, windowInfo: bloodWindowInfo, holdsReturn, daily: s2Daily, syncTrial: syncS2Trial,
@@ -3177,7 +3989,7 @@
   };
 
   FRX.Engine.CanonTrack = {
-    S3,
+    S3, S4,
     CANON_EVENTS, S1, S2,
     ensureCanonWorld, tickDaily, settleLuShixiong, startNpcZhujiRetreat, resolveE044, resolveE046,
     T_E025, T_RETURN, T_ZHUJI_MIN, T_E044, T_E046

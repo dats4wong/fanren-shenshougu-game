@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.14 修包：数量守恒与筑基体验·孙药师遗稿唯一链·指引与卷匣一致性 · 前版：v0.9.13 灵眼之泉洞府与齐辛五年之约">v0.9.14</span>
+        <span class="tb-ver" id="versionTag" title="v0.10.0 S4 燕家堡与血祭之变（E-035～E-037）：同行夺宝·墨彩环重逢·血祭突围·灵矿守卫与古遗迹四宝 · 前版：v0.9.14 纯修复加固包">v0.10.0</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -1117,6 +1117,7 @@
   }
 
   function drawerRelayHtml(S) {
+    if (G.drawer === 'sectLife' && G.drawerData && (G.drawerData.tab === 'yanling' || G.drawerData.tab === 's4war')) return ''; // S4 外乡燕翎堡/血祭页签不挂黄枫谷差事接力
     const info = currentGuideStepInfo(S);
     if (!info.cur) {
       return `<div class="drawer-relay is-free"><div class="dr-left"><span class="dr-tag">本卷达成</span><b>本卷细步皆已达成，天地任君自在闯荡</b></div><button class="btn-ghost dr-btn" data-ui="close_drawer">合上此页看场景 ›</button></div>`;
@@ -1233,6 +1234,8 @@
     if (G.drawer === 'sectLife' && G.drawerData) {
       if (G.drawerData.tab === 'tianxing') titleStr = '天星宗坊市 · 秘店与齐氏';
       else if (G.drawerData.tab === 'estate') titleStr = '灵眼之泉 · 洞府灵田';
+      else if (G.drawerData.tab === 'yanling') titleStr = '燕翎堡 · 夺宝大会与故人';
+      else if (G.drawerData.tab === 's4war') titleStr = '燕家秘境 · 血祭突围与灵矿';
     } else if (G.drawer === 'farm' && G.drawerData && G.drawerData.scope === 'cave') titleStr = '灵眼之泉 · 洞府灵田';
     if (h3 && h3.textContent !== titleStr) h3.textContent = titleStr;
 
@@ -1511,6 +1514,8 @@
     }
   }
   function render() {
+    // S4 战斗/拾取落幕回到主界面时幂等同步领域账本（不推钟、无未完成战局时零副作用）
+    try { const _w = FRX.Engine && FRX.Engine.State && FRX.Engine.State.raw ? FRX.Engine.State.raw() : null; if (_w && FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S4) FRX.Engine.CanonTrack.S4.sync(_w); } catch (e) {}
     const app = document.getElementById('app');
     if (!G.S) { app.className = 'pv5-stage paper-bg'; app.innerHTML = renderPrologue(); renderModalLayer(); syncMobileShell(); return; }
     const S = G.S;

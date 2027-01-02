@@ -755,8 +755,8 @@ ok(gSrc.indexOf('禁地历练与远行留待后续卷章展开') === -1 && gSrc.
 const mainSrc = fs.readFileSync(path.join(SRC, 'ui/main.js'), 'utf8');
 const vTag = (mainSrc.match(/id="versionTag"[^>]*>([^<]+)<\/span>/) || [])[1];
 const appHtml = fs.readFileSync(path.resolve(SRC, '..', '凡人修仙传_v0.7_神手谷生死局.html'), 'utf8');
-const vMatch = String(vTag || '').match(/^v0\.9\.(\d+)$/);
-ok(vMatch && Number(vMatch[1]) >= 12 && appHtml.includes('>' + vTag + '</span>') && appHtml.includes('<title>凡人修仙传 ' + vTag + ' ·'), 'H7 #versionTag 与打包 HTML 版本号、<title> 一致且不低于 v0.9.12');
+const vMatch = String(vTag || '').match(/^v0\.(\d+)\.(\d+)$/);
+ok(vMatch && (Number(vMatch[1]) > 9 || (Number(vMatch[1]) === 9 && Number(vMatch[2]) >= 12)) && appHtml.includes('>' + vTag + '</span>') && appHtml.includes('<title>凡人修仙传 ' + vTag + ' ·'), 'H7 #versionTag 与打包 HTML 版本号、<title> 一致且不低于 v0.9.12');
 ok(realErrors.length === 0, 'H8 全流程零 console.error（错误：' + realErrors.slice(0, 3).join(' | ') + '）');
 
 // ==================== I. 边界临界与守恒加测 ====================

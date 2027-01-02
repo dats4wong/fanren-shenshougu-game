@@ -92,6 +92,27 @@
   }
 
   // 开启一场斗法舞台（stage 存在 S.stage 中可随存档保存）
+  function markS4Outcome(S, outcome) {
+    const st = S.stage;
+    if (!st || !st.s4Tag || !S.world) return;
+    if (!S.world.canonTrack) S.world.canonTrack = { steps: {}, events: {}, zones: {} };
+    if (S.world.canonTrack.s4) S.world.canonTrack.s4.lastOutcome = { tag: st.s4Tag, outcome, day: S.day };
+  }
+  function tryPlotFlee(S, st, foe) {
+    if (!st || !st.plotFleePct || !foe || foe.hp > foe.maxHp * st.plotFleePct) return false;
+    const realFoe = S.people[st.realFoeUid];
+    const me = S.people[S.playerUid];
+    if (realFoe) {
+      realFoe.hp = Math.max(15, Math.round(realFoe.maxHp * 0.26));
+      realFoe.inv = foe.inv.filter(x => ((x.count == null ? 1 : x.count)) > 0);
+    }
+    markS4Outcome(S, 'foe_plot_fled');
+    st.finished = true;
+    S.stage = null;
+    if (me && Sref()) Sref().addLifeLog(S, me.uid, '对手重伤之下悍然自碎精血，借一门诡异遁术化作血光冲天而去——你虽重创其肉身，却未能留下此獠性命。');
+    return true;
+  }
+
   function startCombat(S, enemyUid, opts) {
     opts = opts || {};
     const foe = S.people[enemyUid];
@@ -107,6 +128,7 @@
       foeSnap: f, realFoeUid: enemyUid, turn: 1,
       intent: opts.intent || (foe.personality.greed > 75 ? 'rob' : 'kill'),
       blocked: !!opts.blocked, chaos: !!opts.chaos, safeNode: opts.safeNode || 'qingniu',
+      s4Tag: opts.s4Tag || null, plotFleePct: opts.plotFleePct || 0,
       allyUid: opts.allyUid || null, // 并肩作战的盟友（如韩立）
       observeCount: 0, foeShaken: 0,
       windupEnabled: opts.windup != null ? !!opts.windup : (enemyUid === 'npc_mo' || enemyUid === 'npc_ouyang'),
@@ -193,7 +215,7 @@
     st._windupBroken = false; st._bracedHeavy = false;
 
     // 对手死亡或战斗已结束保护
-    if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true }; }
+    if (foe.hp <= 0) { if (tryPlotFlee(S, st, foe)) return { ok: true, plotFled: true }; finishCombat(S, 'win'); return { ok: true }; }
 
     // 玩家动作（真法宝非结丹强行催动拦截；乌头毒粉迷目跳过一次出手）
     let meStunned = false;
@@ -215,6 +237,7 @@
       if (rng().chance(S, pFlee)) {
         me.mp = Math.max(0, me.mp - 10);
         Clock().advanceDays(S, 1, {});
+        markS4Outcome(S, 'player_fled');
         S.stage = null;
         if (!me.dead && !S.pendingRebirth) {
           logs.push('你虚晃一招猛地转身，借着林深草密不顾一切地奔逃，身后咒骂声渐渐远了——总算甩掉了对方！');
@@ -299,7 +322,7 @@
       }
     }
 
-    if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+    if (foe.hp <= 0) { if (tryPlotFlee(S, st, foe)) return { ok: true, plotFled: true }; finishCombat(S, 'win'); return { ok: true, won: true }; }
 
     // 蓄势前摇 · 玩家破招窗口结算（打断或游走瓦解后，敌方本回合陷入招式反噬的迟滞）
     if (st.foeWindup === 1) {
@@ -345,7 +368,7 @@
         const mv = am.kind === 'flee' ? 'strike' : am.kind;
         const ar = Laws().resolveStrike(S, ally, foe, mv === 'heal' ? 'strike' : mv);
         logs.push(ally.name + '出手助阵：' + ar.text + '（造成 ' + ar.dmg + ' 伤害）');
-        if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+        if (foe.hp <= 0) { if (tryPlotFlee(S, st, foe)) return { ok: true, plotFled: true }; finishCombat(S, 'win'); return { ok: true, won: true }; }
       }
     }
 
@@ -409,7 +432,7 @@
     if (foe._poisoned && foe._poisoned > 0 && foe.hp > 0) {
       foe.hp = Math.max(0, foe.hp - 5); foe._poisoned -= 3;
       logs.push('对方体内毒性发作，脸色微微发青（毒伤 -5）。');
-      if (foe.hp <= 0) { finishCombat(S, 'win'); return { ok: true, won: true }; }
+      if (foe.hp <= 0) { if (tryPlotFlee(S, st, foe)) return { ok: true, plotFled: true }; finishCombat(S, 'win'); return { ok: true, won: true }; }
     }
     if (me._poisoned && me._poisoned > 0 && me.hp > 0) {
       me.hp = Math.max(0, me.hp - 5); me._poisoned -= 3;
@@ -428,6 +451,7 @@
       }
     }
 
+    if (tryPlotFlee(S, st, foe)) return { ok: true, plotFled: true };
     st.turn += 1;
     // 斗法消耗微观回合时间，世界日历冻结（护栏 8：打半刻钟外面的日子不跳）
     if (me.hp <= 0) {
@@ -448,11 +472,13 @@
     const proxyWinner = S.people[st.realFoeUid] || foeSnap;
     st.finished = true;
     const res = resolveDefeat(S, me, proxyWinner, { intent: st.intent, blocked: st.blocked, chaos: st.chaos || (st.allyUid != null), safeNode: st.safeNode });
+    markS4Outcome(S, 'defeated');
     S.stage = null;
     return { ok: true, defeated: true, tier: res.tier, msg: res.text };
   }
 
   function finishCombat(S, result) {
+    if (result === 'win') markS4Outcome(S, 'win'); else if (result === 'foe_fled') markS4Outcome(S, 'foe_fled');
     const st = S.stage;
     const me = S.people[S.playerUid];
     const realFoe = S.people[st.realFoeUid];
@@ -591,8 +617,11 @@
       return { ok: true };
     }
     if (key === 'loot_done') {
+      // S4 守矿/血祭斗法：拾取落幕清空舞台时立即同步账本（幂等，仅在存在 S4 未完成战局时生效）
+      try { if (Sref().canonTrack && FRX.Engine && FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S4) FRX.Engine.CanonTrack.S4.sync(S); } catch (e) {}
       if (deadP && Sref().settleCorpseRemains) Sref().settleCorpseRemains(S, deadP, { ignoreActiveLoot: true });
       S.stage = null;
+      try { if (FRX.Engine && FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S4) FRX.Engine.CanonTrack.S4.sync(S); } catch (e) {}
       Sref().addLifeLog(S, me.uid, '你整理了一下衣襟，把搜来的物件贴身收好，快步离开了是非之地。');
       return { ok: true, done: true };
     }

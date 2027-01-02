@@ -298,6 +298,11 @@
     sun: { skin: '#d9bc9c', robe: '#6c7b6a', trim: '#d9d2c0', hair: '#d4d2ca', hairStyle: 'sage', beard: true, feature: 'kind' },
     jinguang: { skin: '#e3c8ab', robe: '#b98d3b', trim: '#f0d488', hair: '#2b2520', hairStyle: 'cap', beard: false, feature: 'proud' },
     yanshi: { skin: '#f0ddca', robe: '#5b3556', trim: '#d6b56d', hair: '#1b1718', hairStyle: 'lady', beard: false, feature: 'lady' },
+dongxuaner: { skin: '#f2d6c4', robe: '#a24b78', trim: '#e8c27a', hair: '#241720', hairStyle: 'lady', beard: false, feature: 'lady' },
+yanruyan: { skin: '#edd0b8', robe: '#9b352e', trim: '#d8b46a', hair: '#1e1818', hairStyle: 'lady', beard: false, feature: 'lady' },
+wangchan: { skin: '#e9d4cb', robe: '#3b1d33', trim: '#b84a52', hair: '#161217', hairStyle: 'tuft', beard: false, feature: 'evil' },
+mocaihuan: { skin: '#edd5bf', robe: '#6b7d74', trim: '#c7c2ad', hair: '#252120', hairStyle: 'lady', beard: false, feature: 'lady' },
+xuanle: { skin: '#d6b18e', robe: '#4d5f49', trim: '#bfa365', hair: '#1f1c19', hairStyle: 'cap', beard: false, feature: 'young' },
     ouyang: { skin: '#c6bfb2', robe: '#2b2d36', trim: '#706b80', hair: '#161518', hairStyle: 'sage', beard: false, feature: 'evil' }
   };
 

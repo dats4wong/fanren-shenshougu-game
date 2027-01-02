@@ -590,7 +590,7 @@
   function s1TabBarHtml(type, active) {
     const tabs = type === 'taiNan'
       ? [['market', '坊市灵石摊位'], ['tea', '溪畔茶肆交游'], ['fair', '升仙大会门路']]
-      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林'], ['blood', '血色禁地'], ['tianxing', '天星宗与秘店'], ['estate', '灵眼之泉洞府']];
+      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林'], ['blood', '血色禁地'], ['tianxing', '天星宗与秘店'], ['estate', '灵眼之泉洞府'], ['yanling', '燕翎堡夺宝'], ['s4war', '血祭与灵矿']];
     return `<div class="cult-dtab-bar" style="margin-bottom:8px;"><div class="cult-dtabs" style="flex-wrap:wrap;gap:4px 10px;">${tabs.map(t => `<button class="dtab ${active === t[0] ? 'active' : ''}" data-fact="s1Tab" data-dt="${type}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
   }
 
@@ -753,6 +753,7 @@
     if (tab === 'wild' || tab === 'overview') CT.S1.syncLuState(S);
     if (tab === 'blood' && CT.S2) CT.S2.syncTrial(S);
     if ((tab === 'tianxing' || tab === 'estate') && CT.S3) CT.S3.sync(S);
+    if ((tab === 'yanling' || tab === 's4war') && CT.S4) CT.S4.sync(S);
     const c = CT.ensureCanonWorld(S);
     const isSect = p.sectId === 'huangfeng';
     const here = p.location === 'huangfeng';
@@ -924,6 +925,8 @@
     }
     if (tab === 'tianxing') return s3TianxingHeadHtml(S) + s1TabBarHtml('sectLife', 'tianxing') + `<div class="s1-body">${s3TianxingTabHtml(S)}</div>`;
     if (tab === 'estate') return s3EstateHeadHtml(S) + s1TabBarHtml('sectLife', 'estate') + `<div class="s1-body">${s3EstateTabHtml(S)}</div>`;
+    if (tab === 'yanling') return s4YanlingHeadHtml(S) + s1TabBarHtml('sectLife', 'yanling') + `<div class="s1-body">${s4YanlingTabHtml(S)}</div>`;
+    if (tab === 's4war') return s4WarHeadHtml(S) + s1TabBarHtml('sectLife', 's4war') + `<div class="s1-body">${s4WarTabHtml(S)}</div>`;
     if (tab === 'overview' || !tab) body += s3OverviewStripHtml(S);
     return warn + head + s1TabBarHtml('sectLife', tab || 'overview') + `<div class="s1-body">${body}</div>`;
   }
@@ -2153,6 +2156,7 @@
     if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
     if (fact && fact.indexOf('s2') === 0) { handleS2Fact(S, fact, el, ctx); return; }
     if (fact && fact.indexOf('s3') === 0) { handleS3Fact(S, fact, el, ctx); return; }
+    if (fact && fact.indexOf('s4') === 0) { handleS4Fact(S, fact, el, ctx); return; }
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
@@ -3371,6 +3375,336 @@
     if (ctx.refresh) ctx.refresh();
   }
 
+  // ==================== S4-A「燕家堡与血祭之变」页签（v0.10.0，复用 sectLife 底部抽屉与原生卡片样式）====================
+  function s4YanlingHeadHtml(S) {
+    const p = me(S), E = esc, S4 = FRX.Engine.CanonTrack.S4;
+    const s4 = S4.ensure(S);
+    const here = p.location === 'yanling';
+    const sub = here ? '你正身处燕翎堡 · 可亲身赴会、交游或前往客院' : '你人不在燕翎堡 · 此处为行藏图册与远方传闻（买卖与交游须亲至）';
+    return `<div class="card" style="margin-bottom:12px;padding:12px 14px;background:${s4.bloodSacrifice ? '#fbeeea' : '#f5efe2'};border:1px solid ${s4.bloodSacrifice ? '#d9a399' : '#d5c7a7'};">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
+        <b style="color:${s4.bloodSacrifice ? '#9c2f24' : '#2f4f4f'};">燕翎堡（燕家堡） · ${s4.bloodSacrifice ? '血案之后' : '夺宝大会与秘境之约'}</b>
+        <span style="font-size:12.5px;color:#5d5344;">年份：${E(SrefDate(S.day))}</span>
+      </div>
+      <div style="margin-top:5px;font-size:12.5px;color:#5a5145;line-height:1.7;">${sub}<br/>囊中灵石：<b style="color:#8b5a1b;">${Number(p.spiritStone || 0).toFixed(1)}</b> 块 · 白银 ${Number(p.silver || 0).toFixed(1)} 两 · 境界 ${E(Laws().realmLabel(p))}</div>
+    </div>`;
+  }
+  function SrefDate(dayNum) { return FRX.Engine.State.formatDay(Number(dayNum)); }
+
+  function s4WarHeadHtml(S) {
+    const p = me(S), E = esc, S4 = FRX.Engine.CanonTrack.S4;
+    const s4 = S4.ensure(S);
+    const topTxt = s4.bloodSacrifice
+      ? `血祭爆发日：${E(FRX.Engine.State.formatDay(s4.bloodDay || S.day))} · 七派赴会修士死伤约 ${s4.sectCasualties} 人 · 魔道已撕破脸`
+      : `秘境正会与暗涌锚点：${E(FRX.Engine.State.formatDay(FRX.Engine.CanonTrack.S4.T_E036))} 前后（越历${FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S4.T_E036)}年）`;
+    return `<div class="card" style="margin-bottom:12px;padding:12px 14px;background:${s4.bloodSacrifice ? '#fbece8' : '#f5efe2'};border:1px solid ${s4.bloodSacrifice ? '#d4958a' : '#d5c7a7'};">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
+        <b style="color:${s4.bloodSacrifice ? '#a3291d' : '#4b3d2b'};">${s4.bloodSacrifice ? '燕家倒戈 · 秘境血祭已起' : '燕家秘境与西脉灵矿 · 山雨欲来'}</b>
+        <span style="font-size:12.5px;">年份：${E(SrefDate(S.day))}</span>
+      </div>
+      <div style="margin-top:6px;font-size:12.5px;line-height:1.7;color:#4d443a;">${topTxt}<br/>世界大势（倒戈与血祭）自走不改；你自身际遇、能否脱险与四宝归属则看你的准备与抉择。</div>
+    </div>`;
+  }
+
+  function s4YanlingTabHtml(S) {
+    const p = me(S), E = esc, S4 = FRX.Engine.CanonTrack.S4;
+    const s4 = S4.ensure(S);
+    const here = p.location === 'yanling';
+    let html = '';
+
+    // 1. 出行与位置引导
+    if (!here) {
+      html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="font-size:14px;">赴燕翎堡的路</b>
+        <div style="font-size:12.5px;color:#5c5448;margin-top:4px;line-height:1.7;">燕翎堡位于越国腹地燕家领地，与黄枫谷、天星宗坊市、太南谷均有商道与御器航路相通。</div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;"><button class="btn-sm zhu" data-fact="s4GoTravelYan">摊开舆图前往燕翎堡 ›</button></div>
+      </div>`;
+    } else if (!s4.bloodSacrifice) {
+      html += `<div class="card" style="padding:10px 13px;margin-bottom:10px;border:1px solid #d8ceb5;background:#fcfaf3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;">
+          <span>身居燕翎堡，盛会安全期（距血祭变局尚有一段时日）——若察觉不妙可随时抽身。</span>
+          <button class="btn-sm" data-fact="s4EarlyLeave">提前收拾行囊离堡避祸</button>
+        </div>
+      </div>`;
+    }
+
+    // 2. 同行与开筵卡
+    const compLabel = { aloof: '敬而远之 · 独守本心', polite: '礼数周全 · 不远不近', warm: '投缘同行 · 言谈甚欢' }[s4.companionMode] || '尚未定下同行相处之道';
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;background:#fffdf7;">
+      <b style="font-size:14.5px;color:#3d3325;">一、路途同行与师门撮合</b>
+      <p style="margin:6px 0 0;font-size:12.8px;line-height:1.75;color:#554d42;">李化元受掩月宗红拂之意，派你与红拂门下女修董萱儿同行赴会，言语间似有撮合双修之意。旁人梦寐以求的机缘，在你眼里却未必是福气。</p>
+      <div style="margin-top:6px;font-size:12.5px;color:#6d4b2a;">当前同行分寸：<b>${E(compLabel)}</b>${s4.dongMet ? ' · 董萱儿亲厚 ' + s4.dongAffinity : ''}</div>
+      ${!s4.bloodSacrifice ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn-sm ${!s4.companionMode ? 'zhu' : ''}" data-fact="s4CompMode" data-mode="aloof" ${s4.companionMode ? 'disabled' : ''}>敬而远之（原著韩立态度）</button>
+        <button class="btn-sm" data-fact="s4CompMode" data-mode="polite" ${s4.companionMode ? 'disabled' : ''}>礼数周全应付</button>
+        <button class="btn-sm" data-fact="s4CompMode" data-mode="warm" ${s4.companionMode ? 'disabled' : ''}>投缘结交·听她提醒</button>
+      </div>
+      ${S.day < S4.T_E035 ? `<div style="margin-top:10px;font-size:12.5px;color:#5c5142;">大会正会约于 <b>${E(SrefDate(S4.T_E035))}</b>（越历${S4.windowInfo(S).yearFair}年）开筵，你可在堡内静修等待。</div>
+      <div style="margin-top:6px;"><button class="btn-sm" data-fact="s4WaitFair" ${here ? '' : 'disabled'}>闭门吐纳静候开筵 ›</button></div>` : `<div style="margin-top:8px;font-size:12.5px;color:#2f5d50;">✓ 正处燕家夺宝大会会期窗口（至 ${E(SrefDate(S4.T_E035_CLOSE))} 落幕）</div>`}` : '<div style="margin-top:8px;font-size:12.5px;color:#9c2f24;">燕家盛会已随血案成灰。</div>'}
+    </div>`;
+
+    // 3. 夺宝比试与战时坊市
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;background:#fffdf7;">
+      <b style="font-size:14.5px;color:#3d3325;">二、燕家夺宝演武坪与坊市</b>
+      <div style="margin-top:6px;font-size:12.8px;color:#554d42;line-height:1.75;">
+        ${s4.duelDone ? (s4.duelWon
+          ? '✓ 你已在主擂击败 <b>' + E(s4.duelOpponent) + '</b> 夺魁，彩金与符箓已收入囊中。'
+          : '你已同 <b>' + E(s4.duelOpponent) + '</b> 交手并惜败一招，领了安慰彩头，见好收手亦是分寸。')
+        : '夺宝大会各派与家族子弟以武会友、争夺灵石法器彩头。上主擂限较技一场，点到为止不伤性命。'}
+        ${s4.yanRuyanMet ? '<br/>燕氏天之骄女 <b>燕如嫣</b> 已与你照过面（好感 ' + s4.yanRuyanFavor + '）。' : ''}
+      </div>
+      ${!s4.duelDone && !s4.bloodSacrifice ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="btn-sm zhu" data-fact="s4FairDuel" data-mode="cousin" ${here ? '' : 'disabled'}>挑战燕家堂兄（难度稍逊）</button>
+        <button class="btn-sm" data-fact="s4FairDuel" data-mode="yanruyan" ${here ? '' : 'disabled'}>请益燕如嫣（筑基中期劲敌）</button>
+      </div>` : ''}
+      ${!s4.bloodSacrifice ? `<div class="sec-title" style="margin:12px 0 6px;">会期坊市货架（灵石计价 · 存货有限）</div>` + [
+        ['talisman_yufeng', '御风符', 5, '逃命突围贴腿提速的首选'],
+        ['talisman_dingshen', '定神符', 8, '守住灵台心神，破迷魂摄心邪术'],
+        ['puppet_beast', '机关傀儡兽', 22, '灵石驱动护主，受分神御傀上限约束'],
+        ['mat_tiejing', '铁精', 3.5, '修补傀儡机关兽的常备灵材'],
+        ['talisman_huodan', '火弹符', 4, '攻伐防身两相宜的低阶灵符']
+      ].map(row => {
+        const st = s4.fairStock[row[0]] || 0;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 0;border-top:1px dashed #e3dac6;font-size:12.8px;">
+          <div style="flex:1;min-width:170px;"><b>${row[1]}</b> <span style="color:#8b5a1b;">${row[2]} 灵石</span><div style="font-size:11.8px;color:#766c5d;margin-top:2px;">${row[3]} · 摊存 ${st}</div></div>
+          <button class="btn-sm" data-fact="s4BuyYan" data-id="${row[0]}" ${st > 0 && here ? '' : 'disabled'}>买 1 件</button>
+        </div>`;
+      }).join('') : ''}
+    </div>`;
+
+    // 4. 墨彩环重逢卡（未相认前绝不显示真名）
+    const m = S.people.npc_mocaihuan;
+    const mShownName = s4.mchStage >= 3 ? '墨彩环' : '布衣少妇';
+    let mchInner = '';
+    if (s4.mchStage === 0) {
+      mchInner = `<div style="font-size:12.8px;color:#554d42;line-height:1.75;">堡中驿馆后巷近日聚了不少避居的外乡人，茶摊边似乎有一位打扮略显别扭的年轻妇人，被几个燕家旁支子弟盯上了。</div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="s4MchNotice" ${here ? '' : 'disabled'}>去客院后巷茶摊看看 ›</button></div>`;
+    } else if (s4.mchStage === 1) {
+      mchInner = `<div style="font-size:12.8px;color:#4b4339;line-height:1.8;">后巷茶摊边坐着一位荆钗布裙的<b>少妇</b>（${mShownName}），正护着一位咳喘的老妇人。两名燕家炼气修士在旁言语轻佻、步步紧逼。<br/>
+        <span style="color:#6d4b2a;">你以神识细细探查：她身上<strong>毫无半分灵力波动</strong>，分明是个无灵根的凡人；但那身气度绝非寻常村妇，一缕若有似无的熟悉香气让你心头微震……</span></div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="s4MchDrive" ${here ? '' : 'disabled'}>出面赶走那两个纠缠的燕家修士</button></div>`;
+    } else if (s4.mchStage === 2) {
+      mchInner = `<div style="font-size:12.8px;color:#4b4339;line-height:1.8;">那两个燕家修士已被你吓退。布衣少妇扶着母亲向你道谢，抬眸看你的一瞬，眼底掠过一丝惊疑与希冀交织的复杂神色。她袖中的手悄悄攥紧了帕子，像是在极力克制某种期待。</div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="s4MchConfirm" ${here ? '' : 'disabled'}>提起嘉元城墨府与一缕萦香旧事试探</button></div>`;
+    } else if (s4.mchStage === 3) {
+      mchInner = `<div style="padding:10px 12px;background:#f7f1e3;border-left:3px solid #8b5a2b;border-radius:4px;margin-bottom:8px;">
+        <b style="font-size:14px;color:#5b3524;">故人重逢 · 墨彩环（墨居仁之女）</b>
+        <div style="font-size:12.8px;color:#4a4036;margin-top:6px;line-height:1.8;">客院木门半掩，她低低道出自己十年避居的辛酸，忽然抬眼望着你，用极轻极轻的声音问出了那句话：</div>
+        <div style="margin-top:8px;font-size:14.5px;font-family:serif;color:#8b2d20;font-weight:bold;">「你说，没有灵根，就真的无法成为修仙者吗？」</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <button class="btn-sm zhu" style="text-align:left;padding:8px 11px;" data-fact="s4MchAnswer" data-mode="shelter">不哄她也不冷落她：如实说仙凡天堑，再赠一份盘缠银两</button>
+        <button class="btn-sm" style="text-align:left;padding:8px 11px;" data-fact="s4MchAnswer" data-mode="honest">温言宽慰：凡人一世守住牵挂，未必输给山中神仙</button>
+        <button class="btn-sm" style="text-align:left;padding:8px 11px;" data-fact="s4MchAnswer" data-mode="silent">沉默良久不答（有些真话不答便是答了）</button>
+      </div>`;
+    } else {
+      const fateTxt = { shelter: '你给了她真诚的回答与一份盘缠银两，她带着对凡人寿数的清醒释然与你道别。', honest: '你的温言开解让她放下了强撑的骄傲，带着暖意与你互道珍重。', silent: '你用沉默作答，她看懂了，笑着送你出了院门。' }[s4.mchQuestionAnswer] || '你们叙过旧后道别。';
+      mchInner = `<div style="font-size:12.8px;color:#4b4339;line-height:1.8;">✓ <b>墨彩环</b>（仍为无灵根凡人，根骨从未改变）与你相认叙旧后已道别。<br/>${E(fateTxt)}<br/>
+        <span style="color:#6b5d4b;">${s4.mchSafeAway ? '燕家血案一起，她机警地随商队携母迁往越京官道方向避祸，已平安脱离燕翎堡险地（此线索与越京后缘相扣）。' : '她仍带着母亲暂居堡内，若逢变局自会设法避祸。'}</span></div>`;
+    }
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d8c6a6;background:#fffdf7;">
+      <b style="font-size:14.5px;color:#4f2f24;">三、客院故人 · 无名香囊之约（重逢暗线）</b>
+      <div style="margin-top:6px;">${mchInner}</div>
+    </div>`;
+
+    // 5. 周边人物去向速览
+    const dTxt = s4.dongTaken ? '燕家血祭中受迷魂媚术与魔门势力波及，被带往合欢宗方向（去向已记入世界传闻）' : '与你在燕翎堡一带活动，尚不知秘境将起的祸端';
+    html += `<div class="card" style="padding:11px 13px;margin-bottom:8px;border:1px solid #ddd3be;background:#faf6ec;font-size:12.5px;line-height:1.8;color:#584f43;">
+      <b>同行者与世家动向</b><br/>· 董萱儿：${E(dTxt)}<br/>· 燕家堡局势：${s4.bloodSacrifice ? '燕家老祖倒戈鬼灵门，血祭屠戮七派弟子，世家根基已随血案动摇。' : '燕家老祖一脉表面好客周全，秘境深处阵法符文偶有不易察觉的暗沉。'}
+    </div>`;
+    return html;
+  }
+
+  function s4WarTabHtml(S) {
+    const p = me(S), E = esc, S4 = FRX.Engine.CanonTrack.S4;
+    const s4 = S4.ensure(S);
+    const here = p.location === 'yanling';
+    const yfCnt = SrefCount(p, 'talisman_yufeng');
+    let html = '';
+
+    // 1. 血祭秘境：个人生死与突围
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid ${s4.bloodSacrifice && !s4.playerBloodDone ? '#c95342' : '#d5c7a7'};background:${s4.bloodSacrifice && !s4.playerBloodDone ? '#fff4f0' : '#fffdf7'};">
+      <b style="font-size:14.5px;color:#6e241b;">一、燕家秘境：生死突围</b>`;
+    if (!s4.bloodSacrifice) {
+      html += `<p style="margin:6px 0 0;font-size:12.8px;line-height:1.8;color:#52493e;">燕家秘境开禁在即，各派弟子满怀夺宝之念鱼贯而入。然而「秘境深处有古怪」的直觉若在你心头闪过，进与不进、进多深，全由你自己拿捏。</p>
+        <div style="margin-top:6px;font-size:12.5px;color:#7a3b2b;">当前个人状态：${s4.playerInSecret ? '<b style="color:#a3291d;">你已深入秘境腹地，正在搜寻灵药遗刻</b>' : (s4.playerBloodDone ? '你已离开秘境是非圈' : '你尚未深入秘境核心')}</div>
+        <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+          ${!s4.playerInSecret && !s4.playerBloodDone ? `<button class="btn-sm zhu" data-fact="s4EnterSecret" ${here ? '' : 'disabled'}>持帖进入秘境深处探查</button>` : ''}
+          ${!s4.playerBloodDone ? `<button class="btn-sm" data-fact="s4EarlyLeave" ${here ? '' : 'disabled'}>不入秘境/立即离堡南下避祸</button>` : ''}
+        </div>`;
+    } else if (s4.playerBloodDone) {
+      const modeTxt = {
+        early_leave: '提前离堡避祸', aftermath_avoid: '血案后远走避祸', talisman_escape: '借御风符巧破迷阵脱身', instinct_escape: '凭迷魂识破与地脉掩护脱身',
+        force_plot_fled: '硬撼王蝉、逼其血遁后扬长而去', fled_battle: '斗法中觅隙遁走脱困', wounded_escape: '重伤险死还生逃出包围', sheltered_leave: '置身外围未入核心、从容撤离'
+      }[s4.playerBloodMode] || '已从血祭中脱身';
+      html += `<p style="margin:6px 0 0;font-size:12.8px;line-height:1.8;color:#4b4339;">✓ 你已从那场血祭大劫中走出（方式：<b>${E(modeTxt)}</b>）。</p>
+        <div style="margin-top:6px;font-size:12.8px;color:#7a2b1d;">鬼灵门少主王蝉对你的态度：${s4.wangchanGrudgePlayer ? '<b>不死不休的死仇（你已正面伤过或突围得罪了他）</b>' : '暂无直接照面恩怨（王蝉正忙着追杀其余猎物）'}<br/>王蝉生死：${S.people.npc_wangchan && S.people.npc_wangchan.dead ? '已亡（若为本界特殊因果）' : '在世（重伤亦靠替身血遁保住命根，魔道新锐祸害未除）'}</div>`;
+    } else {
+      // 血祭已起，玩家尚未了结算
+      if (!s4.playerInSecret) {
+        html += `<div style="margin-top:8px;font-size:13px;color:#8b2d1f;line-height:1.8;"><b>你眼下躲在燕翎堡城外山坳，未陷秘境包围圈！</b><br/>血案已成定局，最稳妥的选择是趁早离开是非之地；若你想折返秘境边缘查探亲人朋友下落，也可自择——但王蝉的视线绝不会温柔。</div>
+          <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="btn-sm zhu" data-fact="s4BloodClever" data-use-t="0">趁乱南下，彻底离开燕家是非圈</button>
+            <button class="btn-sm" data-fact="s4EnterSecret" ${here ? '' : 'disabled'}>冒险折返秘境边缘查探</button>
+          </div>`;
+      } else {
+        html += `<div style="margin-top:8px;padding:8px 10px;background:#f9dcd4;border-radius:4px;font-size:13px;color:#7c1d13;line-height:1.75;"><b>【正陷血灵大阵杀局】</b>四周全是鬼灵门厉鬼与血雾，王蝉的血灵大法正一寸寸压缩你的生路！（你囊中有御风符 <b>${yfCnt}</b> 张）</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:9px;">
+            <button class="btn-sm zhu" style="text-align:left;padding:8px 11px;" data-fact="s4BloodClever" data-use-t="1">掐碎 1 张御风符 + 迷魂识先机突围（成功率最高，耗符）</button>
+            <button class="btn-sm" style="text-align:left;padding:8px 11px;" data-fact="s4BloodClever" data-use-t="0">不耗御风符：纯凭神识识破迷阵与地形硬闯生门（赌判断）</button>
+            <button class="btn-sm" style="text-align:left;padding:8px 11px;" data-fact="s4BloodFight" ${p.realm === '凡人' ? 'disabled' : ''}>正面迎战王蝉，斗法中重创他逼其血遁（进斗法舞台，可随时尝试遁走）</button>
+          </div>
+          <div style="margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:#5d5042;">
+            随行出战傀儡数：
+            ${[0, 1, 2, 3].map(n => `<button class="btn-sm" style="padding:3px 10px;min-width:44px;${(s4.mineBattlePuppets || 0) === n ? 'border-color:#a63a2b;color:#a63a2b;font-weight:bold;' : ''}" data-fact="s4MinePuppets" data-n="${n}">${n}</button>`).join('')}
+            <span>（上限受大衍决与神识约束）</span>
+          </div>`;
+      }
+    }
+    html += `</div>`;
+
+    // 2. 灵矿守卫征调（E-037）
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;background:#fffdf7;">
+      <b style="font-size:14.5px;color:#3d3325;">二、灵矿守卫征调与傀儡守阵</b>`;
+    if (!s4.bloodSacrifice) {
+      html += `<div style="margin-top:6px;font-size:12.8px;color:#5d5448;line-height:1.8;">西脉灵矿是越国七派重要的灵石来源。眼下世道看似太平，矿务旗亭只收正常矿役；待燕家血祭魔道撕破脸，七派紧急征调令就会下到燕翎堡（约 ${E(SrefDate(S4.T_E036))} 后）。</div>`;
+    } else if (s4.mineCollapsed) {
+      html += `<div style="margin-top:8px;font-size:12.8px;color:#8b2d1f;line-height:1.8;"><b>灵矿阵地已全面崩盘失守！</b>（${E(SrefDate(s4.mineCollapsedDay || S.day))}）外围矿道已落入魔道之手，残兵各自逃散。但兵荒马乱之下，矿脉最深处那座不为今人所知的古修士遗迹也露出了门户……</div>`;
+    } else if (!s4.mineEnlisted) {
+      html += `<div style="margin-top:6px;font-size:12.8px;color:#52493e;line-height:1.8;">魔道大军攻打灵矿，宣乐执事正在矿务旗亭征调修士充实防线。此去凶险，但战功灵石丰厚，且守至阵地变局之际，地下古遗迹的机缘也只在那一刻开启。</div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="s4MineEnlist" ${here ? '' : 'disabled'}>前往矿务旗亭应征守矿 ›</button></div>`;
+    } else {
+      const maxP = S4.maxMinePuppets(S, p);
+      html += `<div style="margin-top:6px;font-size:12.8px;color:#4e453b;line-height:1.8;">已编入守备队（宣乐麾下） · 已守住波次：<b>${s4.mineWaves} / 2</b> · 矿道阵旗加固度：<b>${s4.mineFortify}</b><br/>提示：守住两波后外围防线仍会被魔道大军压垮崩盘（区域战线大势），但能多耗敌、多拿军功灵石并抢在众人前头退入古遗迹！</div>
+        <div style="margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:#5d5042;">
+          出战傀儡数：
+          ${[0, 1, 2, 3].map(n => `<button class="btn-sm" style="padding:3px 10px;min-width:44px;${(s4.mineBattlePuppets || 0) === n ? 'border-color:#a63a2b;color:#a63a2b;font-weight:bold;' : ''}" data-fact="s4MinePuppets" data-n="${n}" ${n <= maxP ? '' : 'disabled'}>${n}</button>`).join('')}
+          <span>（分神上限 ${maxP} 具）</span>
+        </div>
+        <div style="margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn-sm zhu" data-fact="s4MineFight" ${here ? '' : 'disabled'}>点齐傀儡出战迎击第 ${s4.mineWaves + 1} 波 ›</button>
+          <button class="btn-sm" data-fact="s4MineFortify" ${here && (p.spiritStone || 0) >= 8 ? '' : 'disabled'}>花 8 灵石加固阵旗</button>
+          <button class="btn-sm" data-fact="s4MineDive" ${here ? '' : 'disabled'}>大势不妙，退入矿脉深处</button>
+        </div>`;
+      if (s4.lastMineReport) html += `<div style="margin-top:8px;padding:7px 10px;background:#f2efe6;border-radius:4px;font-size:12px;color:#4d463a;line-height:1.65;">${E(s4.lastMineReport)}</div>`;
+    }
+    html += `</div>`;
+
+    // 3. 矿下古遗迹与四件 L1 实物守恒明账
+    const cntT = S4.relicCount(S, 'token_dayan_shift'), cntP = S4.relicCount(S, 'pearl_wuse'), cntE = S4.relicCount(S, 'egg_blood_spider');
+    const leftSlots = (s4.relicPile || []).length;
+    html += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #cbb890;background:#fffdf7;">
+      <b style="font-size:14.5px;color:#4d3518;">三、矿底古修士遗迹：上古遗藏与古传送阵</b>
+      <div style="margin-top:8px;font-size:12.6px;line-height:1.95;color:#463d32;">
+        · <b>大挪移令</b>：世间存世 <b style="color:#a63a2b;">${cntT}</b> / 1 枚（上古跨域传送定位信物）<br/>
+        · <b>五色小圆珠</b>：世间存世 <b style="color:#a63a2b;">${cntP}</b> / 1 组（洗灵根百年慢功奇物，非一粒改命）<br/>
+        · <b>血玉蜘蛛卵</b>：世间存世 <b style="color:#a63a2b;">${cntE}</b> / 2 枚（<b>血玉蜘蛛，绝非噬金虫！</b>温养孵化需灵石与丹药）<br/>
+        · <b>古传送阵</b>：${s4.ruins.discovered ? '<b style="color:#2f5d50;">方位已勘明</b>（固定实体遗迹，在地脉石室上根本带不走，须图纸灵料修复后方可启用）' : '尚沉眠于矿脉深处，方位未明'}<br/>
+        <span style="font-size:11.8px;color:#776a56;">古物各有其主，得失在天：这几件遗宝世上只有这一份，落进谁的口袋就是谁的造化，被人取走绝不会凭空再冒出一件。你若先一步取走那枚古令，后来人寻到石龛时便只能扑空。</span>
+      </div>`;
+    if (s4.mineCollapsed) {
+      html += `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #d8cbb0;">
+        <div style="font-size:12.5px;color:#5c4a33;">矿底石龛中尚未出土的古物份数：<b>${leftSlots}</b> 组（每探索一次寻获一组，耗 3 天；石龛拿空后仍可前去勘录古传送阵坐标）。</div>
+        <div style="margin-top:8px;"><button class="btn-sm zhu" data-fact="s4ExploreRuins" ${here ? '' : 'disabled'}>${leftSlots > 0 ? '提灯潜入矿底古遗迹搜寻石龛 ›' : '重赴古传送阵石室复核坐标 ›'}</button></div>`;
+      if (s4.ruins.discovered) {
+        html += `<div style="margin-top:8px;padding:7px 10px;background:#f4f1e8;border-left:3px solid #7a6b47;font-size:12.3px;color:#4d463a;line-height:1.7;">古传送阵位置手记：${E(s4.ruins.coordText)}。实体完好度：${s4.ruins.intact ? '主体结构尚存、部分阵纹残损' : '残破'}。后续需真图纸、真灵料与巨额灵石方能修复（属后续半年之约与跨域卷宗，不在本段完结）。</div>`;
+      }
+      html += `</div>`;
+    } else {
+      html += `<div style="margin-top:8px;font-size:12px;color:#857860;">开启条件：灵矿阵地崩盘之后方可深入。可应征守矿后参战、退入矿道深处，或待世界大势推进至阵地失守时再来。</div>`;
+    }
+    html += `</div>`;
+
+    // 4. 随身灵矿奇物温养
+    const hasEggs = (p.inv || []).some((it, i) => it.id === 'egg_blood_spider' && (it.count == null ? 1 : it.count) > 0);
+    const hasPearl = SrefCount(p, 'pearl_wuse') > 0;
+    const hasToken = SrefCount(p, 'token_dayan_shift') > 0;
+    if (hasEggs || hasPearl || hasToken) {
+      html += `<div class="card" style="padding:12px 14px;margin-bottom:8px;border:1px solid #cbb890;background:#faf5e8;">
+        <b style="font-size:14px;color:#4d3518;">随身珍藏温养与参研</b>`;
+      if (hasToken) html += `<div style="margin-top:6px;font-size:12.5px;color:#5b3a1c;">◈ 你身上带着世间仅此一枚的 <b>大挪移令</b>（上古传送定位信物，雷火难毁）。</div>`;
+      if (hasEggs) {
+        p.inv.forEach((it, i) => {
+          if (it.id !== 'egg_blood_spider' || (it.count == null ? 1 : it.count) <= 0) return;
+          const d = it.incubateDays || 0;
+          html += `<div style="margin-top:8px;font-size:12.6px;color:#4d3d2d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>血玉蜘蛛卵温养：<b>${d} / 30</b> 天 ${d >= 30 ? '（灵性圆满，静待破壳契机）' : ''}</span>
+            <button class="btn-sm" data-fact="s4IncubateEgg" data-idx="${i}" ${d < 30 ? '' : 'disabled'}>温养十日（耗 2 灵石 + 1 养精丹）</button>
+          </div>`;
+        });
+      }
+      if (hasPearl) html += `<div style="margin-top:8px;font-size:12.6px;color:#4d3d2d;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <span>五色小圆珠洗根慢功：已温养 <b>${p.rootWashProgress || 0}</b> 次（灵根永远真实，不瞬间改命）</span>
+        <button class="btn-sm" data-fact="s4SoakPearl">温养参研五日 ›</button>
+      </div>`;
+      html += `</div>`;
+    }
+    return html;
+  }
+
+  function SrefCount(p, id) { return FRX.Engine.State.countItem(p, id); }
+
+  function finishS4Result(S, r, ctx, reopenTab) {
+    if (!r) return;
+    const S4 = FRX.Engine.CanonTrack.S4;
+    if (r.combat) {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      if (ctx.refresh) ctx.refresh();
+      return;
+    }
+    if (r.ok && r.days > 0) {
+      Clock().advanceDays(S, r.days, r.cultEnvQi ? { mode: 'cultivate', envQi: r.cultEnvQi, autoPill: false } : {});
+      if (S4 && S4.sync) S4.sync(S);
+      if (ctx.toast) ctx.toast(r.msg || '已办妥。');
+      if (ctx.afterAdvance) ctx.afterAdvance();
+    } else if (ctx.toast) {
+      ctx.toast(r.msg || '眼下办不成此事。');
+    }
+    if (reopenTab && ctx.openDrawer) ctx.openDrawer('sectLife', { tab: reopenTab });
+    else if (ctx.refreshDrawer) ctx.refreshDrawer();
+    if (ctx.refresh) ctx.refresh();
+  }
+
+  function handleS4Fact(S, fact, el, ctx) {
+    const S4 = FRX.Engine.CanonTrack.S4;
+    if (!S4) return;
+    const ds = (el && el.dataset) || {};
+    if (fact === 's4GoTravelYan') {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      goMapNode(ctx, 'yanling');
+      if (ctx.toast) ctx.toast('已在山河舆图上为你选定「燕翎堡」，点选即可择御器乘风或陆路前往。');
+      if (ctx.refresh) ctx.refresh();
+      return;
+    }
+    let r = null, tab = 'yanling';
+    switch (fact) {
+      case 's4CompMode': r = S4.travelYan(S, ds.mode || 'aloof'); tab = 'yanling'; break;
+      case 's4FairDuel': r = S4.fairDuel(S, ds.mode || 'cousin'); tab = 'yanling'; break;
+      case 's4BuyYan': r = S4.buyYan(S, ds.id || '', 1); tab = 'yanling'; break;
+      case 's4MchNotice': r = S4.mchNotice(S); tab = 'yanling'; break;
+      case 's4MchDrive': r = S4.mchDriveAway(S); tab = 'yanling'; break;
+      case 's4MchConfirm': r = S4.mchConfirm(S); tab = 'yanling'; break;
+      case 's4MchAnswer': r = S4.mchAnswer(S, ds.mode || 'honest'); tab = 'yanling'; break;
+      case 's4WaitFair': r = S4.waitForFair(S); tab = 'yanling'; break;
+      case 's4EarlyLeave': r = S4.earlyLeaveYan(S); tab = 's4war'; break;
+      case 's4EnterSecret': r = S4.enterYanSecret(S); tab = 's4war'; break;
+      case 's4BloodClever': r = S4.bloodEscapeClever(S, ds.useT === '1'); tab = 's4war'; break;
+      case 's4BloodFight': r = S4.bloodFightWangchan(S); tab = 's4war'; break;
+      case 's4MinePuppets': r = S4.mineSetPuppets(S, Number(ds.n || 0)); tab = ds.back || 's4war'; break;
+      case 's4MineEnlist': r = S4.mineEnlist(S); tab = 's4war'; break;
+      case 's4MineFortify': r = S4.mineFortify(S); tab = 's4war'; break;
+      case 's4MineFight': r = S4.mineFight(S); tab = 's4war'; break;
+      case 's4MineDive': r = S4.mineAbandonAndDive(S); tab = 's4war'; break;
+      case 's4ExploreRuins': r = S4.exploreRuins(S); tab = 's4war'; break;
+      case 's4IncubateEgg': r = S4.incubateEgg(S, Number(ds.idx)); tab = 's4war'; break;
+      case 's4SoakPearl': r = S4.soakWusePearl(S); tab = 's4war'; break;
+      default:
+        if (ctx.toast) ctx.toast('此处规矩眼下尚未立好。');
+        return;
+    }
+    finishS4Result(S, r, ctx, tab);
+  }
+
   function handleS3Fact(S, fact, el, ctx) {
     const S3 = FRX.Engine.CanonTrack.S3;
     if (!S3) return;
@@ -3444,4 +3778,6 @@
   FRX.UIScene.goMapNode = goMapNode;
   FRX.UIScene.s3TianxingTabHtml = s3TianxingTabHtml;
   FRX.UIScene.s3EstateTabHtml = s3EstateTabHtml;
+  FRX.UIScene.s4YanlingTabHtml = s4YanlingTabHtml;
+  FRX.UIScene.s4WarTabHtml = s4WarTabHtml;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

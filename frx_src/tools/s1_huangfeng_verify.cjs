@@ -103,7 +103,7 @@ function clearStage(S) { S.stage = null; }
 // ==================== A. 地理、舆图行程与凡人飞行铁则 ====================
 ok(!!FRX.Data.Nodes.taiNan && !!FRX.Data.Nodes.huangfeng, 'A1 舆图存在太南谷与黄枫谷两新节点');
 ok(FRX.Data.Nodes.taiNan.x > 0 && FRX.Data.Nodes.taiNan.x < 1000 && FRX.Data.Nodes.huangfeng.x < 1000, 'A2 新节点坐标在舆图 viewBox 内');
-ok(Object.keys(FRX.Data.Nodes).length === 8, 'A3 地图节点总数精确为 8（原 5 + S1 新 2 + S3 天星宗 1）');
+ok(Object.keys(FRX.Data.Nodes).length === 9, 'A3 地图节点总数精确为 9（原 5 + S1 新 2 + S3 天星宗 1 + S4 燕翎堡 1）');
 
 const origFormulas = [['shenshou', 'qingniu'], ['qingniu', 'caimen'], ['caimen', 'jiayuan'], ['jiayuan', 'wuli']];
 for (const [from, to] of origFormulas) {
@@ -132,7 +132,7 @@ G.S = Su; G.ascendSummary = false; G.tab = 'map'; G.selectedNode = 'huangfeng'; 
 T.refresh();
 const appHtml = els.get('app').innerHTML;
 ok(appHtml.indexOf('御器乘风') >= 0, 'A10 长途路线舆图界面真实渲染出「御器乘风」选项');
-ok(/id="versionTag"[^>]*>v0\.9\.(1[1-9]|[2-9][0-9])<\/span>/.test(appHtml), 'A11 版本号标签不低于 S1 发布的 v0.9.11（随主线版本推进）');
+ok(/id="versionTag"[^>]*>v0\.(?:9\.(?:1[1-9]|[2-9][0-9])|(?:1[0-9]|[2-9][0-9])\.[0-9]+)<\/span>/.test(appHtml), 'A11 版本号标签不低于 S1 发布的 v0.9.11（含 v0.10.x 主线推进）');
 
 // ==================== B. 太南小会坊市、破布与茶肆两面人心 ====================
 const Sb = newGame(1001, 'four', 'taiNan'), pb = pOf(Sb);
