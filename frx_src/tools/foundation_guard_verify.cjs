@@ -607,4 +607,194 @@ check('UI: 三层修炼面板显示当日药力提示，藏宝阁抽屉墓碑提
   assert(stashHtml.indexOf('生前记有生平账 60 条') >= 0, '展开内容须展示冷账摘要');
 });
 
-console.log('\nfoundation_guard_verify 全部通过：' + passed + ' 组断言全绿。');
+check('__leave_stage 委托原生离场结算：搜尸/押金/墨宽限按原生规则收口，斗法与夺舍拒绝裸跳车', () => {
+  // 1. jade_heal 已付押金未完成温养：原生离场须结算毁约（押金扣下、dealLoan 结清），旧版裸抹舞台会让 dealLoan 永远挂账
+  const S1 = newW(351);
+  S1.world.yan = { dealLoan: true, loanDeposit: 150, loanPaidOff: false };
+  S1.stage = { type: 'jade_heal', paid: true, done: false, dayStep: 1, log: [] };
+  const r1 = St.choose(S1, '__leave_stage');
+  assert.strictEqual(r1.ok, true);
+  assert.strictEqual(S1.stage, null);
+  assert(S1.world.yan.loanPaidOff === true && S1.world.yan.dealLoan === false, 'jade_heal 离场须走原生押金结算，不得残留 dealLoan 挂账');
+
+  // 2. mo_worm step>1：原生 leave 会写墨大夫宽限冷却 moWormDeferUntil，旧版裸抹舞台导致墨大夫次日无冷却再上门
+  const S2 = newW(352);
+  S2.people.npc_mo.dead = false;
+  St.MoClash.enterMoWorm(S2);
+  S2.stage.step = 1;
+  const r2 = St.choose(S2, '__leave_stage');
+  assert.strictEqual(r2.ok, true);
+  assert.strictEqual(S2.stage, null);
+  assert(typeof S2.world.moWormDeferUntil === 'number' && S2.world.moWormDeferUntil > S2.day, 'mo_worm 离场须设置原生 moWormDeferUntil 宽限日');
+
+  // 3. mo_antidote step=0：原生 leave_defer 在虫丸死线 <=18 天时拒绝离场，__leave_stage 不得绕过该拦截
+  const S3 = newW(353), p3 = Sref.me(S3);
+  p3.chongwan = { deadlineDay: S3.day + 10, antidoteTaken: false }; S3.world.moStage = 'chongwan_taken';
+  St.MoClash.enterMoAntidote(S3);
+  const r3 = St.choose(S3, '__leave_stage');
+  assert.strictEqual(r3.ok, false, '虫丸死线临近时墨大夫不准走，__leave_stage 不得硬跳');
+  assert(S3.stage && S3.stage.type === 'mo_antidote');
+
+  // 4. combat 与 soulwar 拒绝零代价裸清场
+  const S4 = newW(354);
+  S4.people.npc_ouyang.dead = false;
+  St.Combat.startCombat(S4, 'npc_ouyang', { title: '斗法测试', intent: 'kill', blocked: false, safeNode: 'jiayuan', intro: '试' });
+  const r4 = St.choose(S4, '__leave_stage');
+  assert.strictEqual(r4.ok, false);
+  assert(S4.stage && S4.stage.type === 'combat', '斗法中 __leave_stage 不得直接抹掉战斗舞台');
+  const S5 = newW(355);
+  S5.people.npc_mo.dead = false; Sref.me(S5).layer = 4;
+  const sw = St.MoClash.enterSoulWar(S5, '测试夺舍');
+  if (!S5.stage) S5.stage = { type: 'soulwar', arena: { round: 1, log: [] }, log: [] };
+  assert(S5.stage && S5.stage.type === 'soulwar', '前置：已建立识海夺舍舞台（未走空舞台分支）');
+  const r5 = St.choose(S5, '__leave_stage');
+  assert.strictEqual(r5.ok, false);
+  assert(S5.stage && S5.stage.type === 'soulwar', '识海夺舍中 __leave_stage 不得一键无代价逃脱');
+
+  // 5. 未知舞台兜底离开按钮保留原行为
+  const S6 = newW(356);
+  S6.stage = { type: 'legacy_unknown', log: [] };
+  const r6 = St.choose(S6, '__leave_stage');
+  assert.strictEqual(r6.ok, true);
+  assert.strictEqual(S6.stage, null);
+});
+
+check('shopTill 死账本不再写入且旧档字段经 hydrateState 清除；art.js 无重复函数声明', () => {
+  const S = newW(361);
+  S.world.shopTill = { general: { revenue: 1234 }, pharmacy_qingniu: { revenue: 9 } };
+  Sref.hydrateState(S);
+  assert.strictEqual(S.world.shopTill, undefined, 'hydrateState 须清除旧档 shopTill');
+  Clock.advanceDays(S, 32, {});
+  assert.strictEqual(S.world.shopTill, undefined, '月度推进后 shopTill 不得复活');
+  const intentSrc = fs.readFileSync(path.join(SRC, 'engine/intent.js'), 'utf8');
+  assert(intentSrc.indexOf('ensureShopTill') === -1 && intentSrc.indexOf('shopTill') === -1, 'intent.js 不得再残留 shopTill 影子账本代码');
+  const artSrc = fs.readFileSync(path.join(SRC, 'ui/art.js'), 'utf8');
+  ['propMiniImgHtml', 'bottleIconHtml', 'ficSealHtml'].forEach(fn => {
+    const cnt = artSrc.split('function ' + fn + '(').length - 1;
+    assert.strictEqual(cnt, 1, 'art.js 的 ' + fn + ' 只应声明 1 次（实测 ' + cnt + '）');
+  });
+});
+
+function makeFakeIDB() {
+  const tables = new Map([['saves', new Map()]]);
+  let upgraded = false;
+  const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+  const db = {
+    objectStoreNames: { contains: n => tables.has(n) },
+    createObjectStore(n) { if (!tables.has(n)) tables.set(n, new Map()); },
+    close() {},
+    transaction(n) {
+      if (!tables.has(n)) tables.set(n, new Map());
+      const table = tables.get(n);
+      const tx = { error: null, oncomplete: null, onerror: null, onabort: null };
+      let pending = 0, scheduled = false;
+      const done = () => { pending--; if (pending === 0 && !scheduled) { scheduled = true; Promise.resolve().then(() => { if (tx.oncomplete) tx.oncomplete(); }); } };
+      tx.objectStore = () => ({
+        put(val, key) { pending++; const req = {}; Promise.resolve().then(() => { table.set(key, clone(val)); req.result = key; if (req.onsuccess) req.onsuccess(); done(); }); return req; },
+        get(key) { pending++; const req = {}; Promise.resolve().then(() => { const r = clone(table.get(key)); req.result = r; if (req.onsuccess) req.onsuccess(); done(); }); return req; },
+        delete(key) { pending++; const req = {}; Promise.resolve().then(() => { table.delete(key); if (req.onsuccess) req.onsuccess(); done(); }); return req; }
+      });
+      return tx;
+    }
+  };
+  return {
+    _tables: tables,
+    open() {
+      const req = {};
+      Promise.resolve().then(() => {
+        req.result = db;
+        if (!upgraded) { upgraded = true; if (req.onupgradeneeded) req.onupgradeneeded(); }
+        if (req.onsuccess) req.onsuccess();
+      });
+      return req;
+    }
+  };
+}
+
+function loadSaveInVM(fakeIDB, lsMock) {
+  const sandbox = { localStorage: lsMock, indexedDB: fakeIDB, FRX: { Engine: { State: FRX.Engine.State } }, JSON, Date, Promise, Object, Array, Number, String, Math, isFinite, console, setTimeout, clearTimeout };
+  sandbox.globalThis = sandbox; sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(SRC, 'engine/save.js'), 'utf8'), sandbox);
+  return sandbox.FRX.Engine.Save;
+}
+
+(async () => {
+  await (async function checkAsync(name, fn) {
+    await fn();
+    passed++;
+    console.log('  PASS', name);
+  })('Save IndexedDB 溢出兜底：超配额自动落 IDB、同步缓存读/异步读/刷新冷启动读回全一致，localStorage 完全写不进占位也能找回', async () => {
+    const fakeIDB = makeFakeIDB();
+    const lsMap = new Map();
+    let quotaLimit = 0;
+    const lsMock = {
+      getItem: k => (lsMap.has(k) ? lsMap.get(k) : null),
+      setItem: (k, v) => { if (String(v).length > quotaLimit) throw new Error('QuotaExceededError'); lsMap.set(k, String(v)); },
+      removeItem: k => lsMap.delete(k)
+    };
+    const Sa = newW(371); Sa.day = 321;
+    quotaLimit = JSON.stringify({ meta: {}, data: Sa }).length + 1000; // 阈值设在真实小档体积之上 1KB
+    const Save1 = loadSaveInVM(fakeIDB, lsMock);
+    const ra = Save1.save(Sa, 1);
+    assert.strictEqual(ra.ok, true);
+    assert(!ra.usedIDB, '小存档仍优先走 localStorage 快通道');
+    // 槽 2 大存档超配额触发溢出到 IndexedDB
+    const Sb = newW(372); Sb.day = 1234; Sb.bigBlob = '凡'.repeat(Math.ceil(quotaLimit));
+    const rb = Save1.save(Sb, 2);
+    assert.strictEqual(rb.ok, true, '配额不足时应自动走 IndexedDB 大容量通道而不是直接报错');
+    assert.strictEqual(rb.usedIDB, true);
+    const lsSlot2 = JSON.parse(lsMock.getItem(Save1.KEYS[1]));
+    assert.strictEqual(lsSlot2.__idb, 1, 'localStorage 中只留 __idb 轻量索引');
+    assert(lsMock.getItem(Save1.KEYS[1]).length < 1000, 'localStorage 索引占位应小于 1KB');
+    const slotList = Save1.listSlots();
+    assert(!slotList[1].empty && slotList[1].day === 1234, 'listSlots 立即看到新溢出槽位元数据');
+    const lrSync = Save1.load(2);
+    assert(lrSync.ok === true && lrSync.S.day === 1234, '刚写完后同步 load 命中热缓存');
+    await Save1.flush();
+
+    // 模拟刷新页面（全新 VM 加载 save.js，共享同一个 IndexedDB 与 localStorage）
+    const Save2 = loadSaveInVM(fakeIDB, lsMock);
+    assert.strictEqual(await Save2.init(), true, '启动 init() 预热成功');
+    const slotsAfterReload = Save2.listSlots();
+    assert(!slotsAfterReload[0].empty && slotsAfterReload[0].day === 321 && !slotsAfterReload[1].empty && slotsAfterReload[1].day === 1234, '刷新后 listSlots 同时列出 localStorage 普通档与 IDB 溢出档');
+    const lrAfterReload = Save2.load(2);
+    assert(lrAfterReload.ok === true && lrAfterReload.S.bigBlob.length === Sb.bigBlob.length, '刷新预热后同步 load 直接读回大存档');
+
+    // 极端场景：localStorage 彻底写不进（连占位也抛错，且 removeItem 清空后仍为 null）+ 不调 init() 直接 loadAsync
+    quotaLimit = 0;
+    const Sc = newW(373); Sc.day = 999; Sc.bigBlob = '魔'.repeat(6000);
+    const rc = Save1.save(Sc, 3);
+    assert.strictEqual(rc.ok, true);
+    await Save1.flush();
+    const Save3 = loadSaveInVM(fakeIDB, lsMock);
+    const asyncCold = await Save3.loadAsync(3);
+    assert(asyncCold.ok === true && asyncCold.S.day === 999, '未预热且占位缺失时 loadAsync 直接从 IDB 读回最新大档');
+    const slot3SyncFromLs = await Save2.loadAsync(1);
+    assert(slot3SyncFromLs.ok === true && slot3SyncFromLs.S.day === 321, '普通 localStorage 档经 loadAsync 同样可读回');
+
+    // 删除槽 2 同时清掉 IDB 记录
+    quotaLimit = 1e9;
+    Save2.clear(2);
+    await Save2.flush();
+    const afterClear = await loadSaveInVM(fakeIDB, lsMock).loadAsync(2);
+    assert.strictEqual(afterClear.ok, false, '删除槽位后 IDB 副本不得再被 loadAsync 复活');
+  });
+
+  await (async function checkAsync(name, fn) {
+    await fn();
+    passed++;
+    console.log('  PASS', name);
+  })('CDP 测试基建：14 个验证脚本共用 cdp_helper 且 getFreePort 并发分配互不重复', async () => {
+    const { getFreePort, CDP } = require('./cdp_helper.cjs');
+    assert(typeof CDP === 'function' && CDP.prototype.mouseClickAt && CDP.prototype.shot && CDP.prototype.eval);
+    const ports = await Promise.all(Array.from({ length: 20 }, () => getFreePort()));
+    assert.strictEqual(new Set(ports).size, 20, '并发申请的 20 个空闲端口必须两两不同');
+    const toolsDir = path.join(SRC, 'tools');
+    const cdps = fs.readdirSync(toolsDir).filter(f => f !== 'cdp_helper.cjs' && f !== 'foundation_guard_verify.cjs' && f.endsWith('.cjs')).filter(f => fs.readFileSync(path.join(toolsDir, f), 'utf8').includes("require('./cdp_helper.cjs')"));
+    assert.strictEqual(cdps.length, 14, '14 个 Edge 验证脚本应统一 require cdp_helper');
+  });
+
+  console.log('\nfoundation_guard_verify 全部通过：' + passed + ' 组断言全绿。');
+})().catch(e => { console.error('foundation_guard_verify 异步断言失败:', e && e.stack || e); process.exit(1); });
+

@@ -357,6 +357,7 @@
     if (S.world.intentSeq == null) S.world.intentSeq = 1;
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
     if (S.lifeIndex !== undefined) delete S.lifeIndex; // 清理旧版只写不读的冗余 lifeIndex 数组
+    if (S.world && S.world.shopTill !== undefined) delete S.world.shopTill; // 清理旧版无读者自维护的商号流水影子账
     if (!Array.isArray(S.graves)) S.graves = [];
     if (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.ensureCanonWorld) FRX.Engine.CanonTrack.ensureCanonWorld(S);
     return S;

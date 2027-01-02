@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>凡人修仙传 v0.9.8 · 神手谷生死局 —— 山河岁月卷</title>
+<title>凡人修仙传 v0.9.9 · 神手谷生死局 —— 山河岁月卷</title>
 <style>
 /* 《凡人修仙传》山河岁月卷 · v0.7 神手谷生死局 —— 水墨宣纸 · 朱砂批注 · 黛青远山 */
 :root {
@@ -4180,6 +4180,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     if (S.world.intentSeq == null) S.world.intentSeq = 1;
     if (!S.world.marketMonthly || typeof S.world.marketMonthly !== 'object') S.world.marketMonthly = {};
     if (S.lifeIndex !== undefined) delete S.lifeIndex; // 清理旧版只写不读的冗余 lifeIndex 数组
+    if (S.world && S.world.shopTill !== undefined) delete S.world.shopTill; // 清理旧版无读者自维护的商号流水影子账
     if (!Array.isArray(S.graves)) S.graves = [];
     if (FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.ensureCanonWorld) FRX.Engine.CanonTrack.ensureCanonWorld(S);
     return S;
@@ -6177,11 +6178,6 @@ button:active:not(:disabled) { filter: brightness(0.96); }
 
   function monthIndex(S) { return Math.floor((S.day || 0) / 30); }
 
-  function ensureShopTill(S) {
-    S.world.shopTill = S.world.shopTill || { pharmacy_qingniu: { revenue: 0, spent: 0 }, general: { revenue: 0, spent: 0 } };
-    return S.world.shopTill;
-  }
-
   function startTravel(S, p, toNode, intent, note) {
     if (!INTENT_DEFAULTS.travelEnabled || p.travel || p.dead || p.location === toNode) return false;
     const fp = FRX.Data.findPath ? FRX.Data.findPath(p.location, toNode) : { walkDays: 4 };
@@ -6330,12 +6326,11 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         applyFail(S, p, it, '囊中羞涩凑不够抓药银钱（需 ' + price + ' 两）');
         return true;
       }
-      // 成交：厉飞雨扣钱，孙药师在青牛镇回春堂且活着则银钱归孙药师（商号钱柜同步记流水）
+      // 成交：厉飞雨扣钱，孙药师在青牛镇回春堂且活着则银钱归孙药师
       p.silver = +(p.silver - price).toFixed(2);
       it.spent = +(it.spent + price).toFixed(2);
       const sun = S.people.npc_sun;
       if (sun && !sun.dead) sun.silver = +(sun.silver + price).toFixed(2);
-      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + price).toFixed(2);
       S.flags.lifeiLastPainDay = S.day; // 与玩家配止痛药散共用同一药效时间戳！
       p.chouSui.pain = Math.max(5, (p.chouSui.pain || 40) - 45);
       p.chouSui.unrelievedMonths = Math.max(0, (p.chouSui.unrelievedMonths || 0) - 2);
@@ -6353,7 +6348,6 @@ button:active:not(:disabled) { filter: brightness(0.96); }
       p.silver = +(p.silver - unit).toFixed(2);
       it.spent = +(it.spent + unit).toFixed(2);
       Ss.addItem(p, 'pill_yangjing', 1);
-      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + unit).toFixed(2);
       // 若非战斗重伤纯为备丹，买下后收存；若已伤重则直接服
       if (p.hp < p.maxHp * 0.8 && Ss.countItem(p, 'pill_yangjing') > 0) { FRX.Engine.Laws.takePill(S, p, 'pill_yangjing'); }
       Sref().addLifeLedger(S, p, { tag: '购置丹药', text: p.name + '按囊中预算花了 ' + unit.toFixed(1) + ' 两银子购入一粒养精丹备伤。', mirror: false });
@@ -6362,14 +6356,13 @@ button:active:not(:disabled) { filter: brightness(0.96); }
     }
 
     if (it.type === 'trade_herb') {
-      // 孙药师在青牛镇本地补货：预算内拨一笔药款入药材库存账（p.stockHerbs 为实物药材包），钱进商号流水
+      // 孙药师在青牛镇本地补货：预算内拨一笔药款购入药材包（p.stockHerbs 为实物药材包）
       const price = 6.0;
       const budget = Math.min(it.budgetCap, +(p.silver * INTENT_DEFAULTS.hoardNetRatio).toFixed(2));
       if (budget < price || p.silver < price) { applyFail(S, p, it, '手头周转银钱不够进药材包'); return true; }
       p.silver = +(p.silver - price).toFixed(2);
       p.stockHerbs = +((p.stockHerbs || 0) + 12).toFixed(1); // 12 斤常用药材实物入库账
       it.spent = +(it.spent + price).toFixed(2);
-      const till = ensureShopTill(S); till.pharmacy_qingniu.revenue = +(till.pharmacy_qingniu.revenue + price).toFixed(2);
       Sref().addLifeLedger(S, p, { tag: '药铺进料', text: '孙药师盘点药柜，从乡下药农手里收了 12 斤常用药材（花去 ' + price.toFixed(1) + ' 两，账面药材余 ' + p.stockHerbs + ' 斤）。', mirror: false });
       endIntent(S, p, it, 'resolved', 'restocked');
       return true;
@@ -6456,10 +6449,6 @@ button:active:not(:disabled) { filter: brightness(0.96); }
   // 月度决策（只在世界 30 天月跨点跑一次）
   function tickMonthly(S) {
     if (!S.people) return;
-    ensureShopTill(S);
-    // 商号营收台账按月滚动防止无限键
-    const till = S.world.shopTill;
-    if (till.general && till.general.revenue > 5000) till.general.revenue = 5000;
 
     for (const uid of EXPERIMENT_POOL) {
       const p = S.people[uid];
@@ -6493,7 +6482,7 @@ button:active:not(:disabled) { filter: brightness(0.96); }
         const inCd = (p.intentCooldowns.seek_painkiller || 0) > S.day;
         if (!dosedRecently && p.chouSui.pain >= INTENT_DEFAULTS.painAttackThreshold && !inCd) {
           // 优先就近去青牛镇回春堂（彩霞山或青牛镇出发）
-          const dest = (p.location === 'qingniu') ? 'qingniu' : 'qingniu';
+          const dest = 'qingniu';
           const netWorth = Math.max(0, p.silver || 0);
           const it = makeIntent(S, p, 'seek_painkiller', {
             targetNode: dest, qty: 1, budgetCap: +(netWorth * INTENT_DEFAULTS.budgetNetRatio).toFixed(2), minCost: 3.5,
@@ -10601,7 +10590,9 @@ hanli: [
 
 
 /* ===== module: engine/save.js ===== */
-/* 三槽独立存档（键名 frx_v07_sgs_save_1/2/3），与所有旧 HTML 完全隔离 */
+/* 三槽独立存档（键名 frx_v07_sgs_save_1/2/3），与所有旧 HTML 完全隔离。
+   常规卷匣同步落 localStorage（单次 stringify，签名不变）；超配额时自动溢出到 IndexedDB 大容量卷匣层，
+   localStorage 仅留轻量索引 { meta, __idb:1 }，并提供异步读档 loadAsync(slot) 与启动预热 init()。 */
 (function (root) {
   'use strict';
   const FRX = root.FRX = root.FRX || {};
@@ -10609,22 +10600,92 @@ hanli: [
 
   const PREFIX = 'frx_v07_sgs_save_';
   const KEYS = [1, 2, 3].map(i => PREFIX + i);
+  const IDB_NAME = 'frx_v07_sgs_idb_v1';
+  const IDB_STORE = 'saves';
 
-  function save(S, slot) {
-    const k = KEYS[(slot || 1) - 1];
-    try {
-      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: S }));
-      return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
-    } catch (e) {
-      return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };
-    }
+  let idbDbP = null;
+  let writeTail = Promise.resolve();
+  let lastWriteOp = Promise.resolve();
+  let initP = null;
+  const idbCache = Object.create(null); // k -> { meta, text } 内存热缓存（写入或预热后放入，同步读立即可用）
+  const idbKnown = Object.create(null); // k -> true 已知该槽有 IDB 记录
+
+  function hasIDB() {
+    return typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.open === 'function';
   }
 
-  function load(slot) {
-    const k = KEYS[(slot || 1) - 1];
+  function openDB() {
+    if (!hasIDB()) return Promise.resolve(null);
+    if (idbDbP) return idbDbP;
+    idbDbP = new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => { try { db.close(); } catch (_) {} };
+          resolve(db);
+        };
+        req.onerror = () => reject(req.error || new Error('indexedDB.open 失败'));
+        req.onblocked = () => {};
+      } catch (e) { reject(e); }
+    }).catch(err => { idbDbP = null; throw err; });
+    return idbDbP;
+  }
+
+  function txExec(mode, fn) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      if (!db) { resolve(undefined); return; }
+      try {
+        const tx = db.transaction(IDB_STORE, mode);
+        const store = tx.objectStore(IDB_STORE);
+        const req = fn(store);
+        let result;
+        if (req) req.onsuccess = () => { result = req.result; };
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error || new Error('IndexedDB 事务失败'));
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB 事务中止'));
+      } catch (e) { reject(e); }
+    }));
+  }
+
+  function enqueueWrite(job) {
+    lastWriteOp = writeTail.then(job);
+    writeTail = lastWriteOp.catch(() => {});
+    return lastWriteOp;
+  }
+
+  function flush() { return lastWriteOp.catch(() => {}); }
+
+  function readLocalObj(k) {
     try {
       const raw = localStorage.getItem(k);
-      if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return { raw, obj: obj && typeof obj === 'object' ? obj : null };
+    } catch (_) { return { raw: null, obj: null, corrupt: true }; }
+  }
+
+  function isFullLocal(rec) { return !!(rec && rec.obj && rec.obj.data); }
+
+  // 决定同步路径应采用的完整序列化文本：本地完整档与 IDB 缓存档按来源优先级与 savedAt 时间戳比较
+  function pickSyncText(k) {
+    const rec = readLocalObj(k);
+    if (isFullLocal(rec)) {
+      const lsSavedAt = (rec.obj.meta && rec.obj.meta.savedAt) || 0;
+      const cached = idbCache[k];
+      if (cached && cached.meta && (cached.meta.savedAt || 0) > lsSavedAt) return cached.text;
+      return rec.raw;
+    }
+    if (idbCache[k]) return idbCache[k].text;
+    return rec && rec.raw && !rec.obj ? rec.raw : null; // 保留非空损坏原文以便返回原有报错文案
+  }
+
+  function parseRecordText(raw) {
+    try {
       const obj = JSON.parse(raw);
       if (!obj || !obj.data) return { ok: false, msg: '卷匣内容格式不对，未读取。' };
       const v = validateState(obj.data);
@@ -10636,19 +10697,110 @@ hanli: [
     }
   }
 
+  function save(S, slot) {
+    const k = KEYS[(slot || 1) - 1];
+    try {
+      const meta = { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) };
+      const fullText = JSON.stringify({ meta, data: S });
+      try {
+        localStorage.setItem(k, fullText);
+        // 普通通道写入成功后，若该槽曾有 IDB 溢出副本则异步清掉，避免旧副本干扰
+        if (idbKnown[k] || idbCache[k]) {
+          idbKnown[k] = false; delete idbCache[k];
+          if (hasIDB()) enqueueWrite(() => txExec('readwrite', st => st.delete(k))).catch(() => {});
+        }
+        return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
+      } catch (lsErr) {
+        if (!hasIDB()) return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + lsErr.message };
+        // 配额溢出：正文写入 IndexedDB，localStorage 只留几百字节的索引占位（写不进占位也不影响内存热缓存与时间戳比较）
+        idbCache[k] = { meta, text: fullText };
+        idbKnown[k] = true;
+        try { localStorage.setItem(k, JSON.stringify({ meta, __idb: 1 })); }
+        catch (_) {
+          try { localStorage.removeItem(k); localStorage.setItem(k, JSON.stringify({ meta, __idb: 1 })); } catch (__) {}
+        }
+        const body = fullText;
+        enqueueWrite(() => txExec('readwrite', st => st.put({ meta, text: body }, k))).catch(() => {});
+        return { ok: true, usedIDB: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣（已启用大容量卷匣存储）。' };
+      }
+    } catch (e) {
+      return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };
+    }
+  }
+
+  function load(slot) {
+    const k = KEYS[(slot || 1) - 1];
+    const text = pickSyncText(k);
+    if (text != null) return parseRecordText(text);
+    if (idbKnown[k]) return { ok: false, needAsync: true, msg: '卷匣正在从深层存储载入，请稍候再试。' };
+    return { ok: false, msg: '这一格卷匣是空的。' };
+  }
+
+  function loadAsync(slot) {
+    const k = KEYS[(slot || 1) - 1];
+    return txExec('readonly', st => st.get(k)).then(rec => {
+      let idbItem = null;
+      if (rec && typeof rec.text === 'string') {
+        idbItem = { meta: rec.meta || {}, text: rec.text };
+        idbCache[k] = idbItem; idbKnown[k] = true;
+      } else if (idbCache[k]) {
+        idbItem = idbCache[k];
+      }
+      const lsRec = readLocalObj(k);
+      const candidates = [];
+      if (isFullLocal(lsRec)) {
+        const m = (lsRec.obj && lsRec.obj.meta) || {};
+        candidates.push({ text: lsRec.raw, savedAt: m.savedAt || 0 });
+      }
+      if (idbItem) candidates.push({ text: idbItem.text, savedAt: (idbItem.meta && idbItem.meta.savedAt) || 0 });
+      if (candidates.length) {
+        candidates.sort((a, b) => b.savedAt - a.savedAt);
+        return parseRecordText(candidates[0].text);
+      }
+      if (lsRec && lsRec.raw) return parseRecordText(lsRec.raw);
+      return { ok: false, msg: '这一格卷匣是空的。' };
+    }).catch(() => load(slot));
+  }
+
   function listSlots() {
     return KEYS.map((k, idx) => {
-      try {
-        const raw = localStorage.getItem(k);
-        if (!raw) return { slot: idx + 1, empty: true };
-        const obj = JSON.parse(raw);
-        return Object.assign({ slot: idx + 1, empty: false }, obj.meta);
-      } catch (e) { return { slot: idx + 1, empty: true }; }
+      const rec = readLocalObj(k);
+      let lsMeta = isFullLocal(rec) ? ((rec.obj && rec.obj.meta) || {}) : null;
+      if (!lsMeta && rec && rec.obj && rec.obj.__idb && rec.obj.meta) lsMeta = rec.obj.meta;
+      const idbMeta = idbCache[k] && idbCache[k].meta;
+      const useIDB = !!idbMeta && (!lsMeta || (idbMeta.savedAt || 0) >= (lsMeta.savedAt || 0));
+      const meta = useIDB ? idbMeta : lsMeta;
+      if (!meta && idbKnown[k]) return { slot: idx + 1, empty: true };
+      return meta ? Object.assign({ slot: idx + 1, empty: false }, meta) : { slot: idx + 1, empty: true };
     });
   }
 
   function clear(slot) {
-    try { localStorage.removeItem(KEYS[(slot || 1) - 1]); return { ok: true }; } catch (e) { return { ok: false }; }
+    const k = KEYS[(slot || 1) - 1];
+    idbKnown[k] = false; delete idbCache[k];
+    if (hasIDB()) enqueueWrite(() => txExec('readwrite', st => st.delete(k))).catch(() => {});
+    try { localStorage.removeItem(k); return { ok: true }; } catch (e) { return { ok: false }; }
+  }
+
+  // 启动预热：把 IndexedDB 里的溢出卷匣读入内存缓存，完成后同步 listSlots/load 即可直接命中
+  function init() {
+    if (initP) return initP;
+    initP = (async () => {
+      if (!hasIDB()) return false;
+      try {
+        for (const k of KEYS) {
+          const rec = await txExec('readonly', st => st.get(k));
+          if (rec && typeof rec.text === 'string') {
+            idbCache[k] = { meta: rec.meta || {}, text: rec.text };
+            idbKnown[k] = true;
+          } else {
+            idbKnown[k] = false;
+          }
+        }
+        return true;
+      } catch (_) { return false; }
+    })();
+    return initP;
   }
 
   // 校验人生数据核心结构，防止坏档导入后读不到主角而崩溃
@@ -10689,7 +10841,7 @@ hanli: [
     return JSON.stringify({ format: 'frx_v07_sgs_save', version: 1, meta: buildMeta(S), data: S }, null, 1);
   }
 
-  FRX.Engine.Save = { save, load, listSlots, clear, validateState, parseSaveText, exportText, buildMeta, KEYS };
+  FRX.Engine.Save = { save, load, loadAsync, listSlots, clear, validateState, parseSaveText, exportText, buildMeta, KEYS, init, flush };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 
@@ -13392,10 +13544,31 @@ hanli: [
     }
   }
 
+  // 非战斗舞台兜底离场（未知舞台 __leave_stage 按钮专用）：委托各舞台原生离场结算，不裸抹舞台绕过搜尸/押金/墨宽限账
+  function leaveStage(S) {
+    const st = S.stage;
+    if (!st) return { ok: true, done: true };
+    switch (st.type) {
+      case 'loot': return Stages.Combat.lootChoose(S, 'loot_done');
+      case 'dialogue': return Stages.LifeNpc.dialogueChoose(S, 'bye');
+      case 'jade_heal': return Stages.WorldStages.jadeHealChoose(S, 'leave');
+      case 'yan_talk': return Stages.WorldStages.yanChoose(S, 'leave');
+      case 'wolf_war': return Stages.WorldStages.wolfChoose(S, 'leave_war');
+      case 'mo_worm': return Stages.MoClash.wormChoose(S, 'leave');
+      case 'mo_antidote': return Stages.MoClash.antidoteChoose(S, st.step > 0 ? 'leave' : 'leave_defer');
+      case 'mo_aftermath': return Stages.MoClash.afterChoose(S, 'leave');
+      case 'combat':
+      case 'soulwar':
+        return { ok: false, msg: '斗法或识海夺舍正在紧要关头，不能凭空抽身离场（请用面板中的撤离或应对选项）。' };
+      default:
+        S.stage = null; return { ok: true, done: true };
+    }
+  }
+
   function choose(S, key) {
     const st = S.stage;
     if (!st) return { ok: false, msg: '当前不在特殊戏台中。' };
-    if (key === '__leave_stage') { S.stage = null; return { ok: true, done: true }; }
+    if (key === '__leave_stage') return leaveStage(S);
 
     let res;
     switch (st.type) {
@@ -13894,25 +14067,6 @@ hanli: [
       return `<span class="prop-thumb is-seal ${cls || ''}"><b>${ch}</b></span>`;
     }
     return `<span class="prop-thumb ${cls || ''}"><img src="${fastSrc(pmap[pk])}" alt="" decoding="async" draggable="false"></span>`;
-  }
-
-  function propMiniImgHtml(pk, cls, alt) {
-    const pmap = FRX.UIArt.PROP_IMGS || {};
-    if (!pk || !pmap[pk]) return '';
-    return `<img class="prop-mini-img ${cls || ''}" src="${fastSrc(pmap[pk])}" alt="${alt || ''}" decoding="async" draggable="false">`;
-  }
-
-  function bottleIconHtml(awake, cls) {
-    const pmap = FRX.UIArt.PROP_IMGS || {};
-    const key = awake ? 'bottle_awake' : 'bottle_plain';
-    if (!pmap[key]) return '';
-    return `<span class="prop-thumb bottle-thumb ${cls || ''}"><img src="${fastSrc(pmap[key])}" alt="小绿瓶" decoding="async" draggable="false"></span>`;
-  }
-
-  function ficSealHtml(key, fallbackCh) {
-    const mini = propMiniImgHtml(key, 'fic-prop-img');
-    if (!mini) return `<span class="fic-seal">${fallbackCh}</span>`;
-    return `<span class="fic-seal fic-seal-img">${mini}</span>`;
   }
 
   function propMiniImgHtml(pk, cls, alt) {
@@ -16896,7 +17050,7 @@ FRX.UIArt.STORY_ILLUS = {
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.8 原著对齐与冷账加固（引魂钟收服曲魂与混战空隙文案归一·四层冲壁当日真服丹才有药力·死者流水冷账归档与墓碑大事展开·lifeIndex 死数组清除）">v0.9.8</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.9 大存档与离场结算加固（超配额自动溢出 IndexedDB 大容量卷匣并支持异步读档·统一离场钩子按舞台原生结算押金/搜尸/墨宽限·清理死账本与死代码·Edge测试共享动态端口CDP底座）">v0.9.9</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -18092,15 +18246,17 @@ FRX.UIArt.STORY_ILLUS = {
       const slot = Number(sa.getAttribute('data-slot') || 1);
       if (act === 'save') { if (G.S) saveQuick(slot); }
       if (act === 'load') {
-        const r = FRX.Engine.Save.load(slot);
-        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
-        else toast(r.msg);
+        FRX.Engine.Save.loadAsync(slot).then(r => {
+          if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
+          else toast(r.msg);
+        });
       }
       if (act === 'delete') { confirmDeleteSlot(slot); }
       if (act === 'export_file') { if (G.S) downloadSaveFile(G.S, '当前'); }
       if (act === 'export_slot') {
-        const r = FRX.Engine.Save.load(slot);
-        if (r.ok) downloadSaveFile(r.S, slot + '号卷匣'); else toast(r.msg);
+        FRX.Engine.Save.loadAsync(slot).then(r => {
+          if (r.ok) downloadSaveFile(r.S, slot + '号卷匣'); else toast(r.msg);
+        });
       }
       if (act === 'export') {
         if (!G.S) return;
@@ -18283,9 +18439,10 @@ FRX.UIArt.STORY_ILLUS = {
     if (cmd === 'import_save_menu') { openSaveImportModal(); return; }
     if (cmd === 'load_slot') {
       const slot = Number(ub.getAttribute('data-slot'));
-      const r = FRX.Engine.Save.load(slot);
-      if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
-      else toast(r.msg);
+      FRX.Engine.Save.loadAsync(slot).then(r => {
+        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
+        else toast(r.msg);
+      });
       return;
     }
     if (cmd === 'back_to_prologue_from_death' || cmd === 'restart_prologue') {
@@ -18519,6 +18676,10 @@ FRX.UIArt.STORY_ILLUS = {
 
   if (typeof document !== 'undefined' && document.getElementById('app')) {
     render();
+    // 启动预热 IndexedDB 溢出卷匣缓存；若预热完成时玩家已打开存档抽屉则轻量刷新列表
+    if (FRX.Engine.Save && FRX.Engine.Save.init) {
+      FRX.Engine.Save.init().then(ok => { if (ok && G.drawer === 'save') refreshDrawer(); }).catch(() => {});
+    }
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 

@@ -492,25 +492,6 @@
     return `<span class="fic-seal fic-seal-img">${mini}</span>`;
   }
 
-  function propMiniImgHtml(pk, cls, alt) {
-    const pmap = FRX.UIArt.PROP_IMGS || {};
-    if (!pk || !pmap[pk]) return '';
-    return `<img class="prop-mini-img ${cls || ''}" src="${fastSrc(pmap[pk])}" alt="${alt || ''}" decoding="async" draggable="false">`;
-  }
-
-  function bottleIconHtml(awake, cls) {
-    const pmap = FRX.UIArt.PROP_IMGS || {};
-    const key = awake ? 'bottle_awake' : 'bottle_plain';
-    if (!pmap[key]) return '';
-    return `<span class="prop-thumb bottle-thumb ${cls || ''}"><img src="${fastSrc(pmap[key])}" alt="小绿瓶" decoding="async" draggable="false"></span>`;
-  }
-
-  function ficSealHtml(key, fallbackCh) {
-    const mini = propMiniImgHtml(key, 'fic-prop-img');
-    if (!mini) return `<span class="fic-seal">${fallbackCh}</span>`;
-    return `<span class="fic-seal fic-seal-img">${mini}</span>`;
-  }
-
   function bottleArtHtml(awake, cls) {
     const pmap = FRX.UIArt.PROP_IMGS || {};
     const key = awake ? 'bottle_awake' : 'bottle_plain';

@@ -23,10 +23,31 @@
     }
   }
 
+  // 非战斗舞台兜底离场（未知舞台 __leave_stage 按钮专用）：委托各舞台原生离场结算，不裸抹舞台绕过搜尸/押金/墨宽限账
+  function leaveStage(S) {
+    const st = S.stage;
+    if (!st) return { ok: true, done: true };
+    switch (st.type) {
+      case 'loot': return Stages.Combat.lootChoose(S, 'loot_done');
+      case 'dialogue': return Stages.LifeNpc.dialogueChoose(S, 'bye');
+      case 'jade_heal': return Stages.WorldStages.jadeHealChoose(S, 'leave');
+      case 'yan_talk': return Stages.WorldStages.yanChoose(S, 'leave');
+      case 'wolf_war': return Stages.WorldStages.wolfChoose(S, 'leave_war');
+      case 'mo_worm': return Stages.MoClash.wormChoose(S, 'leave');
+      case 'mo_antidote': return Stages.MoClash.antidoteChoose(S, st.step > 0 ? 'leave' : 'leave_defer');
+      case 'mo_aftermath': return Stages.MoClash.afterChoose(S, 'leave');
+      case 'combat':
+      case 'soulwar':
+        return { ok: false, msg: '斗法或识海夺舍正在紧要关头，不能凭空抽身离场（请用面板中的撤离或应对选项）。' };
+      default:
+        S.stage = null; return { ok: true, done: true };
+    }
+  }
+
   function choose(S, key) {
     const st = S.stage;
     if (!st) return { ok: false, msg: '当前不在特殊戏台中。' };
-    if (key === '__leave_stage') { S.stage = null; return { ok: true, done: true }; }
+    if (key === '__leave_stage') return leaveStage(S);
 
     let res;
     switch (st.type) {

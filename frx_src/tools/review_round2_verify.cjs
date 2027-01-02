@@ -101,36 +101,9 @@ ok(true, '考据折叠不再截取 canon 首句泄剧透（timelineNodeHtml 折�
 
 // ==================== B. Edge 实机 UI/UX 验收 ====================
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const PORT = 9418;
+let PORT = 0;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-class CDP {
-  constructor(wsUrl) {
-    this.ws = new WebSocket(wsUrl); this.id = 0; this.pending = new Map(); this.exceptions = []; this.consoleErrors = [];
-    this.ready = new Promise((res, rej) => { this.ws.addEventListener('open', res); this.ws.addEventListener('error', rej); });
-    this.ws.addEventListener('message', (ev) => {
-      const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString('utf8'));
-      if (msg.id && this.pending.has(msg.id)) {
-        const { resolve, reject } = this.pending.get(msg.id); this.pending.delete(msg.id);
-        msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
-      } else if (msg.method === 'Runtime.exceptionThrown') this.exceptions.push(msg.params.exceptionDetails.text);
-      else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') this.consoleErrors.push(msg.params.args.map(a => a.value || '').join(' ').slice(0, 200));
-    });
-  }
-  send(method, params = {}) {
-    const id = ++this.id; this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); reject(new Error('timeout ' + method)); } }, 25000);
-    });
-  }
-  async eval(expression) {
-    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error('页面执行异常: ' + (r.exceptionDetails.exception ? r.exceptionDetails.exception.description : JSON.stringify(r.exceptionDetails)));
-    return r.result.value;
-  }
-  async shot(name) { await sleep(240); const r = await this.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(SHOTS, name), Buffer.from(r.data, 'base64')); console.log('  [PNG] ' + name); }
-  close() { try { this.ws.close(); } catch (_) {} }
-}
+const { CDP, getFreePort } = require('./cdp_helper.cjs');
 let bPass = 0;
 function bOk(cond, msg) { if (!cond) throw new Error('实机断言失败: ' + msg); bPass++; console.log('  [PASS] ' + msg); }
 
@@ -138,13 +111,14 @@ async function runBrowserTests() {
   console.log('--- B. Edge 桌面 1440×900 与手机 390×844 实机验收 ---');
   const userDir = fs.mkdtempSync(path.join(os.tmpdir(), '_tmp_r2_'));
   const fileUrl = 'file:///' + HTML.replace(/\\/g, '/').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:');
+  PORT = await getFreePort();
   const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-port=' + PORT, '--user-data-dir=' + userDir, '--window-size=1440,900', 'about:blank'], { stdio: 'ignore' });
   require('./test_hygiene.cjs').registerBrowserCleanup(proc, userDir);
   let cdp = null;
   try {
     let target = null;
     for (let i = 0; i < 40; i++) { await sleep(300); try { const ts = await (await fetch('http://127.0.0.1:' + PORT + '/json')).json(); target = ts && ts.find(t => t.type === 'page'); if (target) break; } catch (_) {} }
-    cdp = new CDP(target.webSocketDebuggerUrl);
+    cdp = new CDP(target.webSocketDebuggerUrl, SHOTS);
     await cdp.ready; await cdp.send('Page.enable'); await cdp.send('Runtime.enable');
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Page.navigate', { url: fileUrl });

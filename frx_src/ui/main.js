@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.8 原著对齐与冷账加固（引魂钟收服曲魂与混战空隙文案归一·四层冲壁当日真服丹才有药力·死者流水冷账归档与墓碑大事展开·lifeIndex 死数组清除）">v0.9.8</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.9 大存档与离场结算加固（超配额自动溢出 IndexedDB 大容量卷匣并支持异步读档·统一离场钩子按舞台原生结算押金/搜尸/墨宽限·清理死账本与死代码·Edge测试共享动态端口CDP底座）">v0.9.9</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -1795,15 +1795,17 @@
       const slot = Number(sa.getAttribute('data-slot') || 1);
       if (act === 'save') { if (G.S) saveQuick(slot); }
       if (act === 'load') {
-        const r = FRX.Engine.Save.load(slot);
-        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
-        else toast(r.msg);
+        FRX.Engine.Save.loadAsync(slot).then(r => {
+          if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; G.ascendSummary = null; closeDrawer(); render(); toast('已读入第 ' + slot + ' 号卷匣。'); } catch (e) { G.S = prevS; closeDrawer(); render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
+          else toast(r.msg);
+        });
       }
       if (act === 'delete') { confirmDeleteSlot(slot); }
       if (act === 'export_file') { if (G.S) downloadSaveFile(G.S, '当前'); }
       if (act === 'export_slot') {
-        const r = FRX.Engine.Save.load(slot);
-        if (r.ok) downloadSaveFile(r.S, slot + '号卷匣'); else toast(r.msg);
+        FRX.Engine.Save.loadAsync(slot).then(r => {
+          if (r.ok) downloadSaveFile(r.S, slot + '号卷匣'); else toast(r.msg);
+        });
       }
       if (act === 'export') {
         if (!G.S) return;
@@ -1986,9 +1988,10 @@
     if (cmd === 'import_save_menu') { openSaveImportModal(); return; }
     if (cmd === 'load_slot') {
       const slot = Number(ub.getAttribute('data-slot'));
-      const r = FRX.Engine.Save.load(slot);
-      if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
-      else toast(r.msg);
+      FRX.Engine.Save.loadAsync(slot).then(r => {
+        if (r.ok) { const prevS = G.S; try { G.S = r.S; G.rebirthIntro = null; render(); } catch (e) { G.S = prevS; render(); toast('该卷匣数据异常，已保留当前进度：' + e.message); } }
+        else toast(r.msg);
+      });
       return;
     }
     if (cmd === 'back_to_prologue_from_death' || cmd === 'restart_prologue') {
@@ -2222,6 +2225,10 @@
 
   if (typeof document !== 'undefined' && document.getElementById('app')) {
     render();
+    // 启动预热 IndexedDB 溢出卷匣缓存；若预热完成时玩家已打开存档抽屉则轻量刷新列表
+    if (FRX.Engine.Save && FRX.Engine.Save.init) {
+      FRX.Engine.Save.init().then(ok => { if (ok && G.drawer === 'save') refreshDrawer(); }).catch(() => {});
+    }
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 

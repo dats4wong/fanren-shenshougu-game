@@ -1,4 +1,6 @@
-/* 三槽独立存档（键名 frx_v07_sgs_save_1/2/3），与所有旧 HTML 完全隔离 */
+/* 三槽独立存档（键名 frx_v07_sgs_save_1/2/3），与所有旧 HTML 完全隔离。
+   常规卷匣同步落 localStorage（单次 stringify，签名不变）；超配额时自动溢出到 IndexedDB 大容量卷匣层，
+   localStorage 仅留轻量索引 { meta, __idb:1 }，并提供异步读档 loadAsync(slot) 与启动预热 init()。 */
 (function (root) {
   'use strict';
   const FRX = root.FRX = root.FRX || {};
@@ -6,22 +8,92 @@
 
   const PREFIX = 'frx_v07_sgs_save_';
   const KEYS = [1, 2, 3].map(i => PREFIX + i);
+  const IDB_NAME = 'frx_v07_sgs_idb_v1';
+  const IDB_STORE = 'saves';
 
-  function save(S, slot) {
-    const k = KEYS[(slot || 1) - 1];
-    try {
-      localStorage.setItem(k, JSON.stringify({ meta: { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) }, data: S }));
-      return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
-    } catch (e) {
-      return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };
-    }
+  let idbDbP = null;
+  let writeTail = Promise.resolve();
+  let lastWriteOp = Promise.resolve();
+  let initP = null;
+  const idbCache = Object.create(null); // k -> { meta, text } 内存热缓存（写入或预热后放入，同步读立即可用）
+  const idbKnown = Object.create(null); // k -> true 已知该槽有 IDB 记录
+
+  function hasIDB() {
+    return typeof indexedDB !== 'undefined' && indexedDB && typeof indexedDB.open === 'function';
   }
 
-  function load(slot) {
-    const k = KEYS[(slot || 1) - 1];
+  function openDB() {
+    if (!hasIDB()) return Promise.resolve(null);
+    if (idbDbP) return idbDbP;
+    idbDbP = new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onversionchange = () => { try { db.close(); } catch (_) {} };
+          resolve(db);
+        };
+        req.onerror = () => reject(req.error || new Error('indexedDB.open 失败'));
+        req.onblocked = () => {};
+      } catch (e) { reject(e); }
+    }).catch(err => { idbDbP = null; throw err; });
+    return idbDbP;
+  }
+
+  function txExec(mode, fn) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+      if (!db) { resolve(undefined); return; }
+      try {
+        const tx = db.transaction(IDB_STORE, mode);
+        const store = tx.objectStore(IDB_STORE);
+        const req = fn(store);
+        let result;
+        if (req) req.onsuccess = () => { result = req.result; };
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error || new Error('IndexedDB 事务失败'));
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB 事务中止'));
+      } catch (e) { reject(e); }
+    }));
+  }
+
+  function enqueueWrite(job) {
+    lastWriteOp = writeTail.then(job);
+    writeTail = lastWriteOp.catch(() => {});
+    return lastWriteOp;
+  }
+
+  function flush() { return lastWriteOp.catch(() => {}); }
+
+  function readLocalObj(k) {
     try {
       const raw = localStorage.getItem(k);
-      if (!raw) return { ok: false, msg: '这一格卷匣是空的。' };
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return { raw, obj: obj && typeof obj === 'object' ? obj : null };
+    } catch (_) { return { raw: null, obj: null, corrupt: true }; }
+  }
+
+  function isFullLocal(rec) { return !!(rec && rec.obj && rec.obj.data); }
+
+  // 决定同步路径应采用的完整序列化文本：本地完整档与 IDB 缓存档按来源优先级与 savedAt 时间戳比较
+  function pickSyncText(k) {
+    const rec = readLocalObj(k);
+    if (isFullLocal(rec)) {
+      const lsSavedAt = (rec.obj.meta && rec.obj.meta.savedAt) || 0;
+      const cached = idbCache[k];
+      if (cached && cached.meta && (cached.meta.savedAt || 0) > lsSavedAt) return cached.text;
+      return rec.raw;
+    }
+    if (idbCache[k]) return idbCache[k].text;
+    return rec && rec.raw && !rec.obj ? rec.raw : null; // 保留非空损坏原文以便返回原有报错文案
+  }
+
+  function parseRecordText(raw) {
+    try {
       const obj = JSON.parse(raw);
       if (!obj || !obj.data) return { ok: false, msg: '卷匣内容格式不对，未读取。' };
       const v = validateState(obj.data);
@@ -33,19 +105,110 @@
     }
   }
 
+  function save(S, slot) {
+    const k = KEYS[(slot || 1) - 1];
+    try {
+      const meta = { savedAt: Date.now(), day: S.day, name: (S.people[S.playerUid] || {}).name, lifeNum: S.lifeNum, age: ((S.day - (S.people[S.playerUid] || { birthDay: 0 }).birthDay) / 365).toFixed(1) };
+      const fullText = JSON.stringify({ meta, data: S });
+      try {
+        localStorage.setItem(k, fullText);
+        // 普通通道写入成功后，若该槽曾有 IDB 溢出副本则异步清掉，避免旧副本干扰
+        if (idbKnown[k] || idbCache[k]) {
+          idbKnown[k] = false; delete idbCache[k];
+          if (hasIDB()) enqueueWrite(() => txExec('readwrite', st => st.delete(k))).catch(() => {});
+        }
+        return { ok: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣。' };
+      } catch (lsErr) {
+        if (!hasIDB()) return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + lsErr.message };
+        // 配额溢出：正文写入 IndexedDB，localStorage 只留几百字节的索引占位（写不进占位也不影响内存热缓存与时间戳比较）
+        idbCache[k] = { meta, text: fullText };
+        idbKnown[k] = true;
+        try { localStorage.setItem(k, JSON.stringify({ meta, __idb: 1 })); }
+        catch (_) {
+          try { localStorage.removeItem(k); localStorage.setItem(k, JSON.stringify({ meta, __idb: 1 })); } catch (__) {}
+        }
+        const body = fullText;
+        enqueueWrite(() => txExec('readwrite', st => st.put({ meta, text: body }, k))).catch(() => {});
+        return { ok: true, usedIDB: true, msg: '已存入第 ' + (slot || 1) + ' 号卷匣（已启用大容量卷匣存储）。' };
+      }
+    } catch (e) {
+      return { ok: false, msg: '存档失败（浏览器本地存储不可用）：' + e.message };
+    }
+  }
+
+  function load(slot) {
+    const k = KEYS[(slot || 1) - 1];
+    const text = pickSyncText(k);
+    if (text != null) return parseRecordText(text);
+    if (idbKnown[k]) return { ok: false, needAsync: true, msg: '卷匣正在从深层存储载入，请稍候再试。' };
+    return { ok: false, msg: '这一格卷匣是空的。' };
+  }
+
+  function loadAsync(slot) {
+    const k = KEYS[(slot || 1) - 1];
+    return txExec('readonly', st => st.get(k)).then(rec => {
+      let idbItem = null;
+      if (rec && typeof rec.text === 'string') {
+        idbItem = { meta: rec.meta || {}, text: rec.text };
+        idbCache[k] = idbItem; idbKnown[k] = true;
+      } else if (idbCache[k]) {
+        idbItem = idbCache[k];
+      }
+      const lsRec = readLocalObj(k);
+      const candidates = [];
+      if (isFullLocal(lsRec)) {
+        const m = (lsRec.obj && lsRec.obj.meta) || {};
+        candidates.push({ text: lsRec.raw, savedAt: m.savedAt || 0 });
+      }
+      if (idbItem) candidates.push({ text: idbItem.text, savedAt: (idbItem.meta && idbItem.meta.savedAt) || 0 });
+      if (candidates.length) {
+        candidates.sort((a, b) => b.savedAt - a.savedAt);
+        return parseRecordText(candidates[0].text);
+      }
+      if (lsRec && lsRec.raw) return parseRecordText(lsRec.raw);
+      return { ok: false, msg: '这一格卷匣是空的。' };
+    }).catch(() => load(slot));
+  }
+
   function listSlots() {
     return KEYS.map((k, idx) => {
-      try {
-        const raw = localStorage.getItem(k);
-        if (!raw) return { slot: idx + 1, empty: true };
-        const obj = JSON.parse(raw);
-        return Object.assign({ slot: idx + 1, empty: false }, obj.meta);
-      } catch (e) { return { slot: idx + 1, empty: true }; }
+      const rec = readLocalObj(k);
+      let lsMeta = isFullLocal(rec) ? ((rec.obj && rec.obj.meta) || {}) : null;
+      if (!lsMeta && rec && rec.obj && rec.obj.__idb && rec.obj.meta) lsMeta = rec.obj.meta;
+      const idbMeta = idbCache[k] && idbCache[k].meta;
+      const useIDB = !!idbMeta && (!lsMeta || (idbMeta.savedAt || 0) >= (lsMeta.savedAt || 0));
+      const meta = useIDB ? idbMeta : lsMeta;
+      if (!meta && idbKnown[k]) return { slot: idx + 1, empty: true };
+      return meta ? Object.assign({ slot: idx + 1, empty: false }, meta) : { slot: idx + 1, empty: true };
     });
   }
 
   function clear(slot) {
-    try { localStorage.removeItem(KEYS[(slot || 1) - 1]); return { ok: true }; } catch (e) { return { ok: false }; }
+    const k = KEYS[(slot || 1) - 1];
+    idbKnown[k] = false; delete idbCache[k];
+    if (hasIDB()) enqueueWrite(() => txExec('readwrite', st => st.delete(k))).catch(() => {});
+    try { localStorage.removeItem(k); return { ok: true }; } catch (e) { return { ok: false }; }
+  }
+
+  // 启动预热：把 IndexedDB 里的溢出卷匣读入内存缓存，完成后同步 listSlots/load 即可直接命中
+  function init() {
+    if (initP) return initP;
+    initP = (async () => {
+      if (!hasIDB()) return false;
+      try {
+        for (const k of KEYS) {
+          const rec = await txExec('readonly', st => st.get(k));
+          if (rec && typeof rec.text === 'string') {
+            idbCache[k] = { meta: rec.meta || {}, text: rec.text };
+            idbKnown[k] = true;
+          } else {
+            idbKnown[k] = false;
+          }
+        }
+        return true;
+      } catch (_) { return false; }
+    })();
+    return initP;
   }
 
   // 校验人生数据核心结构，防止坏档导入后读不到主角而崩溃
@@ -86,5 +249,5 @@
     return JSON.stringify({ format: 'frx_v07_sgs_save', version: 1, meta: buildMeta(S), data: S }, null, 1);
   }
 
-  FRX.Engine.Save = { save, load, listSlots, clear, validateState, parseSaveText, exportText, buildMeta, KEYS };
+  FRX.Engine.Save = { save, load, loadAsync, listSlots, clear, validateState, parseSaveText, exportText, buildMeta, KEYS, init, flush };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

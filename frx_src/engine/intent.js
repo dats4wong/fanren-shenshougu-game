@@ -42,11 +42,6 @@
 
   function monthIndex(S) { return Math.floor((S.day || 0) / 30); }
 
-  function ensureShopTill(S) {
-    S.world.shopTill = S.world.shopTill || { pharmacy_qingniu: { revenue: 0, spent: 0 }, general: { revenue: 0, spent: 0 } };
-    return S.world.shopTill;
-  }
-
   function startTravel(S, p, toNode, intent, note) {
     if (!INTENT_DEFAULTS.travelEnabled || p.travel || p.dead || p.location === toNode) return false;
     const fp = FRX.Data.findPath ? FRX.Data.findPath(p.location, toNode) : { walkDays: 4 };
@@ -195,12 +190,11 @@
         applyFail(S, p, it, '囊中羞涩凑不够抓药银钱（需 ' + price + ' 两）');
         return true;
       }
-      // 成交：厉飞雨扣钱，孙药师在青牛镇回春堂且活着则银钱归孙药师（商号钱柜同步记流水）
+      // 成交：厉飞雨扣钱，孙药师在青牛镇回春堂且活着则银钱归孙药师
       p.silver = +(p.silver - price).toFixed(2);
       it.spent = +(it.spent + price).toFixed(2);
       const sun = S.people.npc_sun;
       if (sun && !sun.dead) sun.silver = +(sun.silver + price).toFixed(2);
-      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + price).toFixed(2);
       S.flags.lifeiLastPainDay = S.day; // 与玩家配止痛药散共用同一药效时间戳！
       p.chouSui.pain = Math.max(5, (p.chouSui.pain || 40) - 45);
       p.chouSui.unrelievedMonths = Math.max(0, (p.chouSui.unrelievedMonths || 0) - 2);
@@ -218,7 +212,6 @@
       p.silver = +(p.silver - unit).toFixed(2);
       it.spent = +(it.spent + unit).toFixed(2);
       Ss.addItem(p, 'pill_yangjing', 1);
-      const till = ensureShopTill(S); till.general.revenue = +(till.general.revenue + unit).toFixed(2);
       // 若非战斗重伤纯为备丹，买下后收存；若已伤重则直接服
       if (p.hp < p.maxHp * 0.8 && Ss.countItem(p, 'pill_yangjing') > 0) { FRX.Engine.Laws.takePill(S, p, 'pill_yangjing'); }
       Sref().addLifeLedger(S, p, { tag: '购置丹药', text: p.name + '按囊中预算花了 ' + unit.toFixed(1) + ' 两银子购入一粒养精丹备伤。', mirror: false });
@@ -227,14 +220,13 @@
     }
 
     if (it.type === 'trade_herb') {
-      // 孙药师在青牛镇本地补货：预算内拨一笔药款入药材库存账（p.stockHerbs 为实物药材包），钱进商号流水
+      // 孙药师在青牛镇本地补货：预算内拨一笔药款购入药材包（p.stockHerbs 为实物药材包）
       const price = 6.0;
       const budget = Math.min(it.budgetCap, +(p.silver * INTENT_DEFAULTS.hoardNetRatio).toFixed(2));
       if (budget < price || p.silver < price) { applyFail(S, p, it, '手头周转银钱不够进药材包'); return true; }
       p.silver = +(p.silver - price).toFixed(2);
       p.stockHerbs = +((p.stockHerbs || 0) + 12).toFixed(1); // 12 斤常用药材实物入库账
       it.spent = +(it.spent + price).toFixed(2);
-      const till = ensureShopTill(S); till.pharmacy_qingniu.revenue = +(till.pharmacy_qingniu.revenue + price).toFixed(2);
       Sref().addLifeLedger(S, p, { tag: '药铺进料', text: '孙药师盘点药柜，从乡下药农手里收了 12 斤常用药材（花去 ' + price.toFixed(1) + ' 两，账面药材余 ' + p.stockHerbs + ' 斤）。', mirror: false });
       endIntent(S, p, it, 'resolved', 'restocked');
       return true;
@@ -321,10 +313,6 @@
   // 月度决策（只在世界 30 天月跨点跑一次）
   function tickMonthly(S) {
     if (!S.people) return;
-    ensureShopTill(S);
-    // 商号营收台账按月滚动防止无限键
-    const till = S.world.shopTill;
-    if (till.general && till.general.revenue > 5000) till.general.revenue = 5000;
 
     for (const uid of EXPERIMENT_POOL) {
       const p = S.people[uid];
@@ -358,7 +346,7 @@
         const inCd = (p.intentCooldowns.seek_painkiller || 0) > S.day;
         if (!dosedRecently && p.chouSui.pain >= INTENT_DEFAULTS.painAttackThreshold && !inCd) {
           // 优先就近去青牛镇回春堂（彩霞山或青牛镇出发）
-          const dest = (p.location === 'qingniu') ? 'qingniu' : 'qingniu';
+          const dest = 'qingniu';
           const netWorth = Math.max(0, p.silver || 0);
           const it = makeIntent(S, p, 'seek_painkiller', {
             targetNode: dest, qty: 1, budgetCap: +(netWorth * INTENT_DEFAULTS.budgetNetRatio).toFixed(2), minCost: 3.5,

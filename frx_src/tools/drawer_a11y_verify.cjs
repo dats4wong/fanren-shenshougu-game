@@ -14,54 +14,7 @@ const EDGE = fs.existsSync('C:\\Program Files (x86)\\Microsoft\\Edge\\Applicatio
   : 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe';
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-class CDP {
-  constructor(wsUrl) {
-    this.ws = new WebSocket(wsUrl);
-    this.id = 0; this.pending = new Map();
-    this.exceptions = []; this.consoleErrors = [];
-    this.ready = new Promise((resolve, reject) => {
-      this.ws.addEventListener('open', resolve);
-      this.ws.addEventListener('error', reject);
-    });
-    this.ws.addEventListener('message', (ev) => {
-      const msg = JSON.parse(typeof ev.data === 'string' ? ev.data : Buffer.from(ev.data).toString('utf8'));
-      if (msg.id && this.pending.has(msg.id)) {
-        const { resolve, reject } = this.pending.get(msg.id);
-        this.pending.delete(msg.id);
-        msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
-      } else if (msg.method === 'Runtime.exceptionThrown') {
-        this.exceptions.push((msg.params.exceptionDetails.exception && msg.params.exceptionDetails.exception.description) || msg.params.exceptionDetails.text);
-      } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
-        this.consoleErrors.push((msg.params.args || []).map(a => a.value || a.description || '').join(' '));
-      }
-    });
-  }
-  send(method, params = {}) {
-    const id = ++this.id;
-    this.ws.send(JSON.stringify({ id, method, params }));
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); reject(new Error('CDP timeout: ' + method)); } }, 30000);
-    });
-  }
-  async eval(expression) {
-    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
-    if (r.exceptionDetails) throw new Error('页面执行异常: ' + (r.exceptionDetails.exception ? r.exceptionDetails.exception.description : JSON.stringify(r.exceptionDetails)));
-    return r.result.value;
-  }
-  async shot(name) {
-    await sleep(320);
-    const r = await this.send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(SHOTS, name), Buffer.from(r.data, 'base64'));
-    console.log('  [PNG] ' + name);
-  }
-  async mouseClickAt(x, y) {
-    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
-    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
-  }
-  close() { try { this.ws.close(); } catch (_) {} }
-}
+const { CDP, getFreePort } = require('./cdp_helper.cjs');
 
 // 浏览器端对比度工具：解析 solid 与 linear-gradient 背景，避免把深底白字误报为低对比
 const CONTRAST_FN = `
@@ -144,7 +97,7 @@ async function runViewport(browserPort, label, width, height, mobile) {
     } catch (_) {}
     await sleep(250);
   }
-  const cdp = new CDP(wsUrl);
+  const cdp = new CDP(wsUrl, SHOTS);
   await cdp.ready;
   try {
     await cdp.send('Runtime.enable');
@@ -255,9 +208,9 @@ async function runViewport(browserPort, label, width, height, mobile) {
 }
 
 (async () => {
-  await runViewport(18241, 'm375x667', 375, 667, true);
-  await runViewport(18242, 'm390x844', 390, 844, true);
-  await runViewport(18243, 'd1440x900', 1440, 900, false);
+  await runViewport(await getFreePort(), 'm375x667', 375, 667, true);
+  await runViewport(await getFreePort(), 'm390x844', 390, 844, true);
+  await runViewport(await getFreePort(), 'd1440x900', 1440, 900, false);
   console.log('\n========== 汇总：PASS ' + passN + ' / FAIL ' + failN + ' ==========');
   process.exit(failN ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
