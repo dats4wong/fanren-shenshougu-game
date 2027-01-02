@@ -1046,17 +1046,17 @@
       return { ok: true, days: 1, msg: '一壶灵芽茶下肚，万小山跟你亲近了不少，偷偷把散修升仙大会的残酷门道和「升仙令莫露白」的忠告讲给你听。' };
     }
     if (kind === 'kusang_teach') {
-      if (s1.kusangLearned) return { ok: true, msg: '苦桑大师笑呵呵合掌：“孩子，制符的规矩贫僧都跟你讲过啦。笔墨调匀、心稳手稳，符灵自成。拿小会买符时记得报贫僧名号，摊主给你便宜些。”' };
+      if (s1.kusangLearned) return { ok: true, msg: '苦桑大师笑呵呵合掌：“孩子，识符辨价的门道贫僧都跟你讲过啦。符纸看品阶、灵砂看浓淡，假符最会仿的就是表面那层灵光。拿小会买符时记得报贫僧名号，摊主给你便宜些。若想学提笔成符，入仙门后去找擅长画符的同门习练不迟。”' };
       const cost = Sref().countItem(p, 'item_jinzhibi') > 0 ? 0 : 1;
-      if ((p.spiritStone || 0) < cost) return { ok: false, msg: '请苦桑大师指点制符需奉 1 块灵石束脩（若随身带着一支金竺笔，大师见你用功心诚可免束脩）。' };
+      if ((p.spiritStone || 0) < cost) return { ok: false, msg: '请苦桑大师指点识符与符道门径需奉 1 块灵石束脩（若随身带着一支金竺笔，大师见你用功心诚可免束脩）。' };
       if (cost > 0) p.spiritStone = +(p.spiritStone - cost).toFixed(2);
       s1.kusangLearned = true;
       p.pharmacology = Math.min(95, (p.pharmacology || 20) + 5);
       Sref().addLifeLedger(S, p, {
         tag: '苦桑授符道',
-        text: '菩露山苦桑大师是个婆婆妈妈的热心肠，见你诚心求教，拉着你在茶肆角落讲了半日低阶符箓门径：符纸品阶、灵砂浓淡、一笔断则灵力散的要害。他还叮嘱如今符箓市场假符多，初阶火弹符市价也就一两块灵石，漫天要价或是把残次品当重符卖的十有八九坑人。（药理心得增长，太南坊市购符享熟客价。）'
+        text: '菩露山苦桑大师是个婆婆妈妈的热心肠，见你诚心求教，拉着你在茶肆角落讲了半日低阶符箓门径：符纸品阶、灵砂浓淡、一笔断则灵力散的要害。他还叮嘱如今符箓市场假符多，初阶火弹符市价也就一两块灵石，漫天要价或是把残次品当重符卖的十有八九坑人。临别大师直言：今日传你的是辨药识符的眼力与符道规矩（药性药理之识随之见长），亲手走笔成符还得日后入仙门找画符好手带着实操。（药理心得增长，太南坊市购符享熟客价。）'
       });
-      return { ok: true, days: 1, msg: (cost ? '你奉上 1 块灵石束脩，' : '你取出金竺笔请大师指点笔法，大师欣然免了束脩，') + '苦桑大师从《制符之道》讲到符纹断笔的忌讳，又提醒你初阶火弹符市价不过一两块灵石、别被奸商拿中阶金刚符的话术唬住。你在小会买符从此享受熟客折让。' };
+      return { ok: true, days: 1, msg: (cost ? '你奉上 1 块灵石束脩，' : '你取出金竺笔请大师指点，大师欣然免了束脩，') + '苦桑大师从识符品阶讲到符纹断笔的忌讳，又提醒你初阶火弹符市价不过一两块灵石、别被奸商拿中阶金刚符的话术唬住——你在小会买符从此享受熟客折让，辨药识符的眼力也更精进了。只是大师并未手把手教你走笔画符：那是入门后另下的苦功（日后入黄枫谷可在执事殿找同门于坤习练制符）。' };
     }
     if (kind === 'steal_scene') {
       if (s1.stealSceneSeen) return { ok: true, msg: '那场偷学他人施法口诀的风波已经过去，人群照旧喝着茶做着买卖。' };
@@ -2190,11 +2190,14 @@
     });
   }
   function s3EnsureYuKun(S) {
-    return s3MakeNpc(S, 'npc_yu_kun', {
+    const yu = s3MakeNpc(S, 'npc_yu_kun', {
       name: '于坤', role: '黄枫谷同门', realm: '筑基', subStage: '中期', rootKey: 'fire', rootLabel: '火灵根',
       age: 44, maxHp: 355, maxMp: 590, spiritSense: 68, spiritStone: 36, location: 'huangfeng', affinity: 20,
       personality: { riskAversion: 48, greed: 28, curiosity: 58, righteousness: 66, pride: 36 }
     });
+    // 幂等兜底：世界预生成或老存档载入的于坤可能没有 rel 字段，叙话前补齐默认关系，避免论道抛错
+    if (!yu.rel || typeof yu.rel !== 'object') yu.rel = { affinity: 20, trust: 30, fear: 0, respect: 20 };
+    return yu;
   }
   function s3EnsureLin(S) {
     const l = s3MakeNpc(S, 'npc_lin_shaozhu', {

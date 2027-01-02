@@ -105,7 +105,7 @@
     },
     {
       age: '后续原著脉络', title: '入七派与血色试炼',
-      canon: '凭升仙令（或升仙大会）拜入越国七派之一后，韩立从低阶外门弟子做起，经营药园炼丹。炼气期可参加五年一届、仅限炼气修士进入的「血色试炼」，入禁地采药换取筑基丹，约在 25 岁冲击筑基。',
+      canon: '凭升仙令（或升仙大会）拜入越国七派之一后，韩立从低阶外门弟子做起，经营药园炼丹。血色禁地古禁往常五年一衰开启五日、仅限炼气修士进入，本届闭禁后七派封门恢复灵气六十年；韩立须在炼气期抓紧这最后一届入禁采药换取筑基丹，约在 25 岁冲击筑基。',
       why: '拜入七派后的宗门名籍、百药园灵田、地肺之火、坊市易宝、谷外风波、血色禁地五天生死试炼、筑基后的灵眼之泉洞府与私田布阵、天星宗秘店残阵与五年之约、千竹教傀儡夺舍局及古书页传承，现已开放亲身体验；更往后的燕家与越京风云留待下一卷展开，世界时钟仍会照常推演各人命运。',
       scope: '本片可玩 · 第二至三卷表层'
     }
@@ -540,6 +540,190 @@
     });
   }
 
+  // 韩立入黄枫谷后的仙门阶段总指引：与细步流同一数据源，按真实进度推进且已完成步锁存不倒退
+  function buildHanSectBundle(S, prep) {
+    const p = me(S);
+    const CT = FRX.Engine.CanonTrack || {};
+    const s1 = CT.S1 && CT.S1.ensureS1 ? CT.S1.ensureS1(S) : {};
+    const s2 = CT.S2 && CT.S2.ensureS2 ? CT.S2.ensureS2(S) : {};
+    const s3 = CT.S3 && CT.S3.ensure ? CT.S3.ensure(S) : {};
+    const s4 = CT.S4 && CT.S4.ensure ? CT.S4.ensure(S) : {};
+    const S2C = CT.S2 || {}, S4C = CT.S4 || {};
+    const tBloodOpen = S2C.T_BLOOD_OPEN || 4005;
+    const tBloodClose = S2C.T_BLOOD_CLOSE || (tBloodOpen + 1800);
+    const tE035 = S4C.T_E035 || Math.round(19 * 365);
+    const tE036 = S4C.T_E036 || (tE035 + 45 * 365);
+    const tE037 = S4C.T_E037 || (tE036 + 60 * 365);
+    const info = (CT.S3 && CT.S3.caveInfo) ? CT.S3.caveInfo(S) : {};
+    const Z = FRX.Engine.State;
+    const cntI = (id) => (Z && Z.countItem ? Z.countItem(p, id) : cnt(p, id));
+    const lawE = FRX.Engine.Laws;
+    const probTxt = (n) => (lawE && lawE.zhujiChanceEstimate ? Math.round(lawE.zhujiChanceEstimate(p, n) * 100) : 0) + '%';
+    const daysToBlood = Math.max(0, Math.round(tBloodOpen - S.day));
+    const daysToBloodTxt = daysToBlood > 45 ? ('距本届开禁还有约 ' + Math.round(daysToBlood / 30) + ' 个月') : (daysToBlood > 0 ? ('距本届开禁只剩约 ' + daysToBlood + ' 天') : '本届开禁窗口已到');
+
+    const latch = S.flags.hanSectStepsDone || (S.flags.hanSectStepsDone = {});
+    const stipendFresh = s1.lastStipendDay != null && s1.lastStipendDay > -99 && (S.day - s1.lastStipendDay < 25);
+    const caveDone = !!(info.opened && info.isMine);
+    const arrayDone = !!(info.arrayPlaced || s3.arrayReturned || cntI('array_wuxing_v2') > 0);
+    const dayanDone = !!(p.dayanJue && p.dayanJue.intro);
+    const zhujiN = cntI('pill_zhuji');
+
+    const steps = [
+      mkStep({
+        id: 'hf1', title: '执事殿认门：领一次本月月例，摸清贡献规矩',
+        where: '仙门生涯 · 执事殿差事与告示 → 领月例 / 宗门轮值',
+        desc: '领本月月例得灵石与贡献，或做一旬轮值差事攒贡献。贡献能折兑灵石、租用岳麓殿地火，关键时候还是血色禁地替补报名的硬通货。仙门第一课先把安身钱粮认下来。',
+        cost: '领月例耗 1 日（30 天一回）；轮值差事耗 3 日得贡献',
+        safeCanon: '原著韩立初入黄枫谷也是被低微月例和杂务拴住手脚，在规矩缝里给自己抠修行资源。',
+        done: stipendFresh || (p.sectMerit || 0) >= 10, act: 'open_sect_life', btn: '打开执事殿领月例'
+      }),
+      mkStep({
+        id: 'hf2', title: '安顿一门修仙生计：灵田、炼丹或宗门差事任选一路',
+        where: '百药园灵田 / 岳麓殿地火 / 执事殿贡献折兑',
+        desc: '不必死磕一条路：领百药园药徒差事照看灵田换灵草与贡献，或用贡献折灵石买灵草去岳麓殿炼丹。把手里的灵石、贡献转成丹药与真元，为冲层攒本钱。',
+        cost: '种田与炼丹按各自面板计时；灵石不够先做宗门轮值', safeCanon: '仙门弟子的资源从来不是白给的，每一分月例与贡献都要算计着花。',
+        done: p.sectDuty === 'baiyao' || p.layer >= 8 || p.realm === '筑基', act: 'open_baiyao', btn: '去百药园看灵田'
+      }),
+      mkStep({
+        id: 'hf3', title: '炼丹冲层与备符：吃透丹力失效线，赶在十层前把丹用足',
+        where: '岳麓殿租地火炼丹 / 于坤指点画符 / 修炼服丹面板',
+        desc: '两条省钱铁律：① 岳麓殿地肺之火成丹率更高；② 黄龙丹、金髓丸连服有耐受递减，炼气第 9 层起药力降到约三成半，第 11 层起彻底失效只留丹渣——所以冲层丹药要用在前 10 层！丹毒超 60 只是药效略打折扣、冲关略降，并不伤经脉。抽空到执事殿于坤处备一批火弹符防身。',
+        cost: '炼丹一炉耗 2 日；于坤指点制符耗 3 灵石、1 日',
+        safeCanon: '韩立四灵根资质平庸，靠的就是把有限丹力精准砸在有效的层数里，绝不盲目蛮干。',
+        done: p.layer >= 10 || p.realm === '筑基', act: 'open_yuelu', btn: '去岳麓殿炼丹'
+      }),
+      mkStep({
+        id: 'hf4', title: '谷外机缘与万宝楼底牌：量力而行，不恋险地',
+        where: '黄枫谷周边归途山林（量力而行）/ 万宝楼易宝',
+        desc: '筑基前在山泽间闯荡容易撞见惹不起的存在：见好就收，摸不透的山林少钻；不如在万宝楼淘一两件关键底牌（天雷子、铁精、保命符箓），把主力时间留给冲炼气十层。',
+        cost: '山路往返与淘宝有真实时日开销；遇强敌宁走勿恋战',
+        safeCanon: '原著里韩立能在历次险局活下来，靠的从来不只是能打，而是懂得什么时候转身就走。',
+        done: !!(s1.e025WatchDone || s1.luKillerUid) || p.layer >= 10 || p.realm === '筑基' || S.day >= tBloodOpen,
+        act: 'open_wanbao', btn: '去万宝楼淘底牌'
+      }),
+      mkStep({
+        id: 'hf5', title: '血色禁地试炼与主药筹划（封门前最后一届 · 只准炼气入）',
+        where: '仙门生涯 →「血色禁地」页签（报名、规则、入禁与清点）',
+        desc: daysToBloodTxt + '。古禁虽五年衰弱五日，但本届五日期满闭禁后，七派将封门恢复灵气六十年——错过本届便一生无缘！门内正额须炼气十层（低于十层可花贡献争替补，但有被人顶替风险）；筑基后永不可入。禁地内采筑基主药，出禁可交差领大功换赐丹，或冒险裹藏私留自炼。' + (zhujiN > 0 ? ('你背包已有筑基丹 ' + zhujiN + ' 粒，可权衡直接冲关还是再囤主药。') : ''),
+        cost: '入禁为五天生死战；服丹冲筑基须看清综合成算',
+        safeCanon: '原著里韩立正是炼气期闯血色禁地九死一生换来主药，才攒下冲击筑基的底气。',
+        canon: '原著考据（约第 167～172 章）：血色禁地古禁往常五年一衰开启五日，本届闭禁后七派封门恢复灵气六十年——对炼气期寿元与境界窗口而言错过本届便等于一生无缘，故必须盯紧本届窗口。',
+        done: !!s2.exited || p.realm === '筑基' || !!s2.meritPillRedeemed || S.day >= tBloodClose,
+        act: 's2_blood_open', btn: '打开血色禁地卷宗'
+      }),
+      mkStep({
+        id: 'hf5b', title: '备足筑基丹闭死关：看准成算再服丹冲筑基',
+        where: '岳麓殿自炼筑基丹 / 师门大功兑赐丹 → 修炼面板服丹确认',
+        desc: '四灵根资质若不借筑基丹硬冲，成算极低；按你当前状态服 1 粒筑基丹预估成算约 ' + probTxt(1) + '，连服 3 粒约 ' + probTxt(3) + '，炼气圆满（13 层）攒足 8 粒连服可达约 ' + probTxt(8) + '。正式服丹确认页会亮出你当次的实际综合成功率（含丹毒与体质修正），算清成算再闭死关。',
+        cost: '筑基丹自炼须集齐三味主药；闭关冲境耗时与成算在确认页明牌',
+        safeCanon: '原著韩立正是多次积攒筑基丹、连服冲关，才在四灵根劣势下硬闯过筑基门。',
+        done: p.realm === '筑基', act: 'open_yuelu', btn: '去岳麓殿炼筑基丹'
+      }),
+      mkStep({
+        id: 'hf6', title: '灵眼之泉洞府开辟与私田布阵（筑基根基）',
+        where: '仙门生涯 · 灵眼之泉洞府 → 开辟洞府 / 布设大阵 / 开辟灵田',
+        desc: '筑基后第一桩大事是置一处灵气充沛的落脚洞府：走师门孝敬路子领泉地帖，或自购泉眼。入洞府后打开「洞府大阵」布设护洞阵具——阵具收在背包里只是死物，人站在洞府地界点布阵才真正生效，护住你的私田与身家。',
+        cost: '师门孝敬需合适药龄的灵草；自购泉地与阵具花灵石',
+        safeCanon: '原著韩立筑基后正是靠灵眼洞府与颠倒五行阵护住灵田，才有了安稳催药修行的家底。',
+        done: caveDone, act: 's3_cave_open', btn: '打开灵眼洞府'
+      }),
+      mkStep({
+        id: 'hf7', title: '天星宗秘店残阵与齐云霄五年之约（颠倒五行阵）',
+        where: '仙门生涯 →「天星宗与秘店」页签（秘店残阵 / 炼器长街）',
+        desc: '游历天星宗地界时，秘店里有一套残缺的「颠倒五行阵」可求。若灵石不足，炼器师齐云霄与你有灵草之约——立下五年之约交足年份合用的灵草，托他出手改良补全阵法。换得的阵具记得带回灵眼洞府布设，光放背包不生效。',
+        cost: '灵石或高年份灵草（若已掌握催药之法，可用足年灵草慢慢积攒）',
+        safeCanon: '原著里韩立正是靠高年份灵草与炼器师齐云霄结缘，一步步把残缺阵法补齐改良。',
+        done: arrayDone, act: 's3_tianxing_open', btn: '去天星宗探秘店'
+      }),
+      mkStep({
+        id: 'hf7b', title: '千竹教傀儡局与《大衍决》：反杀后二十日内必搜暗袋',
+        where: '天星宗 → 外街傀儡匠茶摊（千竹教风声 / 傀儡出战配置）',
+        desc: '天星宗茶摊传出「传授傀儡秘法」的风声时，若应邀赴局：先在炼器长街备好「定神符」护住识海，交手选城外开阔处避开迷魂阵，控好出战傀儡数量。最要紧一条：若将设局者反杀，二十日内必须回天星宗搜其贴身玄铁暗袋取出《大衍决》玉简——拖过二十日玉简磨灭，永世再不可得！',
+        cost: '定神符与傀儡出动灵石；反杀得手后 20 日为玉简硬死线',
+        safeCanon: '原著里这场夺舍邪局反被韩立看破，他由此得的《大衍决》成了日后分神御傀的根基。',
+        done: dayanDone, act: 's3_tianxing_open', btn: '去查千竹教傀儡风声'
+      })
+    ];
+    if (S.day >= tE035 - 45 * 365 || p.location === 'yanling' || s4.bloodSacrifice || s4.playerBloodDone) {
+      if (s4.bloodSacrifice) {
+        steps.push(mkStep({
+          id: 'hf8', title: '燕家血祭已起：突围保命第一，恩怨留待活着再算',
+          where: '仙门生涯 →「燕家血祭与突围」页签（若在秘境按生死抉择脱身）',
+          desc: '燕家倒戈与血祭已经爆发，此刻别贪恋坊市残局。按你所在位置尽快决断：已在秘境中的按正面对抗、智取或遁走抉择求生；尚在外围的速离是非之地。脱身之后留意灵矿方向的后续风云。',
+          cost: '突围有气血与灵石损耗风险；保命优先于财货', safeCanon: '原著燕家血祭是韩立筑基初期最险的一劫之一，能全身而退便已胜过无数同道。',
+          done: !!(s4.playerBloodDone || s4.playerEscapedBlood), act: 'open_sect_tab_s4war', btn: '打开血祭突围页'
+        }));
+      } else {
+        steps.push(mkStep({
+          id: 'hf8', title: '燕翎堡夺宝大会：赴会观礼、演武切磋与坊市淘宝',
+          where: '仙门生涯 →「燕翎堡」页签 / 山河舆图前往燕翎堡',
+          desc: '燕家堡夺宝大会临近，各派年轻修士齐聚。若动身赴会，可在演武坪量力切磋、在坊市淘换所需，同时多留个心眼——世家盛会人多眼杂，行事留三分底牌。',
+          cost: '路途须花时日；演武切磋与购物量力而行', safeCanon: '修仙界的盛筵从来不只是喝酒看戏，台面下各怀心思。',
+          done: p.location === 'yanling' || !!s4.duelDone || S.day >= tE036,
+          act: 'open_sect_tab_yanling', btn: '打开燕翎堡页'
+        }));
+      }
+    }
+    if (s4.playerBloodDone && S.day < tE037 + 30) {
+      steps.push(mkStep({
+        id: 'hf9', title: '灵矿风波与古修士遗泽：灾后越国的暗流去处',
+        where: '仙门生涯 →「燕家血祭与突围」页签 / 山河舆图',
+        desc: '血祭脱身之后，越国各派势力重新洗牌。灵矿一线的争夺与矿底深处古修士洞府遗泽将随年月渐次展开，量力而行参与或旁观，保住修为稳步精进才是根本。',
+        cost: '涉险夺宝量力而行，切勿在重伤未愈时硬闯', safeCanon: '韩立一路行来，懂得乱世里『不把所有筹码押进别人设的局』的道理。',
+        done: S.day >= tE037 + 30, act: 'open_sect_tab_s4war', btn: '查看灵矿与战后动向'
+      }));
+    }
+
+    steps.forEach(s => { if (s.done) latch[s.id] = true; s.done = !!latch[s.id]; });
+    let curIdx = steps.findIndex(s => !s.done);
+    const allDone = curIdx < 0;
+    const doneCount = steps.filter(s => s.done).length;
+    const cur = allDone
+      ? { id: 'flow_wrapup', title: '仙门根基已立 · 洞府经营与行路自选', where: '灵眼洞府灵田 / 岳麓殿炼丹 / 天星宗坊市 / 山河舆图', desc: '当前仙门细步已逐一办妥。往后的路顺着你的道走：打理洞府私田炼丹、参研功法与《大衍决》、按年岁与正史风声择机远行。', cost: '修行时日自由分配', safeCanon: '仙道漫长，攒底牌、算清代价再落子，永远是立身之本。', done: false, act: 'open_sect_life', btn: '回执事殿看门中近况' }
+      : steps[curIdx];
+
+    // 全局紧急提示：玉简 20 日死线与血禁开禁窗口（任何界面右栏均可见）
+    let warn = '', warnUrgent = false;
+    if (s3.linKilled && s3.linDeathDay != null && !s3.dayanLost && cntI('book_dayan') === 0) {
+      const lNpc = S.people && S.people.npc_lin_shaozhu;
+      const onNpc = !!(lNpc && Z && Z.countItem && Z.countItem(lNpc, 'book_dayan') > 0);
+      const onGrave = Array.isArray(S.graves) && S.graves.some(g => g && g.personUid === 'npc_lin_shaozhu' && (g.buriedItems || []).some(x => x && x.id === 'book_dayan'));
+      const used = S.day - s3.linDeathDay;
+      if ((onNpc || onGrave) && used <= 20) {
+        const left20 = Math.max(0, 20 - used);
+        warn = '紧急死线：《大衍决》玉简还留在林少主贴身玄铁暗袋里（仅剩约 ' + left20 + ' 日）！须在天星宗地界打开「天星宗与秘店」页签搜取暗袋，拖过二十日玉简将永久磨灭。';
+        warnUrgent = true;
+      }
+    }
+    if (!warn && !s2.exited && p.realm === '炼气' && daysToBlood <= 45 && S.day < tBloodClose) {
+      warn = '血色禁地开禁在即（' + daysToBloodTxt + '）：炼气十层可保门内正额，贡献不足时报名须抢正额或提前备好贡献——本届闭禁后将封门六十年。';
+    }
+
+    const volLabel = p.realm === '筑基' ? '仙门深造 · 洞府与风云卷' : (s2.exited || S.day >= tBloodClose ? '筑基冲关 · 仙门中坚卷' : '仙门初修 · 黄枫谷卷');
+    const title = p.realm === '筑基' ? '仙门道途 · 洞府、傀儡与越国风云' : '黄枫谷道途 · 从安身到筑基';
+    const lore = p.realm === '筑基'
+      ? '已筑基入仙门中坚之列：立足洞府灵田与护洞阵法攒家底，结交炼器与制符同道，同时留意各派风云——福缘与杀机往往同来。'
+      : '入了仙门才知道规矩既护人也困人：月例微薄、灵草难求，四灵根想闯过筑基关，只能在丹力期限、符箓底牌与血色禁地门票之间步步精打细算。';
+    const main = {
+      key: 'sect_hf', volLabel, title, lore, warn, warnUrgent,
+      tip: cur.cost ? ('眼下一步提醒：' + cur.cost) : '按部就班走稳每一步。',
+      steps: steps.map(s => ({ text: s.title, done: s.done })),
+      buttons: [
+        { label: cur.btn || '按当前细步前往', act: cur.act || 'open_sect_life' },
+        { label: '打开仙门初修六课', act: 'open_guide_course' }
+      ]
+    };
+    const targetCard = cur.btn ? (cur.title + ' · ' + cur.btn) : cur.title;
+    const flowData = {
+      mode: prep ? 'prep' : 'canon', label: main.volLabel, subtitle: '黄枫谷仙门细步（已完成步永久打勾，不会倒退）',
+      steps, curIdx, allDone, doneCount, totalCount: steps.length,
+      deadlineNote: daysToBloodTxt + '；林少主暗袋玉简死线为反杀后二十日', curStep: cur, targetCard, targetNav: cur.btn || '前往处理',
+      sideSteps: steps.filter(s => !s.done && s.id !== cur.id).slice(0, 2).map(s => ({ title: s.title, short: s.title.split('：')[0].slice(0, 10), sub: s.where || s.btn, act: s.act, btn: s.btn }))
+    };
+    return { main, flowData };
+  }
+
   // 汇总当前模式的指引数据（供右栏卡片与抽屉共用）
   function computeGuide(S) {
     ensure(S);
@@ -547,8 +731,18 @@
     const p = me(S);
     const isHan = !!(S.mode === 'hanli' && p.isHanLi && !p.dead);
     const mode = guideMode(S);
-    let main;
-    if (isHan) {
+    let main, flowOverride = null;
+    if (isHan && p.sectId === 'huangfeng') {
+      const b = buildHanSectBundle(S, mode === 'prep');
+      main = b.main;
+      main.hanTier = moAwareness(S).tier;
+      flowOverride = b.flowData;
+    } else if (isHan && !p.sectId && p.location === 'taiNan' && !p.yindu && !(p.chongwan && S.world.moStage !== 'antidote_taken')) {
+      // 韩立在太南小会期间尚未入谷：细步与右栏切到太南坊市、茶肆、献令分舵，不再退回彩霞山野狼帮
+      main = customGuide(S);
+      main.hanTier = moAwareness(S).tier;
+      flowOverride = buildCustomFlow(S, main, mode === 'prep');
+    } else if (isHan) {
       const tier = moAwareness(S).tier;
       if (mode === 'prep') {
         main = hanLiGuide(S); // 周全备战探索 = 先知视角（明牌剧透原著走向）
@@ -579,7 +773,7 @@
     main.spoilerOn = spoilerOn(S) && !main.protectSpoiler;
     main.activeJobCount = Object.keys(S.guideData.activeJobs).length;
     main.mode = mode;
-    main.flowData = buildFlowData(S, main, mode === 'prep');
+    main.flowData = flowOverride || buildFlowData(S, main, mode === 'prep');
     main.featureState = featureState(S);
     return main;
   }
@@ -670,7 +864,7 @@
           id: 'd6', title: bMastered ? '留好药开一炉丹，把真元冲上去叩一叩四层关口' : '留够 3 年以上的自种药材开一炉丹，把真元往四层推一推',
           where: bMastered ? '百草园催两株百年灵药 → 药庐「丹炉炼药」开炉 → 「丹药服用」服丹 → 上方冲四层' : '百草园种到药龄 ≥3 年收药 → 药庐「丹炉炼药」开炉 → 「丹药服用」服丹 → 上方冲四层',
           desc: bMastered ? '只交公账是给别人做事，把催熟的好药留给自己炼丹才是攒自己的本钱！凑齐配方所需的 2 株达标药草点「开炉炼一炉」（一炉 2 日，附送丹渣肥）。再到「丹药服用」服几粒炼好的丹药，等「冲击下一层」按钮亮起时，把《长春功》推上第四层。' : '只交公账是给别人做事，留够年份的药材给自己炼丹才是攒本钱！黄龙丹方只需三乌草、黄龙草各 2 株（≥3 年药龄），勤浇水在药田种上数月就能收够。开炉炼出黄龙丹后到「丹药服用」服丹，真元攒够时点「冲击下一层」。',
-          cost: '开炉一炉耗 2 日；服丹会增加一点丹毒（超 60 需歇歇停药），冲击四层有失败率，多备两粒丹药垫底更稳。',
+          cost: '开炉一炉耗 2 日；连服同种丹会有耐受递减，丹毒超 60 会让药效约减两成、冲关略降，但不会伤经脉；冲击四层有失败率，多备两粒丹药垫底更稳。',
           safeCanon: '原著韩立冲击炼气四层时，心里想的还只是这内功越练越神妙，浑不知这道门槛之外，师父已经给他备下了另一杯「热茶」。',
           canon: '原著铁律：炼气四层正是墨居仁夺舍所需的最低门槛。你冲上四层的那一刻，后屋茶局便在向你招手了。',
           done: p.layer >= 4,
@@ -713,7 +907,7 @@
           id: 'm4', title: '悄悄给自己攒四粒以上丹药（或备下暗器毒粉）',
           where: '药庐炼丹服用 → 丹药与物资留在自己行囊中',
           desc: '师父赏的丹药收好，' + (bMastered ? '小绿瓶催出的药也炼成丹收好。' : '田里种到年份的药材也炼成丹收好。') + '背包里养精丹、金髓丸、黄龙丹加起来满 4 粒（或铁莲子、乌头粉备足），心里有粮遇事不慌。',
-          cost: '炼丹需药草原料（' + (bMastered ? '优先自催，' : '优先用自种足年药材，') + '不必全拿银钱去药铺买）；丹药别一次全吞，丹毒过 60 会伤经脉。',
+          cost: '炼丹需药草原料（' + (bMastered ? '优先自催，' : '优先用自种足年药材，') + '不必全拿银钱去药铺买）；丹药别一次全吞——连服有耐受递减，丹毒超 60 只是药效打折不伤经脉，留意炼气 11 层后基础丹彻底失效。',
           safeCanon: '韩立一生都将「底牌藏在袖中」奉为金科玉律——没有人只靠别人心善就能在修仙路上活下来。',
           done: (cnt(p, 'pill_huanglong') + cnt(p, 'pill_jinsui') + cnt(p, 'pill_yangjing')) >= 4 || cnt(p, 'wpn_feizhen') >= 2 || cnt(p, 'poison_wutou') >= 1,
           act: 'open_cultivate', btn: '去炼药备防身家底', card: 'cultivate', nav: ''
@@ -967,11 +1161,11 @@
         : (S.world.wolfWar.state === 'erupted' ? '正史大势：野狼帮正在攻打七玄门！爆发后 30 天内可入山参战夺令，逾期大战自行分出胜负。' : '正史大势：野狼帮大战已落幕，留意升仙令下落与后续仙缘。');
       steps = [
         mkStep({
-          id: 'f1', title: '阴毒既除，把修为扎实推到炼气五层',
-          where: '药庐修炼面板 / 彩霞山客房静修',
-          desc: '接下来要闯的是野狼帮与修仙者混战的局面，炼气五层打底才不容易被乱兵和低阶散修随手收拾（当前 ' + p.layer + ' 层）。',
+          id: 'f1', title: p.realm === '筑基' ? '已筑基入仙途：择路安身或闯荡越国' : '阴毒既除，把修为扎实推到炼气五层',
+          where: p.realm === '筑基' ? '仙门生涯 / 天星宗坊市 / 灵眼洞府' : '药庐修炼面板 / 彩霞山客房静修',
+          desc: p.realm === '筑基' ? ('你已踏足筑基境界（当前筑基 ' + p.layer + ' 层），不必再练气五层从头说起。若要拜入黄枫谷可留意升仙令门路，若做散修可去天星宗坊市置办傀儡与洞府。') : ('接下来要闯的是野狼帮与修仙者混战的局面，炼气五层打底才不容易被乱兵和低阶散修随手收拾（当前 ' + p.layer + ' 层）。'),
           cost: '需数炉丹药与数月苦修', canon: '原著韩立此时已是炼气多层修士，凭法器和符箓才能在江湖大战里捡漏而不丧命。',
-          done: p.layer >= 5, act: 'open_cultivate', btn: '继续修炼提层', card: 'cultivate', nav: ''
+          done: p.layer >= 5 || p.realm === '筑基', act: p.realm === '筑基' ? 'open_sect_life' : 'open_cultivate', btn: p.realm === '筑基' ? '打开仙门生涯面板' : '继续修炼提层', card: 'cultivate', nav: ''
         })
       ];
       if (prep) {
@@ -1109,11 +1303,14 @@
         mkStep({ id: 'hf2', title: '照管百药园两垄灵田：自产灵草攒炼丹本钱', where: '黄枫谷「百药园灵田」抽屉 / 场景「百药园」热点', desc: '分派给你的两垄灵田可种清灵草等灵草，向马园主交公药还能换贡献与好感。灵籽去万宝楼买或找马园主讨。', cost: '种田不花银钱，灵籽 2 灵石/包', canon: '原著韩立入黄枫谷后管理百药园药园，得地利种植灵草。', done: p.sectDuty === 'baiyao', act: 'open_baiyao', btn: '打开百药园灵田', card: '', nav: '' }),
         mkStep({ id: 'hf3', title: '备符法与丹药稳步冲修为（当前 ' + (p.realm === '筑基' ? ('筑基' + (String(p.subStage || '').indexOf('中期') >= 0 ? '中期' : String(p.subStage || '').indexOf('后期') >= 0 ? '后期' : '初期')) : ((p.realm || '炼气') + ' ' + p.layer + ' 层')) + '）', where: '修炼抽屉 + 岳麓殿地肺之火 + 万宝楼灵石货架', desc: '去万宝楼买火弹符和飞剑防身，有余力去岳麓殿租地肺之火炼黄龙丹/金髓丸（地火成丹率 +12%）。', cost: '地火室 4 灵石或 8 贡献租 3 炉火候；炼丹每炉耗 2 日', canon: '岳麓殿地肺之火是黄枫谷著名炼丹地利。', done: p.layer >= 8 || p.realm === '筑基', act: 'open_yuelu', btn: '去岳麓殿炼丹', card: '', nav: '' }),
         mkStep({ id: 'hf4', title: '择机查探谷外归途山林与万宝楼机缘', where: '黄枫谷「万宝楼易宝」与「谷外归途山林」页签', desc: '万宝楼那块金光砖符宝只换两株千年灵药；至于谷外林道上的风波，等修为到了炼气十一层再去探不迟。', cost: '量力而行，切忌越级送命', canon: '机缘与危机往往同在一处，实力够了才是自己的。', done: !!(s1hf.e025WatchDone || s1hf.luKillerUid), act: 'open_sect_life', btn: '查看黄枫谷事务', card: '', nav: '' }),
-        mkStep({ id: 'hf5', title: '血色禁地试炼与筑基丹筹划：五年一届只准炼气入', where: '黄枫谷「血色禁地」页签（页首页签栏可切换）', desc: '越历七十一年前后（入谷约十一年）古禁开五日：炼气弟子可报名入禁采三味主药。禁地古圃灵药有限，活着出来才能在执事殿换赐丹，或拿主药去岳麓殿私下开炉自炼。怕死或贡献深厚，也可走大功兑丹的后路。', cost: '入禁分门内正额、贡献替补与散修灵石引荐三路；禁地内真死按世间生死规则延续', canon: '原著第173至218章：韩立于越历七十一年入血色禁地，五日出禁后凭主药与自炼得丹，于二十五岁连服冲关筑基。', done: !!(FRX.Engine.CanonTrack.S2 && (FRX.Engine.CanonTrack.S2.ensureS2(S).exited || p.realm === '筑基' || FRX.Engine.CanonTrack.S2.ensureS2(S).meritPillRedeemed)), act: 's2_blood_open', btn: '打开血色禁地门路', card: '', nav: '' }),
-        mkStep({ id: 'hf6', title: '灵眼之泉洞府开辟与私田布阵（筑基根基）', where: '黄枫谷「灵眼之泉洞府」页签 + 洞府灵田田籍', desc: '筑基后可向李化元师门献药会谈领后脉灵眼泉地帖（散修或别派筑基可去天星宗城外花灵石购地开辟）。洞府里有专属灵泉闭关、两三畦私人灵田与护洞大阵阵基——种上紫桂花老桩、以小绿瓶绿液催千年，是换取天下重宝的本钱。', cost: '开辟耗 7 日；扩建耗灵石与铁精；阵具布在洞府阵基才生效', canon: '原著第219至223章：韩立拜李化元为师，受赐太岳后脉灵眼之泉开辟洞府。', done: !!(FRX.Engine.CanonTrack.S3 && FRX.Engine.CanonTrack.S3.caveInfo(S).opened && FRX.Engine.CanonTrack.S3.caveInfo(S).isMine), act: 's3_cave_open', btn: '打开灵眼之泉洞府', card: '', nav: '' }),
-        mkStep({ id: 'hf7', title: '元武国天星宗秘店残阵与五年之约、傀儡传承与金页', where: '舆图远行「天星宗坊市」→「天星宗与秘店」页签', desc: '越历七十五年前后（入谷约十五年）元武国坊市秘店出一套世间唯一的残缺颠倒五行阵（一千年的紫桂花或灵石可换）。与齐氏齐云霄立五年之约可改良圆满；往后还有千竹教林少主傀儡夺舍局（反杀可搜《大衍决》分神御傀）与雷万鹤培元古方、李化元藏室金页等待你去取舍。', cost: '远行跨州耗日（筑基御器乘风更快）；五年之约真实按世界时钟走完五年方可取回', canon: '原著第219至244章：残阵换自秘店、五年之约托齐云霄改阵，千竹教夺舍反杀得大衍决，后得培元古方与金银书页三转重元功。', done: !!((FRX.Engine.CanonTrack.S3.ensure(S).arrayReturned || cnt(p, 'array_wuxing_v2') > 0) && p.dayanJue && p.dayanJue.intro), act: 's3_tianxing_open', btn: '查看天星宗秘店与五年之约', card: '', nav: '' })
+        mkStep({ id: 'hf5', title: '血色禁地试炼与筑基丹筹划（封门前最后一届 · 只准炼气入）', where: '黄枫谷「血色禁地」页签（页首页签栏可切换）', desc: '本届古禁开五日，越历七十年岁末前后开禁：炼气弟子可报名入禁采三味主药（正额须炼气十层，不足十层走贡献替补有被顶风险）。注意：古禁虽五年一衰，本届闭禁后七派封门恢复灵气六十年——错过本届便一生无缘！活着出来可在执事殿换赐丹，或拿主药去岳麓殿私下开炉自炼。', cost: '入禁分门内正额、贡献替补与散修灵石引荐三路；禁地内真死按世间生死规则延续', canon: '原著第173至218章：韩立于本届入血色禁地，五日出禁后凭主药与自炼得丹，于二十五岁连服冲关筑基；本届闭禁后封门六十年。', done: !!(FRX.Engine.CanonTrack.S2 && (FRX.Engine.CanonTrack.S2.ensureS2(S).exited || p.realm === '筑基' || FRX.Engine.CanonTrack.S2.ensureS2(S).meritPillRedeemed || S.day >= FRX.Engine.CanonTrack.S2.T_BLOOD_CLOSE)), act: 's2_blood_open', btn: '打开血色禁地门路', card: '', nav: '' }),
+        mkStep({ id: 'hf6', title: '灵眼之泉洞府开辟与私田布阵（筑基根基）', where: '黄枫谷「灵眼之泉洞府」页签 + 洞府灵田田籍', desc: '筑基后可向李化元师门献药会谈领后脉灵眼泉地帖（散修或别派筑基可去天星宗城外花灵石购地开辟）。洞府里有专属灵泉闭关、两三畦私人灵田与护洞大阵阵基——种上紫桂花老桩、以绿液催千年，是换取天下重宝的本钱。护阵须人在洞府地界布设才生效，收在背包只是箱具。', cost: '开辟耗 7 日；扩建耗灵石与铁精；阵具布在洞府阵基才生效', canon: '原著第219至223章：韩立拜李化元为师，受赐太岳后脉灵眼之泉开辟洞府。', done: !!(FRX.Engine.CanonTrack.S3 && FRX.Engine.CanonTrack.S3.caveInfo(S).opened && FRX.Engine.CanonTrack.S3.caveInfo(S).isMine), act: 's3_cave_open', btn: '打开灵眼之泉洞府', card: '', nav: '' }),
+        mkStep({ id: 'hf7', title: '元武国天星宗秘店残阵与五年之约、傀儡传承与金页', where: '舆图远行「天星宗坊市」→「天星宗与秘店」页签', desc: '越历七十五年前后元武国坊市秘店出一套世间唯一的残缺颠倒五行阵（一千年紫桂花或灵石可换，可种紫桂老桩以绿液催熟）。与齐氏齐云霄立五年之约可改良圆满；往后还有千竹教林少主傀儡夺舍局（反杀后须二十日内回天星宗搜玄铁暗袋取《大衍决》玉简，逾期磨灭永失！）、雷万鹤培元古方与李化元藏室金页等你取舍。', cost: '远行跨州耗日（筑基御器乘风更快）；五年之约真实按世界时钟走完五年方可取回；暗袋死线二十日', canon: '原著第219至244章：残阵换自秘店、五年之约托齐云霄改阵，千竹教夺舍反杀得大衍决，后得培元古方与金银书页三转重元功。', done: !!((FRX.Engine.CanonTrack.S3.ensure(S).arrayReturned || cnt(p, 'array_wuxing_v2') > 0) && p.dayanJue && p.dayanJue.intro), act: 's3_tianxing_open', btn: '查看天星宗秘店与五年之约', card: '', nav: '' })
       ];
-      return wrapReturn(label, '宗门生活以月例、灵田、炼丹为主轴，正史事件随世界时钟自走。');
+      // 已完成细步锁存：月例等 25 天时效到期后不再倒退回首步
+      const hfLatch = S.flags.customHfStepsDone || (S.flags.customHfStepsDone = {});
+      steps.forEach(st => { if (st.done) hfLatch[st.id] = true; st.done = !!hfLatch[st.id]; });
+      return wrapReturn(label, '宗门生活以月例、灵田、炼丹为主轴，正史事件随世界时钟自走；血色禁地本届闭禁后封门六十年。');
     }
     if (p.location === 'taiNan') {
       const ms1f = FRX.Engine.CanonTrack.S1.ensureS1(S);
@@ -1530,7 +1727,8 @@
         '炼丹需配方上的灵药各 2 株且达到年份门槛，点「开炉炼一炉」耗 2 日得丹药（并附赠肥田的丹渣肥）。'
       ],
       ledger: '纯打坐：7 日换少量真元（0 银钱、0 丹毒）｜炼丹+服丹：药材原料换大量真元（服一颗黄龙丹初期能涨好几十点真元），真元满后冲关成功升一层、寿元也随之增长。',
-      pitfall: '丹药不能当饭吃——连服同一种丹会产生「耐受度」（药效越来越低），还会积「丹毒」（丹毒过 60 药效打折、伤身体）。师父搭脉或适当停药静修能帮你稳住状态。',
+      pitfall: '丹药不能当饭吃——连服同一种丹会产生「耐受度」（药效越来越低）：炼气第 9 层起药效降到约三成半，第 11 层起黄龙丹、金髓丸这类低阶丹彻底失效、吃了只留丹渣！丹毒超 60 会让药效再打约八折、冲关率略降，但不直接伤经脉。四灵根想冲高层，务必在丹药还有效的层数把丹力用足。',
+      canonNote: '原著里韩立四灵根资质差，最早也是靠小绿瓶催灵草炼丹硬堆真元，但药力抗性与丹毒始终限制着他——所以他在血色禁地前拼命冲层，越是接近十层越不敢浪费一颗丹。',
       act: 'open_cultivate', actLabel: '前往药庐修炼炼丹'
     },
     moVisit: {
@@ -1632,6 +1830,146 @@
       ledger: '花 1 日登门叙话 → 比如厉飞雨能跟你掏心窝子，阿桑知道谷里稀奇古怪的传闻，孙药师能教你辨药种田（药理性与农事经验实打实提升），墨大夫给你传功赏药。',
       pitfall: '求人办事看交情：好感太低时别人会跟你打官腔。请人帮忙、套问隐私前先投其所好或帮着跑两趟腿；至于哪种关心是真的、哪种是另有所图，得靠你自己分辨。',
       act: 'nearby_people', actLabel: '去看看左近有哪些熟人'
+    },
+    sect_overview: {
+      key: 'sect_overview', title: '执事殿差事与同门交游 · 仙门安身第一课', icon: '职',
+      sub: '月例、轮值贡献、告示风声，以及画符同门于坤',
+      what: '这里是黄枫谷弟子的钱粮与门规中枢：领每回月例、接轮值差事赚贡献、用贡献折兑灵石，也能看到叶老者的配额风波等门内人情账。页内下方还有擅长画符的同门于坤可结交论道。',
+      steps: [
+        '先点「领本月月例」（30 天一回，1 日办完）或轮值差事攒贡献，把每月进账固定下来。',
+        '灵石紧时看看「贡献折兑」把贡献换成灵石，灵石宽裕则留着贡献报名血色禁地替补或租地火。',
+        '往下翻到「同门交游 · 于坤」：点「与于坤论道叙话」涨交情听内情，点「在于坤指点下成批制符」亲手画一批火弹符与金刚符（3 灵石、1 日）。'
+      ],
+      ledger: '月例每次 1～2 灵石 + 2～5 贡献（30 日一回）｜轮值 3 日换贡献 +4｜于坤制符 3 灵石换火弹符 3～4 张 + 金刚符 2 张（背包有金竺笔时火弹符额外 +1）。',
+      pitfall: '贡献别全换成灵石花光——血色禁地低于十层想走贡献替补时，没贡献连递补资格都摸不着。',
+      canonNote: '原著里韩立入黄枫谷后最先悟透的就是「门内份例养不肥人，贡献与人情才是门内的硬通货」；他和于坤、宋蒙等同门往来，既换来画符指点，也换来宗门内外的关键消息。',
+      act: 'open_sect_life', actLabel: '打开执事殿差事'
+    },
+    sect_yuelu: {
+      key: 'sect_yuelu', title: '岳麓殿地火炼丹 · 把丹力用在刀刃上', icon: '丹',
+      sub: '租地火成丹率更高、自炼筑基丹与丹力失效期限',
+      what: '岳麓殿有地肺之火可租：租来火候炼丹，成丹率比凡火高出一截；也是你日后私下自炼筑基丹（集齐三味主药）的正经场所。',
+      steps: [
+        '先看自己是否够贡献或灵石租用地火室（4 灵石或 8 贡献可租三炉火候），再开炉选丹方炼制。',
+        '炼出的黄龙丹、金髓丸在「药庐修炼 / 丹药服用」服下涨真元，或在筑基丹足够时走服丹闭死关。',
+        '自炼筑基丹前，先去「血色禁地」或背包确认三味主药凑齐，开炉前看清成丹提示。'
+      ],
+      ledger: '地火室 4 灵石或 8 贡献租三炉 → 炼丹成丹率 +12%、每炉 2 日｜一炉黄龙丹耗三乌草×2 与黄龙草×2（炼气期）换一批真元丹。',
+      pitfall: '炼丹别只盯地火折扣不看丹力期限：连服有耐受，第 9 层起黄龙丹药力降到约三成半，第 11 层起彻底失效！丹毒超 60 只是药效约减两成、冲关略降，不伤经脉。',
+      canonNote: '原著里韩立正是看明白了「低阶丹药越往后越不顶用」，才在炼气中期拼命炼丹冲层，把省下来的年月换成去血色禁地搏命的本钱。',
+      act: 'open_yuelu', actLabel: '打开岳麓殿地火炼丹'
+    },
+    sect_baiyao: {
+      key: 'sect_baiyao', title: '百药园灵田 · 仙门里的第一亩私产', icon: '田',
+      sub: '当药徒领田、交园例换贡献，留足自炼药',
+      what: '成为黄枫谷药徒后分到百药园灵田。在这里种灵草、交园例给马园主换贡献与好感，多余的成熟灵草自己留下开炉炼丹。',
+      steps: [
+        '若还没当药徒，先在执事殿或此处申请入百药园当差，领取你的灵田与种子。',
+        '种下灵草后按时浇水护田，成熟后收割；注意马园主的园例期限，交公只挑普通年份药。',
+        '把留下的足年好药带去岳麓殿炼丹——自种自炼比去坊市买成品丹省一大截灵石。'
+      ],
+      ledger: '灵籽约 2 灵石一包 → 种到药龄成熟，一株交公换贡献好感，余下的炼丹（省去买成丹的灵石溢价）。',
+      pitfall: '园例交不齐会扣贡献或惹马园主不快；但也别把超年份好药全傻乎乎交公——那是你自己的丹本。',
+      canonNote: '原著里百药园是韩立仙门生涯的福地：既让他在炼丹上有了稳定灵草来源，也让他避开门内争斗、安心种田冲层。',
+      act: 'open_baiyao', actLabel: '打开百药园灵田'
+    },
+    sect_wanbao: {
+      key: 'sect_wanbao', title: '万宝楼易宝 · 黄枫谷里的灵石与底牌买卖', icon: '宝',
+      sub: '法器符箓、金光砖符宝、灵籽与行市',
+      what: '黄枫谷内的修士商铺：货架上卖火弹符、护身法器、灵草灵籽等硬货，柜台深处还有以物易物的重宝单子。',
+      steps: [
+        '先逛灵石货架看现价，缺防身符就买火弹符、金刚符之类的即战力。',
+        '有富余灵石或想求重宝时看下方换宝单：比如「金光砖」符宝需拿两株千年灵药来换，没凑齐前别惦记。',
+        '想出货换灵石可在收购区出售你种多了或炼多了的存货，先看回收折价再点卖。'
+      ],
+      ledger: '一炉自炼丹的药本（自种田只需种子与工夫）→ 在坊市买现成丹要付出灵石溢价；把好灵草留给自己炼丹、次药卖出，账最划算。',
+      pitfall: '坊市货架不是慈善柜：低买高卖靠眼力，别在缺钱时把以后炼筑基丹的底牌当掉。',
+      canonNote: '原著里韩立早期在坊市换宝极谨慎——好货从不一次亮完，防的就是「财露白」三个字。',
+      act: 'open_wanbao', actLabel: '打开万宝楼易宝'
+    },
+    sect_wild: {
+      key: 'sect_wild', title: '谷外归途山林 · 机缘与杀机同路', icon: '山',
+      sub: '低阶历练、山泽搜药与越级风险红线',
+      what: '黄枫谷外的山林荒道：能采到野生灵草、遇上散修或小股妖兽，也可能撞见你眼下根本惹不起的门内风波。',
+      steps: [
+        '出发前先看自己修为：炼气五、六层时来这里要以采药、探听为主，别见人就动手。',
+        '备好至少数张火弹符与回气丹药再进林子；看地形描述有异动就先绕开。',
+        '若是为特定风波而来（如留意到某位同门神色不对、身上戾气重），掂量完实力再决定跟不跟。'
+      ],
+      ledger: '一趟山路往返耗数日到数十日（御器更快但须境界与法器）｜采得野生灵草可省药本，赌错对手则可能重伤丢命。',
+      pitfall: '不是每个「同门」都能叫师兄——炼气期撞见心狠手辣的老鸟或跨阶杀局，多停一息都可能送命。打不过就跑，背包里的东西没人抢得走命值钱。',
+      canonNote: '原著里韩立在这条路上吃过大苦头也见过人心险恶——他后来行事越发谨慎，正是因为明白「好奇心和贪念是低阶修士最快的死法」。',
+      act: 'open_sect_wild', actLabel: '打开谷外归途山林'
+    },
+    sect_blood: {
+      key: 'sect_blood', title: '血色禁地 · 一生一次的封门前生死场', icon: '禁',
+      sub: '三路名额、正额十层门槛、闭禁后封门六十年',
+      what: '上古禁地五年衰弱五日，各派炼气修士入内采筑基主药。但本届五日期满闭禁之后，七派将联手封门恢复灵气六十年——也就是说，这是你此生唯一一次入禁机会（下次开禁时你早已超龄）。',
+      steps: [
+        '先看自己是否报名：炼气十层以上可直接走门内正额；不足十层可花贡献争替补，但有被人顶下的风险；散修可花灵石买引荐。',
+        '入禁前备齐保命符箓、丹药与解药——禁地里同门未必比妖兽仁慈，夺药劫杀是常态。',
+        '出禁时采得的主药可全交门内换大功兑筑基丹，也可用特定裹藏手法冒险私留一部分去岳麓殿自炼。'
+      ],
+      ledger: '入禁采齐三味主药并活着出禁 → 换得炼制数粒筑基丹的本钱｜炼气 13 层连服 8 粒筑基丹成算约六成七，单服 1 粒只有一成上下。',
+      pitfall: '三条红线记死：① 只准炼气入，筑基后想进也进不去；② 本届错过封门六十年，别想着「等下一届」；③ 出禁私留主药有被查抄的风险，交差与私藏要算清自己的风险承受力。',
+      canonNote: '原著里韩立本不是爱逞英雄的人，可四灵根让他别无选择——不进禁地就一辈子卡在炼气期，于是他硬生生在五天的死人堆里杀出一条筑基路来。（禁地深层奇遇随亲历揭晓，此处不提前剧透。）',
+      act: 's2_blood_open', actLabel: '打开血色禁地卷宗'
+    },
+    sect_tianxing: {
+      key: 'sect_tianxing', title: '天星宗坊市与秘店 · 炼器、傀儡与残阵的大码头', icon: '器',
+      sub: '秘店残阵、炼器长街货架、林少主傀儡局与二十日玉简死线',
+      what: '元武国天星宗地界的大坊市：秘店里拍卖珍稀古物（含残缺的颠倒五行阵），炼器长街货架卖傀儡兽、定神符、铁精等硬货；外街茶摊还牵着千竹教傀儡传承的一桩风波。',
+      steps: [
+        '在「秘店」关注残缺颠倒五行阵：灵石够可直接出手（或千年灵草换），灵石不够可看「炼器长街」齐氏铺子的五年之约改阵路。',
+        '去炼器长街备战斗货：买「傀儡兽」可作护卫与出战臂助（每只出战耗 2 灵石、磨损耐久）；准备闯傀儡局前务必买至少 1 张「定神符」护住神识不被摄魂。',
+        '若已了结林少主一战且拿到了《大衍决》玉简：回到上方「参研分神御傀法门」花 8 日参悟入门，即可提高驱傀上限、温习增神识。'
+      ],
+      ledger: '傀儡兽 18 灵石一只、定神符 9 灵石一张、铁精按块卖｜驱傀出战每具耗灵石 2 块并折耐久｜未学《大衍决》前精细驱傀上限仅 1 具，学后随神识提升（神识 44 可同驭 3 具）。',
+      pitfall: '千竹教局最狠的一坑在「反杀之后」：设局者死后玉简缝在贴身玄铁暗袋里，二十日之内必须回天星宗搜出，拖过二十日玉简永久磨灭！别把战利品只当成明面那个腰包。',
+      canonNote: '原著里韩立破千竹教夺舍局后，因没在二十日内取回暗袋玉简就会永远错过《大衍决》——这一劫教会他：杀人夺宝若不搜净、不辨货，等于白拼命。',
+      act: 's3_tianxing_open', actLabel: '打开天星宗与秘店'
+    },
+    sect_estate: {
+      key: 'sect_estate', title: '灵眼之泉洞府与阵法 · 你的修行根据地', icon: '府',
+      sub: '洞府开辟、灵眼闭关、私田催药与护洞大阵',
+      what: '筑基修士的私人洞府：灵眼泉眼供你灵气充沛地闭关冲关，私田可种灵草（如紫桂老桩）自用或换重宝，洞府阵基用来布设护洞大阵。',
+      steps: [
+        '尚未开府时选开辟路子：宗门弟子可走师门孝敬路子领泉地帖，或自购泉地；开辟需耗 7 日。',
+        '开府后在「洞府大阵」区布设你背包里已有的阵具（如残缺的颠倒五行阵）——人必须在洞府地界操作，光把阵旗收在背包里毫无防护效果。',
+        '开辟洞府私田种灵草、在灵眼修炼室闭关；若想补齐改良大阵，去天星宗「齐氏五年之约」办事。'
+      ],
+      ledger: '开辟耗 7 日 + 地帖（或灵石购地）｜灵眼闭关灵气远胜寻常静室，冲筑基中期瓶颈事半功倍｜紫桂老桩种下后逐年长药龄，千年可换重宝。',
+      pitfall: '「护洞大阵」是守家护田的防御工事，不是野外随手扔出去困敌杀人的法宝——斗法时别指望背包里没布的阵旗救场；野外遇到迷魂阵靠的是识破阵门走位绕开。',
+      canonNote: '原著里韩立的阵法启蒙与成长分两条线：一条是洞府护阵与秘店残阵（用灵草换齐云霄改阵），另一条是对困阵、迷阵的眼力——光买阵旗不懂布在何处，照样护不住家。',
+      act: 's3_cave_open', actLabel: '打开灵眼之泉洞府'
+    },
+    sect_yanling: {
+      key: 'sect_yanling', title: '燕翎堡夺宝大会 · 越国世家的盛筵', icon: '燕',
+      sub: '赴会同行、演武切磋、坊市淘宝与人心暗流',
+      what: '燕家堡举办的夺宝大会，七派与各方散修云集。这里能看人斗法、上台切磋、在坊市淘换物件，也是观察越国修仙界人情冷暖的大窗口。',
+      steps: [
+        '赴会前先确认日子：距离开筵尚早时可赶路或静候，别在半路把盘缠和时日耗空。',
+        '到堡后可去演武坪量力挑战或观礼，赢了有名声与彩头，输了也伤身，掂量实力上台。',
+        '逛堡内坊市时把好钢用在刀刃上；盛会期间若察觉各处风声不对，优先保住退路。'
+      ],
+      ledger: '赴会路途按舆图耗时｜演武比试一生只能取一次头彩｜坊市交易随市价浮动，别为一时意气哄抬价格。',
+      pitfall: '大世家办盛会，台面越光鲜，越别随便押宝站队；不认识的酒肉朋友递来的「机缘」，多半标好了你看不见的价码。',
+      canonNote: '原著里的这一课：燕家堡夺宝大会看似世家风光、各派云集，台面下却藏着不可明言的杀机。韩立在这里学到的第一条生存术是「盛筵越热闹，越要留一分清醒」——别把所有底牌在擂台上抖干净，也别在陌生地界贪杯滞留。（后续变故亲历后再细说，不提前剧透。）',
+      act: 'open_sect_tab_yanling', actLabel: '打开燕翎堡夺宝大会'
+    },
+    sect_s4war: {
+      key: 'sect_s4war', title: '燕家变局、血祭突围与灵矿风波 · 乱世保命帖', icon: '乱',
+      sub: '大乱当前先活命、恩怨清算与战后去向',
+      what: '当燕家堡局势骤变、血祭或周边冲突爆发时，这里汇总你在乱局中的处境、脱身路径与后续灵矿相关动向。',
+      steps: [
+        '先看当前横幅与自身状态：人是否在险地之内、伤势几何、随行同盟还剩谁，再决定动手、智取还是立刻遁走。',
+        '抉择按钮写明了耗时与凶险等级：重伤或法力枯竭时优先选稳妥脱身路线，别为一件战利品硬拼到底。',
+        '脱身后按指引休整、盘点得失，再关注灵矿方向是否值得出手——仙途长着，留得青山在。'
+      ],
+      ledger: '突围可能付出灵符、丹药、气血甚至受伤的代价 → 换回的是修士最值钱的东西：一条命和继续修行的年月。',
+      pitfall: '越是在「大好机缘就在眼前」的关口，越要问自己一句「凭什么轮到我」——乱局里贪心多半比穷更致命。',
+      canonNote: '原著燕家血祭一段，把「修仙界的师门情分与世家盟约原来可以一夜翻脸」血淋淋摆在韩立面前。他之所以能走到最后，正是因为每一次都不把性命寄托在别人的承诺上。',
+      act: 'open_sect_tab_s4war', actLabel: '打开变局与灵矿页'
     }
   };
 
@@ -1712,6 +2050,15 @@ hanli: [
   function getFeatureGuide(S, key) {
     const fg = FEATURE_GUIDES[key];
     if (!fg) return null;
+    if (key === 'sect_yanling' && S && FRX.Engine.CanonTrack && FRX.Engine.CanonTrack.S4) {
+      const s4y = FRX.Engine.CanonTrack.S4.ensure(S);
+      if (s4y && s4y.bloodSacrifice) {
+        return Object.assign({}, fg, {
+          pitfall: '血祭与世家倒戈已经摆到明面上：此刻千万不要为了坊市里的便宜货或擂台彩头多留半步，走为上策。',
+          canonNote: '原著里的这一课：燕家倒戈与血祭爆发时，低阶弟子与散修在结丹级布局面前如同草芥。韩立能从燕家堡走出来，靠的是事前留底牌、事中不贪财、事后不回头。'
+        });
+      }
+    }
     if (key === 'farm' && S && S.world && S.world.bottle && !FRX.Engine.Laws.isBottleMastered(S)) {
       return Object.assign({}, fg, {
         steps: [
@@ -2045,10 +2392,228 @@ hanli: [
     return computeEightDay(S);
   }
 
+  // ==================== 仙门初修六课（入黄枫谷后接手八日程的动手教学） ====================
+  // 设计铁则：只教「怎么玩、原著里为什么重要、坑在哪」，不锁主线进度、不送超正典数值；
+  // 每课都有「亲手做正式接口」与「当场看懂这笔账」双通道完成，绝不因缺灵石/人在外地而卡死玩家。
+  const SECT_COURSE = [
+    {
+      key: 'stipend', idx: 0, dayLabel: '第一课', seal: '安身', shortLabel: '月例与贡献',
+      title: '认门领例：执事殿月例与贡献这笔账', mood: '初入门墙',
+      hook: '进了仙门玉册，第一件事不是急着闭关——先弄明白自己每个月能从门里领到几粒米、几文钱，以及「贡献」到底能换什么。',
+      what: '去「执事殿差事与告示」亲手领一次本月月例（或做一旬轮值差事赚贡献）。顺手看看贡献折灵石、告示栏风声，以及页底的同门于坤。',
+      gain: '学会宗门安身基本盘：月例 30 日一回给灵石与贡献；贡献能折灵石、租地火，也是血色禁地替补报名的硬资格。',
+      canonRef: '原著黄枫谷入门日常：弟子靠月例与宗门杂务维持修炼资粮',
+      where: '仙门生涯 →「执事殿差事与告示」页签', drawers: ['sectLife'],
+      openType: 'sectLife', openData: { tab: 'overview' }, actLabel: '打开执事殿领月例',
+      quickCode: 'course_stipend', quickLabel: '亲手领一次本月月例（人在黄枫谷）', quickCost: '耗 1 日，得月例灵石与贡献',
+      altCode: 'course_stipend_read', altLabel: '本月领过了或人在外地？先摊开月例账认下（不耗时）'
+    },
+    {
+      key: 'difu', idx: 1, dayLabel: '第二课', seal: '炼丹', shortLabel: '地火与丹力',
+      title: '地火开炉：炼丹省在哪，丹药又限在哪', mood: '药香扑鼻',
+      hook: '四灵根吐纳慢得像老牛爬坡，丹药是你的加速器。可炼丹要花本钱、吃丹有期限——不懂这两笔账的人，往往在炼气十一层对着一堆废丹渣哭。',
+      what: '去「岳麓殿地肺之火」租地火炼丹（成丹率比凡火高 12%），或当场把「连服耐受、丹毒与第 11 层失效线」这笔账亲手算明白。',
+      gain: '彻底记住三件事：地火租来更划算；连服同种丹会递减，9 层起药效降至约三成半、11 层起黄龙丹/金髓丸彻底失效；丹毒超 60 只让药效略降不伤经脉。',
+      canonRef: '原著丹道常识：四灵根修士更要精打细算丹药投入的有效期',
+      where: '仙门生涯 →「岳麓殿地肺之火」页签', drawers: ['sectLife', 'cultivate'],
+      openType: 'sectLife', openData: { tab: 'yuelu' }, actLabel: '去岳麓殿看地火炼丹',
+      quickCode: 'course_difu_read', quickLabel: '摊开我的丹力有效期账，亲手算一遍（不耗时）', quickCost: '当场报出你当前层数的丹药效率与失效提醒'
+    },
+    {
+      key: 'talisman', idx: 2, dayLabel: '第三课', seal: '制符', shortLabel: '于坤制符',
+      title: '画符防身：于坤笔下的火弹符与护身符', mood: '笔走朱砂',
+      hook: '坊市成品符买一张少一张灵石，会自己画符的人才能源源不绝地攒底牌。执事殿里有个叫于坤的同门，一手火弹符画得极稳。',
+      what: '人在黄枫谷时，到执事殿页内「于坤」处让他指点你制一批符（3 灵石、1 日，得火弹符 3 张与金刚符 2 张，有金竺笔多送 1 张火弹符）。',
+      gain: '亲手体验制符开销与产出，分清「苦桑大师教的是识符行情、于坤教的是实际画符」，并知道金竺笔等符笔宝贝值在哪。',
+      canonRef: '原著符箓之道：符纸朱砂是低阶修士最实在的第二条命',
+      where: '仙门生涯 →「执事殿差事与告示」页底「同门交游 · 于坤」', drawers: ['sectLife', 'bag'],
+      openType: 'sectLife', openData: { tab: 'overview' }, actLabel: '去于坤处看画符',
+      quickCode: 'course_draw_talisman', quickLabel: '在于坤指点下亲手画一批符（耗灵石 3 块、1 日）', quickCost: '得火弹符×3、金刚符×2，耗 3 灵石与 1 日',
+      altCode: 'course_talisman_read', altLabel: '灵石不够？先看画符用料与防身账（不耗时）'
+    },
+    {
+      key: 'blood', idx: 3, dayLabel: '第四课', seal: '禁门', shortLabel: '血禁门票',
+      title: '生死场门票：血色禁地规则与筑基成算', mood: '山雨欲来',
+      hook: '炼气期想筑基，多数人得去血色禁地采主药。可那里最要命的不是妖兽，而是你压根没搞懂门票规则，眼睁睁错过一生一次的窗口。',
+      what: '打开「血色禁地」页签看清正额（炼气十层）、贡献替补与散修引荐三路名额，然后亲手摊开一次「门票与筑基成算总账」。',
+      gain: '记死四条：① 古禁虽五年衰弱，本届闭禁后封门恢复灵气六十年，此生仅此一窗；② 正额须炼气十层，筑基后不可再入；③ 四灵根单服 1 粒筑基丹成算极低，连服多粒才是活路；④ 服丹确认页会亮明综合成功率。',
+      canonRef: '原著第 167～172 章：血色禁地五年一衰，本届闭禁后封门六十年',
+      where: '仙门生涯 →「血色禁地」页签', drawers: ['sectLife'],
+      openType: 'sectLife', openData: { tab: 'blood' }, actLabel: '打开血色禁地卷宗',
+      quickCode: 'course_blood_ledger', quickLabel: '核对我的血禁门票与筑基成算账（不耗时）', quickCost: '按你当前层数、贡献与已有筑基丹实时算账'
+    },
+    {
+      key: 'forge', idx: 4, dayLabel: '第五课', seal: '傀儡', shortLabel: '炼器与傀儡',
+      title: '炼器长街认货：傀儡兽、定神符与灵材', mood: '金铁铮鸣',
+      hook: '这一课先说实话：炼气期你也并不是拿起锤子自己炼法器的炼器师。但会买傀儡、会配定神符、会找炼器师修东西，比多背一把剑管用得多。',
+      what: '去天星宗「炼器长街货架」亲手认一遍五样货：傀儡兽（可守洞可出战）、定神符（防摄魂迷识）、铁精（修傀儡扩洞府）、紫桂花老桩（种私田催千年）与火弹符；或直接买一只傀儡兽。',
+      gain: '弄懂「傀儡与炼器」在你手上的玩法：傀儡是买与修的战力（每只出战耗 2 灵石并磨耐久），未修《大衍决》精细驱傀只够 1 具；定神符在千竹教夺舍局能救命；齐氏铺子五年之约可改阵。',
+      canonRef: '原著韩立的傀儡与炼器路：多数靠坊市购置与结交齐云霄，非本人铁匠',
+      where: '仙门生涯 →「天星宗与秘店」页签（炼器长街）', drawers: ['sectLife'],
+      openType: 'sectLife', openData: { tab: 'tianxing' }, actLabel: '去天星宗炼器长街看货',
+      quickCode: 'course_forge_scout', quickLabel: '在炼器长街亲手认一遍这五样货（不花灵石）', quickCost: '逐样报出用途、价钱与实战坑点'
+    },
+    {
+      key: 'array', idx: 5, dayLabel: '第六课', seal: '护洞', shortLabel: '洞府与护阵',
+      title: '阵法落子：灵眼洞府与护洞大阵的铁律', mood: '阵纹流转',
+      hook: '很多人买了阵旗塞进包里，真遇袭时才发现阵一点没亮——阵法不是护身符，塞进背包里它只是一箱木头和铜旗。',
+      what: '打开「灵眼之泉洞府」看阵基布设：筑基开府后，人站在洞府地界点「布设大阵护洞」，阵具才真正生效；炼气期也可先把洞府与阵法账读懂。',
+      gain: '分清阵法两条路：① 护洞大阵（护田护家，须开洞府 + 人在洞府 + 布设阵具，背包里不生效）；② 野外困阵迷阵（如迷魂阵，靠识破阵门与开阔地走位避开，不是随手布阵杀人的法宝）。同时知道灵眼泉闭关与私田种药的甜头。',
+      canonRef: '原著阵法脉络：护洞颠倒五行阵与野外迷阵各走各路，不可混为一谈',
+      where: '仙门生涯 →「灵眼之泉洞府」页签（洞府大阵）', drawers: ['sectLife'],
+      openType: 'sectLife', openData: { tab: 'estate' }, actLabel: '打开灵眼洞府看阵基',
+      quickCode: 'course_array_lesson', quickLabel: '亲手排一遍护洞与迷阵的布法对照表（不耗时）', quickCost: '把阵法生效条件与用途彻底讲透'
+    }
+  ];
+
+  function sectCourseEnsure(S) {
+    S.flags = S.flags || {};
+    const st = S.flags.sectCourse || (S.flags.sectCourse = { active: true, cur: 0, done: {}, skipped: {}, marks: {}, snaps: {}, finished: false, expandMain: false, endBannerClosed: false });
+    st.done = st.done || {}; st.skipped = st.skipped || {}; st.marks = st.marks || {}; st.snaps = st.snaps || {};
+    return st;
+  }
+
+  function sectCourseOnVisit(S, drawerType, data) {
+    if (!S || !S.flags || !S.flags.sectCourse) return;
+    const st = S.flags.sectCourse;
+    const tab = (data && data.tab) || (drawerType === 'sectLife' ? 'overview' : '');
+    st.marks['visited_' + drawerType + (tab ? '_' + tab : '')] = true;
+  }
+
+  function sectCourseLessonDoneNow(S, st, i, s1, s2, s3, info) {
+    const p = me(S), m = st.marks, sn = st.snaps[i];
+    const talSum = cnt(p, 'talisman_huodan') + cnt(p, 'talisman_jingang');
+    const pupN = (p.inv || []).filter(x => x && x.id === 'puppet_beast').reduce((a, b) => a + (b.count || 1), 0);
+    switch (i) {
+      case 0: return !!(m.courseStipend || (s1.lastStipendDay > -99 && S.day - s1.lastStipendDay < 25) || (sn && s1.lastStipendDay !== sn.stipendDay) || (sn && (p.sectMerit || 0) > sn.merit));
+      case 1: return !!(m.courseDifuRead || m.difuRented || (p._difuFireCharges || 0) > 0);
+      case 2: return !!(m.courseTalismanMade || (sn && talSum > sn.tal));
+      case 3: return !!(m.courseBloodDone || s2.regType || s2.exited);
+      case 4: return !!(m.courseForgeDone || (sn && pupN > sn.pup));
+      case 5: return !!((info && info.arrayPlaced) || m.courseArrayDone);
+      default: return false;
+    }
+  }
+
+  function computeSectCourse(S) {
+    if (!S) return { state: null, lessons: [], active: false, cur: 0, doneCount: 0, finished: true, available: false };
+    const p = me(S);
+    const available = !!(p && !p.dead && p.sectId === 'huangfeng');
+    if (!available) return { state: null, lessons: [], active: false, cur: 0, doneCount: 0, finished: true, available: false };
+    const st = sectCourseEnsure(S);
+    const CT = FRX.Engine.CanonTrack || {};
+    const s1 = CT.S1 && CT.S1.ensureS1 ? CT.S1.ensureS1(S) : {};
+    const s2 = CT.S2 && CT.S2.ensureS2 ? CT.S2.ensureS2(S) : {};
+    const s3 = CT.S3 && CT.S3.ensure ? CT.S3.ensure(S) : {};
+    const info = CT.S3 && CT.S3.caveInfo ? CT.S3.caveInfo(S) : null;
+    if (!st.snaps[st.cur]) {
+      st.snaps[st.cur] = { stipendDay: s1.lastStipendDay, merit: p.sectMerit || 0, tal: cnt(p, 'talisman_huodan') + cnt(p, 'talisman_jingang'), pup: (p.inv || []).filter(x => x && x.id === 'puppet_beast').reduce((a, b) => a + (b.count || 1), 0) };
+    }
+    for (let i = 0; i < 6; i++) {
+      if (!st.snaps[i]) st.snaps[i] = { stipendDay: s1.lastStipendDay, merit: p.sectMerit || 0, tal: cnt(p, 'talisman_huodan') + cnt(p, 'talisman_jingang'), pup: (p.inv || []).filter(x => x && x.id === 'puppet_beast').reduce((a, b) => a + (b.count || 1), 0) };
+      if (!st.done[i] && sectCourseLessonDoneNow(S, st, i, s1, s2, s3, info)) st.done[i] = true;
+    }
+    const lessons = SECT_COURSE.map((d, i) => Object.assign({}, d, {
+      done: !!st.done[i], skipped: !!st.skipped[i] && !st.done[i], current: i === st.cur && st.active && !st.finished
+    }));
+    const doneCount = lessons.filter(l => l.done).length;
+    if (doneCount >= 6 && !st.finished) { st.finished = true; st.active = false; }
+    return { available, state: st, lessons, cur: st.cur, curDef: lessons[st.cur] || lessons[0], active: !!(st.active && !st.finished), finished: !!st.finished, doneCount, totalCount: 6 };
+  }
+
+  function sectCourseDo(S, code, idxParam) {
+    const p = me(S);
+    if (!p || p.sectId !== 'huangfeng') return { ok: false, msg: '须拜入黄枫谷成为在册弟子后，才开启仙门初修六课。' };
+    const st = sectCourseEnsure(S);
+    const CT = FRX.Engine.CanonTrack || {};
+    if (code === 'toggle_expand') { st.expandMain = !st.expandMain; return { ok: true }; }
+    if (code === 'close_end_banner') { st.endBannerClosed = true; return { ok: true }; }
+    if (code === 'dismiss') { st.active = false; return { ok: true, msg: '已收起仙门初修课横卷；可随时到「分步手册 · 仙门初修六课」继续或重开。' }; }
+    if (code === 'manual') { S.flags.guideTab = 'course'; return { ok: true, openDrawer: { type: 'guide', data: {} } }; }
+    if (code === 'restart') {
+      st.active = true; st.finished = false; st.endBannerClosed = false; st.cur = 0;
+      st.done = {}; st.skipped = {}; st.marks = {}; st.snaps = {};
+      return { ok: true, msg: '已重新摊开《仙门初修六课》，从第一课重新走一遍（只重排课业进度，不改动你的修为与财物）。' };
+    }
+    if (code === 'next') {
+      let nx = -1;
+      for (let i = st.cur + 1; i < 6; i++) { if (!st.done[i]) { nx = i; break; } }
+      st.cur = nx >= 0 ? nx : Math.min(5, (st.cur || 0) + 1);
+      return { ok: true };
+    }
+    if (code === 'skip') { st.skipped[st.cur] = true; st.cur = Math.min(5, (st.cur || 0) + 1); return { ok: true, msg: '这一课先跳过（不抹掉原标记，日后可随时回来补做）。' }; }
+    if (code === 'open_day' && idxParam !== undefined && idxParam !== '') {
+      const idx = Math.max(0, Math.min(5, Number(idxParam) || 0));
+      st.cur = idx; st.active = true; st.finished = st.finished && false;
+      const d = SECT_COURSE[idx];
+      return { ok: true, openDrawer: { type: d.openType, data: Object.assign({}, d.openData) } };
+    }
+    if (code === 'open_cur') {
+      const d = SECT_COURSE[st.cur] || SECT_COURSE[0];
+      return { ok: true, openDrawer: { type: d.openType, data: Object.assign({}, d.openData) } };
+    }
+    const curIdx = st.cur;
+    if (code === 'course_stipend') {
+      if (p.location !== 'huangfeng') return { ok: false, msg: '须人在黄枫谷山门才能领月例——可先点「去执事殿」打开面板，或点下方「先摊开月例账认下」完成本课。' };
+      const r = CT.S1.sectDutyAction(S, 'stipend');
+      if (!r.ok) {
+        if ((r.msg || '').indexOf('已经领过') >= 0) { st.marks.courseStipend = true; st.done[0] = true; computeSectCourse(S); return { ok: true, msg: r.msg + '（本课「认月例」视同你已亲手办妥）' }; }
+        return { ok: false, msg: r.msg };
+      }
+      if (FRX.Engine.Clock && FRX.Engine.Clock.advanceDays) FRX.Engine.Clock.advanceDays(S, r.days || 1, {});
+      st.marks.courseStipend = true; st.done[0] = true;
+      computeSectCourse(S);
+      return { ok: true, advance: true, msg: r.msg + ' 第一课已勾上！点「细览 ▾」或「去下一课」接着学地火炼丹。' };
+    }
+    if (code === 'course_draw_talisman') {
+      if (p.location !== 'huangfeng') return { ok: false, msg: '于坤师兄弟在黄枫谷当值，须身在山门方可制符。可点主按钮回执事殿查看位置，或用下方「先看画符用料账」先学门道。' };
+      const r = CT.S3.yuKunInteract(S, 'talisman');
+      if (!r.ok) return { ok: false, msg: r.msg };
+      if (FRX.Engine.Clock && FRX.Engine.Clock.advanceDays) FRX.Engine.Clock.advanceDays(S, r.days || 1, {});
+      if (CT.S3.afterTimePass) { try { CT.S3.afterTimePass(S); } catch (e) {} }
+      st.marks.courseTalismanMade = true; st.done[2] = true;
+      computeSectCourse(S);
+      return { ok: true, advance: true, msg: r.msg + ' 第三课制符实操完成！' };
+    }
+    // 纯认知/算账类亲手动作（0 耗时、不改任何资源数值，只记录课程标记并给出针对性讲账）
+    let msg = '';
+    if (code === 'course_stipend_read') {
+      const s1 = CT.S1.ensureS1(S);
+      st.marks.courseStipend = true; st.done[0] = true;
+      msg = '你已把执事殿的月例规矩记在心里：每 30 日可领一回月例灵石与贡献；贡献既能 10 点折 1 灵石应急，也能留着报名血色禁地替补或租岳麓殿地火。眼下你身上宗门贡献为 ' + (p.sectMerit || 0) + ' 点，' + (s1.lastStipendDay > -99 ? ('上次领月例是在第 ' + (Math.max(0, Math.round((S.day - s1.lastStipendDay))) ) + ' 天前。') : '自入谷还没领过月例，回山第一件事就该去领。');
+    } else if (code === 'course_difu_read') {
+      st.marks.courseDifuRead = true; st.done[1] = true;
+      const lv = p.realm === '筑基' ? '筑基期（低阶黄龙丹早已彻底失效，须换培元等对应境界丹方）' : (p.layer >= 11 ? ('当前炼气 ' + p.layer + ' 层：黄龙丹与金髓丸对你已彻底失效（0 真元只涨丹毒），赶紧停吃换门道！') : (p.layer >= 9 ? ('当前炼气 ' + p.layer + ' 层：黄龙丹等基础丹药力只剩约三成半，吃 3 颗才顶得上从前 1 颗，不如留着换材料或趁早冲过 10 层门槛！') : ('当前炼气 ' + p.layer + ' 层：正是吃黄龙丹涨修为最划算的窗口（连服有耐受递减，但尚未撞 9 层三成半与 11 层失效线）')));
+      msg = '丹力账算给你看——' + lv + '。再记两条：丹毒超 60 只会让药效再打约八折、冲关率略降，不会伤你经脉；岳麓殿租用地火炼丹成丹率 +12%，炼一炉耗 2 日。';
+    } else if (code === 'course_talisman_read') {
+      st.marks.courseTalismanMade = true; st.done[2] = true;
+      msg = '画符账先记下（本课按「识符」勾过，日后有闲钱随时去于坤处亲手画）：在执事殿于坤处制一批符需符纸朱砂灵石 3 块、耗时 1 日，稳产火弹符 3 张与金刚符 2 张；若日后得「金竺笔」这类上好符笔，火弹符每批再多 1 张。于坤教的是亲手走笔成符，而当初苦桑大师教的是识符辨价行情——两门本事凑齐才算真懂符道。';
+    } else if (code === 'course_blood_ledger') {
+      const S2C = CT.S2 || {};
+      const winTxt = S2C.windowInfo ? S2C.windowInfo(S).label : '详见血色禁地页签窗口栏';
+      const s2st = CT.S2 ? CT.S2.ensureS2(S) : {};
+      const daysLeft = S2C.T_BLOOD_CLOSE ? Math.max(0, Math.round(S2C.T_BLOOD_CLOSE - S.day)) : 0;
+      st.marks.courseBloodDone = true; st.done[3] = true;
+      msg = '血禁门票账摊开——① 窗口现状：' + winTxt + (daysLeft > 0 ? ('（距闭禁大限约 ' + Math.round(daysLeft / 30) + ' 个月）') : '') + '。② 你的门槛：当前' + (p.realm || '炼气') + ' ' + p.layer + ' 层，门内正额须炼气十层，你现在宗门贡献 ' + (p.sectMerit || 0) + ' 点；若不足十层走替补须拼贡献，且可能被更高贡献者顶下。③ 铁死线：本届闭禁后七派封门恢复灵气六十年，炼气修士一生只有这一回机会（筑基后不可入）。④ 成算：按你当前状态服 1 粒筑基丹预估约 ' + Math.round((FRX.Engine.Laws.zhujiChanceEstimate(p, 1) || 0.08) * 100) + '%，正式服丹确认页会给出当次明牌成算。';
+    } else if (code === 'course_forge_scout') {
+      st.marks.courseForgeDone = true; st.done[4] = true;
+      msg = '炼器长街五样硬货你已逐样认过：① 傀儡兽（18 灵石）——买回去可当战力或守洞，设置出战后每驱一具耗 2 灵石并磨耐久，未修《大衍决》前精细驱傀上限仅 1 具；② 定神符（9 灵石）——遇摄魂迷识邪术时自动护住识海，赴傀儡局必备；③ 铁精——修补傀儡磨损、扩建洞府的金属灵材；④ 紫桂花老桩——种下私田慢慢催千年，是换残缺颠倒五行阵的敲门砖；⑤ 火弹符——低阶最通用的远程杀伤符。再记一条：炼器长街主要是「买与修、结交炼器师（齐氏五年之约改阵）」，不是你亲手抡锤锻剑。';
+    } else if (code === 'course_array_lesson') {
+      st.marks.courseArrayDone = true; st.done[5] = true;
+      const info = CT.S3 && CT.S3.caveInfo ? CT.S3.caveInfo(S) : {};
+      msg = '阵法对照表已亲手排完——一、护洞大阵（如颠倒五行阵）：属防御工事，护的是洞府灵田与身家。生效三条件缺一不可：已开辟灵眼洞府、阵具已在背包、你人站在洞府地界点「布设大阵护洞」。只把阵旗收在背包里，等于把门锁挂在墙上，一点不防贼！（你眼下洞府：' + (info.opened ? (info.arrayPlaced ? '已开辟且护洞大阵已在运转' : '已开辟但尚未布设护洞大阵，去洞府页点布阵即可') : '尚未开辟，需筑基后办理开辟') + '）。二、野外困阵迷阵（如废庄迷魂阵）：是别人布好来困你的死地，应对之道是提前识破阵门方位、约战选城外松林开阔处或符箓硬破阵眼，而不是你在野外随手摆阵杀人。';
+    } else {
+      return { ok: false, msg: '未识别的仙门课业指令。' };
+    }
+    computeSectCourse(S);
+    return { ok: true, advance: false, msg };
+  }
+
   FRX.Engine.Guide = {
     ensure, note, spoilerOn, toggleSpoiler, moAwareness, moDoubtOf, FEATURE_GUIDES, getFeatureGuide, bottleDailyStepInfo, ORIGIN_PAGES,
     computeGuide, HANLI_TIMELINE, JOBS, jobBoardView, acceptJob, deliverJob, dropJob, jobById,
     guideMode, setGuideMode, featureState, gateInfo,
-    EIGHT_DAYS, ensureEightDay, computeEightDay, eightDayOnVisit, eightDayIsForDrawer, eightDayDo, syncEightDone
+    EIGHT_DAYS, ensureEightDay, computeEightDay, eightDayOnVisit, eightDayIsForDrawer, eightDayDo, syncEightDone,
+    SECT_COURSE, computeSectCourse, sectCourseDo, sectCourseOnVisit
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -133,7 +133,7 @@
       }
       if (p.realm === '炼气' && p.layer >= (D.maxLayer || 10) + 1) {
         p.danZha += (D.toxic || 5) * 0.4;
-        return { ok: false, msg: '药力刚化开便像泥牛入海——你的修为已高，' + D.name + '对你彻底失效了（11层后基础丹失效），只留下一点丹渣。' };
+        return { ok: false, msg: '药力刚化开便像泥牛入海——你的修为已高，' + D.name + '这类低阶灵丹对你已彻底失效，白白化开还只留下一点丹渣。往后冲关得另寻更高品阶的丹药或灵材了。' };
       }
       const prev = p.tolerance[pillId] || 0;
       const newTol = Math.min(0.92, prev + (prev >= 0.45 ? 0.05 : 0.08)); // 连服后下次耐受递增

@@ -128,14 +128,19 @@
     let traitHtml = '';
     let actionsHtml = '';
     if (toL >= 5) {
-      traitHtml = '<div class="bt-trait-box"><div class="bt-trait-head"><span class="bt-trait-seal">赋</span><b>心神觉醒 · 过目不忘</b></div>' +
-        '<p>内息逆流归海，在灵台化开一线清光。你忽然发觉，前些日只翻过一遍的药书字句、看人使过一趟的拳脚招式，此刻闭眼回想，竟一笔一划、一招一式都清晰如刻！</p>' +
-        '<div class="bt-trait-effect">已生效：往后习练所有武艺，修炼经验翻倍（' + (FRX.Engine.Martial && FRX.Engine.Martial.photogenicActive(p) ? '当前已激活' : '突破至五层及以上即激活') + '）</div></div>';
+      if (toL === 5) {
+        traitHtml = '<div class="bt-trait-box"><div class="bt-trait-head"><span class="bt-trait-seal">赋</span><b>心神觉醒 · 过目不忘</b></div>' +
+          '<p>内息逆流归海，在灵台化开一线清光。你忽然发觉，前些日只翻过一遍的药书字句、看人使过一趟的拳脚招式，此刻闭眼回想，竟一笔一划、一招一式都清晰如刻！</p>' +
+          '<div class="bt-trait-effect">已生效：往后习练所有武艺，修炼经验翻倍（' + (FRX.Engine.Martial && FRX.Engine.Martial.photogenicActive(p) ? '当前已激活' : '突破至五层及以上即激活') + '）</div></div>';
+      } else {
+        traitHtml = '<div class="bt-trait-box" style="padding:10px 14px;"><div class="bt-trait-head" style="font-size:13px;"><span class="bt-trait-seal">悟</span><b>过目不忘持续生效 · 武艺修炼经验翻倍</b></div>' +
+          (toL === 10 ? '<p style="margin:5px 0 0;font-size:13px;">炼气十层已足：黄枫谷血色禁地的门内正额门槛正是炼气十层——你已站上门票线。注意基础丹药距十一层失效线只剩最后一层了。</p>' : (toL >= 13 ? '<p style="margin:5px 0 0;font-size:13px;">炼气十三层已臻圆满：黄龙丹等基础丹药早已失效，下一步该备足筑基丹、看准成算闭死关冲筑基。</p>' : (toL === 9 ? '<p style="margin:5px 0 0;font-size:13px;">踏入炼气后期：黄龙丹、金髓丸药力已降至约三成半，再往上到十一层更会彻底失效。</p>' : ''))) + '</div>';
+      }
       const lifeiAlive = !!(S_peopleLifeiAlive());
       actionsHtml =
         '<button class="bt-go-btn is-main" data-ui="bt_moment_go" data-btact="martial"><b>去练武艺，亲手试试翻倍的悟性</b><span>打开「武艺外功」面板练拳脚身法 · 经验翻倍</span></button>' +
         (lifeiAlive ? '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="lifei"><b>去会一会厉飞雨，讨教刀法身法</b><span>切磋过招、帮忙配药，人情与真功夫一起涨</span></button>' : '') +
-        '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="cultivate"><b>回药庐继续吐纳，朝着第六层走</b><span>夯实真元冲下一层 · 丹药静修两不误</span></button>';
+        '<button class="bt-go-btn" data-ui="bt_moment_go" data-btact="cultivate"><b>' + (toL < 13 ? ('回药庐继续吐纳，朝着第' + (LCN[toL + 1] || (toL + 1)) + '层走') : '回药庐静修养基，备足筑基丹冲筑基') + '</b><span>' + (toL < 13 ? '夯实真元冲下一层 · 丹药静修两不误' : '炼气圆满 · 服筑基丹闭死关') + '</span></button>';
     } else if (toL === 4) {
       traitHtml = '<div class="bt-next-tease">下一道关口 · 炼气五层：《长春功》第五层内息滋养心神，有望悟出「过目不忘」——到那时拆招式、记药方，会比常人快上一大截。</div>';
       actionsHtml =
@@ -599,7 +604,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.10.0 S4 燕家堡与血祭之变（E-035～E-037）：同行夺宝·墨彩环重逢·血祭突围·灵矿守卫与古遗迹四宝 · 前版：v0.9.14 纯修复加固包">v0.10.0</span>
+        <span class="tb-ver" id="versionTag" title="v0.10.1 指引与仙门教学修补：韩立入谷细步与仙门初修六课、十页签教学卡与正典误区文案修正（不含新正典底表变更）">v0.10.1</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -793,6 +798,7 @@
       </div>
       ${mobileFocusBarHtml(S)}
       ${FRX.UIScene.eightDayMainCardHtml ? FRX.UIScene.eightDayMainCardHtml(S) : ''}
+      ${FRX.UIScene.sectCourseMainCardHtml ? FRX.UIScene.sectCourseMainCardHtml(S) : ''}
       <div class="section-head"><h3>当下可做之事</h3><span>日常经营直接做 · 剧情关口会先弹行前确认卡</span></div>
       ${(() => {
         const gd2 = FRX.Engine.Guide ? FRX.Engine.Guide.computeGuide(S) : null;
@@ -890,9 +896,9 @@
       <div class="view-tabs">
         <button class="vtab" data-ui="tab_scene">此地此景</button>
         <button class="vtab active" data-ui="tab_map">山河舆图</button>
-      ${FRX.UIScene.eightDayMainCardHtml ? FRX.UIScene.eightDayMainCardHtml(S) : ''}
         <span class="loc-breadcrumb">山河辽阔，咫尺天涯——赶路必须花真实天数与盘缠</span>
       </div>
+      ${FRX.UIScene.eightDayMainCardHtml ? FRX.UIScene.eightDayMainCardHtml(S) : ''}
       <div class="map-wrap">
         <svg class="map-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg">
           <defs>

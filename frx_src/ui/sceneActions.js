@@ -687,7 +687,7 @@
         <b style="color:#2f4f4f;">菩露山苦桑大师 · 《制符之道》</b>
         <p style="margin:6px 0;font-size:13px;line-height:1.8;">一位穿旧僧袍的外地散修僧人，心软得很，最喜欢提携刚入门的小辈。他讲符道不藏私，从符纸成色到一笔断则灵散讲得头头是道。${s1.kusangLearned ? '<span style="color:#2f5d50;">（已蒙大师启蒙：药理心得大涨，太南买符享熟客折让）</span>' : ''}</p>
         <div style="font-size:12px;color:#6e6253;margin-bottom:6px;">束脩 1 块灵石，耗时 1 日${Sref().countItem(p, 'item_jinzhibi') > 0 && !s1.kusangLearned ? '（你背着金竺笔，大师见你诚心用工会免束脩）' : ''}。</div>
-        <button class="btn-sm ${s1.kusangLearned ? '' : 'zhu'}" data-fact="s1Tea" data-kind="kusang_teach">${s1.kusangLearned ? '向大师讨杯茶坐坐' : '请教制符之道'}</button>
+        <button class="btn-sm ${s1.kusangLearned ? '' : 'zhu'}" data-fact="s1Tea" data-kind="kusang_teach">${s1.kusangLearned ? '向大师讨杯茶坐坐' : '请教识符门道与行市'}</button>
       </div>`;
       body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
         <b style="color:#2f4f4f;">茶棚闲话 · 偷技风波与镇场规矩</b>
@@ -749,6 +749,7 @@
     const E = esc;
     const CT = FRX.Engine.CanonTrack;
     const s1 = CT.S1.ensureS1(S);
+    if (FRX.Engine.Guide && FRX.Engine.Guide.sectCourseOnVisit) FRX.Engine.Guide.sectCourseOnVisit(S, 'sectLife', { tab: tab || 'overview' });
     const stone = Math.round((p.spiritStone || 0) * 100) / 100;
     if (tab === 'wild' || tab === 'overview') CT.S1.syncLuState(S);
     if (tab === 'blood' && CT.S2) CT.S2.syncTrial(S);
@@ -826,6 +827,7 @@
         </div>
         <p style="margin:8px 0 0;font-size:12px;color:#7a7062;line-height:1.7;">门中人物剪影：吴风（火属性功法扎实的外门教习，好讲法术运用）；许老（岳麓殿藏室管事，严肃惜字如金）；慕容兄弟（门内如雷贯耳的雷属性异灵根双胞胎核心弟子，极受师长看重——与那越京城里的慕容衫并非一人，莫要混了）；陈巧倩（陈家出身的名门女弟子，性情外冷内热，最近总见她一身蓝衣出现在门内集会）。</p>
       </div>`;
+      body += yuKunCardHtml(S);
     } else if (tab === 'yuelu') {
       const fireN = p._difuFireCharges || 0;
       const recipes = [['pill_huanglong', '黄龙丹'], ['pill_jinsui', '金髓丸'], ['pill_yangjing', '养精丹']];
@@ -1265,6 +1267,7 @@
         <div class="fic-box ledger"><b>投入产出账</b><p>${E(fg.ledger)}</p></div>
       </div>
       <div class="fic-pitfall"><b>新手最容易吃亏的地方：</b>${E(fg.pitfall)}</div>
+      ${fg.canonNote ? `<div class="fic-pitfall" style="background:#f8f3e4;border-color:#d6c393;color:#4b3b18;"><b>原著里的这一课：</b>${E(fg.canonNote)}</div>` : ''}
       <div class="fic-foot">
         <span class="fic-hint">此卡只出现这一次，收起后想重看可随时去「分步手册 → 生计手艺百科」。</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1274,9 +1277,15 @@
     </div>`;
   }
   FRX.UIScene.featureIntroHtml = featureIntroHtml;
-  function topIntroHtml(S, type) {
+  const SECT_LIFE_FEATURE_MAP = {
+    overview: 'sect_overview', yuelu: 'sect_yuelu', baiyao: 'sect_baiyao', wanbao: 'sect_wanbao', wild: 'sect_wild',
+    blood: 'sect_blood', tianxing: 'sect_tianxing', estate: 'sect_estate', yanling: 'sect_yanling', s4war: 'sect_s4war'
+  };
+  function topIntroHtml(S, type, data) {
     const E = function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
-    const fkey = (type === 'cultivate' && S.flags && S.flags.cultivateTab === 'martial') ? 'martial' : DRAWER_FEATURE_MAP[type];
+    const fkey = type === 'sectLife'
+      ? SECT_LIFE_FEATURE_MAP[(data && data.tab) || 'overview']
+      : ((type === 'cultivate' && S.flags && S.flags.cultivateTab === 'martial') ? 'martial' : DRAWER_FEATURE_MAP[type]);
     if (fkey && S.flags && !(S.flags.seenFeatureIntro && S.flags.seenFeatureIntro[fkey])) {
       const fgObj = Guide() && Guide().getFeatureGuide ? Guide().getFeatureGuide(S, fkey) : (Guide() && Guide().FEATURE_GUIDES ? Guide().FEATURE_GUIDES[fkey] : null);
       const oneLine = fgObj && fgObj.ledger ? String(fgObj.ledger).split('。')[0].slice(0, 52) : (fgObj ? fgObj.sub : '先亲手点一下核心按钮试试，规则会随操作明白');
@@ -1294,7 +1303,7 @@
     return '';
   }
   FRX.UIScene.drawerContent = function (S, type, data, activeTab) {
-    return (type === 'farm' && data && data.scope === 'cave' ? '' : topIntroHtml(S, type)) + drawerContentRaw(S, type, data, activeTab);
+    return (type === 'farm' && data && data.scope === 'cave' ? '' : topIntroHtml(S, type, data)) + drawerContentRaw(S, type, data, activeTab);
   };
 
   // ==================== 任务指引与差事榜（韩立原著求生手册 + 宗门坊市委托） ====================
@@ -1628,6 +1637,14 @@
       case 'go_qingniu': goMapNode(ctx, 'qingniu'); break;
       case 'go_caimen': goMapNode(ctx, 'caimen'); break;
       case 'go_wuli': goMapNode(ctx, 'wuli'); break;
+      case 'open_sect_wild':
+        ctx.openDrawer('sectLife', { tab: 'wild' }); break;
+      case 'open_sect_tab_yanling':
+        ctx.openDrawer('sectLife', { tab: 'yanling' }); break;
+      case 'open_sect_tab_s4war':
+        ctx.openDrawer('sectLife', { tab: 's4war' }); break;
+      case 'open_guide_course':
+        S.flags.guideTab = 'course'; ctx.openDrawer('guide', {}); break;
       default: {
         let whereTip = '';
         try { const cg = Guide().computeGuide(S); const cs = cg && cg.flowData && cg.flowData.curStep; if (cs && cs.where) whereTip = '按指引去：' + cs.where; } catch (e) {}
@@ -1643,6 +1660,9 @@
     if (!Gd || !Gd.computeEightDay) return '';
     const ed = Gd.computeEightDay(S);
     if (!ed.available) return '';
+    // 拜入黄枫谷后由《仙门初修六课》接棒主界面引导；神手谷八日程仍可在分步手册「神手谷八日程」页签回看
+    const edP = S.people && S.people[S.playerUid];
+    if (edP && edP.sectId === 'huangfeng') return '';
     const E = esc;
     if (ed.finished) {
       if (ed.state && ed.state.endBannerClosed) return '';
@@ -1688,7 +1708,7 @@
           ${primaryBtn}
           <button class="btn-ghost edc-sm-btn" data-fact="sevenDo" data-code="toggle_expand" aria-expanded="false">细览 ▾</button>
           <button class="btn-ghost edc-sm-btn edc-more-btn" data-fact="sevenManual">总表</button>
-          <button class="btn-ghost edc-sm-btn edc-quiet edc-more-btn" data-fact="sevenDo" data-code="dismiss" title="收起后可在手册「八日程」随时再打开">×</button>
+          <button class="btn-ghost edc-sm-btn edc-quiet edc-more-btn" data-fact="sevenDo" data-code="dismiss" title="收起后可在手册「八日程」随时再打开">收起</button>
         </div>
       </div>`;
 
@@ -1845,6 +1865,144 @@
     ctx.refreshDrawer && ctx.refreshDrawer();
   }
 
+  // ==================== 仙门初修六课 UI 渲染与交互 ====================
+  function sectCourseMainCardHtml(S) {
+    const Gd = Guide();
+    if (!Gd || !Gd.computeSectCourse) return '';
+    const c = Gd.computeSectCourse(S);
+    if (!c.available) return '';
+    // 与神手谷八日程主卡按阶段互斥：本课仅限已入黄枫谷弟子，此时八日程主卡已退场（手册内仍可查阅）
+    const E = esc, st = c.state || {};
+    if (c.finished) {
+      if (st.endBannerClosed) return '';
+      return `<div class="eight-day-card sect-course-card is-finished" data-ui-hook="sect-course-card">
+        <div class="edc-fin-row">
+          <span class="edc-seal seal-green">仙</span>
+          <div class="edc-fin-txt"><b>《仙门初修六课》已圆满修毕</b><span>月例、炼丹、制符、血禁门票、炼器傀儡与护洞阵法都已摸过门路，往后安心按你的道走。</span></div>
+          <div class="edc-fin-btns">
+            <button class="btn-ink btn-dai" data-fact="guideAct" data-act="open_guide_course">翻仙门六课手册 ›</button>
+            <button class="btn-ghost" data-fact="courseRestart">再走一遍</button>
+            <button class="btn-ghost edc-quiet" data-fact="courseDo" data-code="close_end_banner">知道了</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    if (!c.active) return '';
+    const cur = c.curDef || c.lessons[0];
+    const nextL = c.lessons[cur.idx + 1];
+    const expand = !!st.expandMain;
+    let primaryBtn = '';
+    if (cur.done) {
+      primaryBtn = `<button class="btn-ink btn-zhu edc-main-btn" data-fact="courseNext">${nextL ? ('下一课：' + E(nextL.shortLabel) + ' ›') : '圆满收卷 ›'}</button>`;
+    } else {
+      primaryBtn = `<button class="btn-ink btn-zhu edc-main-btn" data-fact="courseDo" data-code="open_cur">${E(cur.actLabel || ('去' + cur.shortLabel + ' ›'))}</button>`;
+    }
+    const dots = c.lessons.map(d => `<span class="edc-dot ${d.done ? 'is-done' : (d.current ? 'is-cur' : '')}" title="${E(d.dayLabel)}：${E(d.shortLabel)}">${d.done ? '✓' : (d.idx + 1)}</span>`).join('');
+    const quickCompact = (!cur.done && cur.quickCode)
+      ? `<button class="btn-ghost edc-sm-btn" data-fact="courseDo" data-code="${E(cur.quickCode)}">${cur.key === 'stipend' || cur.key === 'talisman' ? '亲手做' : '动手学'}</button>` : '';
+    const compactHtml = `<div class="edc-compact-row">
+        <span class="edc-seal">${E(cur.seal)}</span>
+        <div class="edc-c-main">
+          <div class="edc-c-title"><b>仙门初修六课 ${cur.idx + 1}/6 · ${E(cur.shortLabel)}</b><span class="edc-c-status">${cur.done ? '<i class="ok">本课已达成 ✓</i>' : ('已完成 ' + c.doneCount + '/6')}</span></div>
+          <div class="edc-c-sub">${cur.done ? ('「' + E(cur.shortLabel) + '」门道已通，点右侧接着学下一课。') : (E(cur.title) + '——' + E(cur.where))}</div>
+        </div>
+        ${expand ? '' : `<div class="edc-dots" aria-label="仙门六课进度">${dots}</div>`}
+        <div class="edc-c-btns">
+          ${primaryBtn}
+          ${quickCompact}
+          <button class="btn-ghost edc-sm-btn" data-fact="courseDo" data-code="toggle_expand" aria-expanded="${expand ? 'true' : 'false'}">${expand ? '收起 ▴' : '细览 ▾'}</button>
+          <button class="btn-ghost edc-sm-btn edc-more-btn" data-fact="courseManual">手册</button>
+          <button class="btn-ghost edc-sm-btn edc-quiet edc-more-btn" data-fact="courseDismiss" title="收起后可在手册「仙门初修六课」随时找回">收起</button>
+        </div>
+      </div>`;
+    if (!expand) return `<div class="eight-day-card sect-course-card is-compact" data-ui-hook="sect-course-card">${compactHtml}</div>`;
+    const pills = c.lessons.map(d => `<button class="edc-pill ${d.done ? 'is-done' : (d.current ? 'is-cur' : '')}" data-fact="courseOpenDay" data-idx="${d.idx}" title="${E(d.dayLabel)}：${E(d.title)}">
+        <span class="edcp-top">${d.done ? '✓' : (d.idx + 1)}</span><b>${E(d.shortLabel)}</b>
+      </button>`).join('');
+    return `<div class="eight-day-card sect-course-card" data-ui-hook="sect-course-card">
+      ${compactHtml}
+      <div class="edc-pills">${pills}</div>
+      <div class="edc-body">
+        <div class="edc-hook">${E(cur.hook)}</div>
+        <div class="edc-kv"><b>这一课做什么：</b>${E(cur.what)}</div>
+        <div class="edc-kv"><b>练成后你能：</b>${E(cur.gain)}</div>
+        <div class="edc-kv"><b>原著门道：</b>${E(cur.canonRef)}</div>
+        <div class="edc-kv"><b>去哪点：</b>${E(cur.where)}</div>
+        ${!cur.done && cur.quickCode ? `<div class="edc-actions" style="margin-top:8px;">
+          <button class="btn-ink btn-dai" data-fact="courseDo" data-code="${E(cur.quickCode)}">${E(cur.quickLabel)} ›</button>
+          ${cur.altCode ? `<button class="btn-ghost edc-sm-btn" data-fact="courseDo" data-code="${E(cur.altCode)}">${E(cur.altLabel)}</button>` : ''}
+          <div style="font-size:12px;color:#7a6a52;margin-top:5px;">${E(cur.quickCost || '')}｜亲手点上面主按钮去面板实操会自动打勾；不方便实操时也可点此当场把账算清过关，绝不卡进度。</div>
+        </div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn-ghost edc-sm-btn" data-fact="courseSkip">先跳过这一课</button>
+          <button class="btn-ghost edc-sm-btn" data-fact="courseRestart">从头再学</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  FRX.UIScene.sectCourseMainCardHtml = sectCourseMainCardHtml;
+
+  function sectCourseManualHtml(S) {
+    const Gd = Guide();
+    const c = Gd.computeSectCourse(S);
+    const E = esc;
+    if (!c.available) return `<div class="gd-banner"><div style="font-size:13.5px;line-height:1.85;">《仙门初修六课》是专为<b>已拜入黄枫谷玉册的在册弟子</b>准备的动手引导课：领月例、租地火炼丹、跟于坤学画符、算血色禁地门票、认炼器傀儡货、布护洞阵法。等你在「太南小会」或各派收徒门路正式拜入黄枫谷后，这六课会自动为你展开。</div></div>`;
+    const st = c.state || {};
+    const listHtml = c.lessons.map(d => {
+      return `<div class="flow-step-card ${d.done ? 'is-done' : ''} ${d.current ? 'is-cur' : ''}">
+        <div class="fsc-rail"><span class="fsc-num ${d.done ? 'ok' : (d.current ? 'now' : '')}">${d.done ? '✓' : (d.idx + 1)}</span>${d.idx < 5 ? '<span class="fsc-line"></span>' : ''}</div>
+        <div class="fsc-body">
+          <div class="fsc-head"><b class="fsc-title">${E(d.dayLabel)} · ${E(d.title)}</b><div class="fsc-badges"><span class="fsb ${d.done ? 'done' : (d.current ? 'cur' : 'todo')}">${d.done ? '已达成' : (d.skipped ? '已跳过（可补）' : (d.current ? '当前课业' : '未修'))}</span></div></div>
+          <div class="fsc-where">去哪点：${E(d.where)}</div>
+          <div class="fsc-desc">${E(d.what)}</div>
+          <div class="fsc-cost">练成收获：${E(d.gain)}</div>
+          <div class="fsc-canon">原著依据：${E(d.canonRef)}</div>
+          <div class="fsc-actions" style="flex-wrap:wrap;">
+            <button class="btn-ink ${d.current && !d.done ? '' : 'btn-dai'}" data-fact="courseOpenDay" data-idx="${d.idx}">去这一课对应面板 ›</button>
+            ${!d.done && d.quickCode ? `<button class="btn-dai btn-ghost" data-fact="courseDo" data-code="${E(d.quickCode)}">${E(d.quickLabel)}</button>` : ''}
+            ${!d.done && d.altCode ? `<button class="btn-ghost edc-sm-btn" data-fact="courseDo" data-code="${E(d.altCode)}">${E(d.altLabel)}</button>` : ''}
+            ${!d.done && d.current ? `<button class="btn-ghost edc-sm-btn" data-fact="courseNext">去下一课 ›</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="gd-banner"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center;">
+      <div style="font-size:13.5px;line-height:1.85;">仙门六课对标神手谷「八日程」：每课都是<b>一条原著知识点 + 一次亲手操作（或算账认知）</b>。已完成的课业永久打勾；不方便当场做的也可用课内算账按钮先过关，绝不卡你的修行节奏。当前完成 <b>${c.doneCount}/6</b>。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-ink btn-dai" data-fact="courseRestart">从头再学一遍</button>
+        ${!c.active && !c.finished ? `<button class="btn-ink" data-fact="courseDo" data-code="reopen_active">重新挂到主界面 ›</button>` : ''}
+      </div></div></div>${listHtml}`;
+  }
+
+  function handleCourseFact(S, fact, el, ctx) {
+    const Gd = Guide();
+    if (!Gd || !Gd.sectCourseDo) return;
+    const ds = (el && el.dataset) || {};
+    let code = ds.code || '';
+    if (fact === 'courseNext') code = 'next';
+    else if (fact === 'courseSkip') code = 'skip';
+    else if (fact === 'courseDismiss') code = 'dismiss';
+    else if (fact === 'courseRestart') code = 'restart';
+    else if (fact === 'courseManual') code = 'manual';
+    else if (fact === 'courseOpenDay') {
+      const r0 = Gd.sectCourseDo(S, 'open_day', Number(ds.idx));
+      runEightDayCmd(S, r0, ctx); return;
+    }
+    if (code === 'reopen_active') {
+      const st = S.flags && S.flags.sectCourse;
+      if (st) { st.active = true; if (st.finished) { st.finished = false; st.done = {}; st.skipped = {}; st.cur = 0; } }
+      if (ctx.refresh) ctx.refresh(); if (ctx.refreshDrawer) ctx.refreshDrawer(); return;
+    }
+    const r = Gd.sectCourseDo(S, code, ds.idx);
+    if (r && r.ok === false && code.indexOf('course_') === 0) {
+      if (ctx.toast) ctx.toast(r.msg || '眼下办不成此事。');
+      if (ctx.refresh) ctx.refresh();
+      if (ctx.refreshDrawer) ctx.refreshDrawer();
+      return;
+    }
+    runEightDayCmd(S, r, ctx);
+  }
+
   function handleSevenFact(S, fact, el, ctx) {
     const Gd = Guide();
     if (!Gd || !Gd.eightDayDo) return;
@@ -1979,12 +2137,14 @@
 
     const loreSt = FRX.Engine.Lore ? FRX.Engine.Lore.getLoreState(S) : null;
     const curTabVal = S.flags && S.flags.guideTab;
-    const tab = (curTabVal === 'craft' || curTabVal === 'lore' || curTabVal === 'eight') ? curTabVal : 'flow';
+    const isSectMem = !!(me(S) && me(S).sectId === 'huangfeng');
+    const tab = (curTabVal === 'craft' || curTabVal === 'lore' || curTabVal === 'eight' || (curTabVal === 'course' && isSectMem)) ? curTabVal : 'flow';
     const modeTag = gd.mode === 'prep' ? '周全备战（先知）' : '原著细步';
     const awarenessLabel = gd.isHanMode ? (Guide().moAwareness(S).label) : '';
 
     const tabBarHtml = `<div class="guide-tabs-row">
       <button class="guide-tab-btn ${tab === 'eight' ? 'is-on' : ''}" data-fact="guideTab" data-tab="eight">八日程 · 全功能体验</button>
+      ${isSectMem ? `<button class="guide-tab-btn ${tab === 'course' ? 'is-on' : ''}" data-fact="guideTab" data-tab="course">仙门初修六课</button>` : ''}
       <button class="guide-tab-btn ${tab === 'flow' ? 'is-on' : ''}" data-fact="guideTab" data-tab="flow">细步操作流</button>
       <button class="guide-tab-btn ${tab === 'craft' ? 'is-on' : ''}" data-fact="guideTab" data-tab="craft">生计手艺百科</button>
       <button class="guide-tab-btn ${tab === 'lore' ? 'is-on' : ''}" data-fact="guideTab" data-tab="lore">行路图 · 原著风华${loreSt && loreSt.newCount ? '（新' + loreSt.newCount + '）' : ''}</button>
@@ -1992,6 +2152,7 @@
     </div>`;
 
     if (tab === 'eight') { return tabBarHtml + eightDayManualHtml(S); }
+    if (tab === 'course') { return tabBarHtml + sectCourseManualHtml(S); }
 
     if (tab === 'lore' && FRX.Engine.Lore) {
       FRX.Engine.Lore.markLoreViewed(S);
@@ -2009,6 +2170,7 @@
             <div class="fic-box ledger"><b>投入产出账</b><p>${E(fg.ledger)}</p></div>
           </div>
           <div class="fic-pitfall"><b>避坑提醒：</b>${E(fg.pitfall)}</div>
+          ${fg.canonNote ? `<div class="fic-pitfall" style="background:#f8f3e4;border-color:#d6c393;color:#4b3b18;"><b>原著里的这一课：</b>${E(fg.canonNote)}</div>` : ''}
           <div style="margin-top:10px;text-align:right;"><button class="btn-ink" data-fact="guideAct" data-act="${E(fg.act)}">带我去：${E(fg.actLabel)} ›</button></div>
         </div>`;
       }).join('');
@@ -2144,6 +2306,7 @@
 
   FRX.UIScene.handleDrawerFact = function (S, fact, el, ctx, dataHolder) {
     if (fact && fact.indexOf('seven') === 0) { handleSevenFact(S, fact, el, ctx); return; }
+    if (fact && fact.indexOf('course') === 0) { handleCourseFact(S, fact, el, ctx); return; }
     if (fact === 's1Tab') {
       const curD = ctx.drawerData || {};
       const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
@@ -2170,7 +2333,7 @@
     if (fact === 'famSendMoney') { const r = FRX.Engine.Homestead.doRemitHome(S); ctx.toast(r.msg); ctx.refresh(); refreshDrawer(); return; }
 
     // 任务指引与差事榜
-    if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore' || el.dataset.tab === 'eight') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }
+    if (fact === 'guideTab') { S.flags = S.flags || {}; S.flags.guideTab = (el.dataset.tab === 'craft' || el.dataset.tab === 'lore' || el.dataset.tab === 'eight' || el.dataset.tab === 'course') ? el.dataset.tab : 'flow'; refreshDrawer(); return; }
     if (fact === 'openLoreBook') { S.flags = S.flags || {}; S.flags.guideTab = 'lore'; ctx.openDrawer('guide', {}); return; }
     if (fact === 'guideOpenOrigin') { ctx.openDrawer('origin', { page: 0 }); return; }
     if (fact === 'originNext' || fact === 'originPrev') {
@@ -2651,7 +2814,7 @@
       case 's1ClaimQuota': r = S1.claimQuota(S); break;
       case 's1Duty': r = S1.sectDutyAction(S, ds.kind); break;
       case 's1MeritToStone': r = S1.meritToStone(S); break;
-      case 's1Yuelu': r = S1.yueluAction(S, ds.kind); break;
+      case 's1Yuelu': r = S1.yueluAction(S, ds.kind); if (r && r.ok && ds.kind === 'borrow_fire' && S.flags && S.flags.sectCourse) S.flags.sectCourse.marks.difuRented = true; break;
       case 's1BaiyaoApply':
         r = S1.takeBaiyaoDuty(S);
         finishS1Result(S, r, ctx, r && r.ok ? { openAfter: ['farm', { scope: 'baiyao' }] } : {});
@@ -2726,12 +2889,13 @@
 
     let head = `<div class="card" style="margin-bottom:10px;padding:12px 14px;background:#fbf2ee;border:1px solid #dcc0b3;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
-        <b style="color:#6b2d1e;">血色禁地 · 五年一届的古禁生死场</b>
+        <b style="color:#6b2d1e;">血色禁地 · 封门前最后一届的古禁生死场</b>
         <span style="font-size:12.5px;">囊中灵石 <b style="color:#8b5a1b;">${stone}</b> 块 · 背包筑基丹共 <b>${pillC.bag}</b> 粒</span>
       </div>
       <p style="margin:5px 0 0;font-size:12.5px;line-height:1.7;color:#6b2d1e;"><b>只准炼气期修士踏入</b>（筑基强闯必遭古禁反噬） · 入禁后<b>五日内出口封闭</b> · <b>在里面死了就是真的死了</b></p>
+      <p style="margin:5px 0 0;font-size:12.5px;line-height:1.75;color:#7a2c1e;background:#fdf6ef;border:1px solid #e3c6ad;border-radius:5px;padding:6px 9px;"><b>本届闭禁后封门六十年！</b>古禁虽每五年衰弱一次，但本届五日试炼结束后，七派将封禁古地恢复灵气六十年——错过本届者此后一生基本再无缘踏入。门内正额名额须炼气十层方稳（十层以下走贡献候补可能被顶）。</p>
       <div style="margin-top:4px;font-size:12px;color:#7a4b35;">三味主药古圃余量（采一份少一份、绝不刷新）：玉髓芝 <b>${plotsLeftTotal('yusui')}</b> · 紫猴花 <b>${plotsLeftTotal('zihou')}</b> · 天灵果 <b>${plotsLeftTotal('tianling')}</b> <span style="color:#9a8a7c;">（初始 12 / 10 / 8 份）</span></div>
-      <details style="margin-top:4px;font-size:12px;color:#5d4c42;"><summary style="cursor:pointer;color:#8a5a3b;">查看禁地规矩详情</summary><p style="margin:4px 0 0;line-height:1.75;">越国七派共守的上古秘境，古禁每五年衰弱五日。入禁后任何师长都救不了你；五日期满光幕重开，幸存者自会被送出。禁地里妖兽、劫杀同门与人心贪婪无处不在，世界时钟与人间规矩自会料理你的身后事，绝不会原地白送你一条命。</p></details>
+      <details style="margin-top:4px;font-size:12px;color:#5d4c42;"><summary style="cursor:pointer;color:#8a5a3b;">查看禁地规矩详情</summary><p style="margin:4px 0 0;line-height:1.75;">越国七派共守的上古秘境，古禁每五年衰弱五日，但本届闭禁之后将封门六十年恢复灵气（详情见上方告示）。入禁后任何师长都救不了你；五日期满光幕重开，幸存者自会被送出。禁地里妖兽、劫杀同门与人心贪婪无处不在，世界时钟与人间规矩自会料理你的身后事，绝不会原地白送你一条命。</p></details>
     </div>`;
 
     if (s2.inTrial) {
@@ -3019,7 +3183,7 @@
     return `<div class="card" style="padding:11px 14px;margin-top:12px;border:1px dashed #b8a87e;background:#fbf8f0;">
       <div style="font-size:13px;font-weight:700;color:#4a3f2a;">${label}</div>
       <div style="font-size:12px;color:#6b5e47;margin:4px 0 8px;line-height:1.7;">
-        ${info.opened && info.isMine ? '你的灵眼洞府已开辟（' + esc(info.nodeName) + '），可随时回去闭关、种田或布设阵法。' : '筑基之后可向李化元师门领泉地帖或赴天星宗购地开府；元武国天星宗坊市的秘店残阵与齐云霄的「五年之约」，也在越历${FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S3.T_E032)}年前后开了局。'}
+        ${info.opened && info.isMine ? '你的灵眼洞府已开辟（' + esc(info.nodeName) + '），可随时回去闭关、种田或布设阵法。' : '筑基之后可向李化元师门领泉地帖或赴天星宗购地开府；元武国天星宗坊市的秘店残阵与齐云霄的「五年之约」，也在越历' + FRX.Engine.State.yearNumOfDay(FRX.Engine.CanonTrack.S3.T_E032) + '年前后开了局。'}
         ${s3.promiseOwnerUid === p.uid && !s3.arrayReturned ? ' <b style="color:#2f5d50;">你与齐云霄的五年之约正在进行中（见「手札手书 → 信物与承诺」中的「江湖承诺与心誓」）。</b>' : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -3177,7 +3341,10 @@
         linHtmlInner += `<div style="padding:9px 11px;border:1px solid #d59a86;background:#fdf3ef;border-radius:6px;margin-bottom:8px;">
           <b style="font-size:13px;color:#9c2f22;">贴身玄铁暗袋还没搜净！（剩余约 ${left20} 日）</b>
           <p style="font-size:12px;color:#6b4a3d;margin:4px 0 7px;line-height:1.7;">林少主真正的命根子《大衍决》古玉简缝在贴身内衬夹层里。若方才只拿了明面腰包或匆忙离场，二十日之内赶回天星宗废庄还能取回；拖过二十日，玉简将彻底散佚。</p>
-          <button class="btn zhu" data-fact="s3RecoverDayan" ${here ? '' : 'disabled'}>立即重返废庄搜取《大衍决》（耗 1 日）</button>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn zhu" data-fact="s3RecoverDayan" ${here ? '' : 'disabled'}>立即重返废庄搜取《大衍决》（耗 1 日）</button>
+            ${!here ? '<button class="btn" data-fact="guideAct" data-act="s3_tianxing_map">先摊舆图赶回天星宗地界 ›</button>' : ''}
+          </div>
         </div>`;
       }
     }
@@ -3200,7 +3367,22 @@
         </div>
       </div>`;
     }
-    return marketHtml + bidHtml + qiHtml + linCard + dayanCard;
+    // 3.5 雷万鹤培元古方求取（雷万鹤人在天星宗外山泽，求方窗口放在天星宗页；求得后回洞府页开炉炼制）
+    let leiTxCard = '';
+    if (!s3.leiFormulaKnown) {
+      const canLei = here && S.day >= S3.T_E034_OPEN;
+      leiTxCard = `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #cfd8c9;background:#f8fbf6;">
+        <b style="font-size:14px;color:#2f4f3e;">天星宗外山泽 · 雷万鹤古方求取（培元古丹方）</b>
+        <p style="font-size:12.5px;line-height:1.8;color:#4a443c;margin:6px 0;">结丹修士<b>雷万鹤</b>在越历${FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN)}年春后会在天星宗外山泽一带云游采药（${S.day >= S3.T_E034_OPEN ? '如今已到现身年份' : '眼下尚未到现身年份，须静候时日'}）。他手里的「培元古丹」专补筑基期液化真元，换方需献一株六十年以上好灵草或厚备 28 灵石。求得古方后，回「灵眼之泉洞府」页签引灵泉水温火开炉炼制。</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s3LeiTrade" data-mode="herb" ${canLei ? '' : 'disabled'}>献 1 株六十年以上灵草求古方（耗 4 日）</button>
+          <button class="btn-sm" data-fact="s3LeiTrade" data-mode="stone" ${canLei ? '' : 'disabled'}>厚备灵石 28 块求购古方（耗 3 日）</button>
+          ${!here ? '<button class="btn-sm" data-fact="guideAct" data-act="s3_tianxing_map">摊舆图去天星宗地界 ›</button>' : ''}
+        </div>
+      </div>`;
+    }
+
+    return marketHtml + bidHtml + qiHtml + leiTxCard + linCard + dayanCard;
   }
 
   function s3HerbCountClient(p, minAge, idFilter) {
@@ -3294,7 +3476,7 @@
           <button class="btn-sm zhu" data-fact="s3LeiTrade" data-mode="herb" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>献 1 株六十年以上灵草求古方（耗 4 日）</button>
           <button class="btn-sm" data-fact="s3LeiTrade" data-mode="stone" ${p.location === 'tianxing' && S.day >= S3.T_E034_OPEN ? '' : 'disabled'}>厚备灵石 28 块求购古方（耗 3 日）</button>
         </div>
-        ${S.day < S3.T_E034_OPEN || p.location !== 'tianxing' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:6px;">开启条件：越历${FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN)}年春之后且人在天星宗坊市（可先在洞府修炼或远行前往）。</div>' : ''}`;
+        ${S.day < S3.T_E034_OPEN || p.location !== 'tianxing' ? '<div style="font-size:11.5px;color:#8a6a3a;margin-top:6px;">开启条件：越历' + FRX.Engine.State.yearNumOfDay(S3.T_E034_OPEN) + '年春之后且人在天星宗坊市（可先在洞府修炼或远行前往）。</div>' : ''}`;
     } else {
       const lsNow = Sref().countItem(p, 'pill_peiyuan');
       const herbs60 = s3HerbCountClient(p, 3, null);
@@ -3305,16 +3487,7 @@
           ${lsNow > 0 ? `<button class="btn-sm" data-fact="s3TakePeiyuan">服 1 粒培元古丹温养真元</button>` : ''}
         </div>`;
     }
-    const yuHere = p.location === 'huangfeng';
-    const yuInner = `<div style="border-top:1px dashed #d8ccb4;margin-top:10px;padding-top:9px;">
-      <b style="font-size:13px;color:#4a3f2a;">同门交游 · 于坤（黄枫谷画符好手）</b>
-      <p style="font-size:12px;line-height:1.75;color:#5b544a;margin:5px 0;">于坤与李化元同脉相熟，最擅成批绘制火弹符。与他交好论道能听闻李师娘与李化元藏室书页的掌故；若你在黄枫谷山门，也可以请他教你走笔成批制符。</p>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;">
-        <button class="btn-sm" data-fact="s3YuKun" data-mode="talk" ${yuHere ? '' : 'disabled'}>回黄枫谷与于坤论道叙话（耗 1 日）</button>
-        <button class="btn-sm" data-fact="s3YuKun" data-mode="talisman" ${yuHere ? '' : 'disabled'}>在于坤指点下成批制符（耗灵石 3 块、1 日）</button>
-      </div>
-      ${yuHere ? '' : '<div style="font-size:11.5px;color:#8a6a3a;margin-top:4px;">于坤在黄枫谷山门，须人回黄枫谷才能相见。</div>'}
-    </div>`;
+    // 于坤交游移至黄枫谷「执事殿差事与告示」页（见 yuKunCardHtml），本页专注灵眼洞府与古方金页
 
     // 金页与三转重元功
     const goldInBag = Sref().countItem(p, 'item_jinshu') > 0;
@@ -3344,7 +3517,23 @@
     </div>`;
 
     const bottomBar = !atCave ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;"><button class="btn-sm zhu" data-fact="s3GoToOwnCave">点我摊舆图回洞府地界 ›</button></div>` : '';
-    return cultCard + arrayCard + `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;">${leiInner}${yuInner}</div>` + goldCard + bottomBar;
+    return cultCard + arrayCard + `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;">${leiInner}</div>` + goldCard + bottomBar;
+  }
+
+  function yuKunCardHtml(S) {
+    const p = me(S);
+    const yuHere = p.location === 'huangfeng';
+    return `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1px solid #d5c7a7;background:#fcfaf4;">
+      <b style="font-size:14px;color:#4a3f2a;">同门交游 · 于坤（黄枫谷画符好手）</b>
+      <p style="font-size:12.5px;line-height:1.8;color:#5b544a;margin:5px 0;">于坤与李化元同脉相熟，最擅成批绘制火弹符。与他交好论道能听闻李师娘与李化元藏室书页的掌故；若你在黄枫谷山门，也可以请他教你走笔成批制符——苦桑大师在太南教你的识符行情，在这里才真正变成手上画得出的符箓。</p>
+      ${yuHere ? `<div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <button class="btn-sm" data-fact="s3YuKun" data-mode="talk">与于坤论道叙话（耗 1 日）</button>
+        <button class="btn-sm zhu" data-fact="s3YuKun" data-mode="talisman">在于坤指点下成批制符（耗灵石 3 块、1 日）</button>
+      </div>` : `<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;color:#8a6a3a;">于坤在黄枫谷山门，须人回黄枫谷才能相见（可领月例或制符）。</span>
+        <button class="btn-sm zhu" data-fact="guideAct" data-act="go_huangfeng_map">摊舆图回程黄枫谷 ›</button>
+      </div>`}
+    </div>`;
   }
 
   function finishS3Result(S, r, ctx, reopenTab) {
@@ -3752,14 +3941,14 @@
       case 's3ArrayPlace': r = S3.arrayPlace(S, ds.place !== '0'); tab = 'estate'; break;
       case 's3Garrison': r = S3.garrisonPuppet(S, ds.add !== '0'); tab = 'estate'; break;
       case 's3RepairPuppets': r = S3.repairPuppets(S); tab = ds.back === 'estate' ? 'estate' : 'tianxing'; break;
-      case 's3LeiTrade': r = S3.leiTrade(S, ds.mode || 'herb'); tab = 'estate'; break;
+      case 's3LeiTrade': r = S3.leiTrade(S, ds.mode || 'herb'); tab = ((ctx.drawerData && ctx.drawerData.tab) === 'tianxing' ? 'tianxing' : 'estate'); break;
       case 's3BrewPeiyuan': r = S3.brewPeiyuan(S); tab = 'estate'; break;
       case 's3TakePeiyuan': {
         const tp = Laws().takePill(S, me(S), 'pill_peiyuan');
         finishS3Result(S, tp, ctx, 'estate');
         return;
       }
-      case 's3YuKun': r = S3.yuKunInteract(S, ds.mode || 'talk'); tab = 'estate'; break;
+      case 's3YuKun': r = S3.yuKunInteract(S, ds.mode || 'talk'); tab = 'overview'; break;
       case 's3GoldPage': r = S3.requestGoldPage(S, ds.extra === '1'); tab = 'estate'; break;
       case 's3MergeJinYin': r = S3.mergeJinYin(S); tab = 'estate'; break;
       case 's3PonderSanZhuan': r = S3.ponderSanZhuan(S); tab = 'estate'; break;
