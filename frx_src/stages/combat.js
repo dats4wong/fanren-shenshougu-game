@@ -529,6 +529,10 @@
       // 转移全部银两、丹药、武器与特殊令牌
       me.silver = +(me.silver + (deadP.silver || 0)).toFixed(2);
       deadP.silver = 0;
+      // 贴身灵石袋（修仙者随身携带的下品灵石，只归仔细搜身者；不重复生成，死者原额扣减）
+      const lootLS = +(Number(deadP.spiritStone || 0)).toFixed(2);
+      const lootNamesExtra = [];
+      if (lootLS > 0) { me.spiritStone = +((me.spiritStone || 0) + lootLS).toFixed(2); deadP.spiritStone = 0; lootNamesExtra.push('灵石 ' + lootLS + ' 块'); }
       const names = [];
       const copiedInv = deadP.inv.slice();
       deadP.inv = [];
@@ -559,7 +563,7 @@
       if (deadP.isHanLi && S.world.bottle.spot === 'buried_soil' && S.world.bottle.ownerUid !== me.uid) {
         st.log.push('你把他的靴底夹层、腰带暗缝都翻了个遍——没有那只传闻里的小瓶！他出门拼命，竟根本没把命根子带在身上。（小绿瓶多半还埋在神手谷药田后山的土坑里，去后山「掘土寻瓶」能把它挖出来）');
       }
-      st.log.push('你耐着性子将他衣袍夹层与贴身暗袋一一拆开——果然，真正要紧的东西都缝在最里层！你搜到了：' + (names.length ? names.join('、') : '除先前翻出的银钱外别无长物') + '。');
+      st.log.push('你耐着性子将他衣袍夹层与贴身暗袋一一拆开——果然，真正要紧的东西都缝在最里层！你搜到了：' + (names.concat(lootNamesExtra).length ? names.concat(lootNamesExtra).join('、') : '除先前翻出的银钱外别无长物') + '。');
       st.allLooted = true;
       return { ok: true };
     }

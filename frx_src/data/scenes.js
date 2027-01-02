@@ -27,9 +27,19 @@
       desc: '彩霞后山一处云雾缭绕的幽谷，谷内开辟百草园，药香四溢。谷深处一座青瓦后屋，是墨大夫独居之地。'
     },
     jiayuan: {
-      id: 'jiayuan', name: '嘉元城 · 墨府', sub: '越国南部大城 · 单点终章场景', x: 865, y: 455, qi: 0.58,
+      id: 'jiayuan', name: '嘉元城 · 墨府', sub: '岚州大城 · 墨府与深宅', x: 865, y: 455, qi: 0.58,
       faction: '世俗豪商与墨府', region: 'jiayuan', kind: 'city',
       desc: '越国南部繁华大城，车水马龙。城内墨府高墙深院，主母严氏持家极严——城中近日正传有邪道高手逼迫墨府交出秘物。'
+    },
+    taiNan: {
+      id: 'taiNan', name: '太南谷', sub: '岚州广贵城外四十里 · 太南小会', x: 730, y: 382, qi: 1.18,
+      faction: '散修小会集市（青颜真人镇场）', shortFaction: '太南小会集市', region: 'lanzhou', kind: 'town',
+      desc: '太南山腹中的隐秘山谷，每逢仙缘小会便聚集了数百名越国散修与中小修仙家族子弟。地摊沿溪谷铺开，灵石叮当作响，茶肆里各路人马交换着灵根、升仙令与门派收徒的真假消息。'
+    },
+    huangfeng: {
+      id: 'huangfeng', name: '黄枫谷', sub: '建州西部太岳山脉 · 越国七派', x: 878, y: 146, qi: 1.38,
+      faction: '黄枫谷', region: 'jianzhou', kind: 'sect',
+      desc: '建州太岳山脉深处的仙家福地，牌楼高耸入云，山腰殿阁错落。谷内岳麓殿藏典籍丹方、地肺之火常年不熄，百药园梯田灵药成片；谷外坊市万宝楼与归途山林亦人来人往。'
     }
   };
 
@@ -39,7 +49,11 @@
     { a: 'qingniu', b: 'caimen', walkDays: 4 },
     { a: 'caimen', b: 'shenshou', walkDays: 1 },
     { a: 'qingniu', b: 'jiayuan', walkDays: 24 },
-    { a: 'wuli', b: 'caimen', walkDays: 5 }
+    { a: 'wuli', b: 'caimen', walkDays: 5 },
+    // 跨州商道：镜州—岚州商队单程约 12 天、盘缠约 40 两；岚州境内嘉元城往太南约 4 天；举荐队伍太南赴建州黄枫谷约 18 天
+    { a: 'caimen', b: 'taiNan', walkDays: 12, longHaul: true, cartDays: 12, cartCoin: 40, walkCoin: 24, flyDays: 4, flyCoin: 3 },
+    { a: 'taiNan', b: 'huangfeng', walkDays: 18, longHaul: true, cartDays: 18, cartCoin: 40, walkCoin: 32, flyDays: 6, flyCoin: 3 },
+    { a: 'jiayuan', b: 'taiNan', walkDays: 4, cartDays: 4, cartCoin: 12 }
   ];
 
   function findPath(fromId, toId) {
@@ -106,6 +120,26 @@
         { id: 'wl_hill', label: '村口老槐树', x: 82, y: 36, action: 'openBurialTree', hint: '树下深土 · 埋玉盒藏物与查看朱笔私标' }
       ]
     },
+    taiNan: {
+      title: '太南小会 · 溪谷坊市与茶肆', art: 'town',
+      hotspots: [
+        { id: 'tn_market', label: '太南坊市摊街', x: 38, y: 74, action: 'openTaiNan', data: 'market', hint: '灵石计价 · 符箓法器 · 鉴宝防骗与灵药换灵石' },
+        { id: 'tn_tea', label: '溪畔茶肆散修席', x: 64, y: 58, action: 'openTaiNan', data: 'tea', hint: '万小山讲灵根之说 · 苦桑大师制符 · 青纹两面人心' },
+        { id: 'tn_fair', label: '升仙门路告示处', x: 52, y: 34, action: 'openTaiNan', data: 'fair', hint: '越国七派与燕家收徒规矩 · 升仙令与散修门路' },
+        { id: 'tn_road', label: '谷口商道', x: 86, y: 78, action: 'openTravelFromHere', hint: '打开山河舆图远行' }
+      ]
+    },
+    huangfeng: {
+      title: '黄枫谷 · 太岳仙门胜境', art: 'sect',
+      hotspots: [
+        { id: 'hf_sect', label: '执事殿 · 差事与月例', x: 46, y: 36, action: 'openSectLife', data: 'overview', hint: '宗门身份名籍 · 差事月例 · 入门配额处置 · 封禁告示' },
+        { id: 'hf_farm', label: '百药园灵田', x: 32, y: 74, action: 'openBaiyaoFarm', hint: '百药园药徒灵田 · 种田收药与交园例' },
+        { id: 'hf_yuelu', label: '岳麓殿与地肺之火', x: 62, y: 54, action: 'openSectLife', data: 'yuelu', hint: '许老藏室典籍 · 借地肺之火炼丹加火候' },
+        { id: 'hf_wanbao', label: '谷外坊市万宝楼', x: 80, y: 72, action: 'openSectLife', data: 'wanbao', hint: '灵石货架 · 田卜离镇楼金光砖唯一以物易物' },
+        { id: 'hf_wild', label: '谷外归途山林', x: 88, y: 40, action: 'openSectLife', data: 'wild', hint: '山林道径 · 归途风波（量力而行）' },
+        { id: 'hf_road', label: '山门传送驿道', x: 12, y: 84, action: 'openTravelFromHere', hint: '打开山河舆图远行' }
+      ]
+    },
     jiayuan: {
       title: '嘉元城 · 墨府高墙', art: 'mansion',
       hotspots: [
@@ -126,12 +160,61 @@
   FRX.Data.Scenes = SCENES;
 
   // 山河舆图传送不可用，真实赶路按路径天数推进 advanceDays；骑马快行费银且缩短时间
+  function edgeBetween(x, y) {
+    return LINKS.find(l => (l.a === x && l.b === y) || (l.b === x && l.a === y));
+  }
+  function routeHasLongHaul(nodes) {
+    if (!nodes || nodes.length < 2) return false;
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const lk = edgeBetween(nodes[i], nodes[i + 1]);
+      if (lk && (lk.flyDays || lk.longHaul)) return true;
+    }
+    return false;
+  }
+  FRX.Data.routeHasLongHaul = routeHasLongHaul;
   FRX.Data.calcTravel = function (fromId, toId, mode) {
     const p = findPath(fromId, toId);
     if (!p) return null;
     let factor = 1, coinPerDay = 0.15, label = '步行翻山';
     if (mode === 'cart') { factor = 0.68; coinPerDay = 0.65; label = '雇骡车官道'; }
     if (mode === 'horse') { factor = 0.4; coinPerDay = 1.2; label = '骑快马加鞭'; }
+    if (mode === 'fly') { factor = 0.33; coinPerDay = 0.2; label = '御器乘风疾行'; }
+    // 跨州长途边（或含跨州边的连续行程）：商队/赶路有约定俗成的单程日数与包干盘缠，御器飞行按修士脚力折算
+    if (p.walkDays > 0 && routeHasLongHaul(p.nodes)) {
+      let days, coin;
+      if (mode === 'fly') {
+        days = p.nodes.slice(0, -1).reduce((acc, nid, i) => {
+          const lk = edgeBetween(nid, p.nodes[i + 1]);
+          return acc + (lk.flyDays ? lk.flyDays : Math.max(1, Math.ceil(lk.walkDays * 0.33)));
+        }, 0);
+        days = Math.max(1, days);
+        coin = +(days * 0.5 + 1).toFixed(1);
+        label = '御器乘风疾行';
+      } else if (mode === 'cart') {
+        days = p.nodes.slice(0, -1).reduce((acc, nid, i) => {
+          const lk = edgeBetween(nid, p.nodes[i + 1]);
+          return acc + (lk.cartDays || Math.max(1, Math.ceil(lk.walkDays * 0.68)));
+        }, 0);
+        coin = p.nodes.slice(0, -1).reduce((acc, nid, i) => {
+          const lk = edgeBetween(nid, p.nodes[i + 1]);
+          return acc + (lk.cartCoin != null ? lk.cartCoin : Math.max(1, Math.ceil(lk.walkDays * 0.65)));
+        }, 0);
+        label = '商队结伴跨州（车行包干）';
+      } else if (mode === 'horse') {
+        days = Math.max(2, Math.ceil(p.walkDays * 0.45));
+        coin = +(days * 1.8 + 4).toFixed(1);
+        label = '骑快马跨州加鞭';
+      } else {
+        days = p.walkDays;
+        coin = p.nodes.slice(0, -1).reduce((acc, nid, i) => {
+          const lk = edgeBetween(nid, p.nodes[i + 1]);
+          return acc + (lk.walkCoin != null ? lk.walkCoin : +(lk.walkDays * 0.15).toFixed(1));
+        }, 0);
+        coin = +coin.toFixed(1);
+        label = '步行跨州赶路';
+      }
+      return { path: p.nodes, baseDays: p.walkDays, days, coin, label, longHaul: true };
+    }
     const days = Math.max(1, Math.ceil(p.walkDays * factor));
     return { path: p.nodes, baseDays: p.walkDays, days, coin: +(days * coinPerDay).toFixed(1), label };
   };

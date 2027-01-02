@@ -86,7 +86,7 @@ runCase('start_custom-none-root', () => T.startCustom({ name: '凡胎路人', ro
 
 // 2. 遍历每个地图节点的场景页、场景卡、热点与所有抽屉
 const S0 = cloneS(baseHan);
-const allDrawerTypes = ['farm', 'cultivate', 'shop', 'backHill', 'stash', 'moRoomDoor', 'moRoomAfter', 'hall', 'nearbyPeople', 'guide', 'jobs', 'bag', 'journal', 'save', 'test'];
+const allDrawerTypes = ['farm', 'cultivate', 'shop', 'backHill', 'stash', 'moRoomDoor', 'moRoomAfter', 'hall', 'nearbyPeople', 'guide', 'jobs', 'bag', 'journal', 'save', 'test', 'taiNan', 'sectLife'];
 for (const nodeId of Object.keys(FRX.Data.Nodes)) {
   const S = cloneS(S0);
   S.people[S.playerUid].location = nodeId;

@@ -188,6 +188,15 @@
       case 'openMoManorHall': Stages().WorldStages.enterYanTalk(S); ctx.refresh(); break;
       case 'openInn': innRestMenu(S, ctx); break;
       case 'openTravelFromHere': ctx.switchTab('map'); break;
+      case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
+      case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
+      case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
+      case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
+      case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
+      case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
+      case 'openTaiNan': ctx.openDrawer('taiNan', { tab: (typeof data === 'string' && data) || 'market' }); break;
+      case 'openSectLife': ctx.openDrawer('sectLife', { tab: (typeof data === 'string' && data) || 'overview' }); break;
+      case 'openBaiyaoFarm': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
       default: ctx.toast('此处眼下没有特别的动静，你可以看看下方能做的事。');
     }
   }
@@ -273,6 +282,54 @@
       add('stash', '村口老槐树下埋宝 / 私标', '查看前世留下的白玉盒、朱笔私标，或给未来留个后手');
     }
 
+    if (loc === 'taiNan') {
+      add('s1_tn_market', '逛太南小会灵石坊市', '火弹符、飞剑法器、丹药瓷瓶与旧货破布——灵石说话；也能把药材折价换灵石、与银楼兑银', { special: true, meta: ['灵石交易', '小会行情'] });
+      add('s1_tn_tea', '去溪畔茶肆喝茶交游', '万小山灵根之说、苦桑大师制符课、偷技风波与热心过头的青纹……人心的两面都在茶里泡着', { meta: ['灵根常识', '两面人心'] });
+      add('s1_tn_fair', '探听升仙大会与入派门路', '越国七派收录榜文、升仙令引荐门路，或无令散修去搏外围资格擂台', { meta: ['七派门路', '入派选择'] });
+      add('cultivate', '在太南山麓僻静处修炼吐纳', '吐纳增长真元，或开炉炼制黄龙丹、金髓丸积攒灵丹', { meta: ['吐纳增真元', '炼丹'] });
+    }
+
+    if (loc === 'huangfeng') {
+      add('s1_hf_overview', '执事殿差事与宗门告示栏', '核对弟子名籍、领取月例灵石、交差攒贡献，读宗门告示与坊间风声', { special: true, meta: ['仙门名籍', '月例差事'] });
+      add('s1_baiyao_farm', '去百药园照管灵田', '在百药园种灵草、向马园主交公药换贡献与好感（马园主非七玄门马副门主）', { meta: ['百药园', '灵草种植'] });
+      add('s1_hf_yuelu', '岳麓殿借地肺之火炼丹', '翻查许老藏室典籍，租精纯地火催炉炼丹（每炉成丹率+12%）', { meta: ['地肺之火', '许老典籍'] });
+      add('s1_hf_wanbao', '逛万宝楼 · 看镇楼金光砖', '灵石货架买灵籽符箓飞剑；也可筹备两株千年灵药与田卜离换镇楼金光砖符宝（仅此一件）', { meta: ['田卜离', '金光砖符宝'] });
+      add('s1_hf_wild', '查谷外归途山林风声', '密林深处近来不太平——若修为已至炼气十一层，可在那里做出不同的抉择', { danger: true, meta: ['林道风声', '量力而行'] });
+      add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
+    }
+
+    if (loc === 'taiNan') {
+      add('s1_tn_market', '逛太南小会灵石坊市', '火弹符、飞剑法器、丹药瓷瓶与旧货破布——灵石说话；也能把药材折价换灵石、与银楼兑银', { special: true, meta: ['灵石交易', '小会行情'] });
+      add('s1_tn_tea', '去溪畔茶肆喝茶交游', '万小山灵根之说、苦桑大师制符课、偷技风波与热心过头的青纹……人心的两面都在茶里泡着', { meta: ['灵根常识', '两面人心'] });
+      add('s1_tn_fair', '探听升仙大会与入派门路', '越国七派收录榜文、升仙令引荐门路，或无令散修去搏外围资格擂台', { meta: ['七派门路', '入派选择'] });
+      add('cultivate', '在太南山麓僻静处修炼吐纳', '吐纳增长真元，或开炉炼制黄龙丹、金髓丸积攒灵丹', { meta: ['吐纳增真元', '炼丹'] });
+    }
+
+    if (loc === 'huangfeng') {
+      add('s1_hf_overview', '执事殿差事与宗门告示栏', '核对弟子名籍、领取月例灵石、交差攒贡献，读宗门告示与坊间风声', { special: true, meta: ['仙门名籍', '月例差事'] });
+      add('s1_baiyao_farm', '去百药园照管灵田', '在百药园种灵草、向马园主交公药换贡献与好感（马园主非七玄门马副门主）', { meta: ['百药园', '灵草种植'] });
+      add('s1_hf_yuelu', '岳麓殿借地肺之火炼丹', '翻查许老藏室典籍，租精纯地火催炉炼丹（每炉成丹率+12%）', { meta: ['地肺之火', '许老典籍'] });
+      add('s1_hf_wanbao', '逛万宝楼 · 看镇楼金光砖', '灵石货架买灵籽符箓飞剑；也可筹备两株千年灵药与田卜离换镇楼金光砖符宝（仅此一件）', { meta: ['田卜离', '金光砖符宝'] });
+      add('s1_hf_wild', '查谷外归途山林风声', '密林深处近来不太平——若修为已至炼气十一层，可在那里做出不同的抉择', { danger: true, meta: ['林道风声', '量力而行'] });
+      add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
+    }
+
+    if (loc === 'taiNan') {
+      add('s1_tn_market', '逛太南小会灵石坊市', '火弹符、飞剑法器、丹药瓷瓶与旧货破布——灵石说话；也能把药材折价换灵石、与银楼兑银', { special: true, meta: ['灵石交易', '小会行情'] });
+      add('s1_tn_tea', '去溪畔茶肆喝茶交游', '万小山灵根之说、苦桑大师制符课、偷技风波与热心过头的青纹……人心的两面都在茶里泡着', { meta: ['灵根常识', '两面人心'] });
+      add('s1_tn_fair', '探听升仙大会与入派门路', '越国七派收录榜文、升仙令引荐门路，或无令散修去搏外围资格擂台', { meta: ['七派门路', '入派选择'] });
+      add('cultivate', '在太南山麓僻静处修炼吐纳', '吐纳增长真元，或开炉炼制黄龙丹、金髓丸积攒灵丹', { meta: ['吐纳增真元', '炼丹'] });
+    }
+
+    if (loc === 'huangfeng') {
+      add('s1_hf_overview', '执事殿差事与宗门告示栏', '核对弟子名籍、领取月例灵石、交差攒贡献，读宗门告示与坊间风声', { special: true, meta: ['仙门名籍', '月例差事'] });
+      add('s1_baiyao_farm', '去百药园照管灵田', '在百药园种灵草、向马园主交公药换贡献与好感（马园主非七玄门马副门主）', { meta: ['百药园', '灵草种植'] });
+      add('s1_hf_yuelu', '岳麓殿借地肺之火炼丹', '翻查许老藏室典籍，租精纯地火催炉炼丹（每炉成丹率+12%）', { meta: ['地肺之火', '许老典籍'] });
+      add('s1_hf_wanbao', '逛万宝楼 · 看镇楼金光砖', '灵石货架买灵籽符箓飞剑；也可筹备两株千年灵药与田卜离换镇楼金光砖符宝（仅此一件）', { meta: ['田卜离', '金光砖符宝'] });
+      add('s1_hf_wild', '查谷外归途山林风声', '密林深处近来不太平——若修为已至炼气十一层，可在那里做出不同的抉择', { danger: true, meta: ['林道风声', '量力而行'] });
+      add('cultivate', '回洞府或静室吐纳修炼', '借黄枫谷灵气打坐冲关、开炉炼丹', { meta: ['吐纳增真元', '丹炉炼药'] });
+    }
+
     // 全局紧急特殊行动（不论在哪都顶到最前）
     if (S.world.wolfWar.state === 'erupted' && (loc === 'caimen' || loc === 'shenshou')) {
       cards.unshift({ key: 'enter_war', title: '【彩霞山血战】踏入野狼帮大战战场！', sub: '数千人厮杀的修罗场已经展开——你可以建功、夺宝，也可能把命留在断魂坡。', danger: true, badge: '正在激战' });
@@ -336,6 +393,30 @@
         Stages().WorldStages.yanChoose(S, 'warm_jade'); ctx.refresh(); return;
       case 'home_visit': villageHomeVisit(S, ctx); return;
       case 'inn': innRestMenu(S, ctx); return;
+      case 's1_tn_market': ctx.openDrawer('taiNan', { tab: 'market' }); return;
+      case 's1_tn_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); return;
+      case 's1_tn_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); return;
+      case 's1_hf_overview': ctx.openDrawer('sectLife', { tab: 'overview' }); return;
+      case 's1_baiyao_farm': ctx.openDrawer('farm', { scope: 'baiyao' }); return;
+      case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
+      case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
+      case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
+      case 's1_tn_market': ctx.openDrawer('taiNan', { tab: 'market' }); return;
+      case 's1_tn_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); return;
+      case 's1_tn_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); return;
+      case 's1_hf_overview': ctx.openDrawer('sectLife', { tab: 'overview' }); return;
+      case 's1_baiyao_farm': ctx.openDrawer('farm', { scope: 'baiyao' }); return;
+      case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
+      case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
+      case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
+      case 's1_tn_market': ctx.openDrawer('taiNan', { tab: 'market' }); return;
+      case 's1_tn_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); return;
+      case 's1_tn_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); return;
+      case 's1_hf_overview': ctx.openDrawer('sectLife', { tab: 'overview' }); return;
+      case 's1_baiyao_farm': ctx.openDrawer('farm', { scope: 'baiyao' }); return;
+      case 's1_hf_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); return;
+      case 's1_hf_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); return;
+      case 's1_hf_wild': ctx.openDrawer('sectLife', { tab: 'wild' }); return;
       case 'open_map': ctx.switchTab('map'); return;
       default:
         if (key.indexOf('npc:') === 0) { Stages().LifeNpc.openDialogue(S, key.slice(4)); ctx.refresh(); }
@@ -436,7 +517,7 @@
           </div>
         </div>
         ${data.sowIdx === idx ? `<div style="margin-top:8px;border-top:1px dashed #cbbda3;padding-top:8px;display:flex;flex-wrap:wrap;gap:5px;">
-          ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : '<span style="font-size:12px;color:#8c8273;">身上没有药种，去回春堂买几包吧</span>'}
+          ${seeds.length ? seeds.map(sd => `<button class="btn-sm zhu" data-fact="sowSeed" data-idx="${idx}" data-seed="${sd.id}">${E(FRX.Data.Items[sd.id].name)}×${sd.count}</button>`).join('') : ('<span style="font-size:12px;color:#8c8273;">' + (scope === 'baiyao' ? '身上没有灵草籽，去万宝楼买几包青灵草籽吧' : '身上没有药种，去回春堂买几包吧') + '</span>')}
         </div>` : ''}
       </div>`;
     }).join('');
@@ -450,7 +531,7 @@
         ${hasB ? `<button class="btn-sm" data-fact="drinkLiquid">莽撞直饮一滴绿液……（已知剧毒，切莫尝试）</button>` : ''}
       </div>
     </div>` : '');
-    const hmFoot = (FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
+    const hmFoot = (scope !== 'baiyao' && FRX.Engine.Homestead) ? FRX.Engine.Homestead.homesteadPanelHtml(S) : '';
     return { scope, headHtml: headInfo, cardsHtml: plotCards, footHtml: bottleBanner + hmFoot + extraBar, plotList: plots };
     
   }
@@ -545,16 +626,354 @@
     }
   }
 
+  // ==================== S1 第二幕抽屉：太南小会 & 黄枫谷宗门生涯（只复用现有底部抽屉与页签） ====================
+  function s1TabBarHtml(type, active) {
+    const tabs = type === 'taiNan'
+      ? [['market', '坊市灵石摊位'], ['tea', '溪畔茶肆交游'], ['fair', '升仙大会门路']]
+      : [['overview', '执事殿差事与告示'], ['yuelu', '岳麓殿与地肺之火'], ['baiyao', '百药园药事'], ['wanbao', '万宝楼易宝'], ['wild', '谷外归途山林']];
+    return `<div class="cult-dtab-bar" style="margin-bottom:8px;"><div class="cult-dtabs" style="flex-wrap:wrap;gap:4px 10px;">${tabs.map(t => `<button class="dtab ${active === t[0] ? 'active' : ''}" data-fact="s1Tab" data-dt="${type}" data-tab="${t[0]}">${t[1]}</button>`).join('')}</div></div>`;
+  }
+
+  function taiNanDrawerHtml(S, tab) {
+    const p = me(S);
+    const E = esc;
+    const s1 = FRX.Engine.CanonTrack.S1.ensureS1(S);
+    const P = FRX.Engine.CanonTrack.S1.TAINAN_PRICE;
+    const B = FRX.Engine.CanonTrack.S1.TAINAN_BUNDLES;
+    const stone = Math.round((p.spiritStone || 0) * 100) / 100;
+    const here = p.location === 'taiNan';
+    const notHere = here ? '' : '<div class="pill-tag-lack" style="display:inline-block;margin-bottom:10px;">你人不在太南谷，只能翻看小会图册——真正买卖与交游须亲至太南谷。</div>';
+    const head = `<div class="card" style="margin-bottom:12px;padding:12px 14px;background:#f5efe2;border:1px solid #d5c7a7;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
+        <b style="color:#2f4f4f;">太南谷 · 太南小会（每五年一届的越国散修盛会）</b>
+        <span>囊中灵石：<b style="color:#8b5a1b;">${stone}</b> 块 · 白银 ${Number(p.silver || 0).toFixed(1)} 两</span>
+      </div>
+      <p style="margin:6px 0 0;font-size:13px;line-height:1.75;color:#4d463c;">岚州广贵城外四十里，溪流环抱的山谷中搭满青布棚子。小会由镇场修士前辈立规，谷内明面上严禁私斗强抢；但一出小会山口，路怎么走便各凭造化了。</p>
+      ${s1.liebuWrapped ? '<div style="margin-top:6px;font-size:12.5px;color:#2f5d50;">◈ 旧灰破布裹藏中：随身灵物气息被严密收束，不易惹来宵小窥探，也不妨碍内息吐纳。</div>' : ''}
+    </div>`;
+
+    let body = '';
+    if (tab === 'market') {
+      const priceRow = (id, name, sub, stockTxt, attr) => {
+        const pr = s1.kusangLearned && String(id).indexOf('talisman_') === 0 ? +(P[id] * 0.9).toFixed(2) : P[id];
+        return `<div class="card" style="padding:11px 12px;margin-bottom:8px;border:1px solid #ddd2b8;background:#fffdf7;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:180px;"><b style="font-size:14px;">${name}</b> <span style="font-size:12px;color:#8b5a1b;">${pr} 块灵石</span>
+              <div style="font-size:12.5px;color:#665e52;margin-top:4px;line-height:1.6;">${sub}</div>
+              <div style="font-size:11.5px;color:#8c8273;margin-top:3px;">${stockTxt}${s1.kusangLearned && String(id).indexOf('talisman_') === 0 ? ' · 苦桑大师熟客价已减两成虚头' : ''}</div>
+            </div>
+            <div>${attr}</div>
+          </div>
+        </div>`;
+      };
+      body += `<div class="sec-title" style="margin:4px 0 8px;">符箓与法器摊 · 明码标灵石</div>`;
+      body += priceRow('talisman_huodan', '火弹符（低阶）', '注入真元激发赤红火弹，散修护身攻伐最实惠的符箓。', `摊存量 ${s1.talisStockTN.talisman_huodan}`, `<button class="btn-sm zhu" data-fact="s1BuyTN" data-id="talisman_huodan" data-qty="1">买 1 张</button>`);
+      body += priceRow('talisman_yufeng', '御风符', '贴在腿上疾行时身轻如燕，赶路逃命两相宜。', `摊存量 ${s1.talisStockTN.talisman_yufeng}`, `<button class="btn-sm" data-fact="s1BuyTN" data-id="talisman_yufeng" data-qty="1">买 1 张</button>`);
+      body += priceRow('talisman_dingshen', '定神符', '镇慑低阶妖物或扰乱对手心神的冷门符箓。', `摊存量 ${s1.talisStockTN.talisman_dingshen}`, `<button class="btn-sm" data-fact="s1BuyTN" data-id="talisman_dingshen" data-qty="1">买 1 张</button>`);
+      body += priceRow('talisman_jingang', '金刚护身符（低阶护符）', '撑开护体金光罩住周身要害，适合炼气低层弟子防身。注：坊市也有传言一张可值九块灵石的中阶金刚重符，属大宗门精品，小会寻常摊罕见，此处只是普通低阶护符。', `摊存量 ${s1.talisStockTN.talisman_jingang}`, `<button class="btn-sm" data-fact="s1BuyTN" data-id="talisman_jingang" data-qty="1">买 1 张</button>`);
+      body += priceRow('item_feijian', '青锋飞剑法器（下品）', '炼气修士催动真元便可隔空伤人的入门飞剑，轻巧锋利，御器飞行亦可用它代步。', `摊存量 ${s1.feijianStockTN} 柄（卖完不补）`, `<button class="btn-sm" data-fact="s1BuyTN" data-id="item_feijian" data-qty="1">买 1 柄</button>`);
+      body += `<div class="sec-title" style="margin:12px 0 8px;">丹药组合装 · 杂七杂八旧货摊</div>`;
+      body += `<div class="card" style="padding:11px 12px;margin-bottom:8px;border:1px solid #ddd2b8;"><b>黄龙丹小瓷瓶</b>（3 粒装） <span style="color:#8b5a1b;">1 块灵石</span> — 炼气期培元增真的常备丹药。<div style="margin-top:6px;"><button class="btn-sm" data-fact="s1BuyBundle" data-id="bundle_hl3">买 1 瓶（1 灵石）</button></div></div>`;
+      body += `<div class="card" style="padding:11px 12px;margin-bottom:8px;border:1px solid #ddd2b8;"><b>金髓丸小瓷瓶</b>（2 粒装） <span style="color:#8b5a1b;">1 块灵石</span> — 力道更醇厚的补益丹药，散修攒灵石才舍得买。<div style="margin-top:6px;"><button class="btn-sm" data-fact="s1BuyBundle" data-id="bundle_js2">买 1 瓶（1 灵石）</button></div></div>`;
+
+      body += `<div class="card" style="padding:12px 14px;margin:12px 0;border:1.5px solid ${s1.liebuStock > 0 ? '#b58b3a' : '#d8ccb2'};background:${s1.liebuStock > 0 ? '#fcf8ea' : '#f4f0e6'};">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+          <b style="font-size:15px;color:#5c4517;">杂物摊角落里的一块旧灰破布 ${s1.liebuStock > 0 ? '（标价 3 块灵石 · 全场独一件）' : '（已被人买走）'}</b>
+          ${s1.liebuStock > 0 ? '<button class="btn-sm zhu" data-fact="s1BuyLiebu">买下这块破布（3 灵石）</button>' : ''}
+        </div>
+        <p style="margin:7px 0 0;font-size:13px;line-height:1.8;color:#4d463c;">皱巴巴的灰布，沾着洗不掉的陈渍，边角磨出了毛。摊主嫌它占地方，随手塞在杂货堆里几乎白送。可你指尖抚过时，布面纹理里隐隐有一丝说不出的绵韧——要不要花半日工夫用神识细探一番？</p>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" data-fact="s1VerifyLiebu">${s1.liebuVerified ? '查看神识验布结果' : '花 1 日神识细验这块布（耗精神 5）'}</button>
+          ${Sref().countItem(p, 'item_liebu') > 0 ? `<button class="btn-sm ${s1.liebuWrapped ? '' : 'zhu'}" data-fact="s1WrapLiebu">${s1.liebuWrapped ? '解开旧布裹藏' : '用旧布裹藏随身灵物'}</button>` : ''}
+        </div>
+      </div>`;
+
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #cfe0d5;background:#f4faf6;">
+        <b style="font-size:14.5px;color:#2f4f4f;">青衫女修药摊 · 菡云芝</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.75;color:#4d463c;">邻摊一个穿青衫的女修守着几篓干净药材，做生意温温柔柔、规规矩矩，别人讨价还价也不恼。她笔墨砚台用的都是正经货，见你盯着她那支金竺笔，只笑着说了句：“制符写字都顺手，道友若有兴趣便拿一支。”</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" data-fact="s1BuyTN" data-id="item_jinzhibi" data-qty="1">买金竺笔（${P.item_jinzhibi} 灵石，剩 ${s1.jinzhibiStock}）</button>
+          <button class="btn-sm" data-fact="s1BuyTN" data-id="herb_qingling" data-qty="1">买清灵草成药（1.5 灵石/株）</button>
+        </div>
+      </div>`;
+
+      body += `<div class="card" style="padding:12px 14px;border:1px solid #ddd2b8;">
+        <div class="sec-title" style="margin-bottom:6px;">商号银楼 · 灵石白银互兑与药材折价</div>
+        <p style="margin:0 0 8px;font-size:12.5px;color:#665e52;line-height:1.7;">商号规矩：收灵石兑银按 1 块兑 8 两；拿白银换灵石按 12 两换 1 块（一进一出有折水，不能倒卖赚差价）。收药材只收药龄 10～199 年的成药（10～49 年抵 1 灵石、50～99 年抵 4 灵石、100～199 年抵 10 灵石），两百年以上灵药请留作炼丹或去万宝楼谈大买卖。</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn-sm" data-fact="s1StToAg" data-n="1">1 灵石 → 8 两银</button>
+          <button class="btn-sm" data-fact="s1StToAg" data-n="5">5 灵石 → 40 两银</button>
+          <button class="btn-sm" data-fact="s1AgToSt" data-n="1">12 两银 → 1 灵石</button>
+          <button class="btn-sm" data-fact="s1AgToSt" data-n="5">60 两银 → 5 灵石</button>
+        </div>
+        ${(p.inv || []).filter(it => FRX.Engine.CanonTrack.S1.herbStoneQuote(it) > 0).length
+          ? `<div style="display:flex;flex-direction:column;gap:5px;">${p.inv.map((it, idx) => {
+              const q = FRX.Engine.CanonTrack.S1.herbStoneQuote(it);
+              if (!q) return '';
+              return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;gap:8px;flex-wrap:wrap;"><span>${E((FRX.Data.Items[it.id] || {}).name || it.id)}（药龄约 ${Math.floor(it.ageYears || 0)} 年 ×${it.count}）</span><button class="btn-sm" data-fact="s1SellHerb" data-idx="${idx}">卖 1 株换 ${q} 灵石</button></div>`;
+            }).join('')}</div>`
+          : '<div style="font-size:12px;color:#8c8273;">行囊里暂无 10 年以上可折价换灵石的药材（神手谷或百药园种出的药材会随岁月长年份）。</div>'}
+      </div>`;
+    } else if (tab === 'tea') {
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">枯崖山万家的热心少年 · 万小山</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.8;">自来熟的世家子弟，见人就爱攀谈，最得意的就是自己肚子里那些仙门掌故。${s1.rootLoreLearned ? '<span style="color:#2f5d50;">（已听他讲过灵根门道和青颜真人规矩）</span>' : ''} 与你的交情：${s1.wanxiaoBond || 0}</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm ${s1.rootLoreLearned ? '' : 'zhu'}" data-fact="s1Tea" data-kind="wanxiao_linggen">${s1.rootLoreLearned ? '再聊两句灵根常识' : '听他讲「灵根之说」（1 日）'}</button>
+          <button class="btn-sm" data-fact="s1Tea" data-kind="wanxiao_tea">请他喝灵芽茶（4 两银，1 日）</button>
+        </div>
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">菩露山苦桑大师 · 《制符之道》</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.8;">一位穿旧僧袍的外地散修僧人，心软得很，最喜欢提携刚入门的小辈。他讲符道不藏私，从符纸成色到一笔断则灵散讲得头头是道。${s1.kusangLearned ? '<span style="color:#2f5d50;">（已蒙大师启蒙：药理心得大涨，太南买符享熟客折让）</span>' : ''}</p>
+        <div style="font-size:12px;color:#6e6253;margin-bottom:6px;">束脩 1 块灵石，耗时 1 日${Sref().countItem(p, 'item_jinzhibi') > 0 && !s1.kusangLearned ? '（你背着金竺笔，大师见你诚心用工会免束脩）' : ''}。</div>
+        <button class="btn-sm ${s1.kusangLearned ? '' : 'zhu'}" data-fact="s1Tea" data-kind="kusang_teach">${s1.kusangLearned ? '向大师讨杯茶坐坐' : '请教制符之道'}</button>
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">茶棚闲话 · 偷技风波与镇场规矩</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.8;">小会虽大，人多嘴杂，昨日有人偷记旁人施法口诀闹上了台面。花一日挤在茶客堆里听个明白，也好知道这太南小会到底谁说了算。</p>
+        <button class="btn-sm" data-fact="s1Tea" data-kind="steal_scene">${s1.stealSceneSeen ? '风波已过 · 茶客照旧' : '挤进人群看这场风波（1 日）'}</button>
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid ${s1.qingwenState === 'dead' ? '#c9c2b2' : '#d8bfa3'};background:${s1.qingwenState === 'dead' ? '#f2efe8' : '#fdf8ef'};">
+        <b style="color:#5c3d1e;">自称卧牛山青牛观的散修 · 青纹</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.8;">一个面白无须、见人就拱手作揖的中年散修，自称来自卧牛山青牛观。他待人极公正热心，逢人便说散修在外抱团才能活，三番五次托人递话，热络得很，一心想拉你「合伙去邻山收便宜货」。</p>
+        ${s1.qingwenState === 'dead' ? '<div style="color:#7c7468;font-size:13px;">此人一伙早已伏诛，太南小会周边再无其踪影。</div>' : `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm" data-fact="s1Tea" data-kind="qingwen_refuse">婉言谢绝他的入伙邀请</button>
+          <button class="btn-sm" data-fact="s1Tea" data-kind="qingwen_warn">私下提醒万小山等人防着他</button>
+          <button class="btn-sm ${s1.qingwenState !== 'stranger' ? 'zhu' : ''}" data-fact="s1Tea" data-kind="qingwen_follow">贪图小利跟他去邻山看货（3 日 · 离小会远了）</button>
+        </div>`}
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">文房书摊 · 《青溪笔录》旧抄本</b>
+        <p style="margin:6px 0;font-size:13px;line-height:1.8;">越国青溪真人游历各处山川留下的手记，里面记满了太南山、建州太岳与周边坊市商路、七派地界方位的详细注脚。售价 4 块灵石（剩 ${s1.qingxiStock} 册）。</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm" data-fact="s1BuyTN" data-id="book_qingxi" data-qty="1">购一册（4 灵石）</button>
+          <button class="btn-sm ${s1.qingxiRead ? '' : 'zhu'}" data-fact="s1Tea" data-kind="read_qingxi">${s1.qingxiRead ? '已通读批注（舆图有青溪注记）' : '在摊边细读通晓地理（1 日）'}</button>
+        </div>
+      </div>`;
+    } else if (tab === 'fair') {
+      const holdsToken = S.world.shenxianLing && S.world.shenxianLing.ownerId === p.uid;
+      const canJoinFair = s1.fairQualified && (s1.lastFairTrialDay == null || S.day <= s1.lastFairTrialDay + 60);
+      body += `<div class="card" style="padding:13px 15px;margin-bottom:10px;border:1px solid #cbb88f;background:#fbf7ec;">
+        <b style="font-size:15px;color:#2f4f4f;">小会东侧 · 越国仙门收录榜文</b>
+        <p style="margin:7px 0;font-size:13px;line-height:1.85;">想进越国七派，路只有两条：一条是手里攥着仙门认账的古木升仙令，走引荐直入；另一条是托关系或凭本事去挤升仙大会的余缺名额——每年为那点名额死伤多少散修，榜文下从不细说。</p>
+        <button class="btn-sm" style="white-space:nowrap;" data-fact="s1Fair" data-kind="study">${s1.fairSeen ? '重看七派与燕家门路榜文' : '研读榜文（1 日）'}</button>
+      </div>`;
+      if (p.sectId === 'huangfeng') {
+        body += '<div class="card" style="padding:13px;color:#2f5d50;font-weight:700;">你已经是黄枫谷在册弟子，直接前往黄枫谷即可。</div>';
+      } else {
+        body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+          <b>门路一 · 持升仙令仙门引荐</b>
+          <p style="margin:6px 0;font-size:13px;line-height:1.75;color:#4d463c;">古木升仙令天下独一枚，谁持有在仙门玉册上都有迹可查。持令者免升仙大会血拼，直接接引到测灵碑前核验灵根，入门时还能享有一份宗门筑基丹配额名分。</p>
+          <div style="font-size:12.5px;margin-bottom:7px;color:${holdsToken ? '#2f5d50' : '#8c8273'};">${holdsToken ? '◈ 你行囊里正放着那块古木升仙令。' : '（你手上没有升仙令）'}</div>
+          <button class="btn-sm zhu" data-fact="s1Fair" data-kind="token_open">亮出升仙令 · 求仙门引荐测灵</button>
+        </div>`;
+        body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
+          <b>门路二 · 无令散修外围资格试</b>
+          <p style="margin:6px 0;font-size:13px;line-height:1.75;color:#4d463c;">七派给无令散修留的名额极少，守擂的都是各派挑剩下的硬手。要求至少炼气三层、交 2 块灵石押费，上台搏杀加验骨复核共耗 7 日。修为越高胜算越大——三层散修上去十死九伤，四层五层也要半条命，修为扎实者方能稳稳拿下。</p>
+          ${s1.fairQualified ? `<div style="margin-bottom:8px;color:#2f5d50;font-size:13px;font-weight:700;">✓ 你已夺得黄枫谷散修收录凭帖！（须于 ${60 - Math.max(0, S.day - (s1.lastFairTrialDay || S.day))} 日内入门）——入派属散修余缺名额，不附升仙令筑基丹配额。</div>` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${s1.fairQualified
+              ? '<button class="btn zhu" data-fact="s1JoinFair">拜入黄枫谷 · 入谷续玩</button>'
+              : '<button class="btn-sm zhu" data-fact="s1Fair" data-kind="trial">报名外围散修资格试（2 灵石 · 7 日）</button>'}
+          </div>
+        </div>`;
+      }
+    }
+    return notHere + head + s1TabBarHtml('taiNan', tab || 'market') + `<div class="s1-body">${body}</div>`;
+  }
+
+  function sectLifeDrawerHtml(S, tab) {
+    const p = me(S);
+    const E = esc;
+    const CT = FRX.Engine.CanonTrack;
+    const s1 = CT.S1.ensureS1(S);
+    const stone = Math.round((p.spiritStone || 0) * 100) / 100;
+    if (tab === 'wild' || tab === 'overview') CT.S1.syncLuState(S);
+    const c = CT.ensureCanonWorld(S);
+    const isSect = p.sectId === 'huangfeng';
+    const here = p.location === 'huangfeng';
+
+    const head = `<div class="card" style="margin-bottom:12px;padding:12px 14px;background:#eef4f1;border:1px solid #c6d8ce;">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;">
+        <b style="color:#23423b;">越国七派之一 · 黄枫谷（建州太岳山脉）</b>
+        <span>灵石 <b style="color:#8b5a1b;">${stone}</b> 块 · 宗门贡献 <b>${p.sectMerit || 0}</b> 点</span>
+      </div>
+      <div style="margin-top:6px;font-size:12.5px;color:#3d4a44;line-height:1.7;">
+        ${isSect ? `名籍：黄枫谷<b>${E(p.sectRole || '弟子')}</b>（${E(p.sectLingQi || '弟子居处')}） · 差事：${p.sectDuty === 'baiyao' ? '百药园药徒' : (p.sectDuty === 'chores' ? '外门杂役' : '执事殿轮值')} · 名下筑基丹配额名分：<b>${p.sectZhujiQuota || 0}</b> 份` : '你目前尚未拜入黄枫谷玉册（以太南小会或测灵结卷页正式拜入后，这里便是你的仙门日常）。'}
+      </div>
+    </div>`;
+    const warn = (!here ? '<div class="pill-tag-lack" style="display:inline-block;margin-bottom:10px;">此处为黄枫谷事务面板——要办理差事、租用地火或入林，须人在黄枫谷。</div>' : '');
+
+    let body = '';
+    if (tab === 'overview') {
+      // 告示与风声栏（P3 提前一年放风、172 章正式封禁令在此显示）
+      const notices = (S.playerRumors || []).filter(r => r.text && (r.text.indexOf('【宗门告示】') === 0 || r.text.indexOf('【坊市风声】') === 0 || r.text.indexOf('古禁') >= 0)).slice(0, 3);
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:12px;border:1px solid #d6c7a0;background:#fbf7ee;">
+        <b style="color:#5c4517;">▣ 执事殿告示栏与坊间风声</b>
+        ${notices.length ? notices.map(n => `<div style="margin-top:7px;font-size:12.5px;line-height:1.8;color:#3d362c;border-top:1px dashed #e0d5bd;padding-top:7px;">${E(n.text)}</div>`).join('') : '<p style="margin:6px 0 0;font-size:12.5px;color:#7a7062;">近日山门平静，榜文多是收缴月例与安排巡山的琐事。越国七派立派千年，门内规矩与秘辛，要慢慢才能摸清。</p>'}
+      </div>`;
+
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">月例、轮值与贡献折兑</b>
+        <p style="margin:6px 0;font-size:12.5px;line-height:1.8;color:#4d463c;">月例每 30 天可领一次（药徒 1 灵石+5 贡献，内门弟子 2 灵石+2 贡献，普通外门 1 灵石+3 贡献）。做轮值杂务耗 3 日得 4 贡献；百药园当差者可向马园主交公药换贡献与赏钱。贡献满 10 点可折兑 1 块灵石。</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s1Duty" data-kind="stipend">领取本月月例</button>
+          <button class="btn-sm" data-fact="s1Duty" data-kind="work">做一旬宗门轮值（3 日）</button>
+          <button class="btn-sm" data-fact="s1MeritToStone">10 贡献换 1 灵石</button>
+        </div>
+      </div>`;
+
+      // E-022 叶姓老者配额盘剥两选
+      if ((p.sectZhujiQuota || 0) > 0 && !s1.quotaChoice) {
+        body += `<div class="card" style="padding:13px 14px;margin-bottom:12px;border:1.5px solid #b58b3a;background:#fcf7e8;">
+          <b style="font-size:14.5px;color:#5c4517;">门中老人登门 · 一份未兑现的筑基丹配额</b>
+          <p style="margin:7px 0;font-size:13px;line-height:1.85;color:#3d362c;">一位姓叶的管事长老提着礼盒上了门，绕了半天弯子，终于说到正题：他有个侄孙卡在炼气圆满多年，求你把玉册上那份还没兑现的筑基丹配额名额让出来。他许诺给你安排好百药园的清闲差事，再私下补你 40 块灵石——只是看他那笑眯眯的样子，这钱只怕不好全落袋。</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;">
+            <div style="padding:9px 10px;background:#fffdf7;border:1px solid #e3d5b2;border-radius:5px;">
+              <b style="font-size:13px;">让配额 · 换百药园安稳</b>
+              <p style="font-size:12px;color:#665e52;margin:4px 0 7px;line-height:1.6;">名额过到叶家玉册名下，你不必当场交出筑基丹；你换得百药园药徒差事、两垄专属灵田与 15 块定金，余 25 块欠账日后讨。</p>
+              <button class="btn-sm zhu" data-fact="s1Quota" data-mode="sell_ye">应下这门交换</button>
+            </div>
+            <div style="padding:9px 10px;background:#fffdf7;border:1px solid #e3d5b2;border-radius:5px;">
+              <b style="font-size:13px;">硬保配额 · 得罪叶姓老者</b>
+              <p style="font-size:12px;color:#665e52;margin:4px 0 7px;line-height:1.6;">死咬门规留住配额名分，三年期满可去执事殿领 1 粒真筑基丹；代价是得罪门内老辈，短期分不到清闲肥差。</p>
+              <button class="btn-sm" data-fact="s1Quota" data-mode="keep">婉拒相让，硬保配额</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (s1.yeTailOwed > 0 && !s1.yeTailSettled) {
+        body += `<div class="card" style="padding:10px 12px;margin-bottom:10px;border:1px solid #e0c48c;"><b style="font-size:13.5px;">叶家尚欠你 ${s1.yeTailOwed} 块灵石尾款</b><div style="font-size:12px;color:#665e52;margin:4px 0 6px;">叶姓老者自从你让了配额后绝口不提尾款。修为上不去，讨账也没底气。</div><button class="btn-sm" data-fact="s1ClaimTail">登门讨要那笔尾款</button></div>`;
+      }
+      if ((p.sectZhujiQuota || 0) > 0 && !s1.quotaKeepClaimed && S.day >= (p.sectJoinDay || 0) + 3 * 365) {
+        body += '<div style="margin-bottom:10px;"><button class="btn zhu" data-fact="s1ClaimQuota">到执事殿兑现三年之期筑基丹配额</button></div>';
+      }
+
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">黄枫谷各处去处与同门</b>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn-sm" data-fact="s1BaiyaoOpen">去百药园看灵田</button>
+          <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="yuelu">去岳麓殿借地肺之火</button>
+          <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="wanbao">逛坊市万宝楼</button>
+          <button class="btn-sm" data-fact="s1Tab" data-dt="sectLife" data-tab="wild">查谷外归途山林消息</button>
+          ${here ? '<button class="btn-sm" data-fact="s1TalkHan">在百药园附近寻同门韩立聊聊</button>' : ''}
+        </div>
+        <p style="margin:8px 0 0;font-size:12px;color:#7a7062;line-height:1.7;">门中人物剪影：吴风（火属性功法扎实的外门教习，好讲法术运用）；许老（岳麓殿藏室管事，严肃惜字如金）；慕容兄弟（门内如雷贯耳的雷属性异灵根双胞胎核心弟子，极受师长看重——与那越京城里的慕容衫并非一人，莫要混了）；陈巧倩（陈家出身的名门女弟子，性情外冷内热，最近总见她一身蓝衣出现在门内集会）。</p>
+      </div>`;
+    } else if (tab === 'yuelu') {
+      const fireN = p._difuFireCharges || 0;
+      const recipes = [['pill_huanglong', '黄龙丹'], ['pill_jinsui', '金髓丸'], ['pill_yangjing', '养精丹']];
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #d5c7a7;">
+        <b style="color:#2f4f4f;">岳麓殿 · 许老藏室与地肺之火</b>
+        <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">岳麓殿地底接引了一条火脉支脉，乃是修仙界鼎鼎大名的<b>地肺之火</b>——火力精纯霸道、绵延不绝，拿来炼丹最去杂质、催药性。门中弟子缴灵石或贡献便可租用地火室。守殿的许老守着满殿典籍，舍得花灯油钱便能泡进去苦读。</p>
+        <div style="font-size:13px;margin:6px 0;"><b>当前借得的地肺之火余量：${fireN} 炉</b>（有地火余量时开炉成丹率 +12%，每炼一炉自动扣 1 炉次数，最高仍封顶九成三）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s1Yuelu" data-kind="borrow_fire">租用地火室 3 炉火候（4 灵石或 8 贡献 · 1 日）</button>
+          <button class="btn-sm" data-fact="s1Yuelu" data-kind="xu_read">在藏室跟许老查典研学（2 灵石 · 2 日）</button>
+        </div>
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
+        <b style="font-size:14px;">借地火开炉炼丹（丹方：黄龙丹 / 金髓丸 / 养精丹——本门不开筑基丹丹方）</b>
+        <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+          ${recipes.map(([rid, name]) => {
+            const r = FRX.Data.Recipes[rid];
+            if (!r) return '';
+            const rate = Laws().refineRateFor(p, null, rid);
+            return `<div style="padding:9px 11px;border:1px solid #e4dac4;border-radius:5px;background:#fffdf8;">
+              <div style="font-size:13px;"><b>${name}</b> · 预估成丹率 <b style="color:${fireN > 0 ? '#2f6d3f' : '#8b5a1b'};">${Math.round(rate * 100)}%</b>${fireN > 0 ? '（地火催炉中）' : ''} · 需药材 ${r.herbIds.map((hid, i) => `${E(FRX.Data.Items[hid].name)}×2（≥${r.minYears[i]}年）`).join('、')}</div>
+              <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-sm zhu" data-fact="refine" data-rid="${rid}">开炉炼一炉</button>
+                <button class="btn-sm" data-fact="refineBatch" data-rid="${rid}" data-times="3">连炼三炉</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    } else if (tab === 'baiyao') {
+      body += `<div class="card" style="padding:13px 14px;margin-bottom:10px;border:1px solid #c6d8ce;background:#f4faf6;">
+        <b style="color:#23423b;">黄枫谷百药园 · 园主马园主</b>
+        <p style="margin:7px 0;font-size:13px;line-height:1.85;">百药园坐落在太岳山一条灵气稍胜外门的山坳里，药香终年不散。园主<b>马园主</b>（黄枫谷百药园园主，并非七玄门那位马副门主）是个沉默寡言、一双眼睛极毒的老药农，谁家的苗黄了一片叶子都逃不过他的眼。在百药园当差，不光能每月领灵石月例，还能分到属于自己的两垄灵田种灵草、攒炼丹本钱。</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm zhu" data-fact="s1BaiyaoOpen">${p.sectDuty === 'baiyao' ? '进百药园照看我那两垄灵田' : '查看百药园田籍 / 应募药徒差事'}</button>
+          <button class="btn-sm" data-fact="s1Duty" data-kind="ma_tribute">向马园主交公药（2 株药材 → 6 贡献+1 灵石）</button>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:#5b544a;">马园主对你的好感：${s1.maYuanzhuFavor || 0}（好感攒到 20 时他会主动多送你 4 包灵草种） · 常规园例约 15 天一交。</div>
+      </div>`;
+    } else if (tab === 'wanbao') {
+      const hasJing = c.wanbaoLou && c.wanbaoLou.jinguangzhuanStock > 0;
+      const units = CT.S1.wanbaoThousandCandidates(p).reduce((s, x) => s + (x.it.count || 0), 0);
+      body += `<div class="card" style="padding:13px 14px;margin-bottom:10px;border:1.5px solid ${hasJing ? '#c39b45' : '#ccc2ae'};background:${hasJing ? '#fdf8e8' : '#f4f0e8'};">
+        <b style="font-size:15px;color:#5c4517;">万宝楼镇楼之宝 · 「金光砖」符宝（全场仅此一件）</b>
+        <p style="margin:7px 0;font-size:13px;line-height:1.85;">掌柜田卜离是个精瘦干练的中年商人，算盘打得极精，唯独提起镇楼那块金砖形状的符宝时语气格外郑重——符宝乃结丹修士法宝威能所封，虽只能施展有限次数，威力却远胜普通法器，危机时甚至能硬撼强敌。田掌柜说了，不换寻常银钱，只要<b>两株足一千年的灵药</b>炼丹入药。</p>
+        ${hasJing
+          ? `<div style="font-size:12.5px;color:#5b544a;margin-bottom:8px;">你行囊里药龄 ≥1000 年的灵草共有 <b>${units}</b> 株（交易会自动挑药龄刚过线、最普通的那两株扣除，替你省好药）→ ${units >= 2 ? '已够两株千年灵药，可与田卜离以物易物！' : '尚不足两株，去药田用灵液慢慢催熟再来不迟。'}</div><button class="btn zhu" data-fact="s1TradeJin" ${units >= 2 ? '' : 'disabled'}>以两株千年灵药换「金光砖」符宝</button>`
+          : '<div style="font-size:13px;color:#7a6f60;font-weight:700;">镇楼金光砖已被有缘人换走。金砖符宝天下仅此一块，永不重刷。</div>'}
+      </div>`;
+      body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
+        <div class="sec-title" style="margin-bottom:8px;">万宝楼灵石货架（灵石结算）</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;">
+          ${[['seed_qingling', '青灵草灵籽（种灵草用）', FRX.Engine.CanonTrack.S1.WANBAO_PRICE.seed_qingling, `余 ${s1.seedStockWB} 包`], ['talisman_huodan', '火弹符', FRX.Engine.CanonTrack.S1.WANBAO_PRICE.talisman_huodan, '常备'], ['talisman_yufeng', '御风符', FRX.Engine.CanonTrack.S1.WANBAO_PRICE.talisman_yufeng, '常备'], ['talisman_dingshen', '定神符', FRX.Engine.CanonTrack.S1.WANBAO_PRICE.talisman_dingshen, '常备'], ['item_feijian', '青锋飞剑法器', FRX.Engine.CanonTrack.S1.WANBAO_PRICE.item_feijian, '精品']].map(([id, label, pr, st]) => `<div style="padding:9px;border:1px solid #e4dac4;border-radius:5px;background:#fffdf8;"><b style="font-size:13px;">${label}</b><div style="font-size:12px;color:#8b5a1b;margin:3px 0;">${pr} 灵石 · ${st}</div><button class="btn-sm" data-fact="s1BuyWB" data-id="${id}">买 1 份</button></div>`).join('')}
+        </div>
+      </div>`;
+    } else if (tab === 'wild') {
+      const luAlive = c.luShixiong && c.luShixiong.alive && !c.steps.e025;
+      const inWindow = s1.wildEntered || S.day >= 24600; // 提示用（实际由 S1 引擎窗口校验）
+      const canFight = p.realm === '筑基' || (p.realm === '炼气' && p.layer >= 11);
+      const hl = S.people.npc_hanli;
+      const canAlly = canFight && hl && !hl.dead && p.uid !== hl.uid && S.day >= 8 * 365 && luAlive;
+      body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1px solid #cbb59b;background:#fbf5ea;">
+        <b style="color:#5c3517;">谷外归途 · 太岳西麓密林官道</b>
+        <p style="margin:7px 0;font-size:13px;line-height:1.85;">出了黄枫谷护山大阵往西，便是绵延数十里的古木荒林。常有门中弟子结伴去附近坊市或赴同门之约，最近几趟商队回来却神色古怪，说山林深处近日常有争风吃醋与私下劫掠的影子。你心底记着，那位风异灵根天骄陆师兄每次与同门外出，眼底总藏着些让人不舒服的贪婪。</p>
+        ${s1.luResultNote ? `<div style="margin:8px 0;padding:8px 10px;background:#fffdf7;border-left:3px solid #8b6f3a;font-size:13px;line-height:1.8;">${E(s1.luResultNote)}</div>` : ''}
+      </div>`;
+
+      if (s1.luKillerUid === p.uid && s1.luAftermathDone === 'pending') {
+        body += `<div class="card" style="padding:12px 14px;margin-bottom:10px;border:1.5px solid #9b6a4b;background:#fdf6ef;">
+          <b style="color:#6b3b1a;">林道残局 · 陈巧倩中了迷毒尚未醒转</b>
+          <p style="margin:7px 0;font-size:13px;line-height:1.8;">陆师兄虽已伏诛、你身上的缴获也按真凭实据归了你，可被他暗算的陈巧倩还昏迷在林坳里，脸上烧得通红——那是合欢丹一类的邪药药性。怎么办，全在你一念之间。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-sm zhu" data-fact="s1LuAftermath" data-mode="qinglingsan">用清灵草煎汤/配清灵散喂她解外毒（不施针抹忆）</button>
+            <button class="btn-sm" data-fact="s1LuAftermath" data-mode="entrust">安置在干净林坳，引来巡山弟子照看她</button>
+          </div>
+        </div>`;
+      }
+
+      if (luAlive) {
+        body += `<div class="card" style="padding:12px 14px;border:1px solid #d5c7a7;">
+          <b>这片山林眼下藏着一场尚未揭盖的因果</b>
+          <p style="margin:6px 0;font-size:12.5px;line-height:1.8;">离那场归途风波真正爆发的时日越近，林间血气越重。陆师兄身具风异灵根、炼气十一层、法器符箓齐全，是内门天骄，放眼黄枫谷低阶弟子中几乎没有敌手。</p>
+          <div style="font-size:12.5px;margin:8px 0;color:${canFight ? '#2f5d50' : '#a63a2b'};">你的当前实力：${p.realm === '凡人' ? '凡人未入仙道' : E(p.realm) + ' ' + p.layer + ' 层'} — ${canFight ? '已具亲自截杀之资（可独战，亦可择机邀人联手夹击）' : '硬凑上去是白白送死！门槛须炼气十一层（或已入筑基）方能亲自出手截杀。'}</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn-sm" data-fact="s1LuMode" data-mode="watch">静观不插手 · 让正史自行演变（1 日）</button>
+            ${canFight ? `<button class="btn-sm zhu" data-fact="s1LuMode" data-mode="solo">独自出手截杀陆师兄（生死斗 · 所搜即所得）</button>` : '<button class="btn-sm" disabled title="须炼气十一层以上">独自截杀（未达炼气 11 层门槛）</button>'}
+            ${canAlly ? '<button class="btn-sm" data-fact="s1LuMode" data-mode="ally_han">与韩立联手夹击陆师兄（风险较低）</button>' : ''}
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:#6e6253;line-height:1.7;">若选择亲自截杀：陆师兄身上的两粒筑基丹、青蛟旗与随身灵石符箓，届时全收在他一人身上，只有你赢了并仔细搜身才会归你；若战不过他逃跑或重伤，他会带走剩余家当，绝不凭空多印第二份。若你只是远远看着，一切按黄枫谷原本命数运转。</div>
+        </div>`;
+      } else {
+        body += '<div class="card" style="padding:12px;font-size:13px;color:#5b544a;">陆师兄的这段恩怨已在此世了结，归途山林重归平静。山风吹过密林，日子还要照常往前过。</div>';
+      }
+    }
+    return warn + head + s1TabBarHtml('sectLife', tab || 'overview') + `<div class="s1-body">${body}</div>`;
+  }
+
   function drawerContentRaw(S, type, data, activeTab) {
     data = data || {};
     const p = me(S);
     const E = esc;
 
+    if (type === 'taiNan') return taiNanDrawerHtml(S, data.tab || activeTab || 'market');
+    if (type === 'sectLife') return sectLifeDrawerHtml(S, data.tab || activeTab || 'overview');
+
     if (type === 'farm') {
       const fp = farmParts(S, data || {});
+      const isBY = data.scope === 'baiyao';
       const bannerUrl = (FRX.UIArt && FRX.UIArt.PANEL_ART && FRX.UIArt.PANEL_ART.farm) || (FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) || '';
-      const farmBanner = bannerUrl ? `<div class="p-banner farm-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">神手谷 · 百草园药圃</span><b>晨露润四畦，锄草见药香</b></div><span class="pb-foot">点药畦「浇水」不花时日 · 药龄三年可炼丹交账</span></div>` : '';
-      return `<div class="farm-head-slot">${fp.headHtml}</div>${farmBanner}<div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
+      const farmBanner = bannerUrl ? `<div class="p-banner farm-banner" style="background-image:url('${bannerUrl}')"><div class="pb-shade"></div><div class="pb-txt"><span class="pb-kicker">${isBY ? '黄枫谷 · 百药园灵田' : '神手谷 · 百草园药圃'}</span><b>${isBY ? '灵苗承露，园事在心' : '晨露润四畦，锄草见药香'}</b></div><span class="pb-foot">${isBY ? '园例15天一交 · 灵草3年可收炼丹 · 向马园主交公药得贡献' : '点药畦「浇水」不花时日 · 药龄三年可炼丹交账'}</span></div>` : `<div class="card" style="margin:8px 0;padding:10px 14px;font-size:13px;color:#5a4c34;">${isBY ? '黄枫谷 · 百药园灵田 ｜ 灵苗承露，园事在心（园例15天一交，向马园主交公药得贡献）' : '神手谷 · 百草园药圃 ｜ 晨露润四畦，锄草见药香'}</div>`;
+      const byEmpty = (isBY && !fp.plotList.length) ? `<div class="card" style="margin:10px 0 14px;padding:14px 16px;border:1px solid #c9b88f;background:#faf6ec;"><div class="sec-title">百药园分派灵田尚未拨到你名下</div><p style="font-size:13px;line-height:1.8;color:#4a443c;margin:6px 0 10px;">百药园由黄枫谷<b>马园主</b>执掌（黄枫谷灵植园园主，与七玄门马副门主不是同一人）。应下百药园药徒差事后，可分得两垄专属灵田、领灵草种，日常照看灵草、交公药换月例与贡献。</p><button class="btn zhu" data-fact="s1BaiyaoApply">应募百药园药徒差事 · 领田籍</button></div>` : '';
+      return byEmpty + `<div class="farm-head-slot">${isBY && !fp.plotList.length ? '' : fp.headHtml}</div>${isBY && !fp.plotList.length ? '' : farmBanner}<div class="farm-grid">${fp.cardsHtml}</div><div class="farm-foot-slot">${fp.footHtml}</div>`;
     }
 
     if (type === 'cultivate') {
@@ -1138,6 +1557,33 @@
         ctx.openDrawer('journal', { tab: 'rumor' });
         break;
       case 'open_farm': ctx.openDrawer('farm', { scope: p.location === 'wuli' ? 'wuli' : 'shenshou' }); break;
+      case 'open_taiNan': ctx.openDrawer('taiNan', { tab: 'market' }); break;
+      case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
+      case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
+      case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
+      case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
+      case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
+      case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
+      case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
+      case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
+      case 'open_taiNan': ctx.openDrawer('taiNan', { tab: 'market' }); break;
+      case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
+      case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
+      case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
+      case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
+      case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
+      case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
+      case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
+      case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
+      case 'open_taiNan': ctx.openDrawer('taiNan', { tab: 'market' }); break;
+      case 'open_taiNan_tea': ctx.openDrawer('taiNan', { tab: 'tea' }); break;
+      case 'open_taiNan_fair': ctx.openDrawer('taiNan', { tab: 'fair' }); break;
+      case 'open_sect_life': ctx.openDrawer('sectLife', { tab: 'overview' }); break;
+      case 'open_yuelu': ctx.openDrawer('sectLife', { tab: 'yuelu' }); break;
+      case 'open_wanbao': ctx.openDrawer('sectLife', { tab: 'wanbao' }); break;
+      case 'open_baiyao': ctx.openDrawer('farm', { scope: 'baiyao' }); break;
+      case 'go_tainan_map': goMapNode(ctx, 'taiNan'); break;
+      case 'go_huangfeng_map': goMapNode(ctx, 'huangfeng'); break;
       case 'open_cultivate': S.flags = S.flags || {}; S.flags.cultivateTab = 'xiuxian'; ctx.openDrawer('cultivate', {}); break;
       case 'open_bag': ctx.openDrawer('bag', {}); break;
       case 'open_jobs': ctx.openDrawer('jobs', {}); break;
@@ -1719,6 +2165,36 @@
 
   FRX.UIScene.handleDrawerFact = function (S, fact, el, ctx, dataHolder) {
     if (fact && fact.indexOf('seven') === 0) { handleSevenFact(S, fact, el, ctx); return; }
+    if (fact === 's1Tab') {
+      const curD = ctx.drawerData || {};
+      const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
+      const nd = Object.assign({}, curD, { tab: (el && el.dataset && el.dataset.tab) || curD.tab || 'overview' });
+      if (ctx.drawerData) ctx.drawerData.tab = nd.tab;
+      if (ctx.openDrawer) ctx.openDrawer(dt, nd);
+      if (ctx.refreshDrawer) ctx.refreshDrawer();
+      return;
+    }
+    if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
+    if (fact === 's1Tab') {
+      const curD = ctx.drawerData || {};
+      const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
+      const nd = Object.assign({}, curD, { tab: (el && el.dataset && el.dataset.tab) || curD.tab || 'overview' });
+      if (ctx.drawerData) ctx.drawerData.tab = nd.tab;
+      if (ctx.openDrawer) ctx.openDrawer(dt, nd);
+      if (ctx.refreshDrawer) ctx.refreshDrawer();
+      return;
+    }
+    if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
+    if (fact === 's1Tab') {
+      const curD = ctx.drawerData || {};
+      const dt = (el && el.dataset && el.dataset.dt) || (curD.tab === 'market' || curD.tab === 'tea' || curD.tab === 'fair' ? 'taiNan' : 'sectLife');
+      const nd = Object.assign({}, curD, { tab: (el && el.dataset && el.dataset.tab) || curD.tab || 'overview' });
+      if (ctx.drawerData) ctx.drawerData.tab = nd.tab;
+      if (ctx.openDrawer) ctx.openDrawer(dt, nd);
+      if (ctx.refreshDrawer) ctx.refreshDrawer();
+      return;
+    }
+    if (fact && fact.indexOf('s1') === 0) { handleS1Fact(S, fact, el, ctx); return; }
     dataHolder = dataHolder || {};
     const p = me(S);
     const refreshDrawer = () => ctx.refreshDrawer();
@@ -2141,8 +2617,93 @@
     }
   };
 
+  // ==================== S1 动作事实分发（价格与资格全部由 S1 领域层常量/账本复核） ====================
+  function finishS1Result(S, r, ctx, opts) {
+    opts = opts || {};
+    try { FRX.Engine.CanonTrack.S1.syncLuState(S); } catch (e) {}
+    if (r && r.ok && r.days > 0 && !r.combat) {
+      try { FRX.Engine.Clock.advanceDays(S, r.days, {}); } catch (e) {}
+      try { FRX.Engine.CanonTrack.S1.cleanupTempQingwen(S); } catch (e) {}
+    }
+    if (ctx.toast && r && r.msg) ctx.toast(r.msg);
+    if (r && r.combat) {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+    } else if (opts.openAfter && ctx.openDrawer) {
+      ctx.openDrawer(opts.openAfter[0], opts.openAfter[1]);
+    }
+    if (ctx.refresh) ctx.refresh();
+    if (!(r && r.combat) && !(opts.openAfter && ctx.openDrawer)) {
+      if (ctx.refreshDrawer) ctx.refreshDrawer();
+    }
+  }
+
+  function handleS1Fact(S, fact, el, ctx) {
+    const S1 = FRX.Engine.CanonTrack.S1;
+    const ds = (el && el.dataset) || {};
+    const p = me(S);
+    let r = null;
+    switch (fact) {
+      case 's1BuyTN': r = S1.buyTN(S, ds.id, Number(ds.qty || 1)); break;
+      case 's1BuyBundle': r = S1.buyTNBundle(S, ds.id); break;
+      case 's1BuyLiebu': r = S1.buyLiebu(S); break;
+      case 's1VerifyLiebu': r = S1.verifyLiebu(S); break;
+      case 's1WrapLiebu': r = S1.toggleLiebuWrap(S); break;
+      case 's1StToAg': r = S1.exchangeStoneToSilver(S, Number(ds.n || 1)); break;
+      case 's1AgToSt': r = S1.exchangeSilverToStone(S, Number(ds.n || 1)); break;
+      case 's1SellHerb': r = S1.sellHerbForStone(S, Number(ds.idx)); break;
+      case 's1BuyWB': r = S1.buyWB(S, ds.id, 1); break;
+      case 's1TradeJin': r = S1.tradeJinguangzhuan(S); break;
+      case 's1Tea':
+        r = S1.teaAction(S, ds.kind);
+        if (r && r.combat) r.days = 0; // 斗法阶段自行推日，不在战前多推 3 天
+        break;
+      case 's1Fair': r = S1.fairAction(S, ds.kind); break;
+      case 's1JoinFair':
+        r = S1.joinSect(S, { channel: 'fair' });
+        finishS1Result(S, r, ctx, r && r.ok ? { openAfter: ['sectLife', { tab: 'overview' }] } : {});
+        return;
+      case 's1Quota': r = S1.quotaChoice(S, ds.mode); break;
+      case 's1ClaimTail': r = S1.claimYeTail(S); break;
+      case 's1ClaimQuota': r = S1.claimQuota(S); break;
+      case 's1Duty': r = S1.sectDutyAction(S, ds.kind); break;
+      case 's1MeritToStone': r = S1.meritToStone(S); break;
+      case 's1Yuelu': r = S1.yueluAction(S, ds.kind); break;
+      case 's1BaiyaoApply':
+        r = S1.takeBaiyaoDuty(S);
+        finishS1Result(S, r, ctx, r && r.ok ? { openAfter: ['farm', { scope: 'baiyao' }] } : {});
+        return;
+      case 's1BaiyaoOpen':
+        if (ctx.openDrawer) ctx.openDrawer('farm', { scope: 'baiyao' });
+        if (ctx.refreshDrawer) ctx.refreshDrawer();
+        return;
+      case 's1TalkHan':
+        if (p.location !== 'huangfeng') { if (ctx.toast) ctx.toast('要到黄枫谷里才能寻见同门韩立。'); return; }
+        try { Stages().LifeNpc.openDialogue(S, 'npc_hanli'); } catch (e) {}
+        if (ctx.refresh) ctx.refresh();
+        return;
+      case 's1LuMode':
+        r = S1.luChoose(S, ds.mode || 'watch');
+        break;
+      case 's1LuAftermath':
+        r = S1.luAftermath(S, ds.mode);
+        break;
+      default:
+        if (ctx.toast) ctx.toast('这处规矩眼下还没谱。');
+        return;
+    }
+    finishS1Result(S, r, ctx);
+    // 升仙令引荐成功后，关闭小会抽屉，让玩家直接点页面右上方已亮起的金印「仙门测灵 · 入派或结卷」按钮
+    if (fact === 's1Fair' && ds.kind === 'token_open' && r && r.ok) {
+      if (ctx.closeDrawer) ctx.closeDrawer();
+      if (ctx.toast) ctx.toast('引荐已通！请点击右上方金印按钮「仙门测灵 · 入派或结卷」完成测灵并选择入谷。');
+      if (ctx.refresh) ctx.refresh();
+    }
+  }
+
   FRX.UIScene.offerAscendAvailable = function (S) {
-    return !!(S.flags.shenxianClearedForAscend && !me(S).dead);
+    const mp = me(S);
+    const holdsTok = !!(S.world.shenxianLing && S.world.shenxianLing.ownerId === mp.uid);
+    return !!((S.flags.shenxianClearedForAscend || holdsTok) && !mp.dead && mp.sectId !== 'huangfeng');
   };
   FRX.UIScene.goMapNode = goMapNode;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -19,10 +19,10 @@
     Object.keys(S.people).forEach(uid => {
       const n = S.people[uid];
       if (n.dead || uid === S.playerUid) return;
-      if (uid === 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) return; // 韩立离谷入黄枫谷后不再常驻神手谷/彩霞山
+      if (uid === 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away && nodeId !== 'huangfeng') return; // 韩立离谷入黄枫谷后不再常驻神手谷/彩霞山，但在黄枫谷可见
       // 韩立、厉飞雨、金光等不在特定固定位置标签上时按 location 判定（韩立生活范围：神手谷/七玄门一带）
-      let nloc = n.location || 'shenshou';
-      if (uid === 'npc_hanli' && (nloc === 'shenshou' || nloc === 'caimen')) {
+      let nloc = (uid === 'npc_hanli' && nodeId === 'huangfeng' && FRX.Engine.State.hanLiWhereabouts(S).away) ? 'huangfeng' : (n.location || 'shenshou');
+      if (uid === 'npc_hanli' && nodeId !== 'huangfeng' && (nloc === 'shenshou' || nloc === 'caimen')) {
         if (nodeId === 'shenshou' || (nodeId === 'caimen' && n.inCaiMiao)) nloc = nodeId;
       }
       if (uid === 'npc_mo') nloc = 'shenshou'; // 墨大夫主要坐镇神手谷后屋
@@ -39,7 +39,7 @@
     opts = opts || {};
     const p = S.people[S.playerUid];
     const target = S.people[uid];
-    if (target && uid === 'npc_hanli' && p.uid !== 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away) {
+    if (target && uid === 'npc_hanli' && p.uid !== 'npc_hanli' && FRX.Engine.State.hanLiWhereabouts(S).away && p.location !== 'huangfeng') {
       return { ok: false, msg: '你逢人打听了一圈也没寻到韩立——他' + FRX.Engine.State.hanLiWhereabouts(S).publicText + '。' };
     }
     let title, sub, portrait, opening;
@@ -99,6 +99,12 @@
             : []);
       }
       case 'npc_hanli':
+        if (me.location === 'huangfeng') {
+          return [
+            '百药园梯田间的木架药棚下，韩立正把一束刚收的灵草摊在竹席上晾着。听见脚步声，他直起身拍拍手上的泥土，神色温和里带着惯常的小心。',
+            '“师兄也来园子里看药？”他语气平淡客气，“园里的灵药不比山下凡草，水分跟肥都得按畦算着来——急不得。”'
+          ];
+        }
         return [
           me.uid === 'npc_hanli' ? '镜子般的山泉映出你自己的脸——稚嫩，却藏着一股超出年龄的沉定。如今的你，每一步都在走出属于自己的命数。' : '山坡的药畦边，那个肤色黝黑、貌不惊人的少年正弯着腰用小铲松土。听见你的脚步声，他立刻直起身，把手里一样东西不动声色地拢进了袖口。',
           '“是你啊。”韩立看了你一眼，声音平淡，“今天风大，怎么想着到后山这边来了？”（他戒备心很重，话不多，但你递过来的草药或粮食，他从不白拿。）'
@@ -710,7 +716,9 @@
       }
       case 'probe_han':
         n.rel.trust = Math.max(0, n.rel.trust - 3);
-        st.log.push('韩立眼睛都没抬，手上松土的动作稳得很：“跟你差不多，刚摸到三层门槛，进境慢得很，让兄台见笑了。”——他嘴上说得云淡风轻，可你总觉得他说得太滑溜，反而滴水不漏。');
+        st.log.push(me.location === 'huangfeng'
+          ? '韩立弯着腰继续给药苗松土，头也没抬：“我这点微末道行，在谷里垫底的份，哪比得上师兄操心劳碌。”——他答得谦逊滑溜，连自己炼气几层都不肯透个实底。'
+          : '韩立眼睛都没抬，手上松土的动作稳得很：“跟你差不多，刚摸到三层门槛，进境慢得很，让兄台见笑了。”——他嘴上说得云淡风轻，可你总觉得他说得太滑溜，反而滴水不漏。');
         return { ok: true };
       case 'spar_han':
         st.log.push('韩立放下小铲，摆开一个四平八稳的架势——你在动手的一刹那，忽然注意到他的袖口极轻地动了一下，像是扣住了什么东西。你们见招拆招走了十几手，他略胜一筹便立刻停手抱拳：“承让。”分寸拿捏得让人挑不出毛病。');

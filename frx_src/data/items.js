@@ -45,6 +45,9 @@
     book_qichong: { name: '《天下奇虫》玉简', cat: 'book', priceS: 0, noShop: true, desc: '记载天下奇虫图鉴与培育线索的玉简，内有噬金虫相关记载。原著 E-044 韩立反杀御灵宗夺舍结丹修士后缴获的战利品（实物流转不凭空复制）。' },
     pill_zhuji: { name: '筑基丹', cat: 'pill', pillType: 'zhuji', priceLS: 0, unsellable: true, noShop: true, maxLayer: 13, desc: '以玉髓芝、紫猴花、天灵果三味主药配辅药炼成的夺天地造化之丹，坊市商号明面绝不挂牌出售。须在静室闭关中化开药力冲击筑基天门，连服边际递减；炼气后期方可尝试。' },
     fabao_lvhuangjian: { name: '绿煌剑（真法宝）', cat: 'fabao', itemTier: 'fabao', priceLS: 5000, power: 460, mpCost: 90, focusCost: 1.0, noShop: true, sealedUntilJiedan: true, desc: '剑身流转幽绿寒芒的上古修仙者法宝残器，内嵌原主神识烙印，绝非炼气、筑基修士所能驱使。结丹之前无可炼化入体，只可收入储物袋封存待结丹。' },
+    item_jinzhibi: { name: '金竺笔', cat: 'tool', priceS: 48, priceLS: 5, noShop: true, desc: '金竺竹笔杆，笔毫极细而聚气，绘低阶符箓时走笔稳当。随身带着它参研符道，也更容易看出符纸成色与真伪。' },
+    item_liebu: { name: '旧灰破布', cat: 'tool', priceS: 24, priceLS: 3, noShop: true, desc: '太南小会杂物摊上近乎白送的脏旧灰布。质地极轻极薄，隐约透出一丝极淡的古拙宝气——铺开来裹住随身物件时，似乎能把灵气收得干干净净，外面的探查却挡不住里面的气。' },
+    book_qingxi: { name: '《青溪笔录》', cat: 'book', priceS: 36, priceLS: 4, noShop: true, desc: '越国前辈散修青溪真人游历各州留下的手记抄本，记有越国山川地理、七派山门方位、坊市行情与古禁传闻。买后可随时翻阅，在舆图与手札上留下地理批注。' },
     fubao_jingguangzhuan: { name: '金光砖符宝', cat: 'fubao', priceLS: 800, power: 150, mpCost: 42, energyPool: 100, focusCost: 1.0, desc: '万宝楼（田掌柜）镇楼符宝，符纸绘金色长砖，封存结丹修士法宝威能。原著韩立以两株千年灵草（千年黄精芝等）换得；炼气期无法神凝炼法仅能发挥十之一二威能，威能耗尽即作废，绝非寻常坊市贱卖之物。' },
     fubao_sword_seal: { name: '剑符', cat: 'fubao', priceLS: 0, power: 320, mpCost: 36, energyPool: 100, focusCost: 1.0, desc: '一张画着灰色小剑的奇特符箓，封存剑器威能。原为金光上人黑匣中祭出的灰芒杀招，凡人误认作飞剑；原著韩立以驱物术隔空抹去原主灵力夺得此符（第91-92章），后凭它斩杀怒狮欧阳飞天。炼气期仅能激发十之一二威能，威能耗尽符纸即化灰作废。' },
 

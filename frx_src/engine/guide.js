@@ -431,6 +431,44 @@
   // ==================== 自创角色 / 投胎新角色 凡人起步指引 ====================
   function customGuide(S) {
     const p = me(S), spoiler = spoilerOn(S);
+    // S1 太南小会 / 黄枫谷专属右栏指引卡
+    if (p.sectId === 'huangfeng') {
+      return {
+        key: 's1_sect', volLabel: '仙门岁月', title: '黄枫谷立足 · 丹药、灵田与名分',
+        lore: '越国七派之一黄枫谷已收下你的名籍。仙门不比江湖省心：内门外门按灵根排资论辈，月例虽薄却能让你不用再为一粒丹药在江湖上拼命。百药园的灵田与岳麓殿的地肺之火就是你安身立命的本钱。',
+        steps: [
+          { text: '去执事殿领月例、认下差事，把宗门贡献与告示栏看熟（贡献满 10 可折灵石）', done: (p.sectMerit || 0) >= 10 },
+          { text: '在百药园照管两垄灵田种灵草，向马园主交公药攒好感换灵籽', done: p.sectDuty === 'baiyao' && (p.inv || []).some(x => String(x.id).indexOf('herb_') === 0) },
+          { text: '修为与灵药有余裕时，去岳麓殿租地肺之火炼黄龙丹/金髓丸助冲关（当前 ' + (p.realm || '炼气') + ' ' + p.layer + ' 层）', done: p.layer >= 6 || (p._difuFireCharges || 0) > 0 }
+        ],
+        tip: '坊市万宝楼还有一块镇楼金光砖符宝只换两株千年灵药；谷外归途山林的风云要到特定时日才会涌起，平时扎实提升修为才是正道。',
+        buttons: [
+          { label: '打开执事殿差事', act: 'open_sect_life', primary: true },
+          { label: '去百药园种田', act: 'open_baiyao' },
+          { label: '去岳麓殿租地火', act: 'open_yuelu' }
+        ]
+      };
+    }
+    if (p.location === 'taiNan') {
+      const ms1t = FRX.Engine.CanonTrack.S1.ensureS1(S);
+      const hasLingT = S.world.shenxianLing && S.world.shenxianLing.ownerId === p.uid;
+      return {
+        key: 's1_tainan', volLabel: '太南小会', title: '岚州散修盛会 · 灵石、耳目与仙门门路',
+        lore: '太南小会是越国五年一届的散修大集，谷内镇场前辈严禁私斗，茶肆里却能听到外面听不见的仙门门道。想入七派，要么握有升仙令走引荐，要么修为够硬去挤外围擂台名额。',
+        steps: [
+          { text: '去茶肆听万小山讲灵根之说，或寻苦桑大师学点制符门道（小会买符更便宜）', done: ms1t.rootLoreLearned || ms1t.kusangLearned },
+          { text: '在坊市把白银换成灵石置办符箓飞剑（杂物摊那块不起眼的旧灰布，不妨多留意两眼）', done: (p.spiritStone || 0) >= 3 },
+          { text: '探明升仙门路：' + (hasLingT ? '你手握升仙令，可直接走引荐测灵入派！' : '无令散修需炼气三层以上去试外围资格擂台，或另寻引荐机缘'), done: !!S.flags.shenxianClearedForAscend || ms1t.fairQualified }
+        ],
+        tip: '青纹拉人合伙去邻山「看便宜货」给的小甜头虽香，但小会外头没有镇场规矩护着你——兜里若揣着值钱的灵物，警惕那些过分热情的笑脸。',
+        buttons: [
+          { label: '去溪畔茶肆交游', act: 'open_taiNan_tea', primary: true },
+          { label: '逛灵石坊市', act: 'open_taiNan' },
+          { label: '看升仙门路榜文', act: 'open_taiNan_fair' }
+        ]
+      };
+    }
+
     const Laws = FRX.Engine.Laws;
     const rkNow = Laws ? Laws.rootKnowledgeOf(p) : 'untested';
     const isRootless = rkNow === 'rootless'; // 铁律：只看角色是否亲自实证过，绝不偷看底层 rootKey 剧透
@@ -1062,6 +1100,29 @@
       const cur = allDoneNow ? wrapupCurStep(S, 'custom') : (steps[realCur] || null);
       return { mode: prep ? 'prep' : 'canon', label: labelStr, subtitle: '', steps, curIdx: realCur, allDone: curIdx === -1, doneCount: steps.filter(s => s.done).length, totalCount: steps.length, deadlineNote: note || '', curStep: cur, targetCard: cur ? (cur.card || '') : '', targetNav: cur ? (cur.nav || inferNavFromAct(cur.act)) : '', sideSteps: pickSideSteps(S, cur) };
     };
+    // S1 黄枫谷 / 太南小会细步流
+    if (p.sectId === 'huangfeng') {
+      const s1hf = FRX.Engine.CanonTrack.S1.ensureS1(S);
+      label = '黄枫谷立足 · 仙门修行日常';
+      steps = [
+        mkStep({ id: 'hf1', title: '领本月月例与差事份例：执事殿认门', where: '黄枫谷「执事殿差事与告示」抽屉', desc: '每月一回的月例灵石与贡献是宗门弟子的底线口粮。顺手看看告示栏与《听闻录》里的宗门风声。', cost: '领月例耗 1 日；贡献满 10 可折 1 灵石', canon: '仙门养弟子靠份例与差事相绑，贡献点贯穿门内日常。', done: (s1hf.lastStipendDay !== -99 && S.day - s1hf.lastStipendDay < 25), act: 'open_sect_life', btn: '打开执事殿差事', card: '', nav: '' }),
+        mkStep({ id: 'hf2', title: '照管百药园两垄灵田：自产灵草攒炼丹本钱', where: '黄枫谷「百药园灵田」抽屉 / 场景「百药园」热点', desc: '分派给你的两垄灵田可种清灵草等灵草，向马园主交公药还能换贡献与好感。灵籽去万宝楼买或找马园主讨。', cost: '种田不花银钱，灵籽 2 灵石/包', canon: '原著韩立入黄枫谷后管理百药园药园，得地利种植灵草。', done: p.sectDuty === 'baiyao', act: 'open_baiyao', btn: '打开百药园灵田', card: '', nav: '' }),
+        mkStep({ id: 'hf3', title: '备符法与丹药稳步冲修为（当前 ' + (p.realm || '炼气') + ' ' + p.layer + ' 层）', where: '修炼抽屉 + 岳麓殿地肺之火 + 万宝楼灵石货架', desc: '去万宝楼买火弹符和飞剑防身，有余力去岳麓殿租地肺之火炼黄龙丹/金髓丸（地火成丹率 +12%）。', cost: '地火室 4 灵石或 8 贡献租 3 炉火候；炼丹每炉耗 2 日', canon: '岳麓殿地肺之火是黄枫谷著名炼丹地利。', done: p.layer >= 8 || p.realm === '筑基', act: 'open_yuelu', btn: '去岳麓殿炼丹', card: '', nav: '' }),
+        mkStep({ id: 'hf4', title: '择机查探谷外归途山林与万宝楼机缘', where: '黄枫谷「万宝楼易宝」与「谷外归途山林」页签', desc: '万宝楼那块金光砖符宝只换两株千年灵药；至于谷外林道上的风波，等修为到了炼气十一层再去探不迟。', cost: '量力而行，切忌越级送命', canon: '机缘与危机往往同在一处，实力够了才是自己的。', done: !!(s1hf.e025WatchDone || s1hf.luKillerUid), act: 'open_sect_life', btn: '查看黄枫谷事务', card: '', nav: '' })
+      ];
+      return wrapReturn(label, '宗门生活以月例、灵田、炼丹为主轴，正史事件随世界时钟自走。');
+    }
+    if (p.location === 'taiNan') {
+      const ms1f = FRX.Engine.CanonTrack.S1.ensureS1(S);
+      label = '太南小会 · 仙缘门路';
+      steps = [
+        mkStep({ id: 'tn1', title: '茶肆交游：听灵根之说、学符道常识', where: '太南小会「溪畔茶肆交游」页签', desc: '找万小山问清灵根常识，或找热心肠的苦桑大师求教制符——懂行后在坊市买符都能少花冤枉钱。', cost: '1～2 日，约 1 块灵石或几两碎银', canon: '原著第 127 章《灵根之说》与第 138 章《制符之道》皆出自太南小会茶肆交游。', done: ms1f.rootLoreLearned || ms1f.kusangLearned, act: 'open_taiNan_tea', btn: '去溪畔茶肆', card: '', nav: '' }),
+        mkStep({ id: 'tn2', title: '灵石坊市置办防身行头（备些灵石傍身）', where: '太南小会「坊市灵石摊位」页签', desc: '小会交易多用灵石而非白银。可用药材折价或银楼换几块灵石，买几张火弹符或一柄飞剑法器防身。', cost: '按灵石实价交易，明码标价', canon: '太南小会散修以灵石为本位结算。', done: (p.spiritStone || 0) >= 3 || cnt(p, 'item_feijian') > 0, act: 'open_taiNan', btn: '逛灵石坊市', card: '', nav: '' }),
+        mkStep({ id: 'tn3', title: '打通入黄枫谷门路：持令引荐或无令搏擂台', where: '太南小会「升仙大会门路」页签', desc: '有升仙令直接亮令走引荐；无令散修炼气三层以上可交 2 灵石押费搏外围资格试（耗 7 日）。合格后点「拜入黄枫谷 · 入谷续玩」。', cost: '引荐不耗盘缠；外围资格试 2 灵石+7 日', canon: '升仙令为越国仙门通用引荐凭证，无令者入派极难。', done: p.sectId === 'huangfeng', act: 'open_taiNan_fair', btn: '看升仙门路', card: '', nav: '', isGate: p.sectId !== 'huangfeng' })
+      ];
+      return wrapReturn(label, '太南小会是入仙门前的散修集散地，换灵石、长见识、找门路都在这里。');
+    }
+
     if (rk !== 'aptitude' && p.layer < 1) {
       label = rk === 'rootless' ? '凡胎入世 · 以凡人身份经营一世' : '红尘问仙 · 求证自己能否修仙';
       steps = [

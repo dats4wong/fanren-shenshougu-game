@@ -599,7 +599,7 @@
       <div class="tb-left">
         <span class="seal-box" style="width:30px;height:30px;font-size:16px;">凡</span>
         <span class="tb-logo">山河岁月卷</span>
-        <span class="tb-ver" id="versionTag" title="v0.9.10 S0正典年历与真随机加固（修canonTrack假随机退化为阈值开关·E-046未筑基跌境公式·韩立官方年历与丹毒自律/分批自炼/13层圆满冲关·离谷行踪与在场名单一致·正典底表短码内嵌·清生僻农字与工程审计腔文案）">v0.9.10</span>
+        <span class="tb-ver" id="versionTag" title="v0.9.11 S1第二幕：太南小会与黄枫谷外层（太南坊市灵石交易·隐形破布·茶肆两面人心·升仙门路入派·叶姓老者配额博弈·百药园种田·岳麓殿地肺之火·万宝楼唯一金光砖·E-025谷外归途多抉择·P3封禁放风告示）">v0.9.11</span>
       </div>
       <div class="tb-center">
         <div class="hourglass" id="hourglassBox" title="时光沙漏：所有岁月流逝统一走世界时钟">
@@ -717,7 +717,7 @@
       </div>
       <div class="nav-menu">${navHtml}</div>
       <div class="place-box">
-        <div class="place-head">${G.tab === 'map' ? '舆图速览 · 五处山河' : '此地去处 · 点选直达'}</div>
+        <div class="place-head">${G.tab === 'map' ? '舆图速览 · 越国山河' : '此地去处 · 点选直达'}</div>
         <div class="place-list">${G.tab === 'map' ? quickMapHtml : (spotsHtml || '<div class="life-empty" style="padding:8px 2px;">此地暂无特别去处。</div>')}</div>
       </div>
     </aside>`;
@@ -743,7 +743,11 @@
         ? '浓烟正从断魂坡方向滚滚升起，四处都是兵刃撞击和喊杀声，七玄门已经到了生死存亡的关口！'
         : '彩霞山主峰巍峨，演武场上弟子呼喝震天。门墙之外，野狼帮的探子在暗处来来往往；门墙之内，长老们的争斗也从没停过。',
       wuli: '茅檐低小，溪上青青草。穷山沟的黄昏总是来得很早，炊烟从各家土屋顶上升起，带着柴火与粟米粥的香气。',
-      jiayuan: '越国南部第一大城，朱门酒肉与市井叫卖声交织。城心偏南那堵高高的白墙黛瓦，便是墨府——高墙之内，有你需要的东西，也有看不见的刀。'
+      jiayuan: '越国南部第一大城，朱门酒肉与市井叫卖声交织。城心偏南那堵高高的白墙黛瓦，便是墨府——高墙之内，有你需要的东西，也有看不见的刀。',
+      taiNan: '青溪绕谷，布棚连绵十里。灵石碰撞的脆响、丹药与铁锈混杂的气息、茶肆里压低了嗓门的密谈——在凡人眼里这里是妖仙鬼怪的聚集地，在你眼里却是仙途真正铺开的第一张市井百图。规矩护得住谷内太平，护不住山外夜路。',
+      huangfeng: S.sectId === 'huangfeng'
+        ? '太岳山脉群峰如碧浪奔涌，黄枫如火点缀云海。仙家宫阙藏在半山腰的云雾里，百药园的药香与执事殿的钟声交织成你今后的日常。站在这里再回头看，当年的神手谷已是千里之外的旧梦。'
+        : '太岳山脉层峦叠嶂，黄枫林漫山遍野如赤霞铺地。护山大阵隐现云间，黄枫谷三字在越国修仙界重逾千斤——不知多少散修穷尽一生，只为够到这道山门的门槛。'
     };
 
     const kvUrl = (p.location === 'shenshou' && FRX.UIArt && FRX.UIArt.SCENE_KV_SHENSHOU) ? FRX.UIArt.SCENE_KV_SHENSHOU : '';
@@ -757,7 +761,7 @@
       <div class="view-tabs">
         <button class="vtab active" data-ui="tab_scene">此地此景</button>
         <button class="vtab" data-ui="tab_map">山河舆图</button>
-        ${FRX.UIScene.offerAscendAvailable(S) ? `<button class="btn-sm zhu" style="margin-left:14px;padding:6px 12px;font-size:13px;" data-ui="ascend_choice">仙缘已至 · 赴仙门测灵结卷</button>` : ''}
+        ${FRX.UIScene.offerAscendAvailable(S) ? `<button class="btn-sm zhu" style="margin-left:14px;padding:6px 12px;font-size:13px;" data-ui="ascend_choice">仙门测灵 · 入派或结卷</button>` : ''}
         <span class="loc-breadcrumb">身在 · ${E(node ? node.name : p.location)}</span>
       </div>
       <div class="scroll-painting ${kvUrl ? 'has-scene-kv' : ''} season-${(S.date && S.date.month) ? (Math.floor(((S.date.month - 1) % 12 + 12) % 12 / 3) + 1) : 2}">
@@ -854,7 +858,7 @@
         <text y="6" text-anchor="middle" font-size="14" fill="${txtColor}" font-family="serif" font-weight="bold">${E(n.name.slice(0, 1))}</text>
         <rect x="-44" y="27" width="88" height="24" rx="3" fill="rgba(246,240,226,0.93)" stroke="rgba(83,71,52,0.35)"/>
         <text y="43" text-anchor="middle" font-size="13" fill="#2b2926" font-family="serif" font-weight="bold">${E(n.name)}</text>
-        <text y="-29" text-anchor="middle" font-size="11" fill="#5b544a" font-family="sans-serif">${E(n.faction.slice(0, 10))}</text>
+        <text y="-29" text-anchor="middle" font-size="11" fill="#5b544a" font-family="sans-serif">${E((n.shortFaction || n.faction).slice(0, 10))}</text>
         ${markCounts[n.id] ? `<g transform="translate(18,-20)"><rect x="-5" y="-10" width="14" height="16" fill="#a63a2b"/><text x="2" y="2" font-size="10" text-anchor="middle" fill="#fff">${markCounts[n.id]}</text></g>` : ''}
         ${stashCounts[n.id] ? `<circle cx="28" cy="12" r="7" fill="#e8d59c" stroke="#9b7b3e" stroke-width="1.5"/>` : ''}
         ${rumorPinCounts[n.id] ? `<circle class="map-rumor-pin" cx="-25" cy="20" r="6" fill="#7c7668" stroke="#f7f1e3" stroke-width="1.6" opacity="0.88"><title>《听闻录》里你亲手标下的淡墨小点（私人记号，非精确坐标）</title></circle>` : ''}
@@ -920,7 +924,7 @@
             <b style="font-size:19px;">${E(p.name)} 当前在「${E(FRX.Data.Nodes[p.location].name)}」 → 欲往「${E(sel.name)}」</b>
             <div style="font-size:13px;color:#5b544a;margin-top:5px;line-height:1.7;">${E(sel.desc)}</div>
           </div>
-          <button class="btn-ghost" data-ui="close_map_sel">取消选点</button>
+          <button class="btn-ghost" data-ui="close_map_sel" style="flex-shrink:0;white-space:nowrap;align-self:flex-start;">取消选点</button>
         </div>
         ${sel.id === p.location ? '<p style="color:#8c8273;font-size:13.5px;">你已在此地，无需赶路。</p>' : (() => {
           const w = FRX.Data.calcTravel(p.location, sel.id, 'walk');
@@ -928,10 +932,14 @@
           const h = FRX.Data.calcTravel(p.location, sel.id, 'horse');
           const mk = (m, o, title, sub) => `<button class="act-card ${G.travelMode === m ? 'special' : ''}" data-travelmode="${m}">
             <span class="ac-title">${title} · ${o.days} 天 / ${o.coin} 两</span><span class="ac-sub">${sub}</span></button>`;
-          return `<div class="travel-routes">
+          const longHaul = FRX.Data.routeHasLongHaul(w.path);
+          const fl = longHaul ? FRX.Data.calcTravel(p.location, sel.id, 'fly') : null;
+          const canFly = p.realm && p.realm !== '凡人' && p.layer >= 1;
+          return `<div class="travel-routes" style="${longHaul ? 'grid-template-columns:repeat(auto-fit,minmax(170px,1fr));' : ''}">
             ${mk('walk', w, '步行翻山', '最省盘缠，一路上日晒雨淋，耗时最长')}
-            ${mk('cart', c, '雇骡车官道', '稍快些，路上有车顶遮风挡雨')}
-            ${mk('horse', h, '骑快马加鞭', '最快赶路方式，赶时间救命首选但食宿草料贵')}
+            ${mk('cart', c, longHaul ? '商队结伴跨州' : '雇骡车官道', '稍快些，路上有车顶遮风挡雨，跨州商队结伴更安全')}
+            ${mk('horse', h, '骑快马加鞭', '赶路快但食宿草料贵，长途可快马换乘')}
+            ${longHaul ? (canFly ? mk('fly', fl, '御器乘风', '炼气修士催动法器凌空飞渡，朝发夕至且避开山路盗匪') : '<div class="act-card" style="opacity:.62;cursor:not-allowed;"><span class="ac-title">御器乘风 · 凡人不可用</span><span class="ac-sub">须引气入体炼气一层以上方能御器飞行，请先选择车马或步行跨州</span></div>') : ''}
           </div>
           <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:13px;color:#5b544a;">选定「${E(calc.label)}」：耗时 <b>${calc.days} 天</b>，路上盘缠约 <b>${calc.coin} 两</b>（你现有 ${p.silver.toFixed(1)} 两）${p.yindu && p.yindu.revealed ? '<b style="color:#a63a2b;margin-left:8px;">身负寒毒，请务必算清路上往返时日！</b>' : ''}</span>
@@ -1072,7 +1080,8 @@
     moRoomAfter: '人去楼空 · 墨大夫遗物', hall: '七玄门议事正殿', nearbyPeople: '登门照面 · 左近人物',
     bag: '行藏 · 袖里乾坤', journal: '识海听闻录 · 手札手书', save: '存读卷匣 · 可进可退', test: '开发者测试抽屉（隐藏）',
     guide: '道途指引 · 求生与生计手册', jobs: '差事榜 · 宗门杂役与坊市委托',
-    origin: '前情提要 · 你是谁，何以至此', bottleMystery: '小绿瓶 · 瓶中玄机'
+    origin: '前情提要 · 你是谁，何以至此', bottleMystery: '小绿瓶 · 瓶中玄机',
+    taiNan: '太南小会 · 灵石坊市与茶肆', sectLife: '黄枫谷 · 仙门生涯'
   };
 
   // 当前抽屉是否正好服务于当前细步；底部固定接力条把「右栏指引」实时接进抽屉里，不再让玩家在抽屉里盲转
@@ -1226,7 +1235,7 @@
     const dbEl = document.getElementById('drawerBody');
     const forceFull = !!G._resetDrawerScroll || needShell;
     let patched = false;
-    if (G.drawer === 'farm' && dbEl && !forceFull && FRX.UIScene.patchFarmBody) {
+    if (G.drawer === 'farm' && !(G.drawerData && G.drawerData.scope === 'baiyao') && dbEl && !forceFull && FRX.UIScene.patchFarmBody) {
       patched = FRX.UIScene.patchFarmBody(dbEl, S, G.drawerData || {});
     }
     if (!patched && dbEl) {
@@ -1510,18 +1519,23 @@
         <h1>仙缘初叩</h1>
         <div class="bio-sub">第一圈《神手谷生死局》圆满结卷 · ${E(mp.name)} · ${E(Sref().formatDay(S.day))}</div>
         ${sectMeasureCardHtml(S, mp)}
-        <div style="font-size:15px;line-height:2;color:#2b2926;margin-bottom:20px;">
-          黄枫谷的青色飞舟穿过层层云海，镜州与彩霞山在脚下缩成一片模糊的青影。你摸了摸袖中剩下的几粒丹药，想起神手谷的药田、青牛镇的茶香，还有那些没有说出口的话。<br><br>
+        <div style="margin:4px 0 18px;padding:13px 15px;border:1px solid #cbbd9d;border-radius:10px;background:#faf6eb;">
+          <div style="font-size:13.5px;color:#3d362c;line-height:1.75;margin-bottom:10px;">仙缘初叩已毕——你可<b>正式拜入黄枫谷</b>入谷续玩（宗门名籍、月例差事、百药园灵田、地肺之火与谷外风波全面开放，世界时钟照常自走）；也可将本卷定格为圆满结局，或暂不拜入继续闯荡。</div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button class="btn-ink btn-zhu" data-ui="s1_join_sect" style="padding:12px 20px;font-size:16px;">正式拜入黄枫谷 · 入谷续玩</button>
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <button class="btn-ghost" data-ui="stay_mortal_world" style="font-size:13px;">暂不拜入 · 留在人间沙盒</button>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn-ghost" data-ui="restart_prologue" style="font-size:13px;">再开一局</button>
+                <button class="btn-ink btn-dai" data-ui="finish_ascend_end" style="font-size:13px;">定格圆满结局（登舟入山）</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:14.5px;line-height:1.9;color:#2b2926;margin-bottom:18px;">
+          黄枫谷的青色飞舟穿过层层云海，镜州与彩霞山在脚下缩成一片模糊的青影。你摸了摸袖中剩下的几粒丹药，想起神手谷的药田、青牛镇的茶香，还有那些没有说出口的话。<br>
           ${rootlessLine}<br>
           仙使收起测灵法器，淡淡提了一句：“三五年后，升仙大会与血色试炼的规矩，门中自会教你。仙路漫漫，好自为之。”
-        </div>
-        <div style="font-size:13px;color:#7a6f60;margin-bottom:22px;">本切片结束于「踏入仙门」这一刻（黄枫谷内景与血色禁地留待第三圈展开）。你可以选择将这一幕定格为圆满结局，也可以拒绝登舟继续留在这片人间沙盒里闯荡。</div>
-        <div style="display:flex;justify-content:space-between;gap:10px;">
-          <button class="btn-ghost" data-ui="stay_mortal_world">不登飞舟 · 继续留在这片天地</button>
-          <div style="display:flex;gap:10px;">
-            <button class="btn-ghost" data-ui="restart_prologue">再开一局</button>
-            <button class="btn-ink btn-dai" data-ui="finish_ascend_end">登舟赴仙门（圆满定格此卷）</button>
-          </div>
         </div>
       </div></div>`;
       renderModalLayer(); syncMobileShell(); return;
@@ -2169,6 +2183,14 @@
         Sref().addLifeLog(S, p.uid, '仙门测灵：黄枫谷执事仙师以测灵法器为你正式勘验灵根，报出「' + (Laws().TRUE_ROOT_LABEL[p.rootKey] || '') + '」。至此，你终于确切知道自己灵根的名目与优劣。');
       }
       G.ascendSummary = true; render(); return;
+    }
+    if (cmd === 's1_join_sect') {
+      const S = G.S;
+      const holdsTok = !!(S.world.shenxianLing && S.world.shenxianLing.ownerId === S.people[S.playerUid].uid);
+      const r = FRX.Engine.CanonTrack.S1.joinSect(S, { channel: holdsTok ? 'token' : 'ascend' });
+      toast(r.msg || '');
+      if (r && r.ok) { G.ascendSummary = false; G.drawer = 'sectLife'; G.drawerData = { tab: 'overview' }; }
+      render(); return;
     }
     if (cmd === 'stay_mortal_world') { G.ascendSummary = false; toast('你选择暂留在人间——测灵结果已记入你的档案，仙缘之门也随时为你开着。'); render(); return; }
     if (cmd === 'finish_ascend_end') {

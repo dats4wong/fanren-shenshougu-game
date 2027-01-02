@@ -331,7 +331,7 @@
     S.world.bottle.drops -= 1;
     const gains = [];
     S.plots.forEach(pl => {
-      if (!pl.herbId || pl.kind !== targetPlot.kind) return;
+      if (!pl.herbId || pl.kind !== targetPlot.kind || (pl.where || 'shenshou') !== (targetPlot.where || 'shenshou')) return;
       const add = pl.id === targetPlot.id ? 2 * 365 : 1.2 * 365;
       pl.ageDays += add;
       gains.push(pl.name + '（+' + Math.round(add / 365 * 10) / 10 + '年）');
@@ -489,7 +489,7 @@
     } else {
       avgY = computeNextBatchAvgY(p, recipeId);
     }
-    const bonus = (p.alchNotesBonus || 0) + (p.hasMoBook ? 0.04 : 0);
+    const bonus = (p.alchNotesBonus || 0) + (p.hasMoBook ? 0.04 : 0) + ((p._difuFireCharges || 0) > 0 ? 0.12 : 0);
     return Math.max(0.12, Math.min(0.93, 0.42 + (p.alchSkill || 15) * 0.0055 + bonus + avgY * 0.004));
   }
   function refinePill(S, p, recipeId) {
@@ -506,6 +506,7 @@
     });
     p.inv = p.inv.filter(x => (x.count || 1) > 0);
     const rate = refineRateFor(p, ck.pools, recipeId, ck.avgY);
+    if ((p._difuFireCharges || 0) > 0) p._difuFireCharges -= 1; // 地肺之火只借 3 炉火候，开一炉耗一次（批量炼丹自然逐炉扣）
     const firstWin = !(p._refineWins > 0);
     p.danzhaFertilizer = (p.danzhaFertilizer || 0) + 2; // 炼丹副产 2 份丹渣肥
     if (firstWin || rng().chance(S, rate)) {
